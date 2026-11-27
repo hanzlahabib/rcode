@@ -3,7 +3,7 @@
 Branch `nizam/rearchitecture-20261127`, base `origin/main` 219ae600 (4.19.1+), 22 local commits, nothing pushed or published. Evidence: `TEST-EVIDENCE.json`; per-ID status: `EXECUTION-LEDGER.json`.
 
 ## What was delivered (verified by tests)
-- M1 safety/correctness: state lock (2/12 -> 12/12), completion guard, handoff resolver, argv-level bash-guard + bound push approval, protected-branch commits, shell-sink removal (6 sinks incl. agent-fed text), resolver/agent-id fix, dead gates repaired or loud, memory fenced + secret-redacted.
+- M1 safety/correctness: state lock (2/12 -> 12/12), completion guard, handoff resolver, argv-level bash-guard + bound push approval, protected-branch commits, shell-sink removal (4 sinks, two fed by agent-written text), resolver/agent-id fix, dead gates repaired or loud, memory fenced + secret-redacted.
 - M2 evidence-gated execution: append-only ledger, leases/fencing/recovery, gate runner, completion grant, `run`/`gate` JSON CLI. Fixture proves "agent says done, build fails" is blocked, stale/tampered/forged evidence refused, kill -9 recovered.
 - M3 (partial): doctor findings, provider usage reader, deterministic advisory router.
 - M4 (partial): scheduler and budget cores. M5 (partial): runtime contract, `nizamify` alias.
