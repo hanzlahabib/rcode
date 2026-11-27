@@ -1,0 +1,2 @@
+{"ts":"2026-11-27T18:26:58.043Z","kind":"compare","phase":"1","agree":true,"actual":["1.1","1.2"],"would_admit":["1.1","1.2"],"only_scheduler":[],"only_orchestrator":[],"scheduler_reasons":{},"max_parallel":3}
+{"ts":"2026-11-27T18:28:35.420Z","kind":"compare","phase":"1","agree":true,"actual":["1.3"],"would_admit":["1.3"],"only_scheduler":[],"only_orchestrator":[],"scheduler_reasons":{},"max_parallel":3}

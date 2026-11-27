@@ -239,10 +239,10 @@
     {
       "id": "P1-05",
       "title": "Shadow mode in execute workflows",
-      "status": "partial",
-      "evidence": "shadow compare/report + one additive line in execute-waves.md; 7 tests incl. failure paths",
+      "status": "implemented_live_validation_pending",
+      "evidence": "Shadow compare/report wired into execute-waves; validated live on a disposable real phase (SHADOW-MODE-RESULTS.md): 2 comparisons, 2 agreed, 0 diverged; the real model followed the prose and the completion controls (two-verifier falsification) kept the phase from completing.",
       "tests": [],
-      "remaining_work": "Only execute-waves is wired; execute-sprint/claim/report/merge/gate call sites and the 'N real phases' divergence data do not exist yet. No dogfood phase run.",
+      "remaining_work": "More phases with file overlap, lockfile/migration resources and failures before the scheduler may drive the workflow.",
       "notes": "",
       "depends_on": [
         "P1-02",
