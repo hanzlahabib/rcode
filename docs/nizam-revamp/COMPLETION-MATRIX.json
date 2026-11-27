@@ -427,15 +427,17 @@
     {
       "id": "P3-03",
       "title": "Herdr adapter (optional)",
-      "status": "partial",
-      "evidence": "fake-exec contract tests (result file, no send-keys, fail-closed); CLI probed read-only",
+      "status": "implemented_live_validation_pending",
+      "evidence": "Capability probe verified against the real Herdr 0.9.5 CLI; real agent get JSON shape read and the adapter fixed (structured agent_status, regression test). Contract tests with a fake exec (10).",
       "tests": [],
-      "remaining_work": "not run against a live Herdr; does not start agents by design",
+      "remaining_work": "Launch, dispatch, result collection, cancel, recovery, timeout, concurrency: NOT run live (many live panes + documented memory ceiling). Parked as externally blocked until a quiet/separate Herdr session is available.",
       "notes": "",
       "depends_on": [
         "P3-02"
       ],
-      "blockers": [],
+      "blockers": [
+        "live Herdr session is busy; OOM risk"
+      ],
       "live_validation_required": true
     },
     {
@@ -456,16 +458,18 @@
     {
       "id": "P3-05",
       "title": "Project OS adapter (optional, outbox-based)",
-      "status": "partial",
-      "evidence": "outbox with fake client: idempotent, never verify/approve/close",
+      "status": "implemented_live_validation_pending",
+      "evidence": "Outbox with fake client (5 tests). Live read-only discovery: identity, scopes, limits and read-tool schemas verified; no writes made.",
       "tests": [],
-      "remaining_work": "no live Project OS write; real client not written",
+      "remaining_work": "No live client or write path (the connection is AUTONOMOUS, so writes need separate authorization). Mapping of kinds to real tools documented, not exercised.",
       "notes": "",
       "depends_on": [
         "P1-01",
         "P2-03"
       ],
-      "blockers": [],
+      "blockers": [
+        "real Project OS writes need separate authorization"
+      ],
       "live_validation_required": true
     },
     {
@@ -530,16 +534,16 @@
     {
       "id": "P4-01",
       "title": "Read-mostly local MCP server (stdio)",
-      "status": "partial",
-      "evidence": "read-only stdio MCP, scripted-client tests",
+      "status": "implemented_verified",
+      "evidence": "Scripted-client tests (5) PLUS a live Claude Code 2.1.332 session: connected over stdio, listed the 3 read-only tools, called rcode_route and got L3. See INTEGRATION-COMPATIBILITY.md.",
       "tests": [],
-      "remaining_work": "not validated against a live Claude Code session",
+      "remaining_work": "Other hosts only.",
       "notes": "",
       "depends_on": [
         "P1-02"
       ],
       "blockers": [],
-      "live_validation_required": true
+      "live_validation_required": false
     },
     {
       "id": "P4-02",

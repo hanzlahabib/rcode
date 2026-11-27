@@ -57,7 +57,11 @@ function createHerdrAdapter({ root, target, exec = defaultExec, timeoutMs = DEFA
         + 'Do not mark anything verified or complete.';
       await exec(['agent', 'prompt', safeTarget, prompt, '--wait', '--until', 'idle', '--until', 'done', '--until', 'blocked'], { timeoutMs });
       const { stdout } = await exec(['agent', 'get', safeTarget], { timeoutMs: 15000 });
-      if (/\bblocked\b/i.test(stdout) && !fs.existsSync(resPath)) return { task_id: envelope.task_id, status: 'blocked', summary: 'agent reported blocked and wrote no result' };
+      // Structured field only (real shape: {"result":{"agent":{"agent_status":"blocked",...}}}). A word match over the
+      // whole output would be fooled by a pane TITLE such as "unblocked login flow".
+      let agentStatus = null;
+      try { const j = JSON.parse(stdout); agentStatus = (j.result && j.result.agent && j.result.agent.agent_status) || null; } catch { agentStatus = null; }
+      if (agentStatus === 'blocked' && !fs.existsSync(resPath)) return { task_id: envelope.task_id, status: 'blocked', summary: 'agent reported blocked and wrote no result' };
       let result;
       try { result = JSON.parse(fs.readFileSync(resPath, 'utf8')); } catch {
         return { task_id: envelope.task_id, status: 'failed', summary: 'no valid result file was written; terminal state is not evidence of success' };
