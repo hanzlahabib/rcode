@@ -3946,6 +3946,7 @@ async function main() {
         break;
       }
       case 'run':
+      case 'wave':
       case 'gate': {
         // P1-02: single JSON envelope on stdout; exit 0 only when ok.
         const env = await require(path.join(__dirname, 'lib', 'run-cli.cjs')).dispatch(subcommand, args, { projectRoot: PROJECT_ROOT });

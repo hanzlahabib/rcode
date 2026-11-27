@@ -47,7 +47,9 @@ function declareTask(dir, { task_id, depends_on = [], plan_id = null, base_sha =
 function claim(dir, { task_id, agent, ttl_s = DEFAULT_TTL_S, max_attempts = DEFAULT_MAX_ATTEMPTS }, { now = Date.now() } = {}) {
   const state = L.foldRun(dir, { now });
   const t = state.tasks[task_id];
+  if (state.run.status === 'halted') return { claimed: false, reason: 'RUN_HALTED', detail: state.run.halt_reason };
   if (!t) return { claimed: false, reason: 'UNKNOWN_TASK' };
+  if (t.status === 'quarantined') return { claimed: false, reason: 'QUARANTINED', detail: t.quarantine_reason };
   if (['verified', 'reported', 'cancelled'].includes(t.status)) return { claimed: false, reason: 'ALREADY_DONE', status: t.status };
   // Re-run skips work whose idempotency key already produced a verified/reported task.
   if (t.idempotency_key) {
@@ -126,4 +128,31 @@ function recover(dir, { now = Date.now(), commitsFor = () => [] } = {}) {
   return { expired, torn_tail: state.torn_tail, skipped_lines: state.skipped_lines };
 }
 
-module.exports = { declareTask, claim, heartbeat, report, fail, recover, claimFile, DEFAULT_TTL_S, DEFAULT_MAX_ATTEMPTS };
+/** Stop admitting work for the whole run. Existing leases are left to expire; nothing is deleted. */
+function halt(dir, { reason }, { now } = {}) {
+  L.appendEvent(dir, { type: 'run_halted', reason: String(reason || 'unspecified').slice(0, 300) }, { now });
+  return { halted: true };
+}
+/** Resume needs a named human (`by`); recorded for audit. Same-user processes could still forge it (tamper-evident only). */
+function resume(dir, { by }, { now } = {}) {
+  if (!by) throw new L.LedgerError('INVALID_INPUT', 'resume needs --by <name>');
+  L.appendEvent(dir, { type: 'run_resumed', by: String(by).slice(0, 80) }, { now });
+  return { resumed: true };
+}
+/** Quarantine one task (e.g. suspected secret leak): never claimable again until a human re-declares it. */
+function quarantine(dir, { task_id, reason }, { now } = {}) {
+  L.appendEvent(dir, { type: 'task_quarantined', task_id, reason: String(reason || 'unspecified').slice(0, 300) }, { now });
+  try { fs.unlinkSync(claimFile(dir, task_id)); } catch { /* no live claim */ }
+  return { quarantined: true };
+}
+/** Check a budget against observed usage; on breach record it and halt the run. Unknown usage never halts. */
+function enforceBudget(dir, budget, usage, { now } = {}) {
+  const r = require('./budget.cjs').check(budget, usage);
+  if (!r.ok) {
+    L.appendEvent(dir, { type: 'budget_exceeded', exceeded: r.exceeded }, { now });
+    halt(dir, { reason: `budget exceeded: ${r.exceeded.map((x) => x.dimension).join(', ')}` }, { now });
+  }
+  return r;
+}
+
+module.exports = { halt, resume, quarantine, enforceBudget, declareTask, claim, heartbeat, report, fail, recover, claimFile, DEFAULT_TTL_S, DEFAULT_MAX_ATTEMPTS };

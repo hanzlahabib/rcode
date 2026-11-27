@@ -41,6 +41,14 @@ async function dispatch(family, args, { projectRoot }) {
     const { pos, f } = flags(args);
     const sub = pos[0];
     if (family === 'gate') return await gate(sub, pos.slice(1), f, projectRoot);
+    if (family === 'wave') {
+      const W = require('./wave-merge.cjs');
+      const rd = typeof f.run === 'string' ? L.runDir(projectRoot, f.run) : undefined;
+      if (sub === 'preflight') return ok(W.preflight(projectRoot, { runDir: rd }));
+      if (sub === 'merge') { const r = W.merge(projectRoot, pos[1], { message: typeof f.message === 'string' ? f.message : undefined, ownedFiles: f.owned ? String(f.owned).split(',') : [], runDir: rd }); return ['merged', 'already_merged'].includes(r.result) ? ok(r) : { ...err('GATE_FAILED', `merge ${r.result}: ${r.reason || (r.files || []).join(', ')}`), data: r }; }
+      if (sub === 'cleanup') { const r = W.cleanup(projectRoot, pos[1], { worktree: typeof f.worktree === 'string' ? f.worktree : undefined, runDir: rd }); return r.removed ? ok(r) : { ...err('GATE_FAILED', r.reason), data: r }; }
+      return err('INVALID_INPUT', `unknown wave subcommand: ${sub}. Valid: preflight merge cleanup`);
+    }
     const runDir = pos[1] ? L.runDir(projectRoot, pos[1]) : null;
     switch (sub) {
       case 'start': { const r = L.startRun(projectRoot, typeof f.id === 'string' ? f.id : undefined); return ok({ run_id: r.run_id }); }
@@ -63,9 +71,12 @@ async function dispatch(family, args, { projectRoot }) {
         const payload = pos[3] ? JSON.parse(pos[3]) : {};
         return ok(L.appendEvent(runDir, { ...payload, type }));
       }
+      case 'halt': return ok(Lease.halt(runDir, { reason: f.reason }));
+      case 'resume': return ok(Lease.resume(runDir, { by: f.by }));
+      case 'quarantine': return ok(Lease.quarantine(runDir, { task_id: pos[2], reason: f.reason }));
       case 'grant': { const r = C.grant(projectRoot, runDir, pos[2]); return r.granted ? ok(r) : { ...err(r.code || 'GATE_FAILED', r.reasons.join('; ')), data: r }; }
       case 'accept': return ok(C.acceptUnverified(runDir, pos[2], { by: f.by, reason: f.reason }));
-      default: return err('INVALID_INPUT', `unknown run subcommand: ${sub}. Valid: start status fold recover ready claim heartbeat report fail event grant accept`);
+      default: return err('INVALID_INPUT', `unknown run subcommand: ${sub}. Valid: start status fold recover ready claim heartbeat report fail event halt resume quarantine grant accept`);
     }
   } catch (e) {
     return err(e.code && /^[A-Z_]+$/.test(e.code) ? e.code : 'INVALID_INPUT', String(e.message).slice(0, 500));

@@ -171,3 +171,36 @@ test('P1-03 regression: a claim file that is empty/mid-write is held, not stolen
   fs.utimesSync(Lease.claimFile(dir, 'T1'), old, old);
   assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'rescuer' }).claimed, true);
 });
+
+test('P1-09: a halted run admits no new claims; resume needs a named human', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' });
+  Lease.halt(dir, { reason: 'incident' });
+  const r = Lease.claim(dir, { task_id: 'T1', agent: 'w' });
+  assert.strictEqual(r.reason, 'RUN_HALTED');
+  assert.throws(() => Lease.resume(dir, {}), /--by/);
+  Lease.resume(dir, { by: 'owner' });
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'w' }).claimed, true);
+  assert.strictEqual(L.foldRun(dir).run.resumed_by, 'owner');
+});
+
+test('P1-09: a quarantined task is never claimable and its live claim is dropped', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' }); Lease.declareTask(dir, { task_id: 'T2' });
+  const a = Lease.claim(dir, { task_id: 'T1', agent: 'w' });
+  Lease.quarantine(dir, { task_id: 'T1', reason: 'secret in output' });
+  assert.throws(() => Lease.report(dir, { task_id: 'T1', agent: 'w', nonce: a.nonce }), /no longer held/);
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'x' }).reason, 'QUARANTINED');
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T2', agent: 'x' }).claimed, true, 'other tasks unaffected');
+});
+
+test('P1-09: budget breach records the event and halts; unknown usage never halts', () => {
+  const { dir } = newRun();
+  assert.strictEqual(Lease.enforceBudget(dir, { max_tokens: 10 }, { tokens: null }).ok, true);
+  assert.strictEqual(L.foldRun(dir).run.status, 'running');
+  Lease.enforceBudget(dir, { max_spawns: 2 }, { spawns: 5 });
+  const f = L.foldRun(dir);
+  assert.strictEqual(f.run.status, 'halted');
+  assert.match(f.run.halt_reason, /spawns/);
+  assert.ok(L.readEvents(dir).events.some((e) => e.type === 'budget_exceeded'));
+});

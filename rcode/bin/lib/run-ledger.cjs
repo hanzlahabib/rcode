@@ -22,6 +22,7 @@ const EVENT_TYPES = new Set([
   'run_started', 'task_ready', 'task_claimed', 'task_heartbeat', 'task_reported',
   'gate_recorded', 'task_verified', 'task_failed', 'task_cancelled',
   'approval_requested', 'approval_granted', 'budget_exceeded',
+  'run_halted', 'run_resumed', 'task_quarantined', 'wave_merge',
 ]);
 
 class LedgerError extends Error {
@@ -138,6 +139,10 @@ function fold(events, { now = Date.now() } = {}) {
       }
       case 'task_failed': task(e.task_id).status = 'failed'; break;
       case 'task_cancelled': task(e.task_id).status = 'cancelled'; break;
+      case 'wave_merge': break; // audit trail only
+      case 'run_halted': run.status = 'halted'; run.halt_reason = e.reason ?? null; break;
+      case 'run_resumed': if (run.status === 'halted') { run.status = 'running'; run.resumed_by = e.by ?? null; } break;
+      case 'task_quarantined': { const t = task(e.task_id); t.status = 'quarantined'; t.quarantine_reason = e.reason ?? null; break; }
       case 'approval_requested': case 'approval_granted': case 'budget_exceeded': break; // recorded, not interpreted here
       default: warnings.push(`unknown event type skipped: ${e.type}`);
     }

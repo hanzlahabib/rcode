@@ -115,7 +115,7 @@ Use rcode-tools for artifact verification against must_haves in each PLAN:
 
 ```bash
 for plan in "$PHASE_DIR"/*-SPRINT.md; do
-  ARTIFACT_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify artifacts "$plan" 2>&1) || ARTIFACT_RESULT="[GATE NOT IMPLEMENTED] verify artifacts: do the manual checks below — this is NOT a pass"
+  ARTIFACT_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify artifacts "$plan" 2>&1) || ARTIFACT_RESULT="[GATE ERROR] verify artifacts failed to run: do the manual checks below — this is NOT a pass"
   echo "=== $plan ===" && echo "$ARTIFACT_RESULT"
 done
 ```
@@ -160,7 +160,7 @@ Use rcode-tools for key link verification against must_haves in each PLAN:
 
 ```bash
 for plan in "$PHASE_DIR"/*-SPRINT.md; do
-  LINKS_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify key-links "$plan" 2>&1) || LINKS_RESULT="[GATE NOT IMPLEMENTED] verify key-links: do the manual grep checks below — this is NOT a pass"
+  LINKS_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify key-links "$plan" 2>&1) || LINKS_RESULT="[GATE ERROR] verify key-links failed to run: do the manual grep checks below — this is NOT a pass"
   echo "=== $plan ===" && echo "$LINKS_RESULT"
 done
 ```

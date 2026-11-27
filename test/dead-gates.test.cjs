@@ -10,16 +10,6 @@ const { spawnSync } = require('node:child_process');
 const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
 const wf = (n) => fs.readFileSync(path.join(__dirname, '..', 'rcode', 'workflows', n), 'utf8');
 
-for (const sub of ['artifacts', 'key-links']) {
-  test(`P0-10: verify ${sub} exits non-zero and says NOT IMPLEMENTED`, () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-gate-'));
-    fs.mkdirSync(path.join(root, '.rcode'));
-    const r = spawnSync(process.execPath, [TOOLS, 'verify', sub, 'x.md'], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
-    assert.notStrictEqual(r.status, 0);
-    assert.match(r.stderr + r.stdout, /NOT IMPLEMENTED/);
-  });
-}
-
 test('P0-10: no workflow pipes verify artifacts/key-links stderr to /dev/null', () => {
   for (const f of ['verify-phase.md', 'execute-waves.md']) {
     assert.ok(!/verify (artifacts|key-links)[^\n]*2>\/dev\/null/.test(wf(f)), f);
