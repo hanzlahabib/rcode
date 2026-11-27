@@ -9,11 +9,11 @@
     "fail": 2
   },
   "final": {
-    "tests": 1345,
-    "pass": 1343,
+    "tests": 1359,
+    "pass": 1357,
     "fail": 2
   },
-  "new_tests": 379,
+  "new_tests": 393,
   "preexisting_failures": [
     "install-shared resolves the package root from inside a bundle",
     "skill description over-budget count does not exceed baseline"
@@ -40,5 +40,12 @@
     "state_writer": "8 runs, 0 failures",
     "m2_fixture": "8 runs, 0 failures",
     "m4_fixture": "8 runs, 0 failures"
+  },
+  "real_state_check": {
+    "phases_checked": 26,
+    "exact_matches": 0,
+    "legacy_unverified_complete": 25,
+    "non_canonical_status": 1,
+    "note": "run on this repo's own .rcode/state.json at the time of the run; the file changes often"
   }
 }

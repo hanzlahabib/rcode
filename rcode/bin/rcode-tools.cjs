@@ -3964,6 +3964,14 @@ async function main() {
         result = customize.dispatch(RCODE_DIR, args);
         break;
       }
+      case 'state-check': {
+        // P1-08 (read-only): compare state.json phase status with the status derived from artifacts. Writes nothing.
+        // Raw read on purpose: readState() persists legacy-alias migrations to disk, which a read-only check must not do.
+        let st = null;
+        try { st = JSON.parse(fs.readFileSync(STATE_PATH, 'utf8')); } catch { st = null; }
+        result = st ? { ok: true, ...require(path.join(__dirname, 'lib', 'state-check.cjs')).check(st, PLANNING_DIR) } : { ok: false, error: 'no readable state.json' };
+        break;
+      }
       case 'shadow': {
         // P1-05: record scheduler-vs-orchestrator agreement. ALWAYS exits 0 and never changes workflow behaviour.
         const shadow = require(path.join(__dirname, 'lib', 'shadow.cjs'));

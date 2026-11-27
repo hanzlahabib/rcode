@@ -247,6 +247,13 @@
       "status": "PARTIAL",
       "evidence": "shadow compare/report + one additive line in execute-waves.md; 7 tests incl. failure paths",
       "note": "Only execute-waves is wired; execute-sprint/claim/report/merge/gate call sites and the 'N real phases' divergence data do not exist yet. No dogfood phase run."
+    },
+    {
+      "id": "P1-08",
+      "title": "state.json as a projection",
+      "status": "PARTIAL",
+      "evidence": "state-check (read-only) derives phase status from artifacts and reports mismatches; 14 tests incl. a run on this repo's own state.json",
+      "note": "CHECKER ONLY: no migration or writer change. On this repo: 26 phases checked, 0 exactly matching, 25 complete-without-passing-VERIFICATION (legacy_unverified), 1 non-canonical 'in_progress', plus top-level sprints[]/plans divergence. Rewriting state.json from artifacts needs owner approval."
     }
   ],
   "not_started": [
