@@ -271,13 +271,14 @@
       "status": "partial",
       "evidence": "budget.cjs check/canSpawn with unknown-not-zero; NOT enforced by a hook (OPT-13)",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Spawn ceiling is enforced (task-gate); token and wall-clock ceilings are not. Needs a usage source per spawn (OPT-06). Deferred to the next release.",
       "notes": "",
       "depends_on": [
         "P1-01"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "partial"
     },
     {
       "id": "P1-08",
@@ -373,13 +374,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Regression gate is a config entry in .rcode/gates.json using the existing gate runner; no code needed beyond documentation and a template. Not authored this release.",
       "notes": "",
       "depends_on": [
         "P2-01"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P2-06",
@@ -387,13 +389,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Mutation check of gates (break the tree, expect red) is buildable on gate-runner but needs per-project fixtures; not started.",
       "notes": "",
       "depends_on": [
         "P2-03"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P3-01",
@@ -415,14 +418,15 @@
       "status": "partial",
       "evidence": "contract + inline default; local-process adapter not built",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Contract + inline + Herdr adapters exist; a separate local-process adapter was not built because inline covers the default. Live Herdr paths unvalidated.",
       "notes": "",
       "depends_on": [
         "P1-03",
         "P3-01"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "partial"
     },
     {
       "id": "P3-03",
@@ -478,14 +482,15 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Capability-based model selection conflicts with the owner's Sonnet-only policy for this project; needs an owner decision before design.",
       "notes": "",
       "depends_on": [
         "P0-09",
         "P3-02"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P3-07",
@@ -493,13 +498,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "AgentSpec sidecar depends on P3-06 and team.yaml changes (README/dashboard roster must update per AGENTS.md); not started.",
       "notes": "",
       "depends_on": [
         "P0-09"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P3-08",
@@ -507,14 +513,15 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Agent permission enforcement requires per-agent tool allow-lists in the installer; the spawn budget is enforced, permissions are not. Not started.",
       "notes": "",
       "depends_on": [
         "P3-07",
         "P2-02"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P3-09",
@@ -522,14 +529,15 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Non-coding task kinds/validators: out of scope for a coding-workflow release; not started.",
       "notes": "",
       "depends_on": [
         "P3-01",
         "P2-01"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P4-01",
@@ -551,13 +559,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Plugin packaging spike: requires a design decision on distribution (npm name pending); not started.",
       "notes": "",
       "depends_on": [
         "P0-06"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P4-03",
@@ -565,13 +574,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Support tiers are stated in INSTALLATION-MATRIX.md and INTEGRATION-COMPATIBILITY.md (prose); machine-readable provider descriptors not built.",
       "notes": "",
       "depends_on": [
         "P0-06"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P4-04",
@@ -637,13 +647,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Extension seams: no concrete second consumer yet, so building them would be speculative (AGENTS.md scope rule). Not started.",
       "notes": "",
       "depends_on": [
         "P3-02"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "P4-09",
@@ -651,14 +662,15 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Multi-project queue: needs a cross-project state store and Herdr/Project OS decisions; not started.",
       "notes": "",
       "depends_on": [
         "P1-04",
         "P3-05"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-00",
@@ -690,11 +702,12 @@
       "status": "partial",
       "evidence": "18ed25c3; council.md uses state brief; stats/pause-work intentionally keep full state",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Mechanical workflow edits (state brief); low risk, not started. Saving unmeasured.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-03",
@@ -731,13 +744,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Default registration of bash-guard exists via the installer template; the git add -A rule and prose shrink were not done.",
       "notes": "",
       "depends_on": [
         "OPT-00"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-06",
@@ -745,13 +759,14 @@
       "status": "partial",
       "evidence": "see OPT-00",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Single usage logger depends on transcript usage parsing already in usage-reader.cjs; retiring the duplicate stop logger not done.",
       "notes": "",
       "depends_on": [
         "OPT-00"
       ],
       "blockers": [],
-      "live_validation_required": true
+      "live_validation_required": true,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-07",
@@ -759,11 +774,12 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Moves executor boilerplate into rcode-tools; touches the executor path validated only in shadow mode, so it needs a fresh live run to verify. Not started.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-08",
@@ -771,13 +787,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Splitting a 41 KB workflow changes shipped execution behaviour and needs live validation; not started.",
       "notes": "",
       "depends_on": [
         "OPT-07"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-09",
@@ -801,11 +818,12 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Concurrent verifier+falsifier changes the proven gate ordering (the second verifier refuted the first in the shadow run); needs a live run. Not started.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-11",
@@ -854,13 +872,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Context engine is a new subsystem; no measurement shows retrieval is the cost driver. Gated on the ablation result.",
       "notes": "",
       "depends_on": [
         "OPT-00"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-15",
@@ -880,11 +899,12 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Moving banner/INIT guard into code means editing ~16 workflows for an unmeasured saving. Not started.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-17",
@@ -906,11 +926,12 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Hook multiplexer is a latency optimisation, not a token one; each hook still works as its own process. Not started.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-19",
@@ -942,11 +963,12 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Guidance only; depends on the owner's global MCP configuration, which this work must not change.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-22",
@@ -954,11 +976,12 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Requires editing AGENTS.md/CLAUDE.md, which the repo's rules say needs owner confirmation.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "blocked_owner"
     },
     {
       "id": "OPT-23",
@@ -966,13 +989,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Folding shared agent prose touches 16+ agent files and their compliance checks; saving unmeasured. Gated on the ablation.",
       "notes": "",
       "depends_on": [
         "OPT-05"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     },
     {
       "id": "OPT-24",
@@ -980,13 +1004,14 @@
       "status": "not_started",
       "evidence": "",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Tiered new-project research changes a shipped workflow; needs a live run. Not started.",
       "notes": "",
       "depends_on": [
         "OPT-03"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "deferred"
     }
   ],
   "directive_items": {
@@ -1014,5 +1039,6 @@
       ],
       "live_validation_required": true
     }
-  }
+  },
+  "disposition_note": "Every non-verified requirement carries an explicit disposition (deferred / partial / blocked_owner / live-validation-pending) and a reason. 'deferred' means not built in this release, not done."
 }
