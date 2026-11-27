@@ -1,0 +1,122 @@
+{
+  "run": "r1",
+  "base": "origin/main 219ae600bc79c384a66a96f073f28688b912dcaf",
+  "branch": "nizam/rearchitecture-20261127",
+  "tasks": [
+    {
+      "id": "P0-00",
+      "title": "Re-baseline on origin/main",
+      "status": "VERIFIED",
+      "evidence": "see REBASELINE.md; worktree from origin/main 219ae600; owner tree fingerprint unchanged"
+    },
+    {
+      "id": "P0-01",
+      "title": "Single critical-section state writer",
+      "status": "VERIFIED",
+      "evidence": "5c69db5f; 12/12 x5 rounds; stale/nonce/bak tests",
+      "note": "residual: non state/phase writers lock write only; corrupt-state rebuild (C04) not done"
+    },
+    {
+      "id": "P0-02",
+      "title": "Completion guard",
+      "status": "VERIFIED",
+      "evidence": "fcdfe645; 16 tests; default-on needs owner approval",
+      "note": "BLOCKED_APPROVAL for default"
+    },
+    {
+      "id": "P0-03",
+      "title": "One HANDOFF location + stale rejection",
+      "status": "VERIFIED",
+      "evidence": "a67697ca + 04b15744 (shadow fix)"
+    },
+    {
+      "id": "P0-04",
+      "title": "bash-guard v2 + approval",
+      "status": "VERIFIED",
+      "evidence": "4a1ee9ee; 99 corpus tests; pre-push subcommand present but NOT registered by installer; default behaviour change needs owner approval",
+      "note": "BLOCKED_APPROVAL for default/installer"
+    },
+    {
+      "id": "P0-05",
+      "title": "Protected-branch check in commit",
+      "status": "VERIFIED",
+      "evidence": "4607d68b; 5 tests"
+    },
+    {
+      "id": "P0-06",
+      "title": "Installer overwrite/uninstall residue",
+      "status": "BLOCKED_APPROVAL",
+      "evidence": "owner approval required (touches install defaults/uninstall); not started"
+    },
+    {
+      "id": "P0-07",
+      "title": "Dashboard privilege hardening",
+      "status": "BLOCKED_APPROVAL",
+      "evidence": "owner approval required (changes dashboard defaults, skip-permissions); not started"
+    },
+    {
+      "id": "P0-08",
+      "title": "Remove shell-string sinks",
+      "status": "VERIFIED",
+      "evidence": "b1b80ec4 + follow-up; 3 sinks fixed (scanner, verify, code-references, spot-check); lint test"
+    },
+    {
+      "id": "P0-09",
+      "title": "Canonical agent id / resolver",
+      "status": "VERIFIED",
+      "evidence": "ae27cbfe; parity already held upstream (ALREADY_FIXED_VERIFIED for stem/name/team)"
+    },
+    {
+      "id": "P0-10",
+      "title": "Repair dead gates",
+      "status": "VERIFIED",
+      "evidence": "9fda4fc0",
+      "note": "PARTIAL: never-assigned gate-variable audit not extended; schema-drift/ORM not touched"
+    },
+    {
+      "id": "P0-11",
+      "title": "Trust fence + secret scan",
+      "status": "VERIFIED",
+      "evidence": "7c99f2ae",
+      "note": "PARTIAL: memory WRITE-side secret scan and digest-mismatch refusal not done"
+    },
+    {
+      "id": "P1-01",
+      "title": "Run ledger library",
+      "status": "VERIFIED",
+      "evidence": "f8092b50; fuzz, 10x100 appenders, 10k fold <100ms"
+    },
+    {
+      "id": "P1-02",
+      "title": "run CLI JSON envelope",
+      "status": "VERIFIED",
+      "evidence": "b2d20439; contract test"
+    },
+    {
+      "id": "P1-03",
+      "title": "Leases, attempts, idempotency",
+      "status": "VERIFIED",
+      "evidence": "f8092b50; 50/50 race; kill -9 recover"
+    },
+    {
+      "id": "P2-01",
+      "title": "gate run with captured exit codes",
+      "status": "VERIFIED",
+      "evidence": "b2d20439; timeout/ENOENT/oversize tests",
+      "note": "BLOCKED_APPROVAL for live use on consumer repos: gates run only after human `gate approve`"
+    },
+    {
+      "id": "P2-02",
+      "title": "Evidence/policy path protection",
+      "status": "PENDING",
+      "evidence": "pre-edit blocking policy not implemented (first blocking Edit/Write policy needs owner approval)"
+    },
+    {
+      "id": "P2-03",
+      "title": "Completion grant from evidence",
+      "status": "VERIFIED",
+      "evidence": "b2d20439; scenario D fixture; mutation-checked"
+    }
+  ],
+  "not_started": "P1-04.. and all OPT-* items, M3-M6 (Doctor, usage telemetry, router, minimal profile, scheduler, adapters, branding, release report)"
+}
