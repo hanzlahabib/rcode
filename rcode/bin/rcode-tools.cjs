@@ -3931,7 +3931,8 @@ async function main() {
         result = customize.dispatch(RCODE_DIR, args);
         break;
       }
-      case 'handoff': {
+      case 'session-handoff': {
+        // P0-03: pause/resume handoff resolver. (`handoff write|read|clear` below is the unrelated skill-to-skill token.)
         result = require(path.join(__dirname, 'lib', 'handoff.cjs')).dispatch(args, PROJECT_ROOT);
         break;
       }

@@ -26,9 +26,9 @@ const tools = (root, ...a) => JSON.parse(spawnSync(process.execPath, [TOOLS, ...
 test('P0-03-C01: pause-work file (stamped) is found by the resolver', () => {
   const root = repo();
   fs.writeFileSync(path.join(root, '.rcode', 'HANDOFF.json'), JSON.stringify({ project: 'fx', next_action: 'x' }));
-  const st = tools(root, 'handoff', 'stamp');
+  const st = tools(root, 'session-handoff', 'stamp');
   assert.strictEqual(st.stamped.branch, 'feat/a');
-  const r = tools(root, 'handoff', 'resolve');
+  const r = tools(root, 'session-handoff', 'resolve');
   assert.strictEqual(r.found, true);
   assert.strictEqual(r.path, path.join('.rcode', 'HANDOFF.json'));
   assert.strictEqual(r.stale_rejected, false);
@@ -38,7 +38,7 @@ test('P0-03-C02: legacy .planning/HANDOFF.json still read, original kept, warned
   const root = repo();
   fs.mkdirSync(path.join(root, '.planning'));
   fs.writeFileSync(path.join(root, '.planning', 'HANDOFF.json'), JSON.stringify({ next_action: 'y' }));
-  const r = tools(root, 'handoff', 'resolve');
+  const r = tools(root, 'session-handoff', 'resolve');
   assert.strictEqual(r.kind, 'legacy');
   assert.ok(r.warnings.some((w) => /legacy/.test(w)));
   assert.ok(fs.existsSync(path.join(root, '.planning', 'HANDOFF.json')));
@@ -47,7 +47,7 @@ test('P0-03-C02: legacy .planning/HANDOFF.json still read, original kept, warned
 test('P0-03-C03/C04: other branch is stale; moved HEAD warns', () => {
   const root = repo();
   fs.writeFileSync(path.join(root, '.rcode', 'HANDOFF.json'), JSON.stringify({ project: 'fx', branch: 'feat/other', head_sha: 'a'.repeat(40) }));
-  const r = tools(root, 'handoff', 'resolve');
+  const r = tools(root, 'session-handoff', 'resolve');
   assert.strictEqual(r.stale_rejected, true);
   assert.ok(r.stale.some((s) => /branch mismatch/.test(s)));
   assert.ok(r.warnings.some((w) => /HEAD moved/.test(w)));
@@ -57,7 +57,7 @@ test('P0-03-C05: truncated handoff falls through to the next source', () => {
   const root = repo();
   fs.writeFileSync(path.join(root, '.rcode', 'HANDOFF.json'), '{"project": "fx", ');
   fs.writeFileSync(path.join(root, '.rcode', 'HANDOFF.precompact.json'), JSON.stringify({ project: 'fx' }));
-  const r = tools(root, 'handoff', 'resolve');
+  const r = tools(root, 'session-handoff', 'resolve');
   assert.strictEqual(r.kind, 'pre-compact');
   assert.ok(r.warnings.some((w) => /truncated/.test(w)));
 });
@@ -65,7 +65,7 @@ test('P0-03-C05: truncated handoff falls through to the next source', () => {
 test('P0-03-C06: other project identity is stale', () => {
   const root = repo();
   fs.writeFileSync(path.join(root, '.rcode', 'HANDOFF.json'), JSON.stringify({ project: 'someone-else' }));
-  assert.strictEqual(tools(root, 'handoff', 'resolve').stale_rejected, true);
+  assert.strictEqual(tools(root, 'session-handoff', 'resolve').stale_rejected, true);
 });
 
 test('pre-compact hook writes a DISTINCT file and does not clobber pause-work', () => {
@@ -77,4 +77,14 @@ test('pre-compact hook writes a DISTINCT file and does not clobber pause-work', 
   const pc = JSON.parse(fs.readFileSync(path.join(root, '.rcode', 'HANDOFF.precompact.json'), 'utf8'));
   assert.strictEqual(pc.branch, 'feat/a');
   assert.ok(pc.head_sha);
+});
+
+test('regression: the unrelated skill-to-skill `handoff write|read` command still works', () => {
+  const root = repo();
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-home-'));
+  const run = (...a) => JSON.parse(spawnSync(process.execPath, [TOOLS, ...a],
+    { env: { ...process.env, RCODE_PROJECT_ROOT: root, HOME: home, USERPROFILE: home }, encoding: 'utf8' }).stdout);
+  const w = run('handoff', 'write', '--from', 'plan', '--to', 'execute', '--phase', '3');
+  assert.strictEqual(w.ok, true);
+  assert.strictEqual(run('handoff', 'read').error, undefined, 'read is dispatched to the original command');
 });

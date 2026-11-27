@@ -115,7 +115,7 @@ UNTRACKED=$(echo "$GIT_STATUS" | grep "^?" | awk '{print $2}' | tr '\n' ', ')
 ## Step 5 — Build HANDOFF.json
 
 Write `.rcode/HANDOFF.json` with structured data, then run
-`node .rcode/bin/rcode-tools.cjs handoff stamp` to add `project`, `branch` and `head_sha`
+`node .rcode/bin/rcode-tools.cjs session-handoff stamp` to add `project`, `branch` and `head_sha`
 so `/rcode-resume-work` can reject a handoff from another branch:
 
 ```json
