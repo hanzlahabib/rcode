@@ -188,6 +188,26 @@ function excerptFor(content, remainingTokens) {
 }
 
 /**
+ * OPT-15: when a file does not fit the remaining budget, keep its most relevant `## ` sections (plus the preamble that
+ * carries frontmatter/title) in original order, instead of cutting at the head and losing the part that matched the
+ * query. Falls back to the head excerpt when the file has no sections or nothing fits.
+ */
+function excerptSections(content, remainingTokens, ctx) {
+  const parts = content.split(/^(?=##\s)/m);
+  if (parts.length < 3) return excerptFor(content, remainingTokens);
+  const [preamble, ...sections] = parts;
+  const markerTokens = estimateTokens(TRUNCATION_MARKER);
+  let left = remainingTokens - markerTokens - estimateTokens(preamble);
+  if (left <= 0) return excerptFor(content, remainingTokens);
+  const ranked = sections.map((text, i) => ({ text, i, score: scoreFile('', text, ctx), tokens: estimateTokens(text) })).sort((a, b) => b.score - a.score || a.i - b.i);
+  const keep = new Set();
+  for (const sec of ranked) { if (sec.tokens <= left) { keep.add(sec.i); left -= sec.tokens; } }
+  if (keep.size === 0) return excerptFor(content, remainingTokens);
+  const body = sections.filter((_, i) => keep.has(i)).join('');
+  return preamble + body.trimEnd() + TRUNCATION_MARKER;
+}
+
+/**
  * Select the top-K relevant memory chunks that fit within a token budget.
  *
  * @param {string} cwd - project root (must contain .rcode/)
@@ -243,7 +263,7 @@ function selectMemoryChunks(cwd, opts = {}) {
     if (used >= budget) break;
     const remaining = budget - used;
     const tokens = estimateTokens(item.content);
-    const excerpt = tokens <= remaining ? item.content : excerptFor(item.content, remaining);
+    const excerpt = tokens <= remaining ? item.content : excerptSections(item.content, remaining, ctx);
     if (!excerpt) continue;
     const excerptTokens = estimateTokens(excerpt);
     chunks.push({

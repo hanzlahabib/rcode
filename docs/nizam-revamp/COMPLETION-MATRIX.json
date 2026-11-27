@@ -865,10 +865,10 @@
     {
       "id": "OPT-15",
       "title": "Memory selection upgrades in rcode/bin/lib/memory-select.cjs: section-level chunking, demote digest-mismatching/stale distillates, query fro",
-      "status": "not_started",
-      "evidence": "",
+      "status": "partial",
+      "evidence": "Section-level excerpting: an over-budget memory file keeps its highest-scoring `## ` sections (plus preamble) in order instead of head-truncation; mutation-checked test. Stale-distillate demotion already existed (P0-11); untrusted envelope + secret redaction already verified.",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Git-aware invalidation, duplicate/conflict detection and a retrieval-quality measurement are not built; no token saving measured.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
