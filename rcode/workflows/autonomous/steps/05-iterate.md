@@ -95,12 +95,7 @@ Track `PHASES_COMPLETED` (increment after each iterate). Every 3 completed phase
 
 In `mode: yolo`: skip the offer and just print the resume command as an info line.
 
-**Interactive mode overlap:** When `INTERACTIVE` is set, the iterate step enables pipeline parallelism:
-1. After discuss completes for Phase N, dispatch plan+execute as background agents
-2. Immediately start discuss for Phase N+1 while Phase N builds
-3. Before starting plan for Phase N+1, wait for Phase N's execute agent to complete and handle its post-execution routing
-
-This means the user is always answering discuss questions (lightweight, interactive) while the heavy work runs in the background.
+**Interactive mode:** phases run one at a time. The former pipeline overlap (plan+execute dispatched as background `Task` agents while the next phase was discussed) was retired: a `Task` that runs `Skill()` cannot spawn the agents the skill needs, so it added a nested spawn without delivering parallelism (LAT-07).
 
 If all phases complete, proceed to lifecycle step.
 

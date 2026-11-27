@@ -32,20 +32,7 @@ Verify UI-SPEC was created (rcode-ui-phase produces WIREFRAMES.md alongside it i
 
 ### 3b. Plan
 
-**If `INTERACTIVE` is set:** Dispatch plan as a background Task agent to keep the main context lean:
-
-```
-Task(
-  description="Plan phase ${PHASE_NUMBER}: ${PHASE_NAME}",
-  subagent_type="rcode-planner",
-  run_in_background=true,
-  prompt="Run plan-phase for phase ${PHASE_NUMBER}: Skill(skill=\"rcode-plan\", args=\"${PHASE_NUMBER}\")"
-)
-```
-
-Store the agent task_id. After discuss for the next phase completes (or if no next phase), wait for the plan agent to finish before proceeding to execute.
-
-**If `INTERACTIVE` is NOT set (default):** Run plan inline as before.
+Run plan inline in every mode. Do NOT wrap `Skill()` in a `Task()`: a subagent cannot spawn the planners/executors the skill itself needs, so the wrapper only adds a nested spawn and a silent-degradation path (LAT-07).
 
 ```
 Skill(skill="rcode-plan", args="${PHASE_NUMBER}")
@@ -55,20 +42,7 @@ Verify plan produced output — check `${PHASE_DIR}` for `*-PLAN.md` or `SPRINT.
 
 ### 3c. Execute
 
-**If `INTERACTIVE` is set:** Wait for the plan agent to complete (if not already), verify plans exist, then dispatch execute as a background agent:
-
-```
-Task(
-  description="Execute phase ${PHASE_NUMBER}: ${PHASE_NAME}",
-  subagent_type="rcode-executor",
-  run_in_background=true,
-  prompt="Run execute-phase for phase ${PHASE_NUMBER}: Skill(skill=\"rcode-execute\", args=\"${PHASE_NUMBER} --no-transition\")"
-)
-```
-
-Store the agent task_id. The workflow can now start discussing the next phase while this phase executes in the background. Before starting post-execution routing for this phase, wait for the execute agent to complete, then run the mandatory reconciliation command below (same as the non-interactive path) before continuing.
-
-**If `INTERACTIVE` is NOT set (default):** Run execute inline as before.
+Run execute inline in every mode (same reason as plan: no `Task()` around a `Skill()`).
 
 ```
 Skill(skill="rcode-execute", args="${PHASE_NUMBER} --no-transition")
@@ -98,9 +72,10 @@ Auto-invoke code review and fix chain. Autonomous mode chains both review and fi
 
 **Config gate:**
 ```bash
-CODE_REVIEW_ENABLED=$(node .rcode/bin/rcode-tools.cjs config 2>/dev/null | grep -oE '"code_review"[^,}]*' | grep -oE 'true|false' || echo "false")
+CODE_REVIEW_ENABLED=$(node ".rcode/bin/rcode-tools.cjs" config-get workflow.code_review_enabled 2>/dev/null || echo "true")
 ```
-If `"false"`: display "Code review skipped (workflow.code_review=false)" and proceed to 3d.
+Same key and same default (`true`) as the execute workflow's review gate. An absent key means review RUNS; it is only skipped by an explicit `false`.
+If `"false"`: display "Code review skipped (workflow.code_review_enabled=false)" and proceed to 3d.
 
 ```
 Skill(skill="rcode-review", args="${PHASE_NUMBER}")
@@ -114,8 +89,6 @@ Skill(skill="rcode-review-fix", args="${PHASE_NUMBER} --auto")
 **Error handling:** If either Skill fails, catch the error, display as non-blocking, and proceed to 3d.
 
 ### 3d. Post-Execution Routing
-
-**If `INTERACTIVE` is set:** Wait for the execute agent to complete before reading verification results.
 
 After execute returns, read the verification result:
 
