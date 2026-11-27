@@ -1186,12 +1186,14 @@ function cmdCommit(argv) {
   const message = args[0] ? String(args[0]) : '';
   const flagArgs = args.slice(1);
   const files = [];
+  let allowProtected = false;
 
   for (let i = 0; i < flagArgs.length; i++) {
     const t = flagArgs[i];
     if (t === '--no-verify') {
       throw new Error('rcode-tools commit does not bypass hooks. Fix the underlying issue, then re-commit.');
     }
+    if (t === '--allow-protected-branch') { allowProtected = true; continue; }
     if (t === '--files') {
       // Everything remaining is a file path
       while (++i < flagArgs.length) files.push(flagArgs[i]);
@@ -1233,6 +1235,43 @@ function cmdCommit(argv) {
 
   // Stage files if --files provided; otherwise commit whatever is staged.
   const { execSync, execFileSync } = require('child_process');
+
+  // P0-05: protected-branch / detached-HEAD check lives in the helper itself,
+  // not only in prose or a hook. Consent is explicit and leaves an event.
+  {
+    let branch = '';
+    let headSha = '';
+    try {
+      branch = execFileSync('git', ['symbolic-ref', '--quiet', '--short', 'HEAD'], { cwd: PROJECT_ROOT, stdio: 'pipe' }).toString().trim();
+    } catch { branch = ''; } // detached HEAD
+    try {
+      headSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: PROJECT_ROOT, stdio: 'pipe' }).toString().trim();
+    } catch { headSha = ''; }
+    const protectedList = (() => {
+      try {
+        const txt = fs.readFileSync(path.join(RCODE_DIR, 'config.yaml'), 'utf8');
+        const m = txt.match(/^\s*protected_branches:\s*["']?([^"'\n#]+)/m);
+        if (m) return m[1].split(',').map((x) => x.trim()).filter(Boolean);
+      } catch { /* no config: defaults */ }
+      return ['main', 'master', 'develop'];
+    })();
+    const isDetached = branch === '';
+    if ((isDetached || protectedList.includes(branch)) && headSha) {
+      if (!allowProtected) {
+        const err = new Error(
+          `Refusing to commit on ${isDetached ? 'a detached HEAD' : `protected branch '${branch}'`}. ` +
+          `Create a feature branch, or pass --allow-protected-branch (recorded in .rcode/consent-events.jsonl).`);
+        err.code = 'APPROVAL_REQUIRED';
+        throw err;
+      }
+      try {
+        fs.mkdirSync(RCODE_DIR, { recursive: true });
+        fs.appendFileSync(path.join(RCODE_DIR, 'consent-events.jsonl'),
+          JSON.stringify({ ts: new Date().toISOString(), type: 'protected-branch-commit', branch: branch || null, head_sha: headSha }) + '\n');
+      } catch { /* the commit itself still proceeds; event loss is non-fatal */ }
+    }
+  }
+
   if (files.length > 0) {
     // Validate each path exists before staging
     for (const f of files) {
