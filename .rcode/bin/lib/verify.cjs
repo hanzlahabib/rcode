@@ -205,8 +205,9 @@ function dispatch(projectRoot, subArgs) {
     }
     case 'artifacts': return cmdArtifacts(projectRoot, rest[0]);
     case 'key-links': return cmdKeyLinks(projectRoot, rest[0]);
+    case 'run': return require('./verify-run.cjs').runPhase(projectRoot, require('node:path').resolve(projectRoot, rest[0] || ''));
     default:
-      throw new Error(`Unknown verify subcommand: ${sub}. Valid: schema-drift, artifacts, key-links`);
+      throw new Error(`Unknown verify subcommand: ${sub}. Valid: schema-drift, artifacts, key-links, run`);
   }
 }
 

@@ -810,10 +810,10 @@
     {
       "id": "OPT-11",
       "title": "`rcode-tools verify run <phase>`: extract <verify> commands, execute, capture exit codes, tee full logs to phase logs/, return {pass,fail[{c",
-      "status": "not_started",
-      "evidence": "",
+      "status": "partial",
+      "evidence": "`rcode-tools verify run <phase-dir>` (lib/verify-run.cjs): runs each plan task's <automated> command as argv with no shell, only if it has no shell syntax and its program is an allow-listed test runner; others are reported skipped with a reason; timeouts are failures. 3 tests.",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Not yet wired into the verify-phase workflow/verifier agent prompt, so no token saving is realised or measured; allow-list is a judgement.",
       "notes": "",
       "depends_on": [],
       "blockers": [],

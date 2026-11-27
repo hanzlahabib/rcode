@@ -139,4 +139,4 @@ function lintPhaseDir(dir) {
   return { ok: errors.length === 0, errors, warnings, plans_checked: plans.length };
 }
 
-module.exports = { lintPhaseDir, parseTasks, readPlans };
+module.exports = { lintPhaseDir, parseTasks, readPlans, parseTasks, readPlans };
