@@ -2287,14 +2287,19 @@ function cmdPlanCheckWaveOverlaps(rawArgs) {
  * the orchestrating LLM in execute-waves.md — kept here as the single source
  * of truth so both the CLI and the workflow doc describe the same behavior.
  */
+// OPT-04: match whole path TOKENS (split on / . _ - and camelCase), never substrings:
+// `scripts/build.cjs` is not UI, `src/rapid/x.ts` is not API, `docs/guide` is not UI.
+function pathTokens(file) {
+  return String(file || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+const FRONTEND_TOKENS = new Set(['client', 'ui']);
+const BACKEND_TOKENS = new Set(['api', 'server', 'db', 'service', 'services']);
 function matchesFrontendGlob(file) {
-  const f = String(file || '').toLowerCase();
-  if (/\.(tsx|jsx|css)$/.test(f)) return true;
-  return f.includes('client') || f.includes('ui');
+  if (/\.(tsx|jsx|css)$/i.test(String(file || ''))) return true;
+  return pathTokens(file).some((t) => FRONTEND_TOKENS.has(t));
 }
 function matchesBackendGlob(file) {
-  const f = String(file || '').toLowerCase();
-  return f.includes('api') || f.includes('server') || f.includes('db') || f.includes('service');
+  return pathTokens(file).some((t) => BACKEND_TOKENS.has(t));
 }
 
 const CLASSIFY_PLAN_ROUTE = { frontend: 'rcode-haitham', backend: 'rcode-yousef', 'full-stack': 'rcode-hanzla', other: 'rcode-executor' };
@@ -2312,8 +2317,10 @@ function classifyPlanFiles(files, objective) {
     const obj = String(objective || '').toLowerCase();
     const frontendKeywords = ['react', 'component', 'ui', 'css', 'tailwind', 'frontend', 'client-side', 'accessibility', 'a11y'];
     const backendKeywords = ['api', 'endpoint', 'database', 'schema', 'service', 'queue', 'backend', 'server-side'];
-    if (frontendKeywords.some((k) => obj.includes(k))) classification = 'frontend';
-    else if (backendKeywords.some((k) => obj.includes(k))) classification = 'backend';
+    // Whole-word match: 'ui' must not hit 'build'/'required', 'api' must not hit 'rapid'.
+    const hasWord = (k) => new RegExp(`(?:^|[^a-z0-9])${k.replace(/[-]/g, '\\-')}(?:$|[^a-z0-9])`).test(obj);
+    if (frontendKeywords.some(hasWord)) classification = 'frontend';
+    else if (backendKeywords.some(hasWord)) classification = 'backend';
   }
   return classification;
 }
