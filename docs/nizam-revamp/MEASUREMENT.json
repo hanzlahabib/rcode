@@ -1,0 +1,27 @@
+{
+  "kind": "static-and-synthetic",
+  "estimator": "chars/4 (scripts/token-budget.cjs)",
+  "fixed_listing_tokens": {
+    "minimal": {
+      "before": 2112,
+      "after": 2112
+    },
+    "full": {
+      "before": 8043,
+      "after": 8043
+    }
+  },
+  "result": "IDENTICAL before/after: this run did not reduce fixed context; no efficiency claim is made",
+  "provider_usage": null,
+  "provider_usage_note": "no measured provider usage exists; reader and hook are implemented, data absent",
+  "historical_not_merged": {
+    "trace_tokens_n1": 202858,
+    "note": "audit n=1, different scope, not re-measured"
+  },
+  "excluded": [
+    "hidden harness/system prompts",
+    "MCP tool schemas",
+    "cache effects"
+  ],
+  "unrelated_observation": ".rcode/state.json in this repo is 75358 bytes (doctor flags it)"
+}

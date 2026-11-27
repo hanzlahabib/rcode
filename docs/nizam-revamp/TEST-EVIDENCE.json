@@ -1,0 +1,38 @@
+{
+  "run": "r1",
+  "base": "origin/main 219ae600",
+  "branch": "nizam/rearchitecture-20261127",
+  "command": "NODE_PATH=<scratch deps> node --test",
+  "baseline": {
+    "tests": 966,
+    "pass": 964,
+    "fail": 2
+  },
+  "final": {
+    "tests": 1231,
+    "pass": 1229,
+    "fail": 2
+  },
+  "new_tests": 265,
+  "preexisting_failures": [
+    "install-shared resolves the package root from inside a bundle",
+    "skill description over-budget count does not exceed baseline"
+  ],
+  "preexisting_note": "both fail identically on the untouched base; not investigated further",
+  "deps": "pinned lockfile installed outside the worktree with --ignore-scripts",
+  "live_platforms": "Linux/WSL2 only; Windows/macOS not exercised",
+  "key_evidence": {
+    "state_writes": "12/12 persisted x5 rounds (was 2/12)",
+    "claim_race": "50/50 trials exactly one winner",
+    "m2_fixture": "14 tests incl. scenario D build-fails blocked; mutation-checked",
+    "bash_guard_corpus": "49 must-block + 32 must-allow commands",
+    "router": "56 cases incl. adversarial + property tests"
+  },
+  "not_run": [
+    "live Herdr",
+    "live Project OS",
+    "Windows/macOS",
+    "any model benchmark",
+    "installer/uninstall isolated-HOME tests (not implemented)"
+  ]
+}

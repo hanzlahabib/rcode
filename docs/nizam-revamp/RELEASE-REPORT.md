@@ -1,0 +1,36 @@
+# Release report — Nizam revamp, run r1
+
+Branch `nizam/rearchitecture-20261127`, base `origin/main` 219ae600 (4.19.1+), 22 local commits, nothing pushed or published. Evidence: `TEST-EVIDENCE.json`; per-ID status: `EXECUTION-LEDGER.json`.
+
+## What was delivered (verified by tests)
+- M1 safety/correctness: state lock (2/12 -> 12/12), completion guard, handoff resolver, argv-level bash-guard + bound push approval, protected-branch commits, shell-sink removal (6 sinks incl. agent-fed text), resolver/agent-id fix, dead gates repaired or loud, memory fenced + secret-redacted.
+- M2 evidence-gated execution: append-only ledger, leases/fencing/recovery, gate runner, completion grant, `run`/`gate` JSON CLI. Fixture proves "agent says done, build fails" is blocked, stale/tampered/forged evidence refused, kill -9 recovered.
+- M3 (partial): doctor findings, provider usage reader, deterministic advisory router.
+- M4 (partial): scheduler and budget cores. M5 (partial): runtime contract, `nizamify` alias.
+Tests: 966 -> 1231 (+265), 2 failures both pre-existing on the untouched base.
+
+## What was NOT delivered
+No measured efficiency gain: fixed-context budget is byte-identical before/after (see `MEASUREMENT.json`). Not built: installer/uninstall fixes (P0-06), dashboard hardening (P0-07), blocking pre-edit policy (P2-02), Herdr/Project OS adapters, state-as-projection, quarantine, MCP, OSS notices, router wiring into dispatch, full-project-build fixture (M4 acceptance), live validation of any host behavior. Only ~28 of 70 source IDs are touched; the rest are NOT_STARTED, not rejected.
+
+## Honest caveats
+- Evidence/ledger are tamper-evident, not tamper-proof (same-UID).
+- The pre-push git hook exists as `rcode-hooks pre-push` but nothing installs it; until then the guard is the Claude Code hook only.
+- Hook payload fields for usage were not validated against a live Claude Code session; the transcript reader was tested on synthetic fixtures.
+- I introduced two regressions during the run and fixed them before finishing: `handoff` command shadowing (04b15744) and a `runtime/` subfolder breaking flat lib copies (fb8666ac); both now have tests.
+
+## GO / NO-GO
+| Decision | Call | Why |
+|---|---|---|
+| Local review of this branch | GO | isolated, scoped commits, deterministic tests, owner tree unchanged |
+| Merge to main | NO-GO | default-behaviour changes need owner approval (D-3, D-4); full-build fixture and installer work outstanding |
+| Public npm/GitHub release under a Nizam name | NO-GO | name unresolved, notices/OSS work not done, no remote action authorized |
+| Performance marketing | NO-GO | no provider-level measurement exists |
+| "Autonomous runtime" claim | NO-GO | adapters beyond the inline contract are not built or validated live |
+
+## Owner decisions, by impact
+1. Approve default-on completion guard and retired `RCODE_PUSH_OK` (changes behaviour for every user).
+2. Approve installer/uninstall work (P0-06) and registering the pre-push hook; approve dashboard defaults (P0-07).
+3. Approve the blocking pre-edit policy for `.rcode/evidence|runs|approvals` (P2-02).
+4. Authorize the 6-run model pilot to get real token numbers.
+5. Choose the package name (`nizamify`/`nizam-cli`/`nizamkit`) and release the `nizam` request outcome.
+6. Say whether to continue with M4 full-project fixture, then adapters.

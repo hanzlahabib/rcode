@@ -116,7 +116,78 @@
       "title": "Completion grant from evidence",
       "status": "VERIFIED",
       "evidence": "b2d20439; scenario D fixture; mutation-checked"
+    },
+    {
+      "id": "P1-04",
+      "title": "Scheduler / waves / admission",
+      "status": "VERIFIED",
+      "evidence": "61d5c56d; 22 tests incl. property sweep",
+      "note": "PARTIAL: old phase-plan-index/cmdInitExecute NOT yet delegated to the new function (no regression risk taken)"
+    },
+    {
+      "id": "P1-07",
+      "title": "Run budgets in code",
+      "status": "PARTIAL",
+      "evidence": "budget.cjs check/canSpawn with unknown-not-zero; NOT enforced by a hook (OPT-13)"
+    },
+    {
+      "id": "P3-01",
+      "title": "Task envelope + result contract",
+      "status": "VERIFIED",
+      "evidence": "c4196517 / fb8666ac"
+    },
+    {
+      "id": "P3-02",
+      "title": "RuntimeAdapter interface + inline adapter",
+      "status": "PARTIAL",
+      "evidence": "contract + inline default; local-process adapter not built"
+    },
+    {
+      "id": "OPT-00",
+      "title": "Usage telemetry foundation",
+      "status": "PARTIAL",
+      "evidence": "usage-reader + cost-track fix (null not 0); no live data captured; Stop hook registration unverified"
+    },
+    {
+      "id": "OPT-03",
+      "title": "Deterministic router",
+      "status": "VERIFIED",
+      "evidence": "7a2c1d47; advisory only, NOT wired into /rcode-do or any dispatch"
+    },
+    {
+      "id": "OPT-06",
+      "title": "Single usage logger",
+      "status": "PARTIAL",
+      "evidence": "see OPT-00"
+    },
+    {
+      "id": "M3-doctor",
+      "title": "Doctor ranked findings",
+      "status": "VERIFIED",
+      "evidence": "d072685a; read-only; 9 tests"
+    },
+    {
+      "id": "brand-alias",
+      "title": "nizamify bin alias",
+      "status": "VERIFIED",
+      "evidence": "1cb402e9; real build + pack dry-run; not published"
     }
   ],
-  "not_started": "P1-04.. and all OPT-* items, M3-M6 (Doctor, usage telemetry, router, minimal profile, scheduler, adapters, branding, release report)"
+  "not_started": [
+    "P0-06",
+    "P0-07",
+    "P1-05 shadow mode",
+    "P1-06 wave merge",
+    "P1-08 state projection",
+    "P1-09 quarantine",
+    "P2-02 path protection",
+    "P2-04..06",
+    "P3-03 Herdr",
+    "P3-04 dashboard ledger",
+    "P3-05 Project OS",
+    "P3-06..09",
+    "P4-* (MCP, plugin, descriptors, OSS compliance/notices, drift, memory write path, benchmark harness, seams, multi-project)",
+    "OPT-01,02,04,05,07..24 (except as listed)"
+  ],
+  "disposition_note": "Not all 70 source IDs are reconciled. Every ID not listed above as VERIFIED/PARTIAL/BLOCKED_APPROVAL is NOT_STARTED, not rejected."
 }
