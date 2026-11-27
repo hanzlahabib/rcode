@@ -71,6 +71,7 @@ function cmdGitignore(args, { PROJECT_ROOT, RCODE_DIR }) {
     'node_modules/',
     '.rcode/state.json.lock',
     '.rcode/HANDOFF.json',
+    '.rcode/backups/',
     '.rcode/HANDOFF.precompact.json',
     '.planning/debug/',
     '.planning/_backup/',

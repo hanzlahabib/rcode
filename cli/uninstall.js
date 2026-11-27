@@ -30,6 +30,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { askConfirm, PromptAbortError } = require('./lib/prompts.cjs');
 const { writeFileAtomic, safeRmSync } = require('./lib/fsutil.cjs');
+const { removeRcodeSettingsHooks, removeManagedRuleBlock } = require('./lib/install-hooks.cjs');
 
 function parseArgs(args) {
   const opts = {
@@ -729,6 +730,16 @@ async function runUninstall(args) {
     if (totalCommandsRemoved > 0) {
       console.log(`   ✓ removed ${totalCommandsRemoved} slash commands from .claude/commands/`);
     }
+
+    // P0-06: reverse the install's edits to files the user also owns. Only rcode's own hook entries and
+    // its marked rule block are removed; a backup of each edited file is left beside it.
+    const hooksResult = removeRcodeSettingsHooks(cwd);
+    if (hooksResult.action === 'removed') console.log(`   ✓ removed ${hooksResult.removed} rcode hook entries from .claude/settings.json (backup: ${hooksResult.backup})`);
+    else if (hooksResult.action === 'skipped-unparseable') console.log('   ⚠ .claude/settings.json is not valid JSON; rcode hook entries were NOT removed — remove them by hand');
+    const claudeMd = removeManagedRuleBlock(path.join(cwd, 'CLAUDE.md'));
+    if (claudeMd.action === 'removed') console.log(`   ✓ removed the rcode rule block from CLAUDE.md (backup: ${claudeMd.backup})`);
+    else if (claudeMd.action === 'deleted-empty') console.log('   ✓ removed CLAUDE.md (it contained only the rcode rule block)');
+    else if (claudeMd.action === 'skipped-unterminated') console.log('   ⚠ CLAUDE.md has an unterminated rcode block; left untouched — remove it by hand');
 
     // v2: .claude/agents/rcode-*.md
     const agentsDir = path.join(cwd, '.claude/agents');

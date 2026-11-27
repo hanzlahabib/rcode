@@ -87,7 +87,7 @@ const {
 // Manifest generation + orphan sweep — cli/lib/install-manifest.cjs.
 const {
   sha256, readPackageVersion, generateAgentManifest, generateFilesManifest,
-  sweepStaleInstalledFiles, generateInstallManifest,
+  sweepStaleInstalledFiles, classifyStaleInstalledFiles, generateInstallManifest,
   rcodeOwnedSkillDirs, seedLegacyGlobalManifest,
 } = require('./lib/install-manifest.cjs');
 // minimal|full install profiles + purpose bundles — cli/lib/install-profile.cjs,
@@ -395,7 +395,9 @@ async function install(opts) {
   // each write a manifest the OTHER doesn't see → orphan sweep on the next
   // install deletes files the other run considered legit.
   let releaseLock = () => {};
-  if (!opts.global) {
+  // P0-06: --global installs share ONE home target (~/.claude + ~/.rcode), so they race on the same
+  // manifests too; the lock used to skip them. A dry run writes nothing and takes no lock.
+  if (!opts.dryRun && !opts.listFiles) {
     const lockResult = acquireInstallLock(opts.target);
     if (!lockResult.ok) {
       console.log('');
@@ -1228,6 +1230,8 @@ function copyInstallPlanFiles(plan, opts, priorManifest) {
   const preservedFiles = [];
   const preservedDiffs = [];  // { rel, insertions, deletions, patch } for #251
   const conflictedFiles = []; // { rel, src, destPath, existingContent, sourceContent } for #451 / #453
+  const backedUp = []; // P0-06: modified managed files copied to .rcode/backups/<stamp>/ before being overwritten
+  const backupStamp = new Date().toISOString().replace(/[:.]/g, '-');
   const spinner = createSpinner(dim(`Installing ${plan.length} files…`), { color: 'cyan' }).start();
 
   for (const entry of plan) {
@@ -1299,6 +1303,21 @@ function copyInstallPlanFiles(plan, opts, priorManifest) {
 
     let content = readSrcBuf().toString('utf8');
     if (entry.cursor) content = convertToCursorMdc(content);
+    // P0-06: never silently overwrite a managed file that is not provably pristine. If the file exists, its
+    // content is about to change, and the prior manifest does not vouch for it (hash differs or unknown),
+    // copy it to .rcode/backups/<stamp>/<rel> first. This holds under --yes and --force too.
+    if (fs.existsSync(destPath)) {
+      const cur = readDestBuf();
+      if (!cur.equals(Buffer.from(content, 'utf8'))) {
+        const prior = priorManifest.get(relForward);
+        if (!(prior && sha256(cur) === prior)) {
+          const bak = path.join(opts.target, '.rcode', 'backups', backupStamp, entry.rel);
+          ensureDir(path.dirname(bak));
+          fs.copyFileSync(destPath, bak);
+          backedUp.push(relForward);
+        }
+      }
+    }
     fs.writeFileSync(destPath, content, 'utf8');
     if (entry.executable) fs.chmodSync(destPath, 0o755);
     copied++;
@@ -1310,7 +1329,7 @@ function copyInstallPlanFiles(plan, opts, priorManifest) {
   // via the resolver so they don't walk away thinking "0 files installed"
   // when they just accepted 10 vN updates.
 
-  return { copied, skipped, preserved, preservedFiles, preservedDiffs, conflictedFiles };
+  return { copied, skipped, preserved, preservedFiles, preservedDiffs, conflictedFiles, backedUp, backupStamp };
 }
 
 /**
@@ -1528,7 +1547,15 @@ async function installInner(opts) {
   // Runs on --force only, to preserve user-edited or hand-dropped files on regular installs.
   let sweptOrphans = 0;
   if (opts.force) {
+    // P0-06: only files whose hash still equals what the previous install recorded are swept;
+    // modified (or unprovable) stale files are the user's now and are kept and listed.
+    const keptModified = classifyStaleInstalledFiles(opts.target, plan).modified;
     sweptOrphans = sweepStaleInstalledFiles(opts.target, plan);
+    if (keptModified.length > 0) {
+      console.log('  ' + warn(`${keptModified.length} stale file${keptModified.length === 1 ? '' : 's'} no longer shipped but modified by you: kept, not swept`));
+      for (const r of keptModified.slice(0, 5)) console.log('  ' + dim(`  ${r}`));
+      if (keptModified.length > 5) console.log('  ' + dim(`  … and ${keptModified.length - 5} more`));
+    }
   }
 
   // Load previous manifest for non-destructive mode (#232).
@@ -1536,7 +1563,9 @@ async function installInner(opts) {
   // its expected-from-prior-install hash, the user hasn't touched it → safe
   // to overwrite. If hashes differ, user customized it → preserve.
   const priorManifest = new Map();
-  if (opts.nonDestructive) {
+  // P0-06: always read the prior hashes (read-only). They decide which overwritten files need a
+  // backup even without --non-destructive; only --non-destructive aborts on a corrupt manifest.
+  {
     const manifestPath = path.join(opts.target, '.rcode', '_config', 'files-manifest.csv');
     if (fs.existsSync(manifestPath)) {
       try {
@@ -1546,6 +1575,7 @@ async function installInner(opts) {
           if (rel && hash) priorManifest.set(rel, hash);
         }
       } catch (err) {
+        if (!opts.nonDestructive) { priorManifest.clear(); /* unknown hashes => every changed file is backed up */ } else {
         // #1062 — an empty priorManifest makes every file look "new" to the
         // preserve-user-edits check below, which silently falls through to an
         // unconditional overwrite. That defeats the entire point of
@@ -1559,6 +1589,7 @@ async function installInner(opts) {
         console.error(`  Fix or remove the corrupted manifest, or re-run without --non-destructive.`);
         console.error('');
         return 1;
+        }
       }
     }
   }
@@ -1566,8 +1597,13 @@ async function installInner(opts) {
   // File-copy loop + interactive conflict resolution — #1066 Phase 3
   // extraction (highest risk; extracted last with extra scrutiny).
   const {
-    copied, skipped, preserved, preservedFiles, preservedDiffs, conflictedFiles,
+    copied, skipped, preserved, preservedFiles, preservedDiffs, conflictedFiles, backedUp, backupStamp,
   } = copyInstallPlanFiles(plan, opts, priorManifest);
+  if (backedUp.length > 0) {
+    console.log('  ' + warn(`${backedUp.length} modified file${backedUp.length === 1 ? '' : 's'} backed up before being overwritten: .rcode/backups/${backupStamp}/`));
+    for (const r of backedUp.slice(0, 5)) console.log('  ' + dim(`  ${r}`));
+    if (backedUp.length > 5) console.log('  ' + dim(`  … and ${backedUp.length - 5} more`));
+  }
 
   const { updated } = await resolveInstallConflicts(conflictedFiles, opts);
 

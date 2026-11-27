@@ -215,34 +215,51 @@ function generateFilesManifest(plan, target, { mergeExistingManifest = false, ex
  * Returns the number of orphan files removed.
  */
 function listStaleInstalledFiles(target, newPlan) {
-  const manifestPath = path.join(target, '.rcode', '_config', 'files-manifest.csv');
-  if (!fs.existsSync(manifestPath)) return [];
+  return classifyStaleInstalledFiles(target, newPlan).pristine;
+}
 
-  let oldRels;
+/**
+ * P0-06: split the stale (no longer shipped) files into PRISTINE (current hash equals the hash the
+ * previous install recorded: safe to delete) and MODIFIED (the user changed them, or the manifest has
+ * no hash to prove otherwise: kept, never swept). A modified file the new version no longer ships is
+ * the user's now.
+ */
+function classifyStaleInstalledFiles(target, newPlan) {
+  const empty = { pristine: [], modified: [] };
+  const manifestPath = path.join(target, '.rcode', '_config', 'files-manifest.csv');
+  if (!fs.existsSync(manifestPath)) return empty;
+
+  let oldRows;
   try {
     const rows = fs.readFileSync(manifestPath, 'utf8').split('\n').slice(1).filter(Boolean);
-    oldRels = rows.map(r => r.split(',')[0]).filter(Boolean);
+    oldRows = rows.map((r) => { const [rel, hash] = r.split(','); return { rel, hash }; }).filter((r) => r.rel);
   } catch {
-    return [];
+    return empty;
   }
 
   const newRelsSet = new Set(newPlan.map(e => e.rel.split(path.sep).join('/')));
   // Safety — never sweep these, even if they somehow landed in the manifest.
-  const neverSweep = /^(\.rcode\/config\.yaml|\.rcode\/state\.json|\.rcode\/state\.json\.lock|\.planning\/|\.rcode\/brain\/sources\.yaml)/;
+  const neverSweep = /^(\.rcode\/config\.yaml|\.rcode\/state\.json|\.rcode\/state\.json\.lock|\.planning\/|\.rcode\/brain\/sources\.yaml|\.rcode\/backups\/)/;
   // #382 — local overrides: files matching <name>.local.md are user-managed.
   // The installer never touches them: not in copy, not in sweep, not even on
   // --force-overwrite. This gives users a stable path to customize agent
   // voice / examples / project-specific rules without losing them on update.
   const isLocalOverride = (rel) => /\.local\.(md|mdc|json|yaml|yml|toml|js|ts)$/.test(rel);
 
-  return oldRels.filter((rel) => {
-    if (newRelsSet.has(rel)) return false;
-    if (neverSweep.test(rel)) return false;
-    if (isLocalOverride(rel)) return false; // #382 — never sweep user-owned overrides
+  const out = { pristine: [], modified: [] };
+  for (const { rel, hash } of oldRows) {
+    if (newRelsSet.has(rel)) continue;
+    if (neverSweep.test(rel)) continue;
+    if (isLocalOverride(rel)) continue; // #382 — never sweep user-owned overrides
     // Reject relative paths that obviously try to escape before even hitting fs.
-    if (rel.includes('..') || path.isAbsolute(rel)) return false;
-    return fs.existsSync(path.join(target, rel));
-  });
+    if (rel.includes('..') || path.isAbsolute(rel)) continue;
+    const full = path.join(target, rel);
+    if (!fs.existsSync(full)) continue;
+    let current = null;
+    try { current = sha256(fs.readFileSync(full)); } catch { /* unreadable: treat as unproven */ }
+    if (hash && current === hash) out.pristine.push(rel); else out.modified.push(rel);
+  }
+  return out;
 }
 
 /**
@@ -367,6 +384,7 @@ module.exports = {
   generateFilesManifest,
   sweepStaleInstalledFiles,
   listStaleInstalledFiles,
+  classifyStaleInstalledFiles,
   rcodeOwnedSkillDirs,
   seedLegacyGlobalManifest,
   generateInstallManifest,

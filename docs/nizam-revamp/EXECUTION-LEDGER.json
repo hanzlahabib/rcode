@@ -45,8 +45,9 @@
     {
       "id": "P0-06",
       "title": "Installer overwrite/uninstall residue",
-      "status": "BLOCKED_APPROVAL",
-      "evidence": "owner approval required (touches install defaults/uninstall); not started"
+      "status": "VERIFIED",
+      "evidence": "installer-safety.test.cjs: 9 tests against the real CLI in isolated HOME+project; (a) backup-before-overwrite (mutation-checked), (b) hash-gated sweep, (c) uninstall reverses settings.json hooks and CLAUDE.md block byte-for-byte, (d) global install lock",
+      "note": "Implemented in the branch and exercised ONLY in isolated fixtures; nothing was applied to the owner's real ~/.claude or any live project. Needs owner review before release because it changes install/uninstall behaviour on user machines. Not covered: ~/.codex / ~/.gemini global files, AGENTS.md block removal, the .git pre-commit block, Windows."
     },
     {
       "id": "P0-07",

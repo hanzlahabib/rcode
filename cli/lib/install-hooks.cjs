@@ -243,6 +243,7 @@ function ensureRcodeGitignore(target, options = {}) {
     'node_modules/',
     '.rcode/state.json.lock',
     '.rcode/HANDOFF.json',
+    '.rcode/backups/',
     '.rcode/HANDOFF.precompact.json',
     '.planning/debug/',
     '.planning/_backup/',
@@ -536,6 +537,73 @@ function ensureRcodePreCommitHook(target, options = {}) {
   }
 }
 
+/**
+ * P0-06 (uninstall): remove ONLY rcode-owned hook entries (any command that runs rcode-hooks.cjs, the
+ * same test install uses) from <target>/.claude/settings.json. Everything else (the user's hooks,
+ * permissions, other keys, key order) is preserved. Containers that BECOME empty because of the
+ * removal are dropped; containers that were already empty are left alone. The file is backed up next
+ * to itself first. Returns { action, removed }.
+ */
+function removeRcodeSettingsHooks(target) {
+  const settingsPath = path.join(target, '.claude', 'settings.json');
+  let raw;
+  try { raw = fs.readFileSync(settingsPath, 'utf8'); } catch { return { action: 'absent', removed: 0 }; }
+  let settings;
+  try { settings = JSON.parse(raw); } catch { return { action: 'skipped-unparseable', removed: 0 }; }
+  if (!settings || typeof settings !== 'object' || !settings.hooks || typeof settings.hooks !== 'object') return { action: 'no-hooks', removed: 0 };
+
+  const isRcode = (h) => h && typeof h.command === 'string' && h.command.includes('rcode-hooks.cjs');
+  let removed = 0;
+  for (const [type, blocks] of Object.entries(settings.hooks)) {
+    if (!Array.isArray(blocks)) continue;
+    const kept = [];
+    for (const block of blocks) {
+      if (!block || !Array.isArray(block.hooks)) { kept.push(block); continue; }
+      const before = block.hooks.length;
+      block.hooks = block.hooks.filter((h) => !isRcode(h));
+      const n = before - block.hooks.length;
+      removed += n;
+      if (n > 0 && block.hooks.length === 0) continue; // emptied by us: drop the container
+      kept.push(block);
+    }
+    if (kept.length === 0 && blocks.length > 0) delete settings.hooks[type]; else settings.hooks[type] = kept;
+  }
+  if (removed === 0) return { action: 'none-found', removed: 0 };
+  if (Object.keys(settings.hooks).length === 0) delete settings.hooks;
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  fs.writeFileSync(`${settingsPath}.rcode-uninstall-${stamp}.bak`, raw);
+  writeFileAtomic(settingsPath, JSON.stringify(settings, null, 2) + '\n');
+  return { action: 'removed', removed, backup: `.claude/settings.json.rcode-uninstall-${stamp}.bak` };
+}
+
+/**
+ * P0-06 (uninstall): remove the rcode-managed rule block (BEGIN..END markers) from a markdown file,
+ * keeping every other byte. A file that held nothing else is deleted; otherwise it is backed up next to
+ * itself first. Returns { action }.
+ */
+function removeManagedRuleBlock(file) {
+  const BEGIN = '<!-- ===== rcode-managed rule block';
+  const END = '<!-- ===== end rcode-managed rule block ===== -->';
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return { action: 'absent' }; }
+  const start = text.indexOf(BEGIN);
+  if (start === -1) return { action: 'none-found' };
+  const endIdx = text.indexOf(END, start);
+  if (endIdx === -1) return { action: 'skipped-unterminated' }; // never guess where a block ends
+  let sliceEnd = endIdx + END.length;
+  if (text[sliceEnd] === '\n') sliceEnd++;
+  let before = text.slice(0, start);
+  // The installer separated the block from user text with a blank line; take that one blank line with it.
+  before = before.replace(/\n{2,}$/, '\n');
+  const next = before + text.slice(sliceEnd);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  if (next.trim() === '') { fs.unlinkSync(file); return { action: 'deleted-empty' }; }
+  fs.writeFileSync(`${file}.rcode-uninstall-${stamp}.bak`, text);
+  writeFileAtomic(file, next);
+  return { action: 'removed', backup: `${path.basename(file)}.rcode-uninstall-${stamp}.bak` };
+}
+
 module.exports = {
   resolveCommitPlanning,
   resolveEnableHooks,
@@ -544,4 +612,6 @@ module.exports = {
   spliceMarkedBlockIntoFile,
   ensureRcodePreferredCommandRule,
   ensureRcodePreCommitHook,
+  removeRcodeSettingsHooks,
+  removeManagedRuleBlock,
 };
