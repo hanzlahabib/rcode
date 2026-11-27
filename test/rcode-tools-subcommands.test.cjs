@@ -448,7 +448,7 @@ test('complete-phase warns and reports stale executing phases with a lower numbe
       executions: [],
     },
   });
-  const result = json(cwd, ['state', 'complete-phase', '--phase', '43']);
+  const result = json(cwd, ['state', 'complete-phase', '--phase', '43', '--unverified', '1']);
   assert.strictEqual(result.status, 'complete');
   assert.deepStrictEqual(result.stale_executing_phases, ['37']);
 });
@@ -466,7 +466,7 @@ test('complete-phase reports no stale phases when nothing earlier is executing',
       executions: [],
     },
   });
-  const result = json(cwd, ['state', 'complete-phase', '--phase', '43']);
+  const result = json(cwd, ['state', 'complete-phase', '--phase', '43', '--unverified', '1']);
   assert.deepStrictEqual(result.stale_executing_phases, []);
 });
 
@@ -484,7 +484,7 @@ test('complete-phase ignores later-numbered executing phases (not stale relative
       executions: [],
     },
   });
-  const result = json(cwd, ['state', 'complete-phase', '--phase', '43']);
+  const result = json(cwd, ['state', 'complete-phase', '--phase', '43', '--unverified', '1']);
   assert.deepStrictEqual(result.stale_executing_phases, []);
 });
 

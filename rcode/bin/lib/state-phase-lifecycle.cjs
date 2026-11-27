@@ -327,6 +327,12 @@ function dispatch(subArgs, deps) {
       );
     }
 
+    if (previousStatus !== 'complete') {
+      const completion = require('./completion-guard.cjs').assertCanComplete(
+        { planningDir: PLANNING_DIR, projectRoot: PROJECT_ROOT, phaseRef: phaseKey },
+        { unverified: Object.prototype.hasOwnProperty.call(flags, 'unverified') });
+      if (completion.unverified) entry.unverified = true;
+    }
     entry.status = 'complete';
     entry.completed = new Date().toISOString();
     writeState(state);

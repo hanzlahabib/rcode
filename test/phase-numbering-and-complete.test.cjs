@@ -64,7 +64,7 @@ test('#943 phase complete emits a milestone-complete nudge when no open phases r
     { number: '2', name: 'p2', status: 'planned' },
   ];
   const root = makeProject(phases);
-  const res = run(root, ['phase', 'complete', '2']);
+  const res = run(root, ['phase', 'complete', '2', '--unverified']);
   assert.strictEqual(res.ok, true);
   assert.strictEqual(res.open_phases_remaining, 0);
   assert.ok(res.nudge && /complete-milestone/.test(res.nudge), 'expected milestone-complete nudge');
@@ -76,7 +76,7 @@ test('#943 phase complete stays quiet when open phases remain', () => {
     { number: '2', name: 'p2', status: 'planned' },
   ];
   const root = makeProject(phases);
-  const res = run(root, ['phase', 'complete', '1']);
+  const res = run(root, ['phase', 'complete', '1', '--unverified']);
   assert.strictEqual(res.ok, true);
   assert.ok(res.open_phases_remaining >= 1);
   assert.ok(!res.nudge, 'no nudge while phases remain open');
