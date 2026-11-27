@@ -51,3 +51,13 @@ test('every package.json bin target exists on disk', () => {
     .sort();
   assert.deepEqual(missing, [], `package.json bin entries missing on disk:\n  ${missing.join('\n  ')}`);
 });
+
+// Working-brand alias (owner decision D-1): every extra bin name must resolve to the
+// SAME built artifact as `rcode`, so there is one core and no second dispatcher.
+test('bin aliases all point at the single built CLI artifact', () => {
+  const pkg = require('../package.json');
+  const targets = new Set(Object.values(pkg.bin));
+  assert.strictEqual(targets.size, 1, `bin entries diverge: ${JSON.stringify(pkg.bin)}`);
+  assert.ok(pkg.bin.rcode && pkg.bin.nizamify, 'rcode and nizamify aliases present');
+  assert.ok(!('nizam' in pkg.bin), 'unscoped `nizam` is owned by another package and must not be claimed');
+});
