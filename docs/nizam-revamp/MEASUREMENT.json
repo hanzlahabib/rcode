@@ -23,5 +23,14 @@
     "MCP tool schemas",
     "cache effects"
   ],
-  "unrelated_observation": ".rcode/state.json in this repo is 75358 bytes (doctor flags it)"
+  "unrelated_observation": ".rcode/state.json in this repo is 75358 bytes (doctor flags it)",
+  "per_spawn_static": {
+    "estimator": "chars/4, agent file + one-level @.rcode includes",
+    "agents": 46,
+    "heaviest": {
+      "rcode-debugger": 7901
+    },
+    "total_tokens": 182721,
+    "note": "static upper-ish bound of what a spawn loads before work; excludes nested includes and any harness prompt; not provider-measured"
+  }
 }

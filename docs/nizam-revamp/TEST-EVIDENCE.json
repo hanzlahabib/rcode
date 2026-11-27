@@ -9,11 +9,11 @@
     "fail": 2
   },
   "final": {
-    "tests": 1359,
-    "pass": 1357,
-    "fail": 2
+    "tests": 1364,
+    "pass": 1361,
+    "fail": 3
   },
-  "new_tests": 393,
+  "new_tests": 398,
   "preexisting_failures": [
     "install-shared resolves the package root from inside a bundle",
     "skill description over-budget count does not exceed baseline"
@@ -47,5 +47,6 @@
     "legacy_unverified_complete": 25,
     "non_canonical_status": 1,
     "note": "run on this repo's own .rcode/state.json at the time of the run; the file changes often"
-  }
+  },
+  "flaky_note": "A pre-existing timing test (memory-select 'runs fast') failed once under full-suite load (686 ms); alone it passes 5/5 and the pristine base shows the same 200-560 ms spread, so it is load sensitivity, not a regression. The 2 environmental failures are unchanged."
 }

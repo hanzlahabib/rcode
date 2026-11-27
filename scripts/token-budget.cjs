@@ -50,6 +50,60 @@ const DIRECT_THRESHOLDS = {
   status: 2370,
 };
 
+// Per-spawn prompt cost (OPT-20): the agent file plus the `@.rcode/...` files it inlines (one level),
+// i.e. what every Task spawn of that agent loads before it starts work. Measured value + ~15% headroom
+// (rounded up to 10). A new agent must add its own line; a fat agent fails here, not in a bill.
+const SPAWN_THRESHOLDS = {
+  'rcode-advisor-researcher': 3210,
+  'rcode-ahmed': 3710,
+  'rcode-assumptions-analyzer': 2270,
+  'rcode-codebase-mapper': 6360,
+  'rcode-cross-platform-auditor': 2320,
+  'rcode-debugger': 9090,
+  'rcode-dep-auditor': 2240,
+  'rcode-deviation-analyzer': 3600,
+  'rcode-docs-auditor': 5460,
+  'rcode-edge-case-hunter': 4500,
+  'rcode-executor': 5680,
+  'rcode-fatima': 4530,
+  'rcode-fixer': 3410,
+  'rcode-haitham': 6980,
+  'rcode-hanzla': 5720,
+  'rcode-hussain-pm': 5100,
+  'rcode-i18n-auditor': 2310,
+  'rcode-integration-checker': 4790,
+  'rcode-khalid': 3300,
+  'rcode-layla': 3130,
+  'rcode-mariam': 5380,
+  'rcode-nasser': 3700,
+  'rcode-noor': 3310,
+  'rcode-nyquist-auditor': 4740,
+  'rcode-observability-auditor': 2330,
+  'rcode-omar': 4430,
+  'rcode-orchestrator': 3680,
+  'rcode-phase-researcher': 4410,
+  'rcode-planner': 8440,
+  'rcode-profiler': 4410,
+  'rcode-project-researcher': 5720,
+  'rcode-remediation-planner': 3550,
+  'rcode-research-synthesizer': 3050,
+  'rcode-reviewer': 3640,
+  'rcode-roadmapper': 7440,
+  'rcode-sadiq': 4800,
+  'rcode-security-adversary': 4690,
+  'rcode-security-auditor': 4490,
+  'rcode-sprint-checker': 4610,
+  'rcode-ui-auditor': 4510,
+  'rcode-ux-designer': 3970,
+  'rcode-verifier': 5290,
+  'rcode-waleed': 5500,
+  'rcode-yousef': 6790,
+  'rcode-zahra': 5120,
+  'rcode-zayd': 4660,
+};
+// Sum of every agent's spawn cost: catches broad creep that stays under each individual ceiling.
+const SPAWN_TOTAL_THRESHOLD = 201000;
+
 // CRLF checkouts (Windows autocrlf) would otherwise fail the `---\n` fence test and read every description as empty.
 const readLf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const readFm = (file) => readFrontmatter(readLf(file));
@@ -122,6 +176,25 @@ function listingForProfile(profileName, profiles, all) {
   };
 }
 
+/** Agent file + the `@.rcode/...` files it inlines (one level), per agent id. */
+function spawnTokens() {
+  const dir = path.join(SOURCE, 'agents');
+  const out = {};
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
+    const text = readLf(path.join(dir, f));
+    let chars = text.length;
+    const seen = new Set();
+    for (const m of text.matchAll(/@\.rcode\/([\w./-]+\.md)/g)) {
+      if (seen.has(m[1])) continue;
+      seen.add(m[1]);
+      const inc = path.join(SOURCE, m[1]);
+      if (fs.existsSync(inc)) chars += readLf(inc).length;
+    }
+    out[f.slice(0, -3)] = tokens(chars);
+  }
+  return out;
+}
+
 /** Command file + the `@.rcode/...` files it inlines (one level). */
 function directTokens(id) {
   const file = path.join(SOURCE, 'commands', `${id}.md`);
@@ -149,7 +222,7 @@ function measure() {
   }
   const direct = {};
   for (const id of Object.keys(DIRECT_THRESHOLDS)) direct[id] = directTokens(id);
-  return { listing, purposes, direct };
+  return { listing, purposes, direct, spawn: spawnTokens() };
 }
 
 function evaluate(result) {
@@ -167,6 +240,16 @@ function evaluate(result) {
     const got = result.direct[id];
     if (got === null) failures.push(`direct[${id}] command file is missing`);
     else if (got > limit) failures.push(`direct[${id}] ${got} > ${limit}`);
+  }
+  if (result.spawn) {
+    for (const [id, got] of Object.entries(result.spawn)) {
+      const limit = SPAWN_THRESHOLDS[id];
+      if (limit === undefined) failures.push(`spawn[${id}] has no threshold in SPAWN_THRESHOLDS`);
+      else if (got > limit) failures.push(`spawn[${id}] ${got} > ${limit}`);
+    }
+    for (const id of Object.keys(SPAWN_THRESHOLDS)) if (!(id in result.spawn)) failures.push(`spawn[${id}] has a threshold but no agent file (remove it)`);
+    const total = Object.values(result.spawn).reduce((n, v) => n + v, 0);
+    if (total > SPAWN_TOTAL_THRESHOLD) failures.push(`spawn total ${total} > ${SPAWN_TOTAL_THRESHOLD}`);
   }
   return failures;
 }
@@ -187,11 +270,18 @@ function formatTable(result) {
   for (const [id, limit] of Object.entries(DIRECT_THRESHOLDS)) {
     out.push(`${pad(`/rcode-${id}`, 24)}${pad(result.direct[id], 14)}${limit}`);
   }
+  if (result.spawn) {
+    const top = Object.entries(result.spawn).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const total = Object.values(result.spawn).reduce((n, v) => n + v, 0);
+    out.push('', `${pad('per-spawn cost (top 5)', 24)}${pad('tokens', 14)}limit`);
+    for (const [id, v] of top) out.push(`${pad(id, 24)}${pad(v, 14)}${SPAWN_THRESHOLDS[id]}`);
+    out.push(`${pad('all agents (total)', 24)}${pad(total, 14)}${SPAWN_TOTAL_THRESHOLD}`);
+  }
   return out.join('\n');
 }
 
 module.exports = {
-  CHARS_PER_TOKEN, LISTING_THRESHOLDS, PURPOSE_THRESHOLDS, DIRECT_THRESHOLDS,
+  CHARS_PER_TOKEN, LISTING_THRESHOLDS, PURPOSE_THRESHOLDS, DIRECT_THRESHOLDS, SPAWN_THRESHOLDS, SPAWN_TOTAL_THRESHOLD,
   measure, evaluate, formatTable, readFrontmatter, tokens, lineChars,
 };
 
