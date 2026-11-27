@@ -108,8 +108,9 @@
     {
       "id": "P2-02",
       "title": "Evidence/policy path protection",
-      "status": "PENDING",
-      "evidence": "pre-edit blocking policy not implemented (first blocking Edit/Write policy needs owner approval)"
+      "status": "PARTIAL",
+      "evidence": "protected-paths policy library, symlink-aware, 23 tests",
+      "note": "BLOCKED_APPROVAL: not registered as a blocking Edit/Write hook"
     },
     {
       "id": "P2-03",
@@ -209,23 +210,40 @@
       "status": "PARTIAL",
       "evidence": "8365d9aa; memlog redacts before persisting",
       "note": "other memory writers (memory-bank, distill) not routed through secret-scan yet"
+    },
+    {
+      "id": "P3-03",
+      "status": "PARTIAL",
+      "evidence": "fake-exec contract tests (result file, no send-keys, fail-closed); CLI probed read-only",
+      "note": "not run against a live Herdr; does not start agents by design"
+    },
+    {
+      "id": "P3-04",
+      "status": "VERIFIED",
+      "evidence": "GET /api/runs[/id] read-only, no evidence contents"
+    },
+    {
+      "id": "P3-05",
+      "status": "PARTIAL",
+      "evidence": "outbox with fake client: idempotent, never verify/approve/close",
+      "note": "no live Project OS write; real client not written"
+    },
+    {
+      "id": "P4-01",
+      "status": "PARTIAL",
+      "evidence": "read-only stdio MCP, scripted-client tests",
+      "note": "not validated against a live Claude Code session"
     }
   ],
   "not_started": [
     "P0-06",
     "P0-07",
     "P1-05 shadow mode",
-    "P1-06 wave merge",
     "P1-08 state projection",
-    "P1-09 quarantine",
-    "P2-02 path protection",
-    "P2-04..06",
-    "P3-03 Herdr",
-    "P3-04 dashboard ledger",
-    "P3-05 Project OS",
+    "P2-05/06",
     "P3-06..09",
-    "P4-* (MCP, plugin, descriptors, OSS compliance/notices, drift, memory write path, benchmark harness, seams, multi-project)",
-    "OPT-01,02,04,05,07..24 (except as listed)"
+    "P4-02,03,05,07,08,09",
+    "OPT-01,04,05,07..24 (except as listed)"
   ],
   "disposition_note": "Not all 70 source IDs are reconciled. Every ID not listed above as VERIFIED/PARTIAL/BLOCKED_APPROVAL is NOT_STARTED, not rejected."
 }

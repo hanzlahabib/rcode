@@ -10,7 +10,7 @@ Branch `nizam/rearchitecture-20261127`, base `origin/main` 219ae600 (4.19.1+), l
 Tests: 966 -> 1231 (+265), 2 failures both pre-existing on the untouched base.
 
 ## What was NOT delivered
-No measured efficiency gain: fixed-context budget is byte-identical before/after (see `MEASUREMENT.json`). Not built: installer/uninstall fixes (P0-06), dashboard hardening (P0-07), blocking pre-edit policy (P2-02), Herdr/Project OS adapters, state-as-projection, MCP, router wiring into dispatch, delegating the old wave math to the new scheduler, shadow mode in the real workflows (P1-05), live validation of any host behavior. The ported-skills licence text still needs checking against upstream. Roughly 35 of the 70 source IDs are touched; the rest are NOT_STARTED, not rejected.
+No measured efficiency gain: fixed-context budget is byte-identical before/after (see `MEASUREMENT.json`). Also built since: Herdr adapter and Project OS outbox (fake-client contract tests only), read-only dashboard runs view, read-only MCP server (scripted client), protected-path policy library. Not built: installer/uninstall fixes (P0-06), dashboard hardening (P0-07), the blocking pre-edit HOOK (P2-02, policy library only), live validation of Herdr/Project OS/MCP, state-as-projection, router wiring into dispatch, delegating the old wave math to the new scheduler, shadow mode in the real workflows (P1-05), live validation of any host behavior. The ported-skills licence text still needs checking against upstream. Roughly 40 of the 70 source IDs are touched; the rest are NOT_STARTED, not rejected.
 
 ## Honest caveats
 - Evidence/ledger are tamper-evident, not tamper-proof (same-UID).
