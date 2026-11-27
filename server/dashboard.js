@@ -31,7 +31,7 @@ const { fork } = require('child_process');
 const CLIENT_DIR = path.join(__dirname, 'lib', 'html', 'client');
 
 const { scanState } = require('./lib/scanner');
-const { handleApiState, handleApiFiles, handleApiFile, handleApiHierarchy, handleApiMemory, handleApiAgents, handleApiRuns } = require('./lib/api');
+const { handleApiState, handleApiFiles, handleApiFile, handleApiHierarchy, handleApiMemory, handleApiAgents, handleApiRuns, handleApiExecPolicy } = require('./lib/api');
 const { renderHtml } = require('./lib/html/shell');
 const { isViewOnly } = require('./lib/view-only');
 const { hostAllowed, sameOriginProof } = require('./lib/host-guard');
@@ -137,6 +137,11 @@ function handleRequest(req, res) {
 
   if (url === '/api/runs' || /^\/api\/runs\/[^/?#]+$/.test(url)) {
     handleApiRuns(req, res, PROJECT_ROOT, PACKAGE_ROOT, url === '/api/runs' ? null : decodeURIComponent(url.slice('/api/runs/'.length)));
+    return;
+  }
+
+  if (url === '/api/exec-policy') {
+    handleApiExecPolicy(req, res, PROJECT_ROOT, PACKAGE_ROOT);
     return;
   }
 

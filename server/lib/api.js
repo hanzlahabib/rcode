@@ -241,6 +241,23 @@ function handleApiRuns(req, res, projectRoot, packageRoot, runId) {
   return send(200, { ...summarize(runId), tasks });
 }
 
+// P0-07 / directive §12: the execution POLICY, read-only. Nothing here can change the policy: opting in to running agents
+// is a config edit (dashboard.view_only: false), deliberately NOT an endpoint, because this server stays GET/HEAD only.
+function handleApiExecPolicy(req, res, projectRoot, packageRoot) {
+  const send = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
+  const out = { view_only: true, permission_mode: 'acceptEdits', bypass_permissions: false, dispatch: { active: false }, policy: {}, how_to_enable: null };
+  try { out.view_only = require('./view-only').isViewOnly(projectRoot); } catch { /* fail closed: view-only */ }
+  try { out.permission_mode = require('./permission-mode').permissionMode(projectRoot); out.bypass_permissions = out.permission_mode === 'bypassPermissions'; } catch { /* default */ }
+  try {
+    const D = require(path.join(packageRoot, 'rcode', 'bin', 'lib', 'dispatch.cjs'));
+    const st = D.load(projectRoot);
+    if (st) out.dispatch = { active: true, level: st.level, spawn_count: st.spawn_count, max_spawns: st.decision.agents.max_spawns, steps: st.decision.steps, required_gates: st.decision.required_gates, reasons: st.reasons.slice(0, 3), history: st.history.slice(-5) };
+  } catch { /* no dispatch module in this install */ }
+  out.policy = { host: 'loopback only (Host header allowlist)', token: 'same-origin proof required', writes: 'this server is GET/HEAD only', completion: 'a process exiting 0 is `reported`, never `done`' };
+  if (out.view_only) out.how_to_enable = 'Set dashboard.view_only: false in .rcode/config.yaml (or VIEW_ONLY=0), then restart the dashboard.';
+  send(200, out);
+}
+
 // Parse the keys we surface on agent cards out of an agent definition's
 // YAML frontmatter. Deliberately not a YAML parser: top-level `key: value`
 // scalar lines are read directly; for `description` (usually a `|` block
@@ -304,4 +321,4 @@ function handleApiAgents(req, res, projectRoot, packageRoot) {
   res.end(JSON.stringify(agents));
 }
 
-module.exports = { handleApiRuns, handleApiState, handleApiFiles, handleApiFile, handleApiHierarchy, handleApiMemory, handleApiAgents };
+module.exports = { handleApiExecPolicy, handleApiRuns, handleApiState, handleApiFiles, handleApiFile, handleApiHierarchy, handleApiMemory, handleApiAgents };

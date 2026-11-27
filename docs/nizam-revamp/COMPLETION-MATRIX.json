@@ -1000,6 +1000,15 @@
         "protected surface: .github/workflows"
       ],
       "live_validation_required": true
+    },
+    "dashboard_execution_ui": {
+      "status": "implemented_live_validation_pending",
+      "evidence": "Read-only execution policy: GET /api/exec-policy (view-only vs run-enabled, permission mode with a bypass warning, active dispatch level and agent budget, how to opt in) and an ExecPolicyCard in the Orchestration view. 4 tests incl. the LIVE dashboard serving the endpoint and the client module, refusing POST/PUT/DELETE/PATCH, and refusing a rebound Host. Existing run/stop/history controls already exist when running is enabled.",
+      "remaining_work": "NOT built: an in-dashboard opt-in toggle and cancel/recovery controls on the DASHBOARD process, because CLAUDE.md's Dashboard Server Rules forbid write endpoints/POST handlers there and changing that rule needs owner confirmation (an orchestrator-process cancel endpoint /api/stop already exists). The card was syntax-checked as ESM and served by the real server but NOT visually inspected in a browser.",
+      "blockers": [
+        "repo rule: dashboard must stay view-only (CLAUDE.md), needs owner confirmation to change"
+      ],
+      "live_validation_required": true
     }
   }
 }

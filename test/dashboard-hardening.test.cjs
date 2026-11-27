@@ -148,3 +148,51 @@ test('the view-only messages tell the user exactly how to opt in to running agen
   assert.match(client, /dashboard\.view_only: false in \.rcode\/config\.yaml/);
   assert.doesNotMatch(client, /View-only mode — runs are disabled'/);
 });
+
+// ---- read-only execution policy (directive §12) -------------------------------------------------------------------
+const { handleApiExecPolicy } = require('../server/lib/api.js');
+const DispatchLib = require('../rcode/bin/lib/dispatch.cjs');
+function policyOf(root) { let body; handleApiExecPolicy({}, { writeHead: () => {}, end: (b) => { body = JSON.parse(b); } }, root, ROOT); return body; }
+
+test('exec-policy: view-only by default, tells the user exactly how to opt in, no active dispatch', () => {
+  const prev = process.env.VIEW_ONLY; delete process.env.VIEW_ONLY;
+  try {
+    const p = policyOf(project(null));
+    assert.strictEqual(p.view_only, true); assert.strictEqual(p.permission_mode, 'acceptEdits'); assert.strictEqual(p.bypass_permissions, false);
+    assert.match(p.how_to_enable, /dashboard\.view_only: false/); assert.strictEqual(p.dispatch.active, false);
+    assert.match(p.policy.writes, /GET\/HEAD only/);
+  } finally { if (prev !== undefined) process.env.VIEW_ONLY = prev; }
+});
+
+test('exec-policy: opted-in project, explicit bypass is flagged, and the active dispatch shows its agent budget', () => {
+  const prev = process.env.VIEW_ONLY; delete process.env.VIEW_ONLY;
+  try {
+    const root = project('dashboard:\n  view_only: false\n  permission_mode: bypassPermissions\n');
+    DispatchLib.start(root, { prompt: 'rename foo to bar in src/util/format.ts' });
+    const p = policyOf(root);
+    assert.strictEqual(p.view_only, false); assert.strictEqual(p.how_to_enable, null);
+    assert.strictEqual(p.bypass_permissions, true);
+    assert.strictEqual(p.dispatch.active, true); assert.strictEqual(p.dispatch.level, 'L1'); assert.strictEqual(p.dispatch.max_spawns, 1); assert.strictEqual(p.dispatch.spawn_count, 0);
+  } finally { if (prev !== undefined) process.env.VIEW_ONLY = prev; }
+});
+
+test('exec-policy: the live dashboard serves the endpoint and the new client module, and still refuses every write method', async () => {
+  const p = port();
+  const proc = spawn(process.execPath, [DASH], { cwd: ROOT, env: { ...envWithout('VIEW_ONLY'), PORT: String(p) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  try {
+    await new Promise((resolve, reject) => { const t = setTimeout(() => reject(new Error('dashboard did not start')), 15000); proc.stdout.on('data', (b) => { if (String(b).includes('rcode Dashboard')) { clearTimeout(t); setTimeout(resolve, 150); } }); proc.on('exit', (c) => reject(new Error(`exited ${c}`))); });
+    const host = { host: `localhost:${p}` };
+    const pol = await req(p, { path: '/api/exec-policy', headers: host });
+    assert.strictEqual(pol.status, 200); assert.strictEqual(JSON.parse(pol.body).view_only, true);
+    const js = await req(p, { path: '/js/components/ExecPolicyCard.js', headers: host });
+    assert.strictEqual(js.status, 200); assert.match(js.body, /api\/exec-policy/);
+    for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) assert.strictEqual((await req(p, { method, path: '/api/exec-policy', headers: host })).status, 405, method);
+    assert.strictEqual((await req(p, { path: '/api/exec-policy', headers: { host: `evil.example:${p}` } })).status, 403, 'rebound Host refused here too');
+  } finally { proc.kill('SIGKILL'); }
+});
+
+test('the policy card has no buttons and calls no write endpoint (opt-in is a config edit, not an endpoint)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'server', 'lib', 'html', 'client', 'components', 'ExecPolicyCard.js'), 'utf8');
+  const code = src.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+  assert.doesNotMatch(code, /<button|method:\s*['"](?:POST|PUT|DELETE|PATCH)/i);
+});

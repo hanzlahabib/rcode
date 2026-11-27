@@ -23,6 +23,7 @@ import { stopSession, openTermPanel, ALLOWED_COMMANDS, mergeSessionsAndHistory }
 import { openRunnerPicker } from '../components/RunnerPicker.js';
 import { RejectDialog } from '../components/RejectDialog.js';
 import { XtermPanel } from '../components/XtermPanel.js';
+import { ExecPolicyCard } from '../components/ExecPolicyCard.js';
 import { orchElapsed, humanDate } from '../util.js';
 import { Icon } from '../icons-client.js';
 
@@ -380,6 +381,7 @@ export function OrchestrationView() {
           </div>
         ` : null}
 
+        <${ExecPolicyCard}/>
         <${AgentsCard}/>
         <${PipelineCard}/>
       </div>

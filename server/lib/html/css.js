@@ -4919,6 +4919,12 @@ summary:focus-visible,
 }
 .summary-count-chip.complete { color: var(--accent-green); }
 .summary-count-chip.active   { color: var(--accent-blue); }
+.exec-policy { border: 1px solid var(--border, #243044); border-radius: 8px; padding: 10px 12px; font-size: 12px; display: grid; gap: 6px; }
+.exec-policy-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.exec-policy-mode, .exec-policy-hint { color: var(--text-secondary); }
+.exec-policy-warn { color: var(--accent-amber); }
+.exec-policy-bar { height: 4px; background: var(--border, #243044); border-radius: 2px; overflow: hidden; }
+.exec-policy-bar-fill { height: 100%; background: var(--accent-blue); }
 .summary-count-chip.reported { color: var(--accent-amber); } /* reported != verified */
 .summary-count-chip.blocked  { color: var(--accent-red); }
 .summary-count-chip.planned,
