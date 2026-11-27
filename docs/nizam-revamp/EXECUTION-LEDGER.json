@@ -122,7 +122,7 @@
       "title": "Scheduler / waves / admission",
       "status": "VERIFIED",
       "evidence": "61d5c56d; 22 tests incl. property sweep",
-      "note": "PARTIAL: old phase-plan-index/cmdInitExecute NOT yet delegated to the new function (no regression risk taken)"
+      "note": "Pure scheduler + admission verified and used by the M4 fixture; old phase-plan-index/cmdInitExecute NOT yet delegated to it (no regression risk taken)"
     },
     {
       "id": "P1-07",
@@ -171,6 +171,37 @@
       "title": "nizamify bin alias",
       "status": "VERIFIED",
       "evidence": "1cb402e9; real build + pack dry-run; not published"
+    },
+    {
+      "id": "P2-04",
+      "status": "VERIFIED",
+      "evidence": "4838508e; artifacts/key-links check what is provable, unchecked is never passed"
+    },
+    {
+      "id": "P1-06",
+      "status": "VERIFIED",
+      "evidence": "4838508e; real-git tests incl. conflict, dirty, protected, unmerged cleanup denied"
+    },
+    {
+      "id": "P1-09",
+      "status": "VERIFIED",
+      "evidence": "4838508e; halt/quarantine/budget halt; resume needs --by (tamper-evident only)"
+    },
+    {
+      "id": "P4-04",
+      "status": "PARTIAL",
+      "evidence": "616bd2f3; third-party notices for 26 inlined packages shipped",
+      "note": "BLOCKED: ported-skills MIT notice text must be verified against the upstream LICENSE; README/brand claims not audited"
+    },
+    {
+      "id": "OPT-02",
+      "status": "PARTIAL",
+      "evidence": "18ed25c3; council.md uses state brief; stats/pause-work intentionally keep full state"
+    },
+    {
+      "id": "M4-fixture",
+      "status": "VERIFIED",
+      "evidence": "M4 project-build fixture: ordering, caps, resources, failed-worker retry, crash recovery; stress 8/8"
     }
   ],
   "not_started": [

@@ -6,11 +6,11 @@ Branch `nizam/rearchitecture-20261127`, base `origin/main` 219ae600 (4.19.1+), l
 - M1 safety/correctness: state lock (2/12 -> 12/12), completion guard, handoff resolver, argv-level bash-guard + bound push approval, protected-branch commits, shell-sink removal (4 sinks, two fed by agent-written text), resolver/agent-id fix, dead gates repaired or loud, memory fenced + secret-redacted.
 - M2 evidence-gated execution: append-only ledger, leases/fencing/recovery, gate runner, completion grant, `run`/`gate` JSON CLI. Fixture proves "agent says done, build fails" is blocked, stale/tampered/forged evidence refused, kill -9 recovered.
 - M3 (partial): doctor findings, provider usage reader, deterministic advisory router.
-- M4 (partial): scheduler and budget cores. M5 (partial): runtime contract, `nizamify` alias.
+- M4: scheduler/budget cores, wave preflight/merge/cleanup, halt/quarantine/requeue, verify artifacts/key-links, and an end-to-end 4-module project-build fixture (ordering, caps, resource serialization, refused-and-retried worker, crash recovery). M5 (partial): runtime contract, `nizamify` alias, third-party notices for the 26 inlined packages.
 Tests: 966 -> 1231 (+265), 2 failures both pre-existing on the untouched base.
 
 ## What was NOT delivered
-No measured efficiency gain: fixed-context budget is byte-identical before/after (see `MEASUREMENT.json`). Not built: installer/uninstall fixes (P0-06), dashboard hardening (P0-07), blocking pre-edit policy (P2-02), Herdr/Project OS adapters, state-as-projection, quarantine, MCP, OSS notices, router wiring into dispatch, full-project-build fixture (M4 acceptance), live validation of any host behavior. Only ~28 of 70 source IDs are touched; the rest are NOT_STARTED, not rejected.
+No measured efficiency gain: fixed-context budget is byte-identical before/after (see `MEASUREMENT.json`). Not built: installer/uninstall fixes (P0-06), dashboard hardening (P0-07), blocking pre-edit policy (P2-02), Herdr/Project OS adapters, state-as-projection, MCP, router wiring into dispatch, delegating the old wave math to the new scheduler, shadow mode in the real workflows (P1-05), live validation of any host behavior. The ported-skills licence text still needs checking against upstream. Roughly 35 of the 70 source IDs are touched; the rest are NOT_STARTED, not rejected.
 
 ## Honest caveats
 - Evidence/ledger are tamper-evident, not tamper-proof (same-UID).
