@@ -233,6 +233,12 @@
       "status": "PARTIAL",
       "evidence": "read-only stdio MCP, scripted-client tests",
       "note": "not validated against a live Claude Code session"
+    },
+    {
+      "id": "OPT-04",
+      "title": "classify-plan token matching",
+      "status": "VERIFIED",
+      "evidence": "6cf5d03d; 25 tests; build/guide/rapid/quiet no longer misroute"
     }
   ],
   "not_started": [

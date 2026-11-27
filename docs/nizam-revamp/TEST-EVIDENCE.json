@@ -9,16 +9,16 @@
     "fail": 2
   },
   "final": {
-    "tests": 1306,
-    "pass": 1304,
+    "tests": 1331,
+    "pass": 1329,
     "fail": 2
   },
-  "new_tests": 340,
+  "new_tests": 365,
   "preexisting_failures": [
     "install-shared resolves the package root from inside a bundle",
     "skill description over-budget count does not exceed baseline"
   ],
-  "preexisting_note": "both fail identically on the untouched base; not investigated further",
+  "preexisting_note": "Both failures are environmental, verified: 'install-shared ... inside a bundle' runs esbuild and fails only because the worktree deliberately has no node_modules (passes 36/36 in a scratch copy that has them); 'skill description over-budget' reads the owner's real ~/.claude/skills install (79 skills over 100 chars there) and passes 3/3 with an empty HOME. Not product defects introduced or fixed by this run.",
   "deps": "pinned lockfile installed outside the worktree with --ignore-scripts",
   "live_platforms": "Linux/WSL2 only; Windows/macOS not exercised",
   "key_evidence": {
