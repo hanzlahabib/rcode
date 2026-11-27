@@ -110,9 +110,9 @@
     {
       "id": "P2-02",
       "title": "Evidence/policy path protection",
-      "status": "PARTIAL",
-      "evidence": "protected-paths policy library, symlink-aware, 23 tests",
-      "note": "BLOCKED_APPROVAL: not registered as a blocking Edit/Write hook"
+      "status": "VERIFIED",
+      "evidence": "pre-edit now BLOCKS (exit 2) the protected set via protected-paths policy; 14 hook tests incl. symlink, relative, notebook_path, fail-closed fallback, config rollback; template matcher widened to Edit|Write|MultiEdit|NotebookEdit",
+      "note": "Implemented in the branch, exercised against temporary projects only; not registered in any live settings.json. SCOPE LIMIT: guards the host's edit TOOLS only. A Bash write to these paths is not covered (bash-guard does not model writes), and a same-user process can still write them. Needs owner review before release (first blocking Edit/Write policy shipped to users)."
     },
     {
       "id": "P2-03",

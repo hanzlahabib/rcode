@@ -102,8 +102,30 @@ async function preEdit() {
   try {
     const input = await readInputJson();
     // Handle both harness schema (input.tool_input.X) and legacy schema (input.X)
-    const filePath = input.tool_input?.file_path || input.file_path;
+    const filePath = input.tool_input?.file_path || input.tool_input?.notebook_path || input.file_path;
     const sessionReads = input.tool_input?.reads_in_session || input.reads_in_session || [];
+
+    // P2-02: an agent may not write evidence, the run ledger, approvals, gate pinning, .git, host
+    // settings or env files through the edit tools. This BLOCKS (exit 2); the read-before-edit
+    // check below stays advisory. Rollback: `hooks.pre_edit.protect_paths: off` in .rcode/config.yaml.
+    if (filePath) {
+      const cwd = process.cwd();
+      let protectOff = false;
+      try { protectOff = /^\s*protect_paths:\s*["']?off["']?\s*$/m.test(fs.readFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'utf8')); } catch { /* default: on */ }
+      if (!protectOff) {
+        let verdict;
+        try { verdict = require('./lib/protected-paths.cjs').check(cwd, String(filePath)); } catch (e) {
+          // Fail CLOSED when the policy code itself broke and the path looks like part of the denied set.
+          verdict = /(?:^|[\\/])(?:\.rcode[\\/](?:evidence|runs|approvals)|\.git|\.env)(?:[\\/.]|$)|gates\.approved|settings(?:\.[\w-]+)?\.json/.test(String(filePath))
+            ? { protected: true, reason: `policy check failed (${String(e.message).slice(0, 60)}) on a protected-looking path` } : { protected: false };
+        }
+        if (verdict.protected) {
+          console.error(`⛔ BLOCKED by rcode pre-edit: ${verdict.reason}`);
+          console.error('   These files are written only by rcode\'s own commands (gate run, run, approve-push). Ask the user if a manual change is really needed.');
+          process.exit(2);
+        }
+      }
+    }
 
     if (!filePath) {
       console.error('ERROR: No file_path in hook input');
