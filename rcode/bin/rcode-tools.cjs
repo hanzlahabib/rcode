@@ -2924,6 +2924,11 @@ function readPackageVersion() {
  *
  * If the agent id is unknown, exit with error.
  */
+/** 'rcode-sadiq' and 'sadiq' are the same agent; the short form is canonical. */
+function canonicalAgentId(id) {
+  return String(id).trim().replace(/^rcode-/, '');
+}
+
 function cmdResolveModel(agentId) {
   if (!agentId || agentId.trim() === '') {
     throw new Error('resolve-model requires an agent-id argument');
@@ -2939,19 +2944,23 @@ function cmdResolveModel(agentId) {
   const profile = config.model_profile || 'balanced';
   const installedAgents = listInstalledAgents();
 
-  if (!installedAgents.includes(agentId)) {
+  // P0-09: one canonical id. Installed agents are listed by short id
+  // ('sadiq') while workflows and spawn calls use the file stem
+  // ('rcode-sadiq'); accept both and resolve everything on the short id.
+  const canonicalId = canonicalAgentId(agentId);
+  if (!installedAgents.includes(canonicalId)) {
     throw new Error(`Unknown agent: ${agentId}. Valid agents: ${installedAgents.join(', ')}`);
   }
 
   // Model assignments per profile (Claude 4 family: opus-4-7, sonnet-4-6, haiku-4-5)
   const QUALITY_AGENTS = {
-    'rcode-sadiq': 'claude-opus-4-7',
-    'rcode-waleed': 'claude-opus-4-7',
-    'rcode-planner': 'claude-opus-4-7',
-    'rcode-sprint-checker': 'claude-opus-4-7',
-    'rcode-fatima': 'claude-sonnet-4-6',
-    'rcode-executor': 'claude-sonnet-4-6',
-    'rcode-verifier': 'claude-sonnet-4-6',
+    sadiq: 'claude-opus-4-7',
+    waleed: 'claude-opus-4-7',
+    planner: 'claude-opus-4-7',
+    'sprint-checker': 'claude-opus-4-7',
+    fatima: 'claude-sonnet-4-6',
+    executor: 'claude-sonnet-4-6',
+    verifier: 'claude-sonnet-4-6',
   };
 
   if (profile === 'inherit') {
@@ -2967,7 +2976,7 @@ function cmdResolveModel(agentId) {
   }
 
   if (profile === 'quality') {
-    const model = QUALITY_AGENTS[agentId] || 'claude-sonnet-4-6';
+    const model = QUALITY_AGENTS[canonicalId] || 'claude-sonnet-4-6';
     return { model, profile: 'quality', agent: agentId };
   }
 
