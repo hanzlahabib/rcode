@@ -3940,14 +3940,15 @@ async function main() {
         result = cmdClassifyQuestion(args.join(' '));
         break;
       case 'state':
-        result = cmdState(args);
+        // P0-01: hold the state lock across the whole read-modify-write.
+        result = stateIO.withStateLock(STATE_PATH, () => cmdState(args));
         break;
       case 'phase': {
         const phaseLib = require(path.join(__dirname, 'lib', 'phase.cjs'));
-        result = phaseLib.cmdPhase(args, {
+        result = stateIO.withStateLock(STATE_PATH, () => phaseLib.cmdPhase(args, {
           readState, writeState, milestoneCloseNudge, cmdFindPhase,
           PHASE_STATUS_ENUM, PLANNING_DIR, RCODE_DIR, PROJECT_ROOT, STATE_PATH,
-        });
+        }));
         break;
       }
       case 'commit':

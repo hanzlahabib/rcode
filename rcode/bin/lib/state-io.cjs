@@ -24,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 
 // Canonical phase status enum (#955, reconciled #1060). Single source of
 // truth for valid phase statuses — both migrateState()'s alias
@@ -181,11 +182,110 @@ function readState(statePath, rcodeDir, projectRoot) {
   }
 }
 
+// --- P0-01: critical-section lock around the WHOLE read-modify-write -------
+// O_EXCL lockfile holding {pid, nonce, ts}. Atomics.wait backoff (no shelling
+// out to `sleep`, so it also works on Windows). A lock is stale only when its
+// owner pid is gone; a live pid's lock is never stolen (slow holder), the
+// waiter times out with a typed LEASE_CONFLICT error instead.
+const STATE_LOCK_WAIT_MS = 10000;
+const heldLocks = new Map(); // lockPath -> depth (re-entrancy within one process)
+
+/** Same-directory temp + fsync + rename (self-contained: this file ships to consumer projects). */
+function writeFileAtomic(filePath, content) {
+  const tmp = path.join(path.dirname(filePath),
+    `.${path.basename(filePath)}.tmp-${process.pid}-${crypto.randomBytes(8).toString('hex')}`);
+  let fd;
+  try {
+    fd = fs.openSync(tmp, 'wx', 0o644);
+    fs.writeSync(fd, content, 0, 'utf8');
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
+    fs.renameSync(tmp, filePath);
+  } catch (err) {
+    if (fd != null) { try { fs.closeSync(fd); } catch {} }
+    try { fs.unlinkSync(tmp); } catch {}
+    throw err;
+  }
+}
+
+function sleepMs(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function isProcessAlive(pid) {
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
+function readLockOwner(lockPath) {
+  try { return JSON.parse(fs.readFileSync(lockPath, 'utf8')); } catch { return null; }
+}
+
+function withStateLock(statePath, fn) {
+  const lockPath = statePath + '.lock';
+  const depth = heldLocks.get(lockPath) || 0;
+  if (depth > 0) {
+    heldLocks.set(lockPath, depth + 1);
+    try { return fn(); } finally { heldLocks.set(lockPath, heldLocks.get(lockPath) - 1); }
+  }
+  fs.mkdirSync(path.dirname(statePath), { recursive: true });
+  const nonce = crypto.randomBytes(8).toString('hex');
+  const deadline = Date.now() + STATE_LOCK_WAIT_MS;
+  let backoff = 5;
+  for (;;) {
+    try {
+      const fd = fs.openSync(lockPath, 'wx', 0o600);
+      fs.writeSync(fd, JSON.stringify({ pid: process.pid, nonce, ts: Date.now() }));
+      fs.closeSync(fd);
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      const owner = readLockOwner(lockPath);
+      let age = Infinity;
+      try { age = Date.now() - fs.statSync(lockPath).mtimeMs; } catch { continue; }
+      const dead = !owner || !owner.pid || !isProcessAlive(owner.pid);
+      // A lock whose owner is gone is stale once it is >1s old (the 1s grace
+      // covers the open->write window of a live acquirer). A live owner's
+      // lock is never stolen, however old.
+      if (dead && age > 1000) {
+        // Remove only the exact lock we inspected (nonce re-check narrows the race).
+        const again = readLockOwner(lockPath);
+        if ((again && again.nonce) === (owner && owner.nonce)) {
+          try { fs.unlinkSync(lockPath); } catch {}
+        }
+        continue;
+      }
+      if (Date.now() > deadline) {
+        const err = new Error('state.json is locked by another process (LEASE_CONFLICT)');
+        err.code = 'LEASE_CONFLICT';
+        throw err;
+      }
+      sleepMs(backoff);
+      backoff = Math.min(backoff * 2, 100);
+    }
+  }
+  heldLocks.set(lockPath, 1);
+  try {
+    return fn();
+  } finally {
+    heldLocks.delete(lockPath);
+    // Release only if the lock is still ours (nonce), never someone else's.
+    const owner = readLockOwner(lockPath);
+    if (owner && owner.nonce === nonce) { try { fs.unlinkSync(lockPath); } catch {} }
+  }
+}
+
+/** Rotating single-generation backup of the last good state.json. */
+function keepBackup(statePath) {
+  try {
+    const cur = fs.readFileSync(statePath, 'utf8');
+    JSON.parse(cur);
+    writeFileAtomic(statePath + '.bak', cur);
+  } catch { /* no prior state, or prior state already corrupt: keep older .bak */ }
+}
+
 /** Atomic write: write to temp file then rename. */
 function writeState(state, statePath, rcodeDir, projectRoot) {
-  function isProcessAlive(pid) {
-    try { process.kill(pid, 0); return true; } catch { return false; }
-  }
   // #8 — stamp schema_version on every write so legacy state files
   // (no field) auto-gain the explicit tag. Never demotes an existing
   // higher version — only fills the missing case. Bumping the version
@@ -214,29 +314,13 @@ function writeState(state, statePath, rcodeDir, projectRoot) {
 
   state.updated = new Date().toISOString();
   fs.mkdirSync(rcodeDir, { recursive: true });
-  const lockPath = statePath + '.lock';
-  let attempts = 0;
-  while (fs.existsSync(lockPath) && attempts < 50) {
-    // Check if lock holder is alive
-    const lockPid = parseInt(fs.readFileSync(lockPath, 'utf8'), 10);
-    if (lockPid && !isProcessAlive(lockPid)) {
-      console.error(`Stale lock from PID ${lockPid} — removing`);
-      try { fs.unlinkSync(lockPath); } catch {}
-      break;
-    }
-    require('child_process').execSync('sleep 0.05'); // 50ms backoff
-    attempts++;
-  }
-  if (attempts >= 50) throw new Error('state.json locked too long');
-
-  try {
-    fs.writeFileSync(lockPath, String(process.pid));
-    const tmp = statePath + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(state, null, 2) + '\n');
-    fs.renameSync(tmp, statePath);
-  } finally {
-    try { fs.unlinkSync(lockPath); } catch {}
-  }
+  // Re-entrant: when the caller already holds the critical section
+  // (withStateLock around the whole read-modify-write) this is a plain
+  // atomic write; otherwise it takes the lock for the write alone.
+  withStateLock(statePath, () => {
+    keepBackup(statePath);
+    writeFileAtomic(statePath, JSON.stringify(state, null, 2) + '\n');
+  });
   return { ok: true, state };
 }
 
@@ -317,6 +401,7 @@ module.exports = {
   migrateState,
   readState,
   writeState,
+  withStateLock,
   writeStateCompact,
   defaultState,
   parseFlags,
