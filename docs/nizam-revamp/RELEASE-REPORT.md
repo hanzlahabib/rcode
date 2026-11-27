@@ -17,6 +17,12 @@ No measured efficiency gain: fixed-context budget is byte-identical before/after
 - Hook payload fields for usage were not validated against a live Claude Code session; the transcript reader was tested on synthetic fixtures.
 - A lease race (empty claim file read as stale and stolen) slipped past the first 50-trial test and was caught by a later full-suite run; fixed with an atomic write-then-link claim (600 stress trials clean) plus a deterministic regression test. Two further regressions were introduced and fixed: `handoff` command shadowing (04b15744) and a `runtime/` subfolder breaking flat lib copies (fb8666ac); both now have tests.
 
+## Update after the owner authorisation (router-driven dispatch and the six-run pilot)
+
+- **Router-driven dispatch is built** (`lib/dispatch.cjs`, prompt-router + `task-gate` hooks, plan/execute/do workflow gates). The level now drives behaviour and is enforced: a naive 12-agent ceremony is gated to 0/1/6/12 spawns for L0/L1/L2/L3 through the real hook (`test/dispatch.test.cjs`). Live validation in a real session is still pending.
+- **Real measurement exists now** (`PERFORMANCE-RESULTS.md`, `BENCHMARK-RAW.jsonl`, six runs, n=1 per cell, not conclusive). **The primary efficiency objective is NOT met:** either framework adds about 11k tokens (+19%, about +40-45% notional cost) to a trivial task over the bare host, and dispatch does not reduce that fixed overhead. The chars/4 static estimator understates the real cost about 5x. Closing this gap needs an ablation beyond the six authorised runs.
+- Merge and public release remain NO-GO. Completion matrix: `COMPLETION-MATRIX.json` (29 verified, 3 live-validation-pending, 14 partial, 24 not started).
+
 ## GO / NO-GO
 | Decision | Call | Why |
 |---|---|---|
