@@ -71,12 +71,13 @@ async function dispatch(family, args, { projectRoot }) {
         const payload = pos[3] ? JSON.parse(pos[3]) : {};
         return ok(L.appendEvent(runDir, { ...payload, type }));
       }
+      case 'requeue': return ok(Lease.requeue(runDir, { task_id: pos[2], reason: f.reason }));
       case 'halt': return ok(Lease.halt(runDir, { reason: f.reason }));
       case 'resume': return ok(Lease.resume(runDir, { by: f.by }));
       case 'quarantine': return ok(Lease.quarantine(runDir, { task_id: pos[2], reason: f.reason }));
       case 'grant': { const r = C.grant(projectRoot, runDir, pos[2]); return r.granted ? ok(r) : { ...err(r.code || 'GATE_FAILED', r.reasons.join('; ')), data: r }; }
       case 'accept': return ok(C.acceptUnverified(runDir, pos[2], { by: f.by, reason: f.reason }));
-      default: return err('INVALID_INPUT', `unknown run subcommand: ${sub}. Valid: start status fold recover ready claim heartbeat report fail event halt resume quarantine grant accept`);
+      default: return err('INVALID_INPUT', `unknown run subcommand: ${sub}. Valid: start status fold recover ready claim heartbeat report fail event requeue halt resume quarantine grant accept`);
     }
   } catch (e) {
     return err(e.code && /^[A-Z_]+$/.test(e.code) ? e.code : 'INVALID_INPUT', String(e.message).slice(0, 500));

@@ -128,6 +128,16 @@ function recover(dir, { now = Date.now(), commitsFor = () => [] } = {}) {
   return { expired, torn_tail: state.torn_tail, skipped_lines: state.skipped_lines };
 }
 
+/** Send a refused (reported/failed) task back for another attempt. Verified and quarantined tasks cannot be requeued. */
+function requeue(dir, { task_id, reason }, { now } = {}) {
+  const t = L.foldRun(dir, { now }).tasks[task_id];
+  if (!t) throw new L.LedgerError('INVALID_INPUT', `unknown task ${task_id}`);
+  if (['verified', 'quarantined'].includes(t.status)) throw new L.LedgerError('INVALID_INPUT', `cannot requeue a ${t.status} task`);
+  try { fs.unlinkSync(claimFile(dir, task_id)); } catch { /* none */ }
+  L.appendEvent(dir, { type: 'task_requeued', task_id, reason: String(reason || '').slice(0, 300) }, { now });
+  return { requeued: true, attempts: t.attempts };
+}
+
 /** Stop admitting work for the whole run. Existing leases are left to expire; nothing is deleted. */
 function halt(dir, { reason }, { now } = {}) {
   L.appendEvent(dir, { type: 'run_halted', reason: String(reason || 'unspecified').slice(0, 300) }, { now });
@@ -155,4 +165,4 @@ function enforceBudget(dir, budget, usage, { now } = {}) {
   return r;
 }
 
-module.exports = { halt, resume, quarantine, enforceBudget, declareTask, claim, heartbeat, report, fail, recover, claimFile, DEFAULT_TTL_S, DEFAULT_MAX_ATTEMPTS };
+module.exports = { requeue, halt, resume, quarantine, enforceBudget, declareTask, claim, heartbeat, report, fail, recover, claimFile, DEFAULT_TTL_S, DEFAULT_MAX_ATTEMPTS };

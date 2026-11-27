@@ -204,3 +204,17 @@ test('P1-09: budget breach records the event and halts; unknown usage never halt
   assert.match(f.run.halt_reason, /spawns/);
   assert.ok(L.readEvents(dir).events.some((e) => e.type === 'budget_exceeded'));
 });
+
+test('requeue sends a reported task back (attempts kept); verified/quarantined cannot be requeued', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' });
+  const a = Lease.claim(dir, { task_id: 'T1', agent: 'w' });
+  Lease.report(dir, { task_id: 'T1', agent: 'w', nonce: a.nonce });
+  assert.strictEqual(L.foldRun(dir).tasks.T1.status, 'reported');
+  Lease.requeue(dir, { task_id: 'T1', reason: 'gate refused' });
+  const f = L.foldRun(dir).tasks.T1;
+  assert.strictEqual(f.status, 'ready'); assert.strictEqual(f.attempts, 1);
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'w2' }).attempt, 2);
+  Lease.quarantine(dir, { task_id: 'T1', reason: 'x' });
+  assert.throws(() => Lease.requeue(dir, { task_id: 'T1' }), /cannot requeue/);
+});

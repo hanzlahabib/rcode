@@ -22,7 +22,7 @@ const EVENT_TYPES = new Set([
   'run_started', 'task_ready', 'task_claimed', 'task_heartbeat', 'task_reported',
   'gate_recorded', 'task_verified', 'task_failed', 'task_cancelled',
   'approval_requested', 'approval_granted', 'budget_exceeded',
-  'run_halted', 'run_resumed', 'task_quarantined', 'wave_merge',
+  'run_halted', 'run_resumed', 'task_quarantined', 'wave_merge', 'task_requeued',
 ]);
 
 class LedgerError extends Error {
@@ -139,6 +139,12 @@ function fold(events, { now = Date.now() } = {}) {
       }
       case 'task_failed': task(e.task_id).status = 'failed'; break;
       case 'task_cancelled': task(e.task_id).status = 'cancelled'; break;
+      case 'task_requeued': {
+        // A reported-but-refused task goes back for another attempt (attempt count is kept so max_attempts still stops a loop).
+        const t = task(e.task_id);
+        if (t.status !== 'verified' && t.status !== 'quarantined') { t.status = 'ready'; t.claimed_by = null; t.lease_expires_ms = null; t.requeue_reason = e.reason ?? null; t.gates = {}; }
+        break;
+      }
       case 'wave_merge': break; // audit trail only
       case 'run_halted': run.status = 'halted'; run.halt_reason = e.reason ?? null; break;
       case 'run_resumed': if (run.status === 'halted') { run.status = 'running'; run.resumed_by = e.by ?? null; } break;
