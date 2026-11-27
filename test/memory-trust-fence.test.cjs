@@ -54,3 +54,15 @@ test('P0-11: a stale distillate is replaced by its source chunk', () => {
   assert.ok(!ctx.includes('STALE-DISTILLATE-MARKER'));
   assert.ok(ctx.includes('SOURCE-CHUNK-MARKER'));
 });
+
+test('P4-06: a secret written through memlog is redacted before it is persisted', () => {
+  const memlog = require('../rcode/bin/lib/memlog.cjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-ml-'));
+  const planning = path.join(root, '.planning'); fs.mkdirSync(planning);
+  const r = memlog.append(planning, { type: 'decision', text: `use key ${SECRET} and password: hunter2hunter2 for staging` });
+  assert.strictEqual(r.ok, true);
+  assert.ok(r.redacted >= 2);
+  const disk = fs.readFileSync(path.join(root, r.path), 'utf8');
+  assert.ok(!disk.includes(SECRET)); assert.ok(!disk.includes('hunter2hunter2'));
+  assert.match(disk, /REDACTED/);
+});
