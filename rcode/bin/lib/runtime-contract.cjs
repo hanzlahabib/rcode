@@ -1,13 +1,13 @@
 'use strict';
 /**
- * runtime/contract.cjs — P3-01/P3-02: the task envelope, the result contract
+ * runtime-contract.cjs — P3-01/P3-02: the task envelope, the result contract
  * and the RuntimeAdapter interface. An adapter's outcome can only ever become
  * `reported` (or failed/blocked): it can never grant completion — that is the
  * gate runner + completion grant's job. Adapters are optional edge code;
  * the default `inline` adapter executes nothing itself.
  */
-const L = require('../run-ledger.cjs');
-const Lease = require('../run-lease.cjs');
+const L = require('./run-ledger.cjs');
+const Lease = require('./run-lease.cjs');
 
 const RESULT_STATUSES = new Set(['reported', 'failed', 'blocked']);
 const SUMMARY_MAX = 2048;

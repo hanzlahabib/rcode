@@ -9,8 +9,8 @@ const path = require('node:path');
 const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
 const L = require(path.join(lib, 'run-ledger.cjs'));
 const Lease = require(path.join(lib, 'run-lease.cjs'));
-const R = require(path.join(lib, 'runtime', 'contract.cjs'));
-const inline = require(path.join(lib, 'runtime', 'inline.cjs'));
+const R = require(path.join(lib, 'runtime-contract.cjs'));
+const inline = require(path.join(lib, 'runtime-inline.cjs'));
 
 function run() { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-rt-')); const { dir } = L.startRun(root, 'r1'); Lease.declareTask(dir, { task_id: 'T1' }); return dir; }
 const fake = (fn) => ({ name: 'fake', capabilities: () => ({}), dispatch: fn });
