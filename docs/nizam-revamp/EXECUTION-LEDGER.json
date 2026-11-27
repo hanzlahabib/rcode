@@ -277,6 +277,13 @@
       "status": "PARTIAL",
       "evidence": "scripts/mirror-drift.cjs (read-only report); .rcode/bin and .rcode/bin/lib re-synced and now gated by test/mirror-bin-parity.test.cjs",
       "note": "Measured: on origin/main the tracked mirror had 94 drifting files (bin and bin/lib at 0). My work added 34 drifting files in bin/bin/lib, now fixed. The remaining drift (workflows 37 differing, agents 34 missing + 12 differing, templates, references) pre-dates this run and is only reported, not regenerated; regenerating generated files is a large noisy diff the owner should decide on."
+    },
+    {
+      "id": "OPT-12",
+      "title": "SPRINT.md schema lint in code",
+      "status": "PARTIAL",
+      "evidence": "`rcode-tools plan lint <phase>`: 11 tests; ran over this repo's 61 real plans without a crash (rule counts: 37 incomplete/no-task, 21 no id, 2 file collisions incl. a plausible real one in phase 29)",
+      "note": "Read-only; NOT wired into the sprint-checker agent or the plan workflow, so it removes no LLM gate yet. The rule set (PL-001..006, PW-001..004) is my concrete reading of a thin spec. Savings estimate (3-8k tok) not measured."
     }
   ],
   "not_started": [

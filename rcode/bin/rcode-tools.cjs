@@ -3947,7 +3947,23 @@ async function main() {
         else if (args[0] === 'check-wave-overlaps') {
           result = cmdPlanCheckWaveOverlaps(args.slice(1).join(' '));
         }
-        else { console.error('Unknown plan subcommand. Valid: list, validate-evidence, check-wave-overlaps'); process.exit(1); }
+        else if (args[0] === 'lint') {
+          // OPT-12: read-only deterministic plan lint; non-zero exit on errors so CI / sprint-checker can gate.
+          const target = args[1];
+          if (!target) { console.error('Usage: plan lint <phase-number|phase-dir>'); process.exit(1); }
+          let dir = path.isAbsolute(target) ? target : path.join(PROJECT_ROOT, target);
+          if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
+            const root = path.join(PLANNING_DIR, 'phases');
+            const want = String(target).replace(/^0+(?=\d)/, '');
+            const hit = fs.existsSync(root) ? fs.readdirSync(root).find((e) => String(e.match(/^(\d+(?:\.\d+)?)/)?.[1] ?? '').replace(/^0+(?=\d)/, '') === want) : null;
+            dir = hit ? path.join(root, hit) : null;
+          }
+          if (!dir) { console.log(JSON.stringify({ ok: false, errors: [{ rule: 'PL-000', plan: null, message: `phase not found: ${target}` }], warnings: [], plans_checked: 0 }, null, 2)); process.exit(1); }
+          result = require(path.join(__dirname, 'lib', 'plan-lint.cjs')).lintPhaseDir(dir);
+          console.log(JSON.stringify(result, null, 2));
+          process.exit(result.ok ? 0 : 1);
+        }
+        else { console.error('Unknown plan subcommand. Valid: list, validate-evidence, check-wave-overlaps, lint'); process.exit(1); }
         break;
       case 'phase-plan-index':
         result = cmdPhasePlanIndex(args.join(' '));
@@ -4290,7 +4306,7 @@ async function main() {
         console.log('  classify-tech --keywords "<keywords>"        → classify tech stack from keywords (frontend/backend/mobile/styling)');
         console.log('  context refresh                              → refresh .rcode/context/ cache from .rcode/sources.yaml');
         console.log('  module <subcommand> [args]                   → module system helpers');
-        console.log('  plan <list|validate-evidence|check-wave-overlaps>  → phase/plan operations');
+        console.log('  plan <list|validate-evidence|check-wave-overlaps|lint>  → phase/plan operations');
         console.log('  plan validate-evidence <N> [--spot-check]    → enforce <evidence> blocks in SPRINT.md (#649); exit 1 on violation');
         console.log('  plan check-wave-overlaps <N>                 → detect same-wave plans sharing files_modified (#768)');
         console.log('  phase-plan-index <N>                         → JSON inventory of plans under phase N (waves, summary status, task counts)');
