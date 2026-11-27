@@ -211,6 +211,36 @@ function handleApiMemory(req, res, rcodeDir) {
   res.end(JSON.stringify(memory));
 }
 
+// P3-04: read-only view of the run ledger. Status and counts only: no evidence
+// contents, no gate output, no raw events. Unknown/invalid ids are 400/404.
+function handleApiRuns(req, res, projectRoot, packageRoot, runId) {
+  const send = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
+  let ledger;
+  try { ledger = require(path.join(packageRoot, 'rcode', 'bin', 'lib', 'run-ledger.cjs')); } catch { return send(200, { runs: [], note: 'run ledger not available in this install' }); }
+  const summarize = (id) => {
+    const f = ledger.foldRun(ledger.runDir(projectRoot, id));
+    const counts = {};
+    for (const t of Object.values(f.tasks)) counts[t.status] = (counts[t.status] || 0) + 1;
+    return { id, status: f.run.status, halt_reason: f.run.halt_reason ?? null, started_at: f.run.started_at, counts, event_count: f.event_count, torn_tail: f.torn_tail };
+  };
+  if (runId == null) {
+    let ids = [];
+    try { ids = fs.readdirSync(ledger.runsRoot(projectRoot), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort(); } catch { /* no runs */ }
+    const runs = []; for (const id of ids) { try { runs.push(summarize(id)); } catch { /* skip unreadable */ } }
+    return send(200, { runs });
+  }
+  let dir;
+  try { dir = ledger.runDir(projectRoot, runId); } catch { return send(400, { error: 'invalid run id' }); }
+  if (!fs.existsSync(ledger.eventsPath(dir))) return send(404, { error: 'run not found' });
+  const f = ledger.foldRun(dir);
+  const tasks = Object.values(f.tasks).map((t) => ({
+    id: t.id, status: t.status, attempts: t.attempts, claimed_by: t.claimed_by, lease_expired: t.lease_expired,
+    verified: t.status === 'verified' ? { accepted_unverified: !!(t.verified && t.verified.accepted_unverified), gates: (t.verified && t.verified.evidence || []).map((e) => e.gate_id) } : null,
+    gates: Object.fromEntries(Object.entries(t.gates).map(([g, e]) => [g, e.status])),
+  }));
+  return send(200, { ...summarize(runId), tasks });
+}
+
 // Parse the keys we surface on agent cards out of an agent definition's
 // YAML frontmatter. Deliberately not a YAML parser: top-level `key: value`
 // scalar lines are read directly; for `description` (usually a `|` block
@@ -274,4 +304,4 @@ function handleApiAgents(req, res, projectRoot, packageRoot) {
   res.end(JSON.stringify(agents));
 }
 
-module.exports = { handleApiState, handleApiFiles, handleApiFile, handleApiHierarchy, handleApiMemory, handleApiAgents };
+module.exports = { handleApiRuns, handleApiState, handleApiFiles, handleApiFile, handleApiHierarchy, handleApiMemory, handleApiAgents };
