@@ -1,0 +1,119 @@
+'use strict';
+/**
+ * run-lease.cjs — P1-03: claims, leases, fencing, attempts, recovery.
+ *
+ * A claim is an O_EXCL file (`claims/<task>.claim`) plus a ledger event, so two
+ * concurrent claimants of one task cannot both win. A lease is claim.expires;
+ * heartbeat extends it; an expired claim can be taken over by renaming it aside
+ * (rename is atomic: exactly one taker wins). `nonce` is the fencing token: a
+ * worker whose claim was taken over fails its next heartbeat/report with
+ * LEASE_CONFLICT and must stop. Local-only coordination between cooperating
+ * processes of one user; not a security boundary.
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const L = require('./run-ledger.cjs');
+
+const DEFAULT_TTL_S = 300;
+const DEFAULT_MAX_ATTEMPTS = 3;
+
+const claimDir = (dir) => path.join(dir, 'claims');
+const claimFile = (dir, taskId) => path.join(claimDir(dir), `${taskId.replace(/[^A-Za-z0-9._-]/g, '_')}.claim`);
+
+function writeJsonExcl(file, obj) {
+  const fd = fs.openSync(file, 'wx', 0o644);
+  try { fs.writeSync(fd, JSON.stringify(obj)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+}
+function readClaim(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
+
+/** Mark a task ready (idempotent: re-declaring an existing task is a no-op). */
+function declareTask(dir, { task_id, depends_on = [], plan_id = null, base_sha = null }, { now } = {}) {
+  const state = L.foldRun(dir, { now });
+  if (state.tasks[task_id]) return { declared: false, reason: 'exists' };
+  const idempotency_key = plan_id && base_sha ? crypto.createHash('sha256').update(`${plan_id}\n${base_sha}`).digest('hex').slice(0, 16) : null;
+  L.appendEvent(dir, { type: 'task_ready', task_id, depends_on, idempotency_key, plan_id, base_sha }, { now });
+  return { declared: true, idempotency_key };
+}
+
+/** @returns {{claimed:boolean, reason?:string, nonce?:string, attempt?:number, holder?:string}} */
+function claim(dir, { task_id, agent, ttl_s = DEFAULT_TTL_S, max_attempts = DEFAULT_MAX_ATTEMPTS }, { now = Date.now() } = {}) {
+  const state = L.foldRun(dir, { now });
+  const t = state.tasks[task_id];
+  if (!t) return { claimed: false, reason: 'UNKNOWN_TASK' };
+  if (['verified', 'reported', 'cancelled'].includes(t.status)) return { claimed: false, reason: 'ALREADY_DONE', status: t.status };
+  // Re-run skips work whose idempotency key already produced a verified/reported task.
+  if (t.idempotency_key) {
+    const dup = Object.values(state.tasks).find((o) => o.id !== task_id && o.idempotency_key === t.idempotency_key && ['verified', 'reported'].includes(o.status));
+    if (dup) return { claimed: false, reason: 'DUPLICATE_IDEMPOTENCY_KEY', of: dup.id };
+  }
+  if (t.attempts >= max_attempts) return { claimed: false, reason: 'MAX_ATTEMPTS', attempts: t.attempts };
+  fs.mkdirSync(claimDir(dir), { recursive: true });
+  const file = claimFile(dir, task_id);
+  const nonce = crypto.randomBytes(8).toString('hex');
+  const rec = { task_id, agent, nonce, claimed_at: now, expires_ms: now + ttl_s * 1000 };
+  for (let tries = 0; tries < 3; tries++) {
+    try { writeJsonExcl(file, rec); break; } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      const cur = readClaim(file);
+      if (cur && cur.expires_ms > now) return { claimed: false, reason: 'LEASE_CONFLICT', holder: cur.agent };
+      // Expired (or unreadable) claim: take it over. Only one renamer succeeds.
+      try { fs.renameSync(file, `${file}.stale-${nonce}`); } catch { /* someone else took it; loop and observe */ }
+      if (tries === 2) return { claimed: false, reason: 'LEASE_CONFLICT' };
+    }
+  }
+  const attempt = Math.max(t.attempts, state.tasks[task_id].attempt || 0) + 1;
+  L.appendEvent(dir, { type: 'task_claimed', task_id, agent, ttl_s, attempt, nonce_hint: nonce.slice(0, 4) }, { now });
+  return { claimed: true, nonce, attempt, expires_ms: rec.expires_ms };
+}
+
+function assertOwner(dir, task_id, agent, nonce, now) {
+  const cur = readClaim(claimFile(dir, task_id));
+  if (!cur || cur.nonce !== nonce || cur.agent !== agent) {
+    const e = new L.LedgerError('LEASE_CONFLICT', `claim on ${task_id} is no longer held by ${agent} (taken over or released)`);
+    throw e;
+  }
+  if (cur.expires_ms <= now) throw new L.LedgerError('LEASE_CONFLICT', `lease on ${task_id} expired`);
+  return cur;
+}
+
+function heartbeat(dir, { task_id, agent, nonce, ttl_s = DEFAULT_TTL_S }, { now = Date.now() } = {}) {
+  const cur = assertOwner(dir, task_id, agent, nonce, now);
+  const next = { ...cur, expires_ms: now + ttl_s * 1000 };
+  const tmp = `${claimFile(dir, task_id)}.hb-${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(next));
+  fs.renameSync(tmp, claimFile(dir, task_id));
+  const state = L.foldRun(dir, { now });
+  L.appendEvent(dir, { type: 'task_heartbeat', task_id, agent, ttl_s, attempt: state.tasks[task_id]?.attempt }, { now });
+  return { ok: true, expires_ms: next.expires_ms };
+}
+
+/** Worker says it is done. This is `reported`, never `verified`. Releases the claim. */
+function report(dir, { task_id, agent, nonce, commit_sha = null }, { now = Date.now() } = {}) {
+  assertOwner(dir, task_id, agent, nonce, now);
+  L.appendEvent(dir, { type: 'task_reported', task_id, agent, commit_sha }, { now });
+  try { fs.unlinkSync(claimFile(dir, task_id)); } catch { /* already gone */ }
+  return { ok: true, status: 'reported' };
+}
+
+function fail(dir, { task_id, agent, nonce, reason = '' }, { now = Date.now() } = {}) {
+  assertOwner(dir, task_id, agent, nonce, now);
+  L.appendEvent(dir, { type: 'task_failed', task_id, agent, reason: String(reason).slice(0, 500) }, { now });
+  try { fs.unlinkSync(claimFile(dir, task_id)); } catch { /* ignore */ }
+  return { ok: true, status: 'failed' };
+}
+
+/**
+ * List expired leases and half-done attempts. `commitsFor(task_id)` returns commit
+ * SHAs on the branch that mention the task (injected so tests need no real git).
+ */
+function recover(dir, { now = Date.now(), commitsFor = () => [] } = {}) {
+  const state = L.foldRun(dir, { now });
+  const expired = Object.values(state.tasks).filter((t) => t.lease_expired).map((t) => {
+    const commits = commitsFor(t.id);
+    return { task_id: t.id, agent: t.claimed_by, attempt: t.attempt, expired_for_ms: now - t.lease_expires_ms, commits, half_done: commits.length > 0 };
+  });
+  return { expired, torn_tail: state.torn_tail, skipped_lines: state.skipped_lines };
+}
+
+module.exports = { declareTask, claim, heartbeat, report, fail, recover, claimFile, DEFAULT_TTL_S, DEFAULT_MAX_ATTEMPTS };

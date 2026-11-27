@@ -1,0 +1,159 @@
+'use strict';
+// P1-01 / P1-03: append-only ledger, torn-line tolerance, leases, races, recovery.
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+
+const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
+const L = require(path.join(lib, 'run-ledger.cjs'));
+const Lease = require(path.join(lib, 'run-lease.cjs'));
+const WORKER = path.join(__dirname, 'helpers', 'ledger-worker.cjs');
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-ledger-'));
+const newRun = () => { const root = tmp(); const { dir } = L.startRun(root, 'r1'); return { root, dir }; };
+const exec = (args) => new Promise((resolve) => {
+  const p = spawn(process.execPath, [WORKER, ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
+  let out = ''; p.stdout.on('data', (d) => { out += d; });
+  p.on('close', (code) => resolve({ code, out }));
+});
+
+test('fold is deterministic and rebuilds task state', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' });
+  const a = Lease.claim(dir, { task_id: 'T1', agent: 'w1' });
+  assert.strictEqual(a.claimed, true);
+  const f1 = L.foldRun(dir, { now: 1 });
+  const f2 = L.foldRun(dir, { now: 1 });
+  assert.deepStrictEqual(f1, f2);
+  assert.strictEqual(f1.tasks.T1.status, 'claimed');
+  assert.strictEqual(f1.tasks.T1.attempt, 1);
+});
+
+test('events are only appended, never rewritten', () => {
+  const { dir } = newRun();
+  const before = fs.readFileSync(L.eventsPath(dir), 'utf8');
+  L.appendEvent(dir, { type: 'task_ready', task_id: 'T1' });
+  const after = fs.readFileSync(L.eventsPath(dir), 'utf8');
+  assert.ok(after.startsWith(before));
+});
+
+test('P1-01: fuzzed truncation never throws and loses at most the torn tail', () => {
+  const { dir } = newRun();
+  for (let i = 0; i < 20; i++) L.appendEvent(dir, { type: 'task_ready', task_id: `T${i}` });
+  const full = fs.readFileSync(L.eventsPath(dir));
+  for (let cut = 1; cut < full.length; cut += 7) {
+    const { events } = L.parseEvents(full.subarray(0, cut).toString('utf8'));
+    assert.ok(events.length <= 21);
+    L.fold(events); // must not throw
+  }
+});
+
+test('P1-01: append after a torn last line does not glue onto it', () => {
+  const { dir } = newRun();
+  fs.appendFileSync(L.eventsPath(dir), '{"type":"task_ready","task_id":"TORN"'); // no newline
+  L.appendEvent(dir, { type: 'task_ready', task_id: 'GOOD' });
+  const f = L.foldRun(dir);
+  assert.ok(f.tasks.GOOD, 'the good event survives');
+  assert.ok(!f.tasks.TORN);
+  assert.ok(f.skipped_lines >= 1);
+});
+
+test('unknown event types never grant anything', () => {
+  const f = L.fold([{ type: 'run_started', ts: new Date().toISOString() }, { type: 'task_verified_v2', task_id: 'T1' }]);
+  assert.ok(!f.tasks.T1);
+  assert.ok(f.warnings.some((w) => /unknown event/.test(w)));
+});
+
+test('P1-01: 10 concurrent appenders x 100 events all land, one per line', async () => {
+  const { dir } = newRun();
+  await Promise.all(Array.from({ length: 10 }, (_, i) => exec(['append', dir, `p${i}`, '100'])));
+  const { events, skipped } = L.readEvents(dir);
+  assert.strictEqual(skipped, 0);
+  assert.strictEqual(events.filter((e) => e.type === 'task_ready').length, 1000);
+});
+
+test('P1-01: 10k-event fold is fast', () => {
+  const events = Array.from({ length: 10000 }, (_, i) => ({ type: 'task_ready', task_id: `T${i % 500}`, ts: new Date().toISOString() }));
+  const t0 = process.hrtime.bigint();
+  L.fold(events);
+  assert.ok(Number(process.hrtime.bigint() - t0) / 1e6 < 100);
+});
+
+test('oversized event is rejected', () => {
+  const { dir } = newRun();
+  assert.throws(() => L.appendEvent(dir, { type: 'task_ready', task_id: 'x'.repeat(5000) }), /exceeds/);
+});
+
+test('invalid run id (path traversal) is rejected', () => {
+  assert.throws(() => L.runDir('/tmp/x', '../../etc'), /invalid run id/);
+});
+
+test('P1-03: two concurrent claimants of one task — exactly one wins (50 trials)', async () => {
+  for (let trial = 0; trial < 50; trial++) {
+    const { dir } = newRun();
+    Lease.declareTask(dir, { task_id: 'T1' });
+    const rs = await Promise.all([exec(['claim', dir, 'T1', 'wA']), exec(['claim', dir, 'T1', 'wB'])]);
+    const wins = rs.map((r) => JSON.parse(r.out)).filter((r) => r.claimed);
+    assert.strictEqual(wins.length, 1, `trial ${trial}: ${rs.map((r) => r.out).join(' | ')}`);
+    assert.strictEqual(L.foldRun(dir).tasks.T1.attempts, 1);
+  }
+});
+
+test('P1-03: kill -9 a worker -> lease expires, recover reports it, another worker takes over', async () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' });
+  const child = spawn(process.execPath, [WORKER, 'hang-after-claim', dir, 'T1', 'doomed'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const first = await new Promise((res) => child.stdout.once('data', (d) => res(JSON.parse(String(d).trim()))));
+  assert.strictEqual(first.claimed, true);
+  child.kill('SIGKILL');
+  await new Promise((r) => child.on('close', r));
+  const later = Date.now() + 5000;
+  const rec = Lease.recover(dir, { now: later, commitsFor: (id) => (id === 'T1' ? ['abc1234'] : []) });
+  assert.strictEqual(rec.expired.length, 1);
+  assert.strictEqual(rec.expired[0].task_id, 'T1');
+  assert.strictEqual(rec.expired[0].half_done, true);
+  const take = Lease.claim(dir, { task_id: 'T1', agent: 'rescuer' }, { now: later });
+  assert.strictEqual(take.claimed, true);
+  assert.strictEqual(take.attempt, 2);
+  // fencing: the dead worker's nonce can no longer report
+  assert.throws(() => Lease.report(dir, { task_id: 'T1', agent: 'doomed', nonce: first.nonce }, { now: later }), /no longer held/);
+});
+
+test('P1-03: live lease blocks a second claimant; heartbeat extends it', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' });
+  const t0 = 1_000_000;
+  const a = Lease.claim(dir, { task_id: 'T1', agent: 'w1', ttl_s: 10 }, { now: t0 });
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'w2' }, { now: t0 + 1000 }).reason, 'LEASE_CONFLICT');
+  Lease.heartbeat(dir, { task_id: 'T1', agent: 'w1', nonce: a.nonce, ttl_s: 10 }, { now: t0 + 9000 });
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'w2' }, { now: t0 + 15000 }).reason, 'LEASE_CONFLICT');
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'w2' }, { now: t0 + 25000 }).claimed, true);
+});
+
+test('P1-03: max_attempts stops a crash loop', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' });
+  let now = 1_000_000;
+  for (let i = 0; i < 3; i++) { assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: `w${i}`, ttl_s: 1 }, { now }).claimed, true); now += 5000; }
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'w9', ttl_s: 1 }, { now }).reason, 'MAX_ATTEMPTS');
+});
+
+test('P1-03: re-run skips a task whose idempotency key is already reported', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'A', plan_id: 'P1', base_sha: 'deadbeef' });
+  Lease.declareTask(dir, { task_id: 'A-rerun', plan_id: 'P1', base_sha: 'deadbeef' });
+  const a = Lease.claim(dir, { task_id: 'A', agent: 'w' });
+  Lease.report(dir, { task_id: 'A', agent: 'w', nonce: a.nonce, commit_sha: 'c0ffee' });
+  assert.strictEqual(Lease.claim(dir, { task_id: 'A-rerun', agent: 'w' }).reason, 'DUPLICATE_IDEMPOTENCY_KEY');
+});
+
+test('reported is not verified', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' });
+  const a = Lease.claim(dir, { task_id: 'T1', agent: 'w' });
+  Lease.report(dir, { task_id: 'T1', agent: 'w', nonce: a.nonce });
+  assert.strictEqual(L.foldRun(dir).tasks.T1.status, 'reported');
+});
