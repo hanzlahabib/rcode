@@ -117,10 +117,12 @@ authorization mutation with no relationship check, a core feature whose only
 importer was its own test, and real personal data committed to the repo. The
 sprint-checker missed all four because none of them is a goal-coverage question.
 
+**Dispatch gate (router-driven).** Run `node ".rcode/bin/rcode-tools.cjs" dispatch status`. If it returns `active: true` and `steps.plan_panel` is `false` (levels L0-L2), SKIP this whole step: the dispatch decided this task does not warrant a multi-agent panel, and the task-gate hook will refuse the extra spawns anyway. Say so in one line ("panel skipped by dispatch L2"). If `plan_panel` is `true` (L3) or no dispatch is active, continue below. An explicit `/rcode-plan` typed by the user clears the dispatch, so it always gets the full chain.
+
 **Skip only if:** `specialist_review_enabled` from the INIT JSON is `false`
 (set `workflow.specialist_review: false` in `.rcode/config.yaml`; absent key =
 enabled), or `--no-panel` was passed. In
-autonomous/yolo mode this step is **NOT skippable** — yolo removes the human
+autonomous/yolo mode this step is **NOT skippable** (other than by the dispatch gate above, which only skips below L3) — yolo removes the human
 mid-loop check, so plan-time review is the only review left.
 
 ### 9.5a — Pick the panel

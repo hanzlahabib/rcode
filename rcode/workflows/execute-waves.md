@@ -3,6 +3,8 @@ Sub-step of execute.md — execute_waves. Executes each wave of plans in sequenc
 </purpose>
 
 <step name="execute_waves">
+**Dispatch gate (router-driven).** Run `node ".rcode/bin/rcode-tools.cjs" dispatch status` once. If `active: true` and `steps.execute` is `inline` (L0/L1): do NOT spawn executors: implement the plan's tasks yourself in this session, committing per task as usual (the task-gate hook allows at most `max_spawns` agents and will refuse the rest). If `waves` (L2/L3), or no dispatch is active, or the user typed `/rcode-execute`, continue below; never exceed `max_spawns` agents in total (verifier excluded). If the work turns out bigger or riskier than the level assumed, run `rcode-tools dispatch escalate --reason "<why>"` instead of working around the gate.
+
 Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZATION=true`, sequential if `false`.
 
 **For each wave:**

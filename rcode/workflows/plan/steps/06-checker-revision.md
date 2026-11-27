@@ -12,6 +12,7 @@ It checks, in code, what the checker used to be asked to eyeball: complete and u
 
 - **Exit 1 (errors):** do NOT spawn the checker. Treat the JSON `errors` as the checker's ISSUES FOUND and go straight to the revision loop below (send them to the planner). Re-run the lint after each revision.
 - **Exit 0:** continue. Pass any `warnings` to the checker as context. A clean lint is necessary, not sufficient: the checker still judges goal coverage.
+- **Dispatch gate:** run `node ".rcode/bin/rcode-tools.cjs" dispatch status`. If `active: true` and `steps.plan_checker` is `lint-only` (L2), a clean lint (exit 0) IS the plan check: do NOT spawn the sprint-checker; say "checker skipped by dispatch L2, lint clean" and go to step 13. L3, an inactive dispatch, or an explicit `/rcode-plan` spawn the checker as below.
 
 ## 10. Spawn rcode-sprint-checker Agent
 

@@ -208,3 +208,27 @@ test('the same task at the same level is announced once, not on every repeat', (
   assert.strictEqual(prompt(root, 'add pagination to the users list').stdout.trim(), '');
   assert.match(ctx(prompt(root, 'build a CSV export feature')), /rcode dispatch L2/, 'a different task is announced');
 });
+
+test('the plan workflow obeys the dispatch: panel and checker are skipped below L3 and run at L3 or when the user typed /rcode-plan', () => {
+  const R = path.join(__dirname, '..', 'rcode', 'workflows', 'plan', 'steps');
+  const panel = fs.readFileSync(path.join(R, '05-planner-return-panel.md'), 'utf8');
+  const checker = fs.readFileSync(path.join(R, '06-checker-revision.md'), 'utf8');
+  assert.match(panel, /rcode-tools\.cjs" dispatch status/);
+  assert.match(panel, /`steps\.plan_panel` is `false` \(levels L0-L2\), SKIP this whole step/);
+  assert.match(panel, /explicit `\/rcode-plan` typed by the user clears the dispatch/);
+  assert.match(checker, /`steps\.plan_checker` is `lint-only` \(L2\)/);
+  // the values the workflow keys on are exactly what the engine emits
+  assert.strictEqual(D.PLAYBOOK.L2.plan_panel, false); assert.strictEqual(D.PLAYBOOK.L3.plan_panel, true);
+  assert.strictEqual(D.PLAYBOOK.L2.plan_checker, 'lint-only'); assert.strictEqual(D.PLAYBOOK.L3.plan_checker, 'spawn');
+});
+
+test('execute-waves and do obey the dispatch: inline at L0/L1, waves at L2+, small tasks are never routed to a heavier command', () => {
+  const W = path.join(__dirname, '..', 'rcode', 'workflows');
+  const waves = fs.readFileSync(path.join(W, 'execute-waves.md'), 'utf8');
+  const doWf = fs.readFileSync(path.join(W, 'do.md'), 'utf8');
+  assert.match(waves, /`steps\.execute` is `inline` \(L0\/L1\): do NOT spawn executors/);
+  assert.match(waves, /never exceed `max_spawns` agents in total/);
+  assert.match(doWf, /dispatch start --prompt "\$QUESTION"/);
+  assert.match(doWf, /L0 or L1, do NOT route to an rcode command/);
+  assert.deepStrictEqual([D.PLAYBOOK.L0.execute, D.PLAYBOOK.L1.execute, D.PLAYBOOK.L2.execute, D.PLAYBOOK.L3.execute], ['inline', 'inline', 'waves', 'waves']);
+});
