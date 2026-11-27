@@ -108,7 +108,7 @@ const {
 // Install-time prompts + marked-block writers — cli/lib/install-hooks.cjs.
 const {
   resolveCommitPlanning, resolveEnableHooks, ensureRcodeSettingsHooks,
-  ensureRcodeGitignore, ensureRcodePreferredCommandRule, ensureRcodePreCommitHook,
+  ensureRcodeGitignore, ensureRcodePreferredCommandRule, ensureRcodePreCommitHook, ensureRcodePrePushHook,
 } = require('./lib/install-hooks.cjs');
 // config.yaml generation/validation/parsing — cli/lib/install-config.cjs.
 const {
@@ -1749,6 +1749,9 @@ async function installInner(opts) {
   // Install pre-commit hook that auto-syncs state.json when planning files change.
   // Respects --no-git-hooks flag; skips silently when .git/ is absent.
   const hookReport = ensureRcodePreCommitHook(opts.target, { gitHooks: opts.gitHooks });
+  // P0-04: push approval gate (git pre-push). Project installs only; --global has no repo to hook.
+  const prePushReport = opts.global ? { action: 'skipped-global' } : ensureRcodePrePushHook(opts.target, { gitHooks: opts.gitHooks });
+  if (['created', 'appended', 'updated'].includes(prePushReport.action)) console.log('  ' + dim('git pre-push hook: pushes need `node .rcode/bin/rcode-hooks.cjs approve-push` (bypass for a human: git push --no-verify)'));
 
   // Merge rcode guardrail hooks into .claude/settings.json (pre-edit, bash-guard,
   // prompt-router, etc). Default-on; resolved above via resolveEnableHooks().

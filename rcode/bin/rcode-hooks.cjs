@@ -1303,6 +1303,12 @@ async function main() {
       // git pre-push hook: stdin lines "<local ref> <local sha> <remote ref> <remote sha>".
       const pa = require('./lib/push-approval.cjs');
       const lines = fs.readFileSync(0, 'utf8').split('\n').filter(Boolean);
+      if (lines.length === 0) {
+        // Nothing to check (git sent no refs, or an earlier block in this hook consumed stdin). Never
+        // consume an approval for a push we could not see; bash-guard still gates agent pushes.
+        console.error('rcode pre-push: no ref data on stdin; approval not enforced by this hook.');
+        break;
+      }
       for (const l of lines) {
         const [, localSha, remoteRef] = l.split(' ');
         if (/^0+$/.test(localSha)) continue; // deleting a ref is handled by bash-guard

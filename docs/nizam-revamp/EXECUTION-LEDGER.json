@@ -34,7 +34,7 @@
       "title": "bash-guard v2 + approval",
       "status": "VERIFIED",
       "evidence": "4a1ee9ee; 99 corpus tests; pre-push subcommand present but NOT registered by installer; default behaviour change needs owner approval",
-      "note": "BLOCKED_APPROVAL for default/installer"
+      "note": "BLOCKED_APPROVAL for default/installer UPDATE: the installer now registers the git pre-push block (project installs; uninstall strips it); verified with real `git push` to a local bare remote: blocked without approval, allowed once after approve-push, single-use, stale-commit approval refused, --no-verify remains a HUMAN bypass. Isolated fixtures only. Default-on and RCODE_PUSH_OK retirement still need owner approval before release."
     },
     {
       "id": "P0-05",

@@ -538,6 +538,78 @@ function ensureRcodePreCommitHook(target, options = {}) {
 }
 
 /**
+ * P0-04/P0-06: install the rcode-managed pre-push block into .git/hooks/pre-push. A push then needs a
+ * human-created approval bound to this branch and commit (`rcode-hooks approve-push`). Same marker/splice
+ * conventions as the pre-commit block; idempotent; an existing user hook is appended to, never replaced.
+ * The block fails OPEN when rcode or node is missing so it can never brick `git push`. A human who really
+ * wants to bypass uses `git push --no-verify`; the bash-guard forbids that for agents.
+ */
+function ensureRcodePrePushHook(target, options = {}) {
+  if (options.gitHooks === false) return { action: 'skipped-flag' };
+  const gitDir = path.join(target, '.git');
+  if (!fs.existsSync(gitDir) || !fs.statSync(gitDir).isDirectory()) return { action: 'skipped-no-git' };
+
+  const BEGIN = '# ===== rcode-managed pre-push block =====';
+  const END = '# ===== end rcode pre-push block =====';
+  const BLOCK = [
+    '',
+    BEGIN,
+    '# A push needs a human-created approval bound to this branch + commit:',
+    '#   node .rcode/bin/rcode-hooks.cjs approve-push',
+    '# Added by rcode install; safe to re-run. Skipped silently if rcode/node is not present.',
+    'if [ -f .rcode/bin/rcode-hooks.cjs ] && command -v node >/dev/null 2>&1; then',
+    '  node .rcode/bin/rcode-hooks.cjs pre-push || exit 1',
+    'fi',
+    END,
+    '',
+  ].join('\n');
+
+  const hookPath = path.join(gitDir, 'hooks', 'pre-push');
+  try {
+    fs.mkdirSync(path.dirname(hookPath), { recursive: true });
+    if (!fs.existsSync(hookPath)) { writeFileAtomic(hookPath, `#!/bin/sh\n${BLOCK}`, { mode: 0o755 }); return { action: 'created' }; }
+    const existing = fs.readFileSync(hookPath, 'utf8');
+    const start = existing.indexOf(BEGIN);
+    if (start >= 0) {
+      const endIdx = existing.indexOf(END, start);
+      let lo = start; if (lo > 0 && existing[lo - 1] === '\n') lo -= 1;
+      let hi = endIdx < 0 ? existing.length : endIdx + END.length; if (existing[hi] === '\n') hi += 1;
+      const rewritten = existing.slice(0, lo) + BLOCK + existing.slice(hi);
+      if (rewritten === existing) return { action: 'already-present' };
+      writeFileAtomic(hookPath, rewritten, { mode: 0o755 });
+      return { action: 'updated' };
+    }
+    writeFileAtomic(hookPath, existing + BLOCK, { mode: 0o755 });
+    return { action: 'appended' };
+  } catch (err) { return { action: 'skipped-error', error: err.message }; }
+}
+
+/**
+ * Remove the rcode-managed pre-push block. Deletes the file only when nothing but a shebang remains.
+ * Returns 'removed' | 'stripped' | 'unchanged' | 'skipped'.
+ */
+function removeRcodePrePushHook(cwd) {
+  const hookPath = path.join(cwd, '.git', 'hooks', 'pre-push');
+  let content;
+  try { content = fs.readFileSync(hookPath, 'utf8'); } catch { return 'skipped'; }
+  const BEGIN = '# ===== rcode-managed pre-push block =====';
+  const END = '# ===== end rcode pre-push block =====';
+  const startIdx = content.indexOf(BEGIN);
+  if (startIdx < 0) return 'unchanged';
+  const endIdx = content.indexOf(END, startIdx);
+  if (endIdx < 0) return 'unchanged'; // malformed: leave it
+  let lo = startIdx; if (lo > 0 && content[lo - 1] === '\n') lo--;
+  let hi = endIdx + END.length; if (content[hi] === '\n') hi++;
+  const stripped = content.slice(0, lo) + content.slice(hi);
+  const remnant = stripped.trim();
+  try {
+    if (remnant === '' || remnant === '#!/bin/sh' || remnant === '#!/bin/bash') { fs.unlinkSync(hookPath); return 'removed'; }
+    writeFileAtomic(hookPath, stripped, { mode: 0o755 });
+    return 'stripped';
+  } catch { return 'skipped'; }
+}
+
+/**
  * P0-06 (uninstall): remove ONLY rcode-owned hook entries (any command that runs rcode-hooks.cjs, the
  * same test install uses) from <target>/.claude/settings.json. Everything else (the user's hooks,
  * permissions, other keys, key order) is preserved. Containers that BECOME empty because of the
@@ -614,4 +686,6 @@ module.exports = {
   ensureRcodePreCommitHook,
   removeRcodeSettingsHooks,
   removeManagedRuleBlock,
+  ensureRcodePrePushHook,
+  removeRcodePrePushHook,
 };

@@ -30,7 +30,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { askConfirm, PromptAbortError } = require('./lib/prompts.cjs');
 const { writeFileAtomic, safeRmSync } = require('./lib/fsutil.cjs');
-const { removeRcodeSettingsHooks, removeManagedRuleBlock } = require('./lib/install-hooks.cjs');
+const { removeRcodeSettingsHooks, removeManagedRuleBlock, removeRcodePrePushHook } = require('./lib/install-hooks.cjs');
 
 function parseArgs(args) {
   const opts = {
@@ -887,6 +887,10 @@ async function runUninstall(args) {
   } else if (hookResult === 'stripped') {
     console.log(`   ✓ stripped rcode block from .git/hooks/pre-commit`);
   }
+
+  const prePush = removeRcodePrePushHook(cwd);
+  if (prePush === 'removed') console.log('   ✓ removed .git/hooks/pre-push (was rcode-only)');
+  else if (prePush === 'stripped') console.log('   ✓ stripped rcode block from .git/hooks/pre-push');
 
   // Cleanup empty editor directories left behind after removing rcode-*
   // entries. Only removes dirs that are COMPLETELY empty — never touches
