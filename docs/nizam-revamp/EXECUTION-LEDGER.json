@@ -195,7 +195,7 @@
       "id": "P4-04",
       "status": "PARTIAL",
       "evidence": "616bd2f3; third-party notices for 26 inlined packages shipped",
-      "note": "BLOCKED: ported-skills MIT notice text must be verified against the upstream LICENSE; README/brand claims not audited"
+      "note": "Ported-skills MIT notice compared with the upstream LICENSE on 2026-11-27 (copyright line matches; standard MIT body; upstream trademark notice now carried). The comparison was relayed by a fetch tool, not byte-diffed: re-check before a public release. README/brand claims still not audited."
     },
     {
       "id": "OPT-02",

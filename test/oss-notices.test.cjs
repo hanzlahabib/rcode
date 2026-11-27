@@ -26,5 +26,8 @@ test('every bundled devDependency (everything except the esbuild build tool) has
 test('notices contain real licence text, not placeholders', () => {
   const notices = fs.readFileSync(path.join(ROOT, 'THIRD-PARTY-NOTICES.md'), 'utf8');
   assert.ok((notices.match(/Permission is hereby granted|Redistribution and use|Permission to use, copy, modify/g) || []).length >= 20);
-  assert.match(notices, /must be checked against the upstream LICENSE/);
+  // The ported-skills notice was compared with the upstream LICENSE (copyright line + standard MIT body).
+  assert.match(notices, /Copyright \(c\) 2025 BMad Code, LLC/);
+  assert.match(notices, /compared on 2026-11-27 with the upstream/);
+  assert.match(notices, /TRADEMARK NOTICE/);
 });

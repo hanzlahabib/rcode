@@ -713,12 +713,15 @@ SOFTWARE.
 
 ## Methodology ported into rcode skills (MIT)
 
-See ATTRIBUTION.md for the list of ported skills. The upstream MIT licence requires its copyright and permission notice to accompany copies and substantial portions. The notice text below uses the standard MIT wording with the copyright holder named in ATTRIBUTION.md; **it must be checked against the upstream LICENSE file before any public release** (not verifiable offline).
+See ATTRIBUTION.md for the list of ported skills. The upstream MIT licence requires its copyright and permission notice to accompany copies and substantial portions. The text below was compared on 2026-11-27 with the upstream repository's LICENSE file (raw file, HTTP 200): the copyright line matches and the body is the standard MIT text. That comparison was relayed by a fetch tool, not diffed byte-for-byte, so re-check against the upstream file before a public release. The upstream file also carries a short contributors pointer and a trademark notice, reproduced here.
 
 ```text
 MIT License
 
 Copyright (c) 2025 BMad Code, LLC
+
+This project incorporates contributions from the open source community.
+See CONTRIBUTORS.md (in the upstream repository) for contributor attribution.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -737,4 +740,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+TRADEMARK NOTICE:
+The upstream project states that its names and marks are trademarks of BMad
+Code, LLC, and that using them in the software grants no rights to use them for
+any other purpose (see TRADEMARK.md in the upstream repository). Nothing in this
+package grants or implies any right to those marks.
 ```
