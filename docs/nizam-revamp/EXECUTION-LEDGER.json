@@ -270,6 +270,13 @@
       "status": "VERIFIED",
       "evidence": "3 workflow tests; both LAT-07 defects confirmed present on the base before the fix",
       "note": "Behaviour change: the interactive-mode background plan/execute overlap is retired (it could not actually spawn its children). Prose-level change to workflows; not exercised by a live autonomous run."
+    },
+    {
+      "id": "P4-05",
+      "title": "Mirror drift",
+      "status": "PARTIAL",
+      "evidence": "scripts/mirror-drift.cjs (read-only report); .rcode/bin and .rcode/bin/lib re-synced and now gated by test/mirror-bin-parity.test.cjs",
+      "note": "Measured: on origin/main the tracked mirror had 94 drifting files (bin and bin/lib at 0). My work added 34 drifting files in bin/bin/lib, now fixed. The remaining drift (workflows 37 differing, agents 34 missing + 12 differing, templates, references) pre-dates this run and is only reported, not regenerated; regenerating generated files is a large noisy diff the owner should decide on."
     }
   ],
   "not_started": [

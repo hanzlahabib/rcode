@@ -102,8 +102,30 @@ async function preEdit() {
   try {
     const input = await readInputJson();
     // Handle both harness schema (input.tool_input.X) and legacy schema (input.X)
-    const filePath = input.tool_input?.file_path || input.file_path;
+    const filePath = input.tool_input?.file_path || input.tool_input?.notebook_path || input.file_path;
     const sessionReads = input.tool_input?.reads_in_session || input.reads_in_session || [];
+
+    // P2-02: an agent may not write evidence, the run ledger, approvals, gate pinning, .git, host
+    // settings or env files through the edit tools. This BLOCKS (exit 2); the read-before-edit
+    // check below stays advisory. Rollback: `hooks.pre_edit.protect_paths: off` in .rcode/config.yaml.
+    if (filePath) {
+      const cwd = process.cwd();
+      let protectOff = false;
+      try { protectOff = /^\s*protect_paths:\s*["']?off["']?\s*$/m.test(fs.readFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'utf8')); } catch { /* default: on */ }
+      if (!protectOff) {
+        let verdict;
+        try { verdict = require('./lib/protected-paths.cjs').check(cwd, String(filePath)); } catch (e) {
+          // Fail CLOSED when the policy code itself broke and the path looks like part of the denied set.
+          verdict = /(?:^|[\\/])(?:\.rcode[\\/](?:evidence|runs|approvals)|\.git|\.env)(?:[\\/.]|$)|gates\.approved|settings(?:\.[\w-]+)?\.json/.test(String(filePath))
+            ? { protected: true, reason: `policy check failed (${String(e.message).slice(0, 60)}) on a protected-looking path` } : { protected: false };
+        }
+        if (verdict.protected) {
+          console.error(`⛔ BLOCKED by rcode pre-edit: ${verdict.reason}`);
+          console.error('   These files are written only by rcode\'s own commands (gate run, run, approve-push). Ask the user if a manual change is really needed.');
+          process.exit(2);
+        }
+      }
+    }
 
     if (!filePath) {
       console.error('ERROR: No file_path in hook input');
@@ -335,9 +357,11 @@ const RM_SAFE_TARGET = /^(?:\.\/)?(?:node_modules|dist|build|coverage|\.next|out
  * conventions, not a sandbox.
  */
 async function bashGuard() {
+  let guardedCommand = '';
   try {
     const input = await readInputJson();
     const command = (input.tool_input?.command || input.command || '').trim();
+    guardedCommand = command;
 
     if (!command) {
       process.exit(0);
@@ -349,89 +373,26 @@ async function bashGuard() {
       process.exit(2);
     };
 
-    const isPush = /\bgit\s+push\b/.test(command);
-
-    // A `+`-prefixed refspec (`git push origin +main`) is a force-push that
-    // matches neither `--force` nor `-f`. Detect it by scanning the tokens
-    // after `push` for a non-flag token starting with `+` (`+` is not a glob
-    // or option char, so a leading-`+` token is unambiguously a refspec).
-    const isPlusRefspecForce =
-      isPush &&
-      (() => {
-        const tokens = command.split(/\s+/);
-        const pushIdx = tokens.findIndex((t) => t === 'push');
-        if (pushIdx === -1) return false;
-        return tokens
-          .slice(pushIdx + 1)
-          .some((t) => t.startsWith('+'));
-      })();
-
-    // Force-push is never permitted through an agent.
-    if (
-      isPush &&
-      (/(--force\b|--force-with-lease\b|(?:^|\s)-f\b)/.test(command) ||
-        isPlusRefspecForce)
-    ) {
-      block(
-        'git push --force is never permitted.',
-        'A human must run a force-push manually. See AGENTS.md.'
-      );
-    }
-
-    // Plain git push requires an explicit per-push authorization token.
-    // Token must be a real leading env-var assignment — substring match is
-    // bypassable via 'echo RCODE_PUSH_OK; git push'.
-    if (isPush && !/^\s*RCODE_PUSH_OK=1(\s|$)/.test(command)) {
-      block(
-        'git push requires explicit human approval.',
-        'If the user authorized THIS push, prefix the command with RCODE_PUSH_OK=1. See AGENTS.md.'
-      );
-    }
-
-    // Bypassing git hooks is banned.
-    if (/--no-verify\b/.test(command)) {
-      block(
-        '--no-verify bypasses git hooks.',
-        'Fix the underlying hook failure instead of skipping it.'
-      );
-    }
-
-    // Destructive git operations.
-    if (/\bgit\s+reset\s+--hard\b/.test(command)) {
-      block(
-        'git reset --hard discards uncommitted work.',
-        'Confirm with the user; they should run it manually if intended.'
-      );
-    }
-    if (/\bgit\s+clean\s+-[a-zA-Z]*f/.test(command)) {
-      block(
-        'git clean -f permanently deletes untracked files.',
-        'Confirm with the user; they should run it manually if intended.'
-      );
-    }
-
-    // rm -rf outside the safe build/cache allowlist.
-    for (const segment of command.split(/(?:&&|\|\||;|\|)/)) {
-      const m = segment.trim().match(/^(?:\S+=\S+\s+)*rm\s+(.+)$/);
-      if (!m) continue;
-      const tokens = m[1].split(/\s+/).filter(Boolean);
-      const flags = tokens.filter((t) => /^-[a-zA-Z]+$/.test(t)).join('');
-      if (!(/r/.test(flags) && /f/.test(flags))) continue;
-      const targets = tokens.filter((t) => !t.startsWith('-'));
-      const unsafe =
-        targets.length === 0 ||
-        targets.some((t) => {
-          if (t.startsWith(os.tmpdir() + path.sep)) return false;
-          if (t.includes('..') || t.includes('*')) return true;
-          if (t.startsWith('/') || t.startsWith('~') || t === '.') return true;
-          return !RM_SAFE_TARGET.test(t);
-        });
-      if (unsafe) {
-        block(
-          `rm -rf targets a path outside the safe allowlist: ${targets.join(', ') || '(none)'}`,
-          `Safe targets: node_modules, dist, build, temp, ${os.tmpdir()}${path.sep}*. Confirm anything else with the user.`
-        );
+    // P0-04: argv-level policy (quote-aware, resolves `git -C/-c ...`, looks
+    // inside `bash -c` / eval / $(...)). See lib/bash-policy.cjs.
+    const { analyze } = require('./lib/bash-policy.cjs');
+    if (process.env.RCODE_TEST_GUARD_CRASH === '1') throw new Error('injected guard crash (test)');
+    const cwd = process.cwd();
+    for (const f of analyze(command)) {
+      if (f.kind !== 'push') block(f.reason, f.guidance);
+      const targetDir = f.dir ? path.resolve(cwd, f.dir) : cwd;
+      const approval = require('./lib/push-approval.cjs').check(targetDir);
+      if (approval.ok) continue;
+      // Deprecated escape hatch, OFF unless the project opts in via
+      // `hooks.bash_guard.legacy_token: true` (rollback for one release).
+      let legacy = false;
+      try { legacy = /^\s*legacy_token:\s*true\s*$/m.test(fs.readFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'utf8')); } catch { /* off */ }
+      if (legacy && f.env && f.env.RCODE_PUSH_OK === '1') {
+        console.error('⚠ RCODE_PUSH_OK=1 is deprecated; use `rcode-hooks approve-push` (a human-created approval bound to branch + commit).');
+        continue;
       }
+      block(`${f.reason} (${approval.reason})`,
+        'The user must run `! node .rcode/bin/rcode-hooks.cjs approve-push` for THIS commit, then retry. See AGENTS.md.');
     }
 
     process.exit(0);
@@ -441,6 +402,11 @@ async function bashGuard() {
     // so main()'s .catch would never see them.
     const _tripped = recordCrash(process.argv[2], err.message);
     if (!_tripped) console.error(`Hook error: ${err.message}`);
+    // P0-04: fail CLOSED when the guard crashed on a command that touches the deny set.
+    if (guardedCommand && /\b(git|gh|npm|pnpm|yarn|vercel|rm)\b/.test(guardedCommand)) {
+      console.error('⛔ BLOCKED by rcode bash-guard: guard error on a protected command; refusing rather than allowing.');
+      process.exit(2);
+    }
     process.exit(_tripped ? 0 : 1);
   }
 }
@@ -503,6 +469,7 @@ async function preCompact() {
 
     // ── 7. Build enriched HANDOFF.json ───────────────────────────────────
     const handoff = {
+      ...require('./lib/handoff.cjs').stamp({}, cwd),
       generated_at: new Date().toISOString(),
       reason: 'pre-compact',
       phase: phaseLabel,
@@ -522,7 +489,8 @@ async function preCompact() {
       process.exit(0); // not a rcode project
     }
 
-    const handoffPath = path.join(rcodeDir, 'HANDOFF.json');
+    // P0-03: distinct file so a compaction cannot clobber pause-work's richer HANDOFF.json.
+    const handoffPath = path.join(rcodeDir, 'HANDOFF.precompact.json');
     fs.writeFileSync(handoffPath + '.tmp', JSON.stringify(handoff, null, 2) + '\n');
     fs.renameSync(handoffPath + '.tmp', handoffPath);
 
@@ -749,30 +717,31 @@ async function costTrack() {
     const path = require('path');
     const input = await readInputJson();
 
+    const telemetryDir = path.join(process.cwd(), '.rcode', 'telemetry');
     const usage = input.usage || input.tool_input?.usage || null;
-    if (!usage || typeof usage !== 'object') {
+    if (usage && typeof usage === 'object') {
+      // Direct payload usage: absent fields stay null (unknown), never 0.
+      const record = { ts: new Date().toISOString(), source: 'hook-payload' };
+      for (const f of ['input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens']) {
+        record[f] = Number.isFinite(usage[f]) ? usage[f] : null;
+      }
+      fs.mkdirSync(telemetryDir, { recursive: true });
+      fs.appendFileSync(path.join(telemetryDir, 'cost.jsonl'), JSON.stringify(record) + '\n');
       process.exit(0);
     }
-
-    const record = {
-      ts: new Date().toISOString(),
-      input_tokens: usage.input_tokens ?? 0,
-      output_tokens: usage.output_tokens ?? 0,
-    };
-    if (usage.cache_creation_input_tokens != null) {
-      record.cache_creation_input_tokens = usage.cache_creation_input_tokens;
+    // Real Claude Code hook payloads carry transcript_path, not usage: read the
+    // provider-reported numbers from the session transcript (allowlisted fields only).
+    if (typeof input.transcript_path === 'string') {
+      const r = require('./lib/usage-reader.cjs').readTranscriptUsage(input.transcript_path);
+      if (r.ok && r.messages > 0) {
+        fs.mkdirSync(telemetryDir, { recursive: true });
+        // One snapshot per call; the newest record per session_id is the current total.
+        fs.appendFileSync(path.join(telemetryDir, 'cost.jsonl'), JSON.stringify({
+          ts: new Date().toISOString(), source: 'transcript', session_id: typeof input.session_id === 'string' ? input.session_id.slice(0, 64) : null,
+          messages: r.messages, models: r.models, ...r.totals,
+        }) + '\n');
+      }
     }
-    if (usage.cache_read_input_tokens != null) {
-      record.cache_read_input_tokens = usage.cache_read_input_tokens;
-    }
-
-    const telemetryDir = path.join(process.cwd(), '.rcode', 'telemetry');
-    fs.mkdirSync(telemetryDir, { recursive: true });
-    fs.appendFileSync(
-      path.join(telemetryDir, 'cost.jsonl'),
-      JSON.stringify(record) + '\n'
-    );
-
     process.exit(0);
   } catch (err) {
     // Route through the circuit breaker: these inner catches are where hook
@@ -1324,6 +1293,31 @@ async function main() {
     case 'post-commit':
       await postCommit();
       break;
+    case 'approve-push': {
+      const rec = require('./lib/push-approval.cjs').create(process.cwd(),
+        { minutes: process.argv[3] === '--minutes' ? process.argv[4] : undefined });
+      console.log(`Push approved for branch ${rec.branch} at ${rec.head_sha.slice(0, 8)} until ${rec.expires_at} (single use).`);
+      break;
+    }
+    case 'pre-push': {
+      // git pre-push hook: stdin lines "<local ref> <local sha> <remote ref> <remote sha>".
+      const pa = require('./lib/push-approval.cjs');
+      const lines = fs.readFileSync(0, 'utf8').split('\n').filter(Boolean);
+      if (lines.length === 0) {
+        // Nothing to check (git sent no refs, or an earlier block in this hook consumed stdin). Never
+        // consume an approval for a push we could not see; bash-guard still gates agent pushes.
+        console.error('rcode pre-push: no ref data on stdin; approval not enforced by this hook.');
+        break;
+      }
+      for (const l of lines) {
+        const [, localSha, remoteRef] = l.split(' ');
+        if (/^0+$/.test(localSha)) continue; // deleting a ref is handled by bash-guard
+        const r = pa.check(process.cwd(), { localSha, branch: remoteRef.replace(/^refs\/heads\//, '') });
+        if (!r.ok) { console.error(`⛔ rcode pre-push: ${r.reason}. Run: node .rcode/bin/rcode-hooks.cjs approve-push`); process.exit(1); }
+      }
+      pa.consume(process.cwd());
+      break;
+    }
     case 'bash-guard':
       await bashGuard();
       break;

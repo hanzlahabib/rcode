@@ -982,28 +982,39 @@ function cmdInitExecute(rawArgs) {
       plans = planFiles.map((f) => {
         const text = fs.readFileSync(f, 'utf8');
         const { frontmatter } = parseFrontmatter(text);
-        const depends = frontmatter.depends_on
-          ? frontmatter.depends_on.split(',').map((s) => s.trim()).filter(Boolean)
-          : [];
-        return { path: f, depends_on: depends, wave: 0, plan: frontmatter.plan || path.basename(path.dirname(f)) };
+        // Same reader as phase-plan-index: inline [a, b], scalar 'a, b' and block lists all count.
+        // (This used to take only the comma scalar, so block-list dependencies were invisible here.)
+        let fmBlock = '';
+        if (text.startsWith('---\n')) { const end = text.indexOf('\n---', 4); if (end !== -1) fmBlock = text.slice(4, end); }
+        const filesModified = fmListField(fmBlock, 'files_modified');
+        const depends = fmListField(fmBlock, 'depends_on').flatMap((d) => d.split(',')).map((d) => d.trim()).filter(Boolean);
+        return { path: f, depends_on: depends, wave: 0, files_modified: filesModified, plan: frontmatter.plan || path.basename(path.dirname(f)) };
       });
-      // Simple wave assignment: wave 0 = no deps, wave 1 = depends on wave 0, etc.
-      const assigned = new Set();
-      let wave = 0;
-      while (assigned.size < plans.length) {
-        const prev = assigned.size;
-        for (const p of plans) {
-          if (assigned.has(p.path)) continue;
-          const depsResolved = p.depends_on.every((dep) =>
-            plans.some((q) => q.plan === dep && assigned.has(q.path))
-          );
-          if (depsResolved) { p.wave = wave; assigned.add(p.path); }
-        }
-        if (assigned.size === prev) break; // circular or missing dep — break
-        wave++;
+      // One wave algorithm (P1-04): Kahn layering from the scheduler. A dependency cycle is a
+      // hard error (it used to leave plans silently at wave 0); a dependency naming no plan in
+      // this phase is external (earlier phase) and ignored.
+      const schedLib = require(path.join(__dirname, 'lib', 'scheduler.cjs'));
+      const byName = new Map(plans.map((q) => [q.plan, q.path]));
+      let assigned;
+      try {
+        assigned = schedLib.assignWaves(plans.map((q) => ({ id: q.path, depends_on: q.depends_on.map((d) => byName.get(d)).filter(Boolean) })));
+      } catch (e) {
+        if (e instanceof schedLib.SchedulerError) throw new Error(`Cannot compute waves: ${e.message}`);
+        throw e;
       }
+      for (const q of plans) q.wave = assigned.wave[q.path];
     }
   }
+
+  // OPT-03: ADVISORY routing facts for the workflow; nothing here changes dispatch or gates.
+  let route_advice = null;
+  try {
+    const touched = [...new Set(plans.flatMap((q) => q.files_modified || []))];
+    const r = require(path.join(__dirname, 'lib', 'route.cjs')).route({
+      intent: 'mutate', files: touched.length ? touched : null, plan: { tasks: plans.length, phases: 1 },
+    });
+    route_advice = { advisory: true, level: r.level, floor: r.floor, confidence: r.confidence, required_gates: r.required_gates, risk_signals: r.risk_signals, reasons: r.reasons.slice(0, 4) };
+  } catch { route_advice = null; }
 
   return {
     workflow: 'execute',
@@ -1012,6 +1023,7 @@ function cmdInitExecute(rawArgs) {
     plan_path: planPath,
     phase_dir: phaseDir,
     plans,
+    route_advice,
     // Surface response_language at top level so workflows don't have to drill
     // into config — matches cmdInit's contract (#721). null means English.
     response_language: config.response_language || config.language || null,
@@ -1186,12 +1198,14 @@ function cmdCommit(argv) {
   const message = args[0] ? String(args[0]) : '';
   const flagArgs = args.slice(1);
   const files = [];
+  let allowProtected = false;
 
   for (let i = 0; i < flagArgs.length; i++) {
     const t = flagArgs[i];
     if (t === '--no-verify') {
       throw new Error('rcode-tools commit does not bypass hooks. Fix the underlying issue, then re-commit.');
     }
+    if (t === '--allow-protected-branch') { allowProtected = true; continue; }
     if (t === '--files') {
       // Everything remaining is a file path
       while (++i < flagArgs.length) files.push(flagArgs[i]);
@@ -1233,6 +1247,43 @@ function cmdCommit(argv) {
 
   // Stage files if --files provided; otherwise commit whatever is staged.
   const { execSync, execFileSync } = require('child_process');
+
+  // P0-05: protected-branch / detached-HEAD check lives in the helper itself,
+  // not only in prose or a hook. Consent is explicit and leaves an event.
+  {
+    let branch = '';
+    let headSha = '';
+    try {
+      branch = execFileSync('git', ['symbolic-ref', '--quiet', '--short', 'HEAD'], { cwd: PROJECT_ROOT, stdio: 'pipe' }).toString().trim();
+    } catch { branch = ''; } // detached HEAD
+    try {
+      headSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: PROJECT_ROOT, stdio: 'pipe' }).toString().trim();
+    } catch { headSha = ''; }
+    const protectedList = (() => {
+      try {
+        const txt = fs.readFileSync(path.join(RCODE_DIR, 'config.yaml'), 'utf8');
+        const m = txt.match(/^\s*protected_branches:\s*["']?([^"'\n#]+)/m);
+        if (m) return m[1].split(',').map((x) => x.trim()).filter(Boolean);
+      } catch { /* no config: defaults */ }
+      return ['main', 'master', 'develop'];
+    })();
+    const isDetached = branch === '';
+    if ((isDetached || protectedList.includes(branch)) && headSha) {
+      if (!allowProtected) {
+        const err = new Error(
+          `Refusing to commit on ${isDetached ? 'a detached HEAD' : `protected branch '${branch}'`}. ` +
+          `Create a feature branch, or pass --allow-protected-branch (recorded in .rcode/consent-events.jsonl).`);
+        err.code = 'APPROVAL_REQUIRED';
+        throw err;
+      }
+      try {
+        fs.mkdirSync(RCODE_DIR, { recursive: true });
+        fs.appendFileSync(path.join(RCODE_DIR, 'consent-events.jsonl'),
+          JSON.stringify({ ts: new Date().toISOString(), type: 'protected-branch-commit', branch: branch || null, head_sha: headSha }) + '\n');
+      } catch { /* the commit itself still proceeds; event loss is non-fatal */ }
+    }
+  }
+
   if (files.length > 0) {
     // Validate each path exists before staging
     for (const f of files) {
@@ -2003,9 +2054,14 @@ function cmdPlanValidateEvidence(rawArgs) {
           const claimedCount = parseInt(claim[2], 10);
           try {
             // Use rg if available, else fallback to grep -r.
-            const cmd = `rg --count-matches ${JSON.stringify(pattern.replace(/^rg\s+/, ''))} 2>/dev/null | awk -F: '{s+=$2} END {print s+0}'`;
-            const out = require('child_process').execSync(cmd, { cwd: PROJECT_ROOT, encoding: 'utf8', timeout: 10000 }).trim();
-            const actualCount = parseInt(out, 10) || 0;
+            // The pattern comes from agent-written SUMMARY text: pass it as an argv
+            // entry (no shell) and sum the per-file counts in JS.
+            let out = '';
+            try {
+              out = require('child_process').execFileSync('rg', ['--count-matches', '--', pattern.replace(/^rg\s+/, '')],
+                { cwd: PROJECT_ROOT, encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] });
+            } catch (e) { out = e && typeof e.stdout === 'string' ? e.stdout : ''; } // rg exits 1 on no match
+            const actualCount = out.split('\n').reduce((n, l) => n + (parseInt(l.split(':').pop(), 10) || 0), 0);
             spotChecks++;
             const drift = Math.abs(actualCount - claimedCount) / Math.max(claimedCount, 1);
             if (drift > 0.1) {
@@ -2108,12 +2164,20 @@ function cmdPhasePlanIndex(rawArgs) {
       : (body.match(/^\s*-\s*path:\s*["']?([^"'\n]+)/gm) || []).length;
     const hasSummary = summarySet.has(stem);
     if (/checkpoint/i.test(body)) hasCheckpoints = true;
-    return { id, wave, dependsOn, autonomous, gap_closure: gapClosure, objective, task_count: taskCount, files_modified: filesModified, has_summary: hasSummary, file: path.relative(PROJECT_ROOT, path.join(phaseDir, file)) };
+    return { id, wave, dependsOn, autonomous, gap_closure: gapClosure, objective, task_count: taskCount, files_modified: filesModified, files_list: filesModifiedList, has_summary: hasSummary, file: path.relative(PROJECT_ROOT, path.join(phaseDir, file)) };
   });
 
   // Resolve waves left undetermined (no explicit `wave:` key) from depends_on:
   // wave(p) = 1 + max(wave of each same-phase dependency), or 1 if none.
   const idToPlan = new Map(plans.map((p) => [p.id, p]));
+  // P1-04: a dependency cycle is a hard error, not a silent wave 1. Dependencies outside this phase are external.
+  {
+    const schedLib = require(path.join(__dirname, 'lib', 'scheduler.cjs'));
+    try { schedLib.assignWaves(plans.map((p) => ({ id: p.id, depends_on: p.dependsOn }))); } catch (e) {
+      if (e instanceof schedLib.SchedulerError) throw new Error(`Cannot compute waves for phase ${phaseArg}: ${e.message}`);
+      throw e;
+    }
+  }
   function resolveWave(p, seen) {
     if (p.wave !== null) return p.wave;
     if (seen.has(p.id)) { p.wave = 1; return 1; }
@@ -2128,7 +2192,8 @@ function cmdPhasePlanIndex(rawArgs) {
     return p.wave;
   }
   for (const p of plans) resolveWave(p, new Set());
-  for (const p of plans) delete p.dependsOn;
+  // depends_on is exposed (additive) so the shadow comparator can run the scheduler on real dependencies.
+  for (const p of plans) { p.depends_on = p.dependsOn; delete p.dependsOn; }
 
   const waves = {};
   for (const p of plans) {
@@ -2243,14 +2308,19 @@ function cmdPlanCheckWaveOverlaps(rawArgs) {
  * the orchestrating LLM in execute-waves.md — kept here as the single source
  * of truth so both the CLI and the workflow doc describe the same behavior.
  */
+// OPT-04: match whole path TOKENS (split on / . _ - and camelCase), never substrings:
+// `scripts/build.cjs` is not UI, `src/rapid/x.ts` is not API, `docs/guide` is not UI.
+function pathTokens(file) {
+  return String(file || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+const FRONTEND_TOKENS = new Set(['client', 'ui']);
+const BACKEND_TOKENS = new Set(['api', 'server', 'db', 'service', 'services']);
 function matchesFrontendGlob(file) {
-  const f = String(file || '').toLowerCase();
-  if (/\.(tsx|jsx|css)$/.test(f)) return true;
-  return f.includes('client') || f.includes('ui');
+  if (/\.(tsx|jsx|css)$/i.test(String(file || ''))) return true;
+  return pathTokens(file).some((t) => FRONTEND_TOKENS.has(t));
 }
 function matchesBackendGlob(file) {
-  const f = String(file || '').toLowerCase();
-  return f.includes('api') || f.includes('server') || f.includes('db') || f.includes('service');
+  return pathTokens(file).some((t) => BACKEND_TOKENS.has(t));
 }
 
 const CLASSIFY_PLAN_ROUTE = { frontend: 'rcode-haitham', backend: 'rcode-yousef', 'full-stack': 'rcode-hanzla', other: 'rcode-executor' };
@@ -2268,8 +2338,10 @@ function classifyPlanFiles(files, objective) {
     const obj = String(objective || '').toLowerCase();
     const frontendKeywords = ['react', 'component', 'ui', 'css', 'tailwind', 'frontend', 'client-side', 'accessibility', 'a11y'];
     const backendKeywords = ['api', 'endpoint', 'database', 'schema', 'service', 'queue', 'backend', 'server-side'];
-    if (frontendKeywords.some((k) => obj.includes(k))) classification = 'frontend';
-    else if (backendKeywords.some((k) => obj.includes(k))) classification = 'backend';
+    // Whole-word match: 'ui' must not hit 'build'/'required', 'api' must not hit 'rapid'.
+    const hasWord = (k) => new RegExp(`(?:^|[^a-z0-9])${k.replace(/[-]/g, '\\-')}(?:$|[^a-z0-9])`).test(obj);
+    if (frontendKeywords.some(hasWord)) classification = 'frontend';
+    else if (backendKeywords.some(hasWord)) classification = 'backend';
   }
   return classification;
 }
@@ -2885,6 +2957,11 @@ function readPackageVersion() {
  *
  * If the agent id is unknown, exit with error.
  */
+/** 'rcode-sadiq' and 'sadiq' are the same agent; the short form is canonical. */
+function canonicalAgentId(id) {
+  return String(id).trim().replace(/^rcode-/, '');
+}
+
 function cmdResolveModel(agentId) {
   if (!agentId || agentId.trim() === '') {
     throw new Error('resolve-model requires an agent-id argument');
@@ -2900,19 +2977,23 @@ function cmdResolveModel(agentId) {
   const profile = config.model_profile || 'balanced';
   const installedAgents = listInstalledAgents();
 
-  if (!installedAgents.includes(agentId)) {
+  // P0-09: one canonical id. Installed agents are listed by short id
+  // ('sadiq') while workflows and spawn calls use the file stem
+  // ('rcode-sadiq'); accept both and resolve everything on the short id.
+  const canonicalId = canonicalAgentId(agentId);
+  if (!installedAgents.includes(canonicalId)) {
     throw new Error(`Unknown agent: ${agentId}. Valid agents: ${installedAgents.join(', ')}`);
   }
 
   // Model assignments per profile (Claude 4 family: opus-4-7, sonnet-4-6, haiku-4-5)
   const QUALITY_AGENTS = {
-    'rcode-sadiq': 'claude-opus-4-7',
-    'rcode-waleed': 'claude-opus-4-7',
-    'rcode-planner': 'claude-opus-4-7',
-    'rcode-sprint-checker': 'claude-opus-4-7',
-    'rcode-fatima': 'claude-sonnet-4-6',
-    'rcode-executor': 'claude-sonnet-4-6',
-    'rcode-verifier': 'claude-sonnet-4-6',
+    sadiq: 'claude-opus-4-7',
+    waleed: 'claude-opus-4-7',
+    planner: 'claude-opus-4-7',
+    'sprint-checker': 'claude-opus-4-7',
+    fatima: 'claude-sonnet-4-6',
+    executor: 'claude-sonnet-4-6',
+    verifier: 'claude-sonnet-4-6',
   };
 
   if (profile === 'inherit') {
@@ -2928,7 +3009,7 @@ function cmdResolveModel(agentId) {
   }
 
   if (profile === 'quality') {
-    const model = QUALITY_AGENTS[agentId] || 'claude-sonnet-4-6';
+    const model = QUALITY_AGENTS[canonicalId] || 'claude-sonnet-4-6';
     return { model, profile: 'quality', agent: agentId };
   }
 
@@ -3883,6 +3964,62 @@ async function main() {
         result = customize.dispatch(RCODE_DIR, args);
         break;
       }
+      case 'state-check': {
+        // P1-08 (read-only): compare state.json phase status with the status derived from artifacts. Writes nothing.
+        // Raw read on purpose: readState() persists legacy-alias migrations to disk, which a read-only check must not do.
+        let st = null;
+        try { st = JSON.parse(fs.readFileSync(STATE_PATH, 'utf8')); } catch { st = null; }
+        result = st ? { ok: true, ...require(path.join(__dirname, 'lib', 'state-check.cjs')).check(st, PLANNING_DIR) } : { ok: false, error: 'no readable state.json' };
+        break;
+      }
+      case 'shadow': {
+        // P1-05: record scheduler-vs-orchestrator agreement. ALWAYS exits 0 and never changes workflow behaviour.
+        const shadow = require(path.join(__dirname, 'lib', 'shadow.cjs'));
+        const sub = args[0];
+        if (sub === 'report') { result = { ok: true, ...shadow.report(PROJECT_ROOT) }; break; }
+        if (sub === 'compare') {
+          const phase = args[1]; const actualArg = args.find((a) => a.startsWith('--actual='));
+          try {
+            if (!phase) throw new Error('shadow compare needs a phase number');
+            const idx = cmdPhasePlanIndex(String(phase));
+            // No plans means we could not observe the phase: that is an error, never a "divergence".
+            if (!idx || !Array.isArray(idx.plans) || idx.plans.length === 0) throw new Error(`no plans found for phase ${phase}`);
+            const actual = actualArg ? actualArg.slice('--actual='.length).split(',').map((x) => x.trim()).filter(Boolean) : [];
+            const c = shadow.compare(idx.plans, actual);
+            const w = shadow.record(PROJECT_ROOT, { kind: 'compare', phase, ...c });
+            result = { ok: true, shadow: true, ...c, ...w };
+          } catch (e) {
+            const w = shadow.record(PROJECT_ROOT, { kind: 'error', phase, message: String(e.message).slice(0, 200) });
+            result = { ok: false, shadow: true, error: String(e.message).slice(0, 200), ...w, note: 'shadow failure never blocks or completes anything' };
+          }
+          break;
+        }
+        result = { ok: false, error: 'usage: shadow compare <phase> --actual=a,b | shadow report' };
+        break;
+      }
+      case 'route': {
+        // Advisory only: prints a decision for the given JSON input; executes nothing.
+        const raw = args[0] === '--json' ? args[1] : args.join(' ');
+        let input;
+        try { input = raw ? JSON.parse(raw) : {}; } catch { input = null; }
+        const routeLib = require(path.join(__dirname, 'lib', 'route.cjs'));
+        result = input === null ? routeLib.failClosed('input is not valid JSON') : routeLib.route(input);
+        break;
+      }
+      case 'run':
+      case 'wave':
+      case 'gate': {
+        // P1-02: single JSON envelope on stdout; exit 0 only when ok.
+        const env = await require(path.join(__dirname, 'lib', 'run-cli.cjs')).dispatch(subcommand, args, { projectRoot: PROJECT_ROOT });
+        console.log(JSON.stringify(env));
+        process.exitCode = env.ok ? 0 : 1;
+        return;
+      }
+      case 'session-handoff': {
+        // P0-03: pause/resume handoff resolver. (`handoff write|read|clear` below is the unrelated skill-to-skill token.)
+        result = require(path.join(__dirname, 'lib', 'handoff.cjs')).dispatch(args, PROJECT_ROOT);
+        break;
+      }
       case 'memlog': {
         const memlog = require(path.join(__dirname, 'lib', 'memlog.cjs'));
         result = memlog.dispatch(PLANNING_DIR, args);
@@ -3940,14 +4077,15 @@ async function main() {
         result = cmdClassifyQuestion(args.join(' '));
         break;
       case 'state':
-        result = cmdState(args);
+        // P0-01: hold the state lock across the whole read-modify-write.
+        result = stateIO.withStateLock(STATE_PATH, () => cmdState(args));
         break;
       case 'phase': {
         const phaseLib = require(path.join(__dirname, 'lib', 'phase.cjs'));
-        result = phaseLib.cmdPhase(args, {
+        result = stateIO.withStateLock(STATE_PATH, () => phaseLib.cmdPhase(args, {
           readState, writeState, milestoneCloseNudge, cmdFindPhase,
           PHASE_STATUS_ENUM, PLANNING_DIR, RCODE_DIR, PROJECT_ROOT, STATE_PATH,
-        });
+        }));
         break;
       }
       case 'commit':

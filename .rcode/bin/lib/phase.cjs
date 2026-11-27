@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { assertCanComplete } = require('./completion-guard.cjs');
 
 /**
  * cmdPhase — top-level phase operations.
@@ -324,6 +325,17 @@ function cmdPhase(subArgs, deps) {
       );
     }
 
+    // P0-02: legacy phases already complete stay untouched; new transitions need evidence.
+    const completion = previous === 'complete'
+      ? { unverified: state.phases[idx].unverified === true }
+      : assertCanComplete({ planningDir: PLANNING_DIR, projectRoot: PROJECT_ROOT, phaseRef },
+        { unverified: subArgs.includes('--unverified') });
+    if (completion.unverified) {
+      state.phases[idx].unverified = true;
+      warnings.push(`Phase ${phaseRef} completed WITHOUT passing verification evidence (recorded unverified:true).`);
+    } else if (previous !== 'complete') {
+      delete state.phases[idx].unverified;
+    }
     state.phases[idx].status = 'complete';
     state.phases[idx].status_updated = new Date().toISOString();
     state.phases[idx].completed_at = state.phases[idx].completed_at || new Date().toISOString().slice(0, 10);
@@ -472,6 +484,16 @@ function cmdPhase(subArgs, deps) {
       throw new Error(`Phase "${phaseRef}" not found in state.phases (looked up by number, id, and name)`);
     }
     const previous = state.phases[phaseIdx].status || null;
+    // P0-02: set-status must not bypass the completion guard, and a
+    // completed phase cannot be silently reopened.
+    if (newStatus === 'complete' && previous !== 'complete') {
+      const completion = assertCanComplete(
+        { planningDir: PLANNING_DIR, projectRoot: PROJECT_ROOT, phaseRef },
+        { unverified: subArgs.includes('--unverified') });
+      if (completion.unverified) state.phases[phaseIdx].unverified = true;
+    } else if (previous === 'complete' && newStatus !== 'complete' && !subArgs.includes('--force')) {
+      throw new Error(`Refusing to move phase ${phaseRef} from 'complete' to '${newStatus}' without --force`);
+    }
     state.phases[phaseIdx].status = newStatus;
     state.phases[phaseIdx].status_updated = new Date().toISOString();
 

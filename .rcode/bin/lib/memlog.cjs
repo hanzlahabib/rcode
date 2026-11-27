@@ -22,6 +22,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { redactSecrets } = require('./secret-scan.cjs');
 
 const TYPES = Object.freeze(['decision', 'change', 'override', 'assumption', 'event', 'blocker']);
 const HEADER = `# Memlog
@@ -60,6 +61,10 @@ function append(planningDir, { type, text, phase }) {
   }
   if (!text || !String(text).trim()) throw new Error('memlog append requires --text');
 
+  // P4-06: a secret pasted into a log entry must not be persisted (and later injected).
+  const scanned = redactSecrets(text);
+  text = scanned.text;
+
   ensureMemlog(planningDir);
   const p = memlogPath(planningDir);
   const when = new Date().toISOString().replace('T', ' ').slice(0, 16);
@@ -70,7 +75,7 @@ function append(planningDir, { type, text, phase }) {
   // rcode targets, and an append cannot corrupt earlier lines the way a
   // read-modify-write can when two agents log at once.
   fs.appendFileSync(p, line, 'utf8');
-  return { ok: true, appended: true, type, path: path.relative(path.dirname(planningDir), p) };
+  return { ok: true, appended: true, type, path: path.relative(path.dirname(planningDir), p), ...(scanned.redactions ? { redacted: scanned.redactions } : {}) };
 }
 
 function read(planningDir, { type, limit } = {}) {
