@@ -63,6 +63,20 @@ test('a wrong or missing edit is recorded as task_correct=false (fewer tokens is
   assert.strictEqual(B.runOne({ config: 'native', task: 'T1', pilot: 'unit', claudeBin: lazy, real: false, rawPath: raw }).task_correct, false);
 });
 
+test('limit detection is structured: an allowed rate-limit event is NOT a signal, a rejected one and stderr wording ARE', () => {
+  const mk = (status) => `if (process.argv.includes('--version')) { console.log('9'); process.exit(0); }
+console.log(JSON.stringify({ type: 'rate_limit_event', rate_limit_info: { status: '${status}' } }));
+console.log(JSON.stringify({ type: 'result', subtype: 'success', usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }));`;
+  const raw = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-br-')), 'raw.jsonl');
+  const ok = B.runOne({ config: 'native', task: 'T1', pilot: 'u', claudeBin: fakeClaude(mk('allowed')), real: false, rawPath: raw });
+  assert.strictEqual(ok.limit_or_charge_signal, false); assert.deepStrictEqual(ok.rate_limit_statuses, ['allowed']);
+  const bad = B.runOne({ config: 'native', task: 'T1', pilot: 'u', claudeBin: fakeClaude(mk('rejected')), real: false, rawPath: raw });
+  assert.strictEqual(bad.limit_or_charge_signal, true); assert.match(bad.limit_evidence, /rejected/);
+  // benign words in ordinary output (a repo that mentions credits or quotas) must not trip it
+  const words = fakeClaude("if (process.argv.includes('--version')) { console.log('9'); process.exit(0); }\nconsole.log(JSON.stringify({ type: 'assistant', message: { id: 'x', content: [{ type: 'text', text: 'credit card quota rate limit overage' }] } }));\nconsole.log(JSON.stringify({ type: 'result', subtype: 'success' }));");
+  assert.strictEqual(B.runOne({ config: 'native', task: 'T1', pilot: 'u', claudeBin: words, real: false, rawPath: raw }).limit_or_charge_signal, false);
+});
+
 test('failures and charge/limit signals are recorded, not hidden', () => {
   const raw = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-br-')), 'raw.jsonl');
   const limited = fakeClaude("if (process.argv.includes('--version')) { console.log('9'); process.exit(0); }\nconsole.error('Claude usage limit reached'); process.exit(1);");

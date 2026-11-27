@@ -32,13 +32,16 @@ const read = (dir, rel) => { try { return fs.readFileSync(path.join(dir, rel), '
 function parseStream(text) {
   const events = [];
   for (const line of String(text).split('\n')) { if (!line.trim()) continue; try { events.push(JSON.parse(line)); } catch { /* skip junk */ } }
-  const tools = new Map(); const perMsg = new Map(); let result = null;
+  const tools = new Map(); const perMsg = new Map(); let result = null; const rateStatuses = new Set();
   for (const e of events) {
     if (e.type === 'assistant' && e.message) {
       for (const c of Array.isArray(e.message.content) ? e.message.content : []) if (c && c.type === 'tool_use') tools.set(c.id || `${c.name}-${tools.size}`, c.name);
       if (e.message.id && e.message.usage) perMsg.set(e.message.id, e.message.usage);
     }
     if (e.type === 'result') result = e;
+    // Structured rate-limit events carry a status; only a status other than allowed/allowed_warning is a signal.
+    const rl = e.rate_limit_info || (e.type === 'rate_limit_event' ? e : null);
+    if (rl && typeof rl.status === 'string') rateStatuses.add(rl.status);
   }
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const u = (result && result.usage) || null;
@@ -49,7 +52,7 @@ function parseStream(text) {
     usage: { input_tokens: u ? num(u.input_tokens) : null, output_tokens: u ? num(u.output_tokens) : null, cache_read_input_tokens: u ? num(u.cache_read_input_tokens) : null, cache_creation_input_tokens: u ? num(u.cache_creation_input_tokens) : null },
     num_turns: result ? num(result.num_turns) : null, duration_ms: result ? num(result.duration_ms) : null, total_cost_usd: result ? num(result.total_cost_usd) : null,
     tool_calls: names.length, agent_spawns: names.filter((n) => n === 'Task' || n === 'Agent').length, tools: Object.fromEntries([...new Set(names)].map((n) => [n, names.filter((x) => x === n).length])),
-    assistant_messages: perMsg.size, models: result && result.modelUsage ? Object.keys(result.modelUsage) : null,
+    rate_limit_statuses: [...rateStatuses], assistant_messages: perMsg.size, models: result && result.modelUsage ? Object.keys(result.modelUsage) : null,
   };
 }
 
@@ -87,11 +90,17 @@ function runOne({ config, task, pilot, claudeBin = 'claude', legacyRoot, real = 
     '--setting-sources', 'project', '--strict-mcp-config', '--mcp-config', emptyMcp, '--no-session-persistence'];
   const r = spawnSync(claudeBin, args, { cwd: dir, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024, env: { ...process.env } });
   const parsed = parseStream(r.stdout || '');
-  const limitHit = /rate.?limit|usage limit|overage|extra usage|credit|quota/i.test(`${r.stderr || ''} ${r.stdout || ''}`.slice(-4000));
+  // A STRUCTURED signal only: a non-allowed rate-limit status, an error result, or limit wording on stderr / in an error
+  // result. (A loose regex over the whole stream flagged run 1 on a benign status event; its raw stream was not kept.)
+  const benign = new Set(['allowed', 'allowed_warning']);
+  const badStatus = (parsed.rate_limit_statuses || []).filter((x) => !benign.has(x));
+  const LIMIT_WORDS = /usage limit|rate.?limit(?:ed| reached| exceeded)|overage|extra usage|out of credits|credit balance|quota (?:exceeded|reached)/i;
+  const limitEvidence = badStatus.length ? `rate_limit status: ${badStatus.join(',')}` : (LIMIT_WORDS.test(String(r.stderr || '').slice(-2000)) ? `stderr: ${String(r.stderr).slice(-160).replace(/\s+/g, ' ')}` : (parsed.is_error && LIMIT_WORDS.test(String(r.stdout || '').slice(-2000)) ? 'error result mentions a limit' : null));
+  const limitHit = !!limitEvidence;
   const rec = {
     pilot, real, config, task, level_expectation: TASKS[task].level, model: MODEL, claude_version: spawnSync(claudeBin, ['--version'], { encoding: 'utf8' }).stdout.trim() || null,
     git_rev: git(REPO, 'rev-parse', 'HEAD').stdout.trim(), host: `${os.platform()}-${os.arch()}`, started_at: new Date(t0).toISOString(), wall_ms: Date.now() - t0,
-    exit_code: r.status, signal: r.signal || null, timed_out: !!(r.error && r.error.code === 'ETIMEDOUT'), limit_or_charge_signal: limitHit,
+    exit_code: r.status, signal: r.signal || null, timed_out: !!(r.error && r.error.code === 'ETIMEDOUT'), limit_or_charge_signal: limitHit, limit_evidence: limitEvidence,
     task_correct: TASKS[task].check(dir),
     // Evidence the framework hooks actually ran in headless mode (otherwise this run did not measure the framework).
     dispatch_level_recorded: (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, '.rcode', 'dispatch', 'current.json'), 'utf8')).level; } catch { return null; } })(),

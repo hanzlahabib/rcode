@@ -1,0 +1,44 @@
+# Performance results: six-run pilot (NOT statistically conclusive)
+
+**Scope.** Six real `claude -p` executions on the existing subscription (no credits, no API key, no overage; every run reported rate-limit status `allowed`). 3 configurations x 2 tasks, **n = 1 per cell**. This validates the measurement pipeline and gives first comparative evidence; it must not be read as a production-wide result. Raw records: `BENCHMARK-RAW.jsonl` (usage and tool counts only, no transcripts). Harness: `scripts/benchmark-pilot.cjs` (tested against a fake binary; it refuses a seventh real run).
+
+**Conditions.** Host Claude Code 2.1.332, model `claude-sonnet-5-5`, `--permission-mode acceptEdits`, `--setting-sources project` (the user's own hooks/CLAUDE.md excluded) and an empty strict MCP config, disposable fixture projects, git rev `01020f16`. Configurations: **native** = bare host; **legacy** = rcode as shipped on `origin/main` (4.19.1, minimal profile, nag router, no dispatch); **nizam** = this branch (minimal profile, router-driven dispatch). Tasks: **T1** fix a typo in README.md (expected L0); **T2** rename a function in two files (expected L1). Order was balanced (native, legacy, nizam, nizam, legacy, native). Cache state was not controlled.
+
+## Measured (provider-reported usage)
+
+| config | task | correct | input | output | cache read | cache create | **total** | turns | agent spawns | wall ms | notional cost USD | dispatch level |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| native | T1 | True | 6 | 213 | 50193 | 7206 | **57618** | 3 | 0 | 6280 | 0.0360 | - |
+| legacy | T1 | True | 6 | 211 | 57385 | 10800 | **68402** | 3 | 0 | 6133 | 0.0511 | - |
+| nizam | T1 | True | 6 | 242 | 57494 | 10869 | **68611** | 3 | 0 | 12189 | 0.0517 | L0 |
+| native | T2 | True | 6 | 257 | 50188 | 7247 | **57698** | 3 | 0 | 6609 | 0.0366 | - |
+| legacy | T2 | True | 6 | 212 | 57480 | 10885 | **68583** | 3 | 0 | 6999 | 0.0514 | - |
+| nizam | T2 | True | 6 | 281 | 57831 | 11097 | **69215** | 3 | 0 | 6956 | 0.0530 | L1 |
+
+All six tasks were completed correctly. The Nizam hook demonstrably ran in headless mode: it recorded L0 for T1 and L1 for T2.
+
+## What the numbers say
+
+| | native total | legacy total | nizam total | legacy vs native | nizam vs native | nizam vs legacy |
+|---|---|---|---|---|---|---|
+| T1 (typo) | 57618 | 68402 | 68611 | +10784 (+18.7%) | +10993 (+19.1%) | +209 |
+| T2 (rename) | 57698 | 68583 | 69215 | +10885 (+18.9%) | +11517 (+20.0%) | +632 |
+
+1. **The framework's fixed context is the dominant overhead, and it is large.** Either framework adds roughly **11k tokens (about +19%)** to a trivial task before any work happens (about 7.2k extra cache-read plus 3.6k extra cache-creation tokens). In notional cost the gap is larger (about +40-45%) because cache-creation tokens are priced higher.
+2. **Router-driven dispatch did not reduce that overhead, and was never going to by itself.** Dispatch changes what the session spawns and which workflow steps run; the fixed listing (commands, skills, agents, rule block) is paid regardless. Nizam vs legacy is +209 (T1) and +632 (T2) tokens, i.e. no improvement and a small cost for the injected L1 line. **The product's primary objective (a trivial task should cost close to native) is NOT yet met.**
+3. **Spawn avoidance was not exercised.** All runs used 0 agents because these tasks never tempt a spawn. The 0/1/6/12 enforcement is proven by the hook tests, not by this pilot.
+4. **The static estimator understates reality by about 5x.** The installed fixture's static listing is about 2.2k tokens by the chars/4 estimator, but the measured overhead is about 11k. Static byte figures must not be used to claim savings; only measured usage counts.
+5. **Wall time is noise at this n.** Nizam T1 took 12.2 s against about 6 s for the others; with one sample per cell this is unexplained, not a finding.
+
+## Caveats and data notes
+
+- n = 1 per cell, one day, one host version. Differences of a few hundred tokens (for example nizam vs legacy) are within what run-to-run variation could produce and are not evidence either way.
+- Run 1 (native, T1) carries `limit_or_charge_signal: true` in the raw file. That flag came from my first, too-loose regex over the whole stream; runs 2-6, using the structured detector, all recorded rate-limit status `allowed`, and run 1 itself finished `success` with exit 0. Its raw stream was not retained, so the benign explanation is the likely, not a proven, one. The raw record was left unedited.
+- `total_cost_usd` is the notional API-equivalent figure the CLI reports; on a subscription nothing was charged.
+- Token totals add input, output, cache-read and cache-creation tokens as reported. Parent/subagent double counting cannot occur (0 spawns).
+- Excluded and unobservable: the host's hidden system prompt and tool schemas are inside every number, equally across configurations, which is why the native run is the baseline and the framework figure is a difference.
+- Not measured: a larger matrix, other models, multi-phase workflows, L2/L3 tasks. Those need separate authorisation.
+
+## What this implies (next engineering steps, not yet done)
+
+The remaining ~11k is carried by what the installer puts in the project. Where exactly it goes cannot be bisected with six runs; it needs an ablation (installed surface removed in steps) that this authorisation does not cover. Directions worth evaluating once measurement is authorised: a lean default install (router entry point and hooks only, workflow commands and agents installed on demand when a dispatch reaches L2+), shorter agent and command descriptions, and removing the agent listing from L0/L1 sessions.

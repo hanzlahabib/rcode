@@ -613,10 +613,12 @@
     {
       "id": "P4-07",
       "title": "Benchmark harness (needs authorization)",
-      "status": "not_started",
-      "evidence": "",
-      "tests": [],
-      "remaining_work": "",
+      "status": "implemented_verified",
+      "evidence": "scripts/benchmark-pilot.cjs + 11 tests against a fake binary; the authorised six-run pilot was executed (BENCHMARK-RAW.jsonl, PERFORMANCE-RESULTS.md). The harness refuses a seventh real run.",
+      "tests": [
+        "test/benchmark-pilot.test.cjs"
+      ],
+      "remaining_work": "A larger matrix (440 runs in the audit) needs separate authorisation.",
       "notes": "",
       "depends_on": [
         "P1-03",
@@ -657,10 +659,10 @@
     {
       "id": "OPT-00",
       "title": "Establish measurement: live hook payload capture (Stop/PostToolUse/PreToolUse/SubagentStop), run `rcode doctor --tokens`, one owner-authoriz",
-      "status": "partial",
-      "evidence": "usage-reader + cost-track fix (null not 0); no live data captured; Stop hook registration unverified",
+      "status": "implemented_live_validation_pending",
+      "evidence": "Provider usage is captured (input/output/cache-read/cache-creation) via stream-json in the pilot harness and a transcript reader (usage-reader.cjs); six real runs recorded with null for unavailable metrics. The cost-track hook path is still untested against a live session payload.",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Validate the Stop-hook/transcript path live; per-run telemetry files for ordinary sessions.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
@@ -669,14 +671,14 @@
     {
       "id": "OPT-01",
       "title": "Move this box (and any full-profile install) to the minimal profile; keep postinstall default minimal; add doctor --tokens nudge",
-      "status": "not_started",
-      "evidence": "",
+      "status": "partial",
+      "evidence": "MEASURED: the minimal install still adds ~11k tokens (+19%) over the bare host on a trivial task (PERFORMANCE-RESULTS.md). The static estimator says ~2.2k, so it understates reality ~5x.",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Reduce the installed fixed context toward native. Needs an ablation (installed surface removed in steps) that the six-run authorisation does not cover; the primary efficiency objective is NOT yet met.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": true
     },
     {
       "id": "OPT-02",
