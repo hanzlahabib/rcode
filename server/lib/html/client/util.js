@@ -108,6 +108,7 @@ export function chip(status) {
   const cls =
     (s === 'complete' || s === 'completed' || s === 'done') ? 'complete' :
     (s === 'active'   || s === 'in_progress')               ? 'active'   :
+    s === 'reported'  ? 'reported' : // exited 0 / worker said so: NOT verified, never styled as complete
     s === 'blocked'   ? 'blocked' :
     s === 'planned'   ? 'planned' :
     s === 'todo'      ? 'todo'    : 'other';

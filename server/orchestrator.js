@@ -63,6 +63,8 @@ const CLAUDE_BIN   = process.env.CLAUDE_BIN || 'claude';
 // the refusal has to be server-side because hiding the Run button doesn't
 // stop a script or misdirected agent from calling POST /api/run directly.
 const { isViewOnly } = require('./lib/view-only');
+const { hostAllowed } = require('./lib/host-guard');
+const { claudeArgs } = require('./lib/permission-mode');
 
 // Per-session auth token — see authed(). The dashboard passes ORCH_TOKEN in
 // via env; standalone runs generate one and print it on boot.
@@ -124,15 +126,11 @@ const RUNNERS = [
     // alias ('fable', 'opus', 'sonnet') or a full model id like fable-5.
     id: 'claude', label: 'Claude Code', bin: CLAUDE_BIN, modelFlag: '--model',
     models: ['fable-5', 'opus', 'sonnet', 'haiku'],
-    // #918 — orchestrated sessions run in a detached PTY with no human at the
-    // keyboard to answer permission prompts, so the agent is launched with
-    // --dangerously-skip-permissions. This is a real privilege grant: the
-    // agent can run any local command without a gate. Containment relies on
-    // (a) the loopback-only + token-gated API and (b) running in the project
-    // CWD. A visible warning is emitted at spawn time (see handleRun).
-    args: (model, prompt) => model
-      ? [prompt, '--dangerously-skip-permissions', '--model', model]
-      : [prompt, '--dangerously-skip-permissions'],
+    // P0-07: orchestrated sessions run in a detached PTY with no human at the keyboard. They used to be
+    // launched with a hard-coded --dangerously-skip-permissions (any local command, no gate). The permission
+    // mode is now configurable and defaults to acceptEdits (file edits allowed, everything else still asks
+    // or is denied). bypassPermissions is possible ONLY by explicit opt-in (see permissionMode()).
+    args: (model, prompt) => claudeArgs(PROJECT_ROOT, model, prompt),
   },
   {
     // codex --help: `codex [OPTIONS] [PROMPT]` — positional prompt starts the
@@ -678,17 +676,19 @@ async function handleRun(req, res) {
   });
 
   proc.onExit(({ exitCode, signal }) => {
-    const status = signal ? 'stopped' : (exitCode === 0 ? 'done' : 'exited');
+    // P0-07: a process exiting 0 proves nothing about the work. It is `reported`, never `done`; completion
+    // is established by verification evidence, not by an exit code.
+    const status = signal ? 'stopped' : (exitCode === 0 ? 'reported' : 'exited');
     setStatus(s, status);
     // handleStop() may already have persisted this run (it can't rely on
     // onExit firing — proc.kill() can throw or the PTY can already be
     // dead). Guard so a run is persisted exactly once (review finding H1).
     if (!s.historyPersisted) { s.historyPersisted = true; persistRun(storyId, s, status); }
-    if (status === 'done'
+    if (status === 'reported'
         && !storyId.startsWith('cmd-')
         && !storyId.startsWith('sprint-')
         && !storyId.startsWith('phase-')) {
-      try { setTaskOverride(storyId, 'done', null); } catch (err) {
+      try { setTaskOverride(storyId, 'reported', null); } catch (err) {
         console.error('[orchestrator] board-overrides write failed:', err.message);
       }
     }
@@ -762,14 +762,15 @@ function handleRejections(res) {
   json(res, 200, { rejections: readRejections() });
 }
 
-const TASK_STATUS_ENUM = new Set(['todo', 'in_progress', 'blocked', 'done']);
+// P0-07: a client may not write `done`: that status is derived from verification, not asserted over HTTP.
+const TASK_STATUS_ENUM = new Set(['todo', 'in_progress', 'blocked', 'reported']);
 
 async function handleTaskStatus(req, res) {
   const body    = await parseBody(req);
   const storyId = String(body.storyId || '').trim();
   if (!validStoryId(storyId)) { json(res, 400, { error: 'invalid storyId' }); return; }
   const status = String(body.status || '').trim();
-  if (!TASK_STATUS_ENUM.has(status)) { json(res, 400, { error: 'invalid status — must be one of todo,in_progress,blocked,done' }); return; }
+  if (!TASK_STATUS_ENUM.has(status)) { json(res, 400, { error: 'invalid status — must be one of todo,in_progress,blocked,reported (done is derived from verification, not writable)' }); return; }
   try {
     setTaskOverride(storyId, status, null);
   } catch (err) {
@@ -850,6 +851,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // P0-07: a rebound hostname is refused even with a valid token.
+  if (!hostAllowed(req, [PORT, Number(process.env.DASH_PORT || 7717)])) { json(res, 403, { error: 'unexpected Host header' }); return; }
   if (!authed(req)) { json(res, 401, { error: 'unauthorized' }); return; }
   // #1037 — reject any request whose declared PROJECT_ROOT doesn't match ours.
   if (!projectRootMatches(req)) { json(res, 403, { error: 'project root mismatch' }); return; }

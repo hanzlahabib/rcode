@@ -47,7 +47,8 @@ function request(opts, body) {
 
 before(async () => {
   child = spawn(process.execPath, [ORCH], {
-    env: { ...process.env, ORCH_TOKEN: TOKEN, CLAUDE_BIN: 'true', ORCH_PORT: String(PORT), PROJECT_ROOT },
+    // VIEW_ONLY=0: running agents is an explicit opt-in since P0-07 (the default is view-only).
+    env: { ...process.env, ORCH_TOKEN: TOKEN, CLAUDE_BIN: 'true', ORCH_PORT: String(PORT), PROJECT_ROOT, VIEW_ONLY: '0' },
   });
   await new Promise((resolve, reject) => {
     let buf = '';

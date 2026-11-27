@@ -52,8 +52,9 @@
     {
       "id": "P0-07",
       "title": "Dashboard privilege hardening",
-      "status": "BLOCKED_APPROVAL",
-      "evidence": "owner approval required (changes dashboard defaults, skip-permissions); not started"
+      "status": "VERIFIED",
+      "evidence": "dashboard-hardening.test.cjs: 11 tests incl. live dashboard + orchestrator servers; Host-guard mutation caught by 3 tests",
+      "note": "Implemented in the branch, exercised only against temporary servers/projects. Behaviour changes for users (need owner review before release): dashboard is view-only by default (running agents needs dashboard.view_only: false or VIEW_ONLY=0); Claude is launched with --permission-mode acceptEdits instead of --dangerously-skip-permissions (bypassPermissions only by explicit dashboard.permission_mode); a process exiting 0 is `reported`, not `done`; /api/task-status refuses `done`; rebound Host headers are refused; /api/orch-token needs same-origin proof. NOT done: the dashboard UI has no explicit control to opt in, and `reported` is not yet shown in every board widget."
     },
     {
       "id": "P0-08",

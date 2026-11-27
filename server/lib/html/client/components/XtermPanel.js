@@ -122,7 +122,7 @@ function connectWs(storyId) {
       if (_term) _term.write(m.d);
     } else if (m.t === 's') {
       setStatus(m.s);
-      if (m.s === 'done' || m.s === 'exited' || m.s === 'stopped' || m.s === 'error') {
+      if (m.s === 'done' || m.s === 'reported' || m.s === 'exited' || m.s === 'stopped' || m.s === 'error') {
         if (_term) _term.writeln('\r\n\x1b[90m── session ' + m.s + ' ──\x1b[0m');
       }
     }

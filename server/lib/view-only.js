@@ -6,8 +6,9 @@
  * still POST /api/run directly and spawn a --dangerously-skip-permissions
  * agent against the repo, so the refusal has to live on the server.
  *
- * `dashboard.view_only: true` in .rcode/config.yaml (or VIEW_ONLY=1/true in
- * the environment) turns it on. Off by default — solo devs are unaffected.
+ * P0-07: view-only is now the DEFAULT. Running agents from the dashboard is an
+ * explicit opt-in: `dashboard.view_only: false` in .rcode/config.yaml, or
+ * VIEW_ONLY=0/false in the environment. VIEW_ONLY=1/true still forces it on.
  */
 'use strict';
 
@@ -21,11 +22,13 @@ const path = require('path');
 function isViewOnly(projectRoot) {
   const envFlag = String(process.env.VIEW_ONLY || '').toLowerCase();
   if (envFlag === '1' || envFlag === 'true') return true;
+  if (envFlag === '0' || envFlag === 'false') return false; // explicit opt-in to run
   try {
     const cfg = require(path.join(__dirname, '..', '..', 'rcode', 'bin', 'lib', 'config.cjs'));
-    return cfg.cmdGet(projectRoot, 'dashboard.view_only') === 'true';
+    const v = String(cfg.cmdGet(projectRoot, 'dashboard.view_only') ?? '').trim().toLowerCase();
+    return v !== 'false'; // anything but an explicit `false` (unset, unreadable, typo) stays view-only
   } catch {
-    return false;
+    return true; // fail closed
   }
 }
 

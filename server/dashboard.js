@@ -34,6 +34,7 @@ const { scanState } = require('./lib/scanner');
 const { handleApiState, handleApiFiles, handleApiFile, handleApiHierarchy, handleApiMemory, handleApiAgents, handleApiRuns } = require('./lib/api');
 const { renderHtml } = require('./lib/html/shell');
 const { isViewOnly } = require('./lib/view-only');
+const { hostAllowed, sameOriginProof } = require('./lib/host-guard');
 
 // ---------- Configuration ----------
 let PORT = parseInt(process.env.PORT || '7717', 10);
@@ -104,6 +105,12 @@ function sameOrigin(req) {
 
 function handleRequest(req, res) {
   const method = req.method || 'GET';
+  // P0-07: refuse a rebound hostname before anything else (DNS-rebinding defence).
+  if (!hostAllowed(req, [PORT])) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.end('Forbidden: unexpected Host header');
+    return;
+  }
   if (method !== 'GET' && method !== 'HEAD') {
     res.writeHead(405, { 'Content-Type': 'text/plain', 'Allow': 'GET, HEAD' });
     res.end('Method not allowed');
@@ -161,7 +168,9 @@ function handleRequest(req, res) {
   // header on cross-origin fetches; same-origin GETs typically omit it. So we
   // reject only when an Origin is PRESENT and does not match our own host.
   if (url === '/api/orch-token') {
-    if (!sameOrigin(req)) {
+    // P0-07: positive proof of same-origin is required; a request with no Origin/Referer and no
+    // Sec-Fetch-Site: same-origin (curl, a script) no longer gets the token.
+    if (!sameOrigin(req) || !sameOriginProof(req, [PORT])) {
       res.writeHead(403, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'cross-origin request rejected' }));
       return;

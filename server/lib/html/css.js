@@ -4919,6 +4919,7 @@ summary:focus-visible,
 }
 .summary-count-chip.complete { color: var(--accent-green); }
 .summary-count-chip.active   { color: var(--accent-blue); }
+.summary-count-chip.reported { color: var(--accent-amber); } /* reported != verified */
 .summary-count-chip.blocked  { color: var(--accent-red); }
 .summary-count-chip.planned,
 .summary-count-chip.todo     { color: var(--text-secondary); }

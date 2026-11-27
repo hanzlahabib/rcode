@@ -168,7 +168,7 @@ function AgentsCard() {
 
 const PIPELINE_GLYPH = {
   running: '◐', blocked: '!', waiting: '…',
-  done: '✓', exited: '✕', stopped: '■', error: '✕',
+  done: '✓', reported: '◐', exited: '✕', stopped: '■', error: '✕',
 };
 
 function PipelineRow({ glyphCls, glyph, label, count, onClick, actions, active, subtitle }) {
@@ -290,7 +290,8 @@ function HistoryRow({ run, active }) {
   `;
 }
 
-const STATUS_ORDER = ['done', 'exited', 'stopped', 'error'];
+// `reported` = the process exited 0; that is NOT verification. `done` only appears in pre-existing history.
+const STATUS_ORDER = ['done', 'reported', 'exited', 'stopped', 'error'];
 
 function HistoryPanel() {
   const { activeSessions, history, terminal } = useStore();
