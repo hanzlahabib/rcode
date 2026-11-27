@@ -2042,9 +2042,14 @@ function cmdPlanValidateEvidence(rawArgs) {
           const claimedCount = parseInt(claim[2], 10);
           try {
             // Use rg if available, else fallback to grep -r.
-            const cmd = `rg --count-matches ${JSON.stringify(pattern.replace(/^rg\s+/, ''))} 2>/dev/null | awk -F: '{s+=$2} END {print s+0}'`;
-            const out = require('child_process').execSync(cmd, { cwd: PROJECT_ROOT, encoding: 'utf8', timeout: 10000 }).trim();
-            const actualCount = parseInt(out, 10) || 0;
+            // The pattern comes from agent-written SUMMARY text: pass it as an argv
+            // entry (no shell) and sum the per-file counts in JS.
+            let out = '';
+            try {
+              out = require('child_process').execFileSync('rg', ['--count-matches', '--', pattern.replace(/^rg\s+/, '')],
+                { cwd: PROJECT_ROOT, encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] });
+            } catch (e) { out = e && typeof e.stdout === 'string' ? e.stdout : ''; } // rg exits 1 on no match
+            const actualCount = out.split('\n').reduce((n, l) => n + (parseInt(l.split(':').pop(), 10) || 0), 0);
             spotChecks++;
             const drift = Math.abs(actualCount - claimedCount) / Math.max(claimedCount, 1);
             if (drift > 0.1) {
@@ -3930,6 +3935,14 @@ async function main() {
         const customize = require(path.join(__dirname, 'lib', 'customize.cjs'));
         result = customize.dispatch(RCODE_DIR, args);
         break;
+      }
+      case 'run':
+      case 'gate': {
+        // P1-02: single JSON envelope on stdout; exit 0 only when ok.
+        const env = await require(path.join(__dirname, 'lib', 'run-cli.cjs')).dispatch(subcommand, args, { projectRoot: PROJECT_ROOT });
+        console.log(JSON.stringify(env));
+        process.exitCode = env.ok ? 0 : 1;
+        return;
       }
       case 'session-handoff': {
         // P0-03: pause/resume handoff resolver. (`handoff write|read|clear` below is the unrelated skill-to-skill token.)

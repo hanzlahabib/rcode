@@ -129,11 +129,11 @@ function fold(events, { now = Date.now() } = {}) {
       }
       case 'gate_recorded': task(e.task_id).gates[e.gate_id] = {
         exit_code: e.exit_code ?? null, status: e.status, head: e.git_head, tree_dirty: e.tree_dirty,
-        evidence_path: e.evidence_path, evidence_sha256: e.evidence_sha256, valid: e.evidence_valid !== false, ts: e.ts,
+        evidence_path: e.evidence_path, evidence_sha256: e.evidence_sha256, valid: e.evidence_valid !== false, attempt: e.attempt ?? null, ts: e.ts,
       }; break;
       case 'task_verified': {
         const t = task(e.task_id);
-        t.status = 'verified'; t.verified = { head: e.git_head, evidence: e.evidence || [], ts: e.ts };
+        t.status = 'verified'; t.verified = { head: e.git_head, evidence: e.evidence || [], accepted_unverified: !!e.accepted_unverified, ts: e.ts };
         break;
       }
       case 'task_failed': task(e.task_id).status = 'failed'; break;
