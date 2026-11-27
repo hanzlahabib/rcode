@@ -984,5 +984,12 @@
       "blockers": [],
       "live_validation_required": false
     }
-  ]
+  ],
+  "directive_items": {
+    "codex_gemini_uninstall": {
+      "status": "implemented_verified",
+      "evidence": "Upstream uninstall already removes ~/.codex skills, the slash-router hook (keeping the user's own hook), ~/.rcode router/commands and the Antigravity router hook. Pinned by test/uninstall-codex-antigravity.test.cjs (3 tests, real CLI, isolated HOME): user hooks, AGENTS.md, own skills, unrelated ~/.rcode data and Antigravity settings survive byte-for-byte. Gemini CLI is not implemented upstream, so it has no install to clean.",
+      "remaining_work": "A global install is not covered by a backup (project installs back up edited files); consider backups for ~/.codex edits."
+    }
+  }
 }
