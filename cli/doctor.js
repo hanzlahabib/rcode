@@ -707,7 +707,21 @@ module.exports = function doctor(args, { packageRoot }) {
   // Read-only token report (#1114); skips the compliance suite entirely.
   if (args.includes('--tokens')) {
     const result = measureTokens(cwd);
-    console.log(args.includes('--json') ? JSON.stringify(result, null, 2) : formatTokens(result));
+    // Additive: ranked findings, unknowns and exclusions (schema_version'd). Never writes anything.
+    const extra = require('./lib/doctor-findings.cjs').analyze(cwd, result, { packageRoot });
+    if (args.includes('--json')) {
+      console.log(JSON.stringify({ ...result, schema_version: extra.schema_version, findings: extra.findings, unknown: extra.unknown, excluded: extra.excluded }, null, 2));
+    } else {
+      const lines = [formatTokens(result)];
+      if (extra.findings.length) {
+        lines.push('', 'Findings (ranked):');
+        for (const f of extra.findings) lines.push(`  [${f.severity}] ${f.title}`, `      fix: ${f.remedy}${f.requires_confirmation ? ' (needs your confirmation)' : ''}`);
+      }
+      lines.push('', 'Not measured:', ...extra.unknown.map((u) => `  - ${u}`));
+      console.log(lines.join('\n'));
+    }
+    // --strict: non-zero exit when a high-severity finding exists (for CI use).
+    if (args.includes('--strict') && extra.findings.some((f) => f.severity === 'high')) process.exitCode = 1;
     return;
   }
 

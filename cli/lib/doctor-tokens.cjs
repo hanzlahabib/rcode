@@ -104,7 +104,10 @@ function measureTokens(cwd) {
       [path.join(home, '.claude', 'CLAUDE.md'), path.join(home, 'CLAUDE.md')]),
   ];
   // Running from $HOME makes the project scope the global scope; count it once.
-  if (path.resolve(cwd) !== path.resolve(home)) {
+  // Also when the project's .claude is a symlink to the global one (same real dir).
+  const realOf = (p) => { try { return fs.realpathSync(p); } catch { return null; } };
+  const sameClaude = realOf(path.join(cwd, '.claude')) && realOf(path.join(cwd, '.claude')) === realOf(path.join(home, '.claude'));
+  if (path.resolve(cwd) !== path.resolve(home) && !sameClaude) {
     scopes.push(measureScope('project', cwd, path.join(cwd, '.claude'),
       [path.join(cwd, 'CLAUDE.md'), path.join(cwd, '.claude', 'CLAUDE.md')]));
   }
