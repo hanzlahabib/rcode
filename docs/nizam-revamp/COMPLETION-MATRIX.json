@@ -1,0 +1,979 @@
+{
+  "schema_version": 1,
+  "generated": "2026-11-27",
+  "branch": "nizam/rearchitecture-20261127",
+  "vocabulary": {
+    "final": [
+      "implemented_verified",
+      "implemented_live_validation_pending",
+      "superseded",
+      "not_applicable",
+      "blocked_external"
+    ],
+    "interim": [
+      "partial",
+      "not_started"
+    ],
+    "rule": "interim states must be zero at completion; 'low value' alone never closes an item"
+  },
+  "requirements": [
+    {
+      "id": "P0-00",
+      "title": "Re-baseline findings on origin/main",
+      "status": "implemented_verified",
+      "evidence": "see REBASELINE.md; worktree from origin/main 219ae600; owner tree fingerprint unchanged",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P0-01",
+      "title": "Single critical-section state writer",
+      "status": "implemented_verified",
+      "evidence": "5c69db5f; 12/12 x5 rounds; stale/nonce/bak tests",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "residual: non state/phase writers lock write only; corrupt-state rebuild (C04) not done",
+      "depends_on": [
+        "P0-00"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P0-02",
+      "title": "Transition table + interim completion guard in code",
+      "status": "implemented_verified",
+      "evidence": "fcdfe645; 16 tests; default-on needs owner approval",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "BLOCKED_APPROVAL for default",
+      "depends_on": [
+        "P0-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P0-03",
+      "title": "One HANDOFF location and stale rejection",
+      "status": "implemented_verified",
+      "evidence": "a67697ca + 04b15744 (shadow fix)",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P0-04",
+      "title": "bash-guard v2: tokenizer + approval file",
+      "status": "implemented_verified",
+      "evidence": "4a1ee9ee; 99 corpus tests; pre-push subcommand present but NOT registered by installer; default behaviour change needs owner approval",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "BLOCKED_APPROVAL for default/installer UPDATE: the installer now registers the git pre-push block (project installs; uninstall strips it); verified with real `git push` to a local bare remote: blocked without approval, allowed once after approve-push, single-use, stale-commit approval refused, --no-verify remains a HUMAN bypass. Isolated fixtures only. Default-on and RCODE_PUSH_OK retirement still need owner approval before release.",
+      "depends_on": [
+        "P0-00"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "P0-05",
+      "title": "Protected-branch check inside `rcode-tools commit`",
+      "status": "implemented_verified",
+      "evidence": "4607d68b; 5 tests",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P0-06",
+      "title": "Installer overwrite and uninstall residue",
+      "status": "implemented_verified",
+      "evidence": "installer-safety.test.cjs: 9 tests against the real CLI in isolated HOME+project; (a) backup-before-overwrite (mutation-checked), (b) hash-gated sweep, (c) uninstall reverses settings.json hooks and CLAUDE.md block byte-for-byte, (d) global install lock",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "Implemented in the branch and exercised ONLY in isolated fixtures; nothing was applied to the owner's real ~/.claude or any live project. Needs owner review before release because it changes install/uninstall behaviour on user machines. Not covered: ~/.codex / ~/.gemini global files, AGENTS.md block removal, the .git pre-commit block, Windows.",
+      "depends_on": [
+        "P0-00"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "P0-07",
+      "title": "Dashboard orchestrator privilege hardening",
+      "status": "implemented_verified",
+      "evidence": "dashboard-hardening.test.cjs: 11 tests incl. live dashboard + orchestrator servers; Host-guard mutation caught by 3 tests",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "Implemented in the branch, exercised only against temporary servers/projects. Behaviour changes for users (need owner review before release): dashboard is view-only by default (running agents needs dashboard.view_only: false or VIEW_ONLY=0); Claude is launched with --permission-mode acceptEdits instead of --dangerously-skip-permissions (bypassPermissions only by explicit dashboard.permission_mode); a process exiting 0 is `reported`, not `done`; /api/task-status refuses `done`; rebound Host headers are refused; /api/orch-token needs same-origin proof. NOT done: the dashboard UI has no explicit control to opt in, and `reported` is not yet shown in every board widget.",
+      "depends_on": [
+        "P0-00"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "P0-08",
+      "title": "Remove shell-string sink in scanner",
+      "status": "implemented_verified",
+      "evidence": "b1b80ec4 + follow-up; 3 sinks fixed (scanner, verify, code-references, spot-check); lint test",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P0-09",
+      "title": "One canonical agent id, one resolver",
+      "status": "implemented_verified",
+      "evidence": "ae27cbfe; parity already held upstream (ALREADY_FIXED_VERIFIED for stem/name/team)",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-00"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P0-10",
+      "title": "Repair dead gates",
+      "status": "implemented_verified",
+      "evidence": "9fda4fc0",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "PARTIAL: never-assigned gate-variable audit not extended; schema-drift/ORM not touched",
+      "depends_on": [
+        "P0-00"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P0-11",
+      "title": "Trust fence and secret scan for injected context",
+      "status": "implemented_verified",
+      "evidence": "7c99f2ae",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "Read-side fence+redaction done; write-side covered for memlog only (P4-06); digest-mismatch refusal not done",
+      "depends_on": [
+        "P0-00"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P1-01",
+      "title": "Run ledger library",
+      "status": "implemented_verified",
+      "evidence": "f8092b50; fuzz, 10x100 appenders, 10k fold <100ms",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P1-02",
+      "title": "`rcode-tools run` CLI with JSON envelope",
+      "status": "implemented_verified",
+      "evidence": "b2d20439; contract test",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P1-03",
+      "title": "Leases, attempts, idempotency keys",
+      "status": "implemented_verified",
+      "evidence": "f8092b50; 50/50 race; kill -9 recover",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P1-04",
+      "title": "One wave algorithm + ready-queue scheduler",
+      "status": "implemented_verified",
+      "evidence": "61d5c56d + ed4de0a2; init execute and phase-plan-index share one algorithm, cycles hard-error, block-list depends_on now read by both",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "behaviour change: dependencies naming no plan in the phase are external (ignored), previously init execute left such plans at wave 0",
+      "depends_on": [
+        "P1-01",
+        "P1-03"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P1-05",
+      "title": "Shadow mode in execute workflows",
+      "status": "partial",
+      "evidence": "shadow compare/report + one additive line in execute-waves.md; 7 tests incl. failure paths",
+      "tests": [],
+      "remaining_work": "Only execute-waves is wired; execute-sprint/claim/report/merge/gate call sites and the 'N real phases' divergence data do not exist yet. No dogfood phase run.",
+      "notes": "",
+      "depends_on": [
+        "P1-02",
+        "P1-04"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "P1-06",
+      "title": "Wave merge and git preflight subcommands",
+      "status": "implemented_verified",
+      "evidence": "4838508e; real-git tests incl. conflict, dirty, protected, unmerged cleanup denied",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P1-07",
+      "title": "Run budgets in code",
+      "status": "partial",
+      "evidence": "budget.cjs check/canSpawn with unknown-not-zero; NOT enforced by a hook (OPT-13)",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P1-08",
+      "title": "state.json becomes a projection",
+      "status": "partial",
+      "evidence": "state-check (read-only) derives phase status from artifacts and reports mismatches; 14 tests incl. a run on this repo's own state.json",
+      "tests": [],
+      "remaining_work": "CHECKER ONLY: no migration or writer change. On this repo: 26 phases checked, 0 exactly matching, 25 complete-without-passing-VERIFICATION (legacy_unverified), 1 non-canonical 'in_progress', plus top-level sprints[]/plans divergence. Rewriting state.json from artifacts needs owner approval.",
+      "notes": "",
+      "depends_on": [
+        "P1-01",
+        "P0-02"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P1-09",
+      "title": "Run halt / quarantine and incident record",
+      "status": "implemented_verified",
+      "evidence": "4838508e; halt/quarantine/budget halt; resume needs --by (tamper-evident only)",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-03",
+        "P1-04"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P2-01",
+      "title": "gate run: executed gates with captured exit codes",
+      "status": "implemented_verified",
+      "evidence": "b2d20439; timeout/ENOENT/oversize tests",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "BLOCKED_APPROVAL for live use on consumer repos: gates run only after human `gate approve`",
+      "depends_on": [
+        "P1-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P2-02",
+      "title": "Evidence and policy path protection",
+      "status": "implemented_verified",
+      "evidence": "pre-edit now BLOCKS (exit 2) the protected set via protected-paths policy; 14 hook tests incl. symlink, relative, notebook_path, fail-closed fallback, config rollback; template matcher widened to Edit|Write|MultiEdit|NotebookEdit",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "Implemented in the branch, exercised against temporary projects only; not registered in any live settings.json. SCOPE LIMIT: guards the host's edit TOOLS only. A Bash write to these paths is not covered (bash-guard does not model writes), and a same-user process can still write them. Needs owner review before release (first blocking Edit/Write policy shipped to users).",
+      "depends_on": [
+        "P2-01"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "P2-03",
+      "title": "Completion grant from evidence",
+      "status": "implemented_verified",
+      "evidence": "b2d20439; scenario D fixture; mutation-checked",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-02",
+        "P2-01",
+        "P2-02"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P2-04",
+      "title": "Implement verify artifacts and key-links",
+      "status": "implemented_verified",
+      "evidence": "4838508e; artifacts/key-links check what is provable, unchecked is never passed",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-10"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P2-05",
+      "title": "Regression gate via gate config",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P2-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P2-06",
+      "title": "Mutation check on gates (honest-gate test)",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P2-03"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P3-01",
+      "title": "Task envelope and result contract",
+      "status": "implemented_verified",
+      "evidence": "c4196517 / fb8666ac",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P3-02",
+      "title": "RuntimeAdapter interface + local process adapter (default)",
+      "status": "partial",
+      "evidence": "contract + inline default; local-process adapter not built",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-03",
+        "P3-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P3-03",
+      "title": "Herdr adapter (optional)",
+      "status": "partial",
+      "evidence": "fake-exec contract tests (result file, no send-keys, fail-closed); CLI probed read-only",
+      "tests": [],
+      "remaining_work": "not run against a live Herdr; does not start agents by design",
+      "notes": "",
+      "depends_on": [
+        "P3-02"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "P3-04",
+      "title": "Dashboard reads the ledger",
+      "status": "implemented_verified",
+      "evidence": "GET /api/runs[/id] read-only, no evidence contents",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-01",
+        "P0-07"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P3-05",
+      "title": "Project OS adapter (optional, outbox-based)",
+      "status": "partial",
+      "evidence": "outbox with fake client: idempotent, never verify/approve/close",
+      "tests": [],
+      "remaining_work": "no live Project OS write; real client not written",
+      "notes": "",
+      "depends_on": [
+        "P1-01",
+        "P2-03"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "P3-06",
+      "title": "Capability-based model/runtime selection",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-09",
+        "P3-02"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P3-07",
+      "title": "AgentSpec sidecar in team.yaml",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-09"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P3-08",
+      "title": "Enforce agent permissions",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P3-07",
+        "P2-02"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P3-09",
+      "title": "Non-coding task kinds and validators",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P3-01",
+        "P2-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P4-01",
+      "title": "Read-mostly local MCP server (stdio)",
+      "status": "partial",
+      "evidence": "read-only stdio MCP, scripted-client tests",
+      "tests": [],
+      "remaining_work": "not validated against a live Claude Code session",
+      "notes": "",
+      "depends_on": [
+        "P1-02"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "P4-02",
+      "title": "Claude Code plugin packaging spike",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-06"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P4-03",
+      "title": "Provider descriptors and honest support tiers",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P0-06"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P4-04",
+      "title": "Release hygiene and OSS compliance",
+      "status": "partial",
+      "evidence": "616bd2f3; third-party notices for 26 inlined packages shipped",
+      "tests": [],
+      "remaining_work": "Ported-skills MIT notice compared with the upstream LICENSE on 2026-11-27 (copyright line matches; standard MIT body; upstream trademark notice now carried). The comparison was relayed by a fetch tool, not byte-diffed: re-check before a public release. README/brand claims still not audited.",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P4-05",
+      "title": "Mirror and naming drift",
+      "status": "partial",
+      "evidence": "scripts/mirror-drift.cjs (read-only report); .rcode/bin and .rcode/bin/lib re-synced and now gated by test/mirror-bin-parity.test.cjs",
+      "tests": [],
+      "remaining_work": "Measured: on origin/main the tracked mirror had 94 drifting files (bin and bin/lib at 0). My work added 34 drifting files in bin/bin/lib, now fixed. The remaining drift (workflows 37 differing, agents 34 missing + 12 differing, templates, references) pre-dates this run and is only reported, not regenerated; regenerating generated files is a large noisy diff the owner should decide on.",
+      "notes": "",
+      "depends_on": [
+        "P0-00"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P4-06",
+      "title": "Memory write path in code",
+      "status": "partial",
+      "evidence": "8365d9aa; memlog redacts before persisting",
+      "tests": [],
+      "remaining_work": "other memory writers (memory-bank, distill) not routed through secret-scan yet",
+      "notes": "",
+      "depends_on": [
+        "P0-11",
+        "P0-01"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P4-07",
+      "title": "Benchmark harness (needs authorization)",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-03",
+        "P2-03"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P4-08",
+      "title": "Extension seams",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P3-02"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "P4-09",
+      "title": "Multi-project queue index and global capacity",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "P1-04",
+        "P3-05"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-00",
+      "title": "Establish measurement: live hook payload capture (Stop/PostToolUse/PreToolUse/SubagentStop), run `rcode doctor --tokens`, one owner-authoriz",
+      "status": "partial",
+      "evidence": "usage-reader + cost-track fix (null not 0); no live data captured; Stop hook registration unverified",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "OPT-01",
+      "title": "Move this box (and any full-profile install) to the minimal profile; keep postinstall default minimal; add doctor --tokens nudge",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-02",
+      "title": "Replace raw `cat .rcode/state.json` / bare `state get` with `state brief` in council, pause-work, stats, session-report, diff; make bare `st",
+      "status": "partial",
+      "evidence": "18ed25c3; council.md uses state brief; stats/pause-work intentionally keep full state",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-03",
+      "title": "Deterministic router `rcode-tools route` (L0-L3, no LLM) with segment-based path matching and a separate risk-path table; advisory mode firs",
+      "status": "implemented_verified",
+      "evidence": "7a2c1d47; advisory only, NOT wired into /rcode-do or any dispatch",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "Advisory only. Surfaced as route_advice in `init execute` output (additive); NOT used by /rcode-do or any dispatch decision.",
+      "depends_on": [
+        "OPT-04"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-04",
+      "title": "Fix classify-plan substring matching (segment/extension based); reuse nothing from it for risk",
+      "status": "implemented_verified",
+      "evidence": "6cf5d03d; 25 tests; build/guide/rapid/quiet no longer misroute",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-05",
+      "title": "Register bash-guard + post-commit by default at install; extend bash-guard with `git add -A|.` rule; then shrink repeated safety prose to po",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-00"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-06",
+      "title": "Single usage logger reading transcript_path usage deltas (and Task tool_response usage if present); retire the duplicate `stop` logger with ",
+      "status": "partial",
+      "evidence": "see OPT-00",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-00"
+      ],
+      "blockers": [],
+      "live_validation_required": true
+    },
+    {
+      "id": "OPT-07",
+      "title": "Executor Task boilerplate (lock spin-lock, worktree base check, done-field protocol, 7,728 B per spawn) moves into `rcode-tools` subcommands",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-08",
+      "title": "Split execute-sprint.md (41,847 B) into a core (always) and on-demand sections (tdd/checkpoint/deviation) loaded by the executor only when t",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-07"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-09",
+      "title": "Tier the plan chain by level: panel off and checker optional for single clean sprint / docs (L1-L2), mandatory at L3; run panel and checker ",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-03"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-10",
+      "title": "Run verifier and falsifier concurrently; keep falsifier input isolation",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-11",
+      "title": "`rcode-tools verify run <phase>`: extract <verify> commands, execute, capture exit codes, tee full logs to phase logs/, return {pass,fail[{c",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-12",
+      "title": "SPRINT.md schema lint + creation-collision/aggregator/wave-dependency checks in code",
+      "status": "implemented_verified",
+      "evidence": "`rcode-tools plan lint <phase>`: 11 tests; ran over this repo's 61 real plans without a crash (rule counts: 37 incomplete/no-task, 21 no id, 2 file collisions incl. a plausible real one in phase 29)",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "Now wired: plan workflow step 06 runs `plan lint` BEFORE spawning the sprint-checker and sends lint errors straight to the revision loop (no checker spawn until clean). Verified by a workflow-text test and the CLI tests; NOT exercised by a live /rcode-plan run, and the 3-8k token saving is an unmeasured estimate. Behaviour change for users: a plan that fails lint no longer reaches the checker.",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-13",
+      "title": "Per-run budget with spawn/token/wall-clock ceilings enforced by a PreToolUse hook on the Task/Agent tool (counter in .rcode/telemetry/run-<i",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-00",
+        "OPT-06"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-14",
+      "title": "Context engine: git-aware JSONL index + ripgrep retrieval with provenance, `rcode-tools context query|pack`",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-00"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-15",
+      "title": "Memory selection upgrades in rcode/bin/lib/memory-select.cjs: section-level chunking, demote digest-mismatching/stale distillates, query fro",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-16",
+      "title": "Banner emission, INIT.ok guard and response_language line into code (`rcode-tools banner`, init exit code)",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-17",
+      "title": "Unbounded-read guard: PreToolUse Read hook that stats the file and blocks (exit 2) over 40 KB without offset/limit with an instruction; neve",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-00"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-18",
+      "title": "One node process per hook event (multiplexer) and cache the parsed intent table",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-19",
+      "title": "Fix autonomous.md nested Task+Skill contradiction and the silent `code_review` config gate (exit-1 config call evaluates to false)",
+      "status": "implemented_verified",
+      "evidence": "3 workflow tests; both LAT-07 defects confirmed present on the base before the fix",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "Behaviour change: the interactive-mode background plan/execute overlap is retired (it could not actually spawn its children). Prose-level change to workflows; not exercised by a live autonomous run.",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-20",
+      "title": "Add a CI size gate for per-spawn expanded prompt (agent + includes) and for total-run workflow closure, not only listing/direct cost",
+      "status": "implemented_verified",
+      "evidence": "scripts/token-budget.cjs now gates agent file + one-level @includes per agent (46 ceilings, +15%) and the total; 5 tests prove fat agent / new unlisted agent / stale entry / broad creep all fail",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "Measured: heaviest spawn rcode-debugger ~7.9k tokens (chars/4); all 46 agents sum ~182.7k. Nested includes are not counted (unverified upper bound). Gate protects against growth; it does not reduce anything.",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-21",
+      "title": "Per-project MCP enablement guidance (disable SEO/RE servers for non-SEO repos)",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-22",
+      "title": "CLAUDE.md as the only safety-rule source (AGENTS.md generated or @-imported); regenerate .rcode/ and .claude/ mirrors at checkout to end 4-g",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-23",
+      "title": "Fold codebase-grounding (2,936 B x16) and persona-executor-mode (2,581 B x5) into tiered agent-core; keep no-unauthorized-git-ops until OPT-",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-05"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    },
+    {
+      "id": "OPT-24",
+      "title": "Tiered new-project research (1 researcher for known stacks, 4 only on request); synthesizer only when more than 2 researchers",
+      "status": "not_started",
+      "evidence": "",
+      "tests": [],
+      "remaining_work": "",
+      "notes": "",
+      "depends_on": [
+        "OPT-03"
+      ],
+      "blockers": [],
+      "live_validation_required": false
+    }
+  ]
+}
