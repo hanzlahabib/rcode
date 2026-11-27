@@ -21,9 +21,16 @@ const DEFAULT_MAX_ATTEMPTS = 3;
 const claimDir = (dir) => path.join(dir, 'claims');
 const claimFile = (dir, taskId) => path.join(claimDir(dir), `${taskId.replace(/[^A-Za-z0-9._-]/g, '_')}.claim`);
 
+/**
+ * Exclusive create WITH its content already in place: write a private temp file,
+ * then hard-link it to the target (link fails with EEXIST if the target exists,
+ * and a reader can never observe a half-written claim, unlike open(wx) + write).
+ */
 function writeJsonExcl(file, obj) {
-  const fd = fs.openSync(file, 'wx', 0o644);
+  const tmp = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
+  const fd = fs.openSync(tmp, 'wx', 0o644);
   try { fs.writeSync(fd, JSON.stringify(obj)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  try { fs.linkSync(tmp, file); } finally { try { fs.unlinkSync(tmp); } catch { /* already gone */ } }
 }
 function readClaim(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
 
@@ -57,6 +64,9 @@ function claim(dir, { task_id, agent, ttl_s = DEFAULT_TTL_S, max_attempts = DEFA
       if (e.code !== 'EEXIST') throw e;
       const cur = readClaim(file);
       if (cur && cur.expires_ms > now) return { claimed: false, reason: 'LEASE_CONFLICT', holder: cur.agent };
+      // Unreadable claim: held by someone mid-write unless it is old (defence in depth;
+      // writeJsonExcl never exposes partial content, but a crash could leave junk).
+      if (!cur) { let age = Infinity; try { age = Date.now() - fs.statSync(file).mtimeMs; } catch { /* vanished */ } if (age < 2000) return { claimed: false, reason: 'LEASE_CONFLICT' }; }
       // Expired (or unreadable) claim: take it over. Only one renamer succeeds.
       try { fs.renameSync(file, `${file}.stale-${nonce}`); } catch { /* someone else took it; loop and observe */ }
       if (tries === 2) return { claimed: false, reason: 'LEASE_CONFLICT' };

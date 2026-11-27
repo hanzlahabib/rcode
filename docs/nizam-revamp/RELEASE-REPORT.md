@@ -1,6 +1,6 @@
 # Release report — Nizam revamp, run r1
 
-Branch `nizam/rearchitecture-20261127`, base `origin/main` 219ae600 (4.19.1+), 22 local commits, nothing pushed or published. Evidence: `TEST-EVIDENCE.json`; per-ID status: `EXECUTION-LEDGER.json`.
+Branch `nizam/rearchitecture-20261127`, base `origin/main` 219ae600 (4.19.1+), local commits (see `git log origin/main..HEAD`), nothing pushed or published. Evidence: `TEST-EVIDENCE.json`; per-ID status: `EXECUTION-LEDGER.json`.
 
 ## What was delivered (verified by tests)
 - M1 safety/correctness: state lock (2/12 -> 12/12), completion guard, handoff resolver, argv-level bash-guard + bound push approval, protected-branch commits, shell-sink removal (4 sinks, two fed by agent-written text), resolver/agent-id fix, dead gates repaired or loud, memory fenced + secret-redacted.
@@ -16,7 +16,7 @@ No measured efficiency gain: fixed-context budget is byte-identical before/after
 - Evidence/ledger are tamper-evident, not tamper-proof (same-UID).
 - The pre-push git hook exists as `rcode-hooks pre-push` but nothing installs it; until then the guard is the Claude Code hook only.
 - Hook payload fields for usage were not validated against a live Claude Code session; the transcript reader was tested on synthetic fixtures.
-- I introduced two regressions during the run and fixed them before finishing: `handoff` command shadowing (04b15744) and a `runtime/` subfolder breaking flat lib copies (fb8666ac); both now have tests.
+- A lease race (empty claim file read as stale and stolen) slipped past the first 50-trial test and was caught by a later full-suite run; fixed with an atomic write-then-link claim (600 stress trials clean) plus a deterministic regression test. Two further regressions were introduced and fixed: `handoff` command shadowing (04b15744) and a `runtime/` subfolder breaking flat lib copies (fb8666ac); both now have tests.
 
 ## GO / NO-GO
 | Decision | Call | Why |

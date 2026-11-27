@@ -157,3 +157,17 @@ test('reported is not verified', () => {
   Lease.report(dir, { task_id: 'T1', agent: 'w', nonce: a.nonce });
   assert.strictEqual(L.foldRun(dir).tasks.T1.status, 'reported');
 });
+
+test('P1-03 regression: a claim file that is empty/mid-write is held, not stolen', () => {
+  const { dir } = newRun();
+  Lease.declareTask(dir, { task_id: 'T1' });
+  fs.mkdirSync(path.join(dir, 'claims'), { recursive: true });
+  fs.writeFileSync(Lease.claimFile(dir, 'T1'), ''); // what open(wx) leaves before the content lands
+  const r = Lease.claim(dir, { task_id: 'T1', agent: 'thief' });
+  assert.strictEqual(r.claimed, false);
+  assert.strictEqual(r.reason, 'LEASE_CONFLICT');
+  // an OLD unreadable claim (crash junk) is recoverable
+  const old = new Date(Date.now() - 10_000);
+  fs.utimesSync(Lease.claimFile(dir, 'T1'), old, old);
+  assert.strictEqual(Lease.claim(dir, { task_id: 'T1', agent: 'rescuer' }).claimed, true);
+});

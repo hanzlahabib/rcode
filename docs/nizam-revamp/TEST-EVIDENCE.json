@@ -9,11 +9,11 @@
     "fail": 2
   },
   "final": {
-    "tests": 1231,
-    "pass": 1229,
+    "tests": 1233,
+    "pass": 1231,
     "fail": 2
   },
-  "new_tests": 265,
+  "new_tests": 267,
   "preexisting_failures": [
     "install-shared resolves the package root from inside a bundle",
     "skill description over-budget count does not exceed baseline"
@@ -34,5 +34,10 @@
     "Windows/macOS",
     "any model benchmark",
     "installer/uninstall isolated-HOME tests (not implemented)"
-  ]
+  ],
+  "stress": {
+    "claim_race": "12 runs x 50 trials = 600, 0 failures after fix (about 2 in 8 runs failed before)",
+    "state_writer": "8 runs, 0 failures",
+    "m2_fixture": "8 runs, 0 failures"
+  }
 }

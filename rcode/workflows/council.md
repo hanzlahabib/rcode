@@ -200,7 +200,7 @@ Run this block ONCE. Target < 2k tokens output. Do not read files not listed her
 
 ```bash
 # Cheap, bounded signals only — orchestrator uses the output to brief subagents.
-test -f .rcode/state.json && cat .rcode/state.json
+test -f .rcode/state.json && node .rcode/bin/rcode-tools.cjs state brief   # bounded projection (~5 KB), not the raw state file
 test -f .rcode/config.yaml && cat .rcode/config.yaml
 test -f README.md && head -60 README.md
 
