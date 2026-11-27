@@ -22,7 +22,7 @@ After every merge:
 TSC_NEW=$(pnpm tsc --noEmit 2>&1 | grep -c "error TS")
 if [ "$TSC_NEW" -gt "$TSC_BASELINE" ]; then
   echo "Regression on this merge — reverting"
-  git reset --hard HEAD~1
+  git revert -m 1 --no-edit HEAD   # history-preserving; never reset --hard
 fi
 ```
 **Never compound regressions across waves.**
@@ -101,7 +101,7 @@ for B in $(git branch --format="%(refname:short)" | grep "^campaign-"); do
     NEW=$(pnpm tsc --noEmit 2>&1 | grep -c "error TS")
     if [ "$NEW" -gt "$TSC_BASELINE" ]; then
       echo "TSC regressed ($TSC_BASELINE → $NEW) — reverting $B"
-      git reset --hard HEAD~1
+      git revert -m 1 --no-edit HEAD
     fi
   fi
 done
@@ -135,7 +135,7 @@ When a conflict aborts:
 ### Force-pushing master to "fix" a regression
 
 **Problem**: Destroys local work, can lose unpushed wave output.
-**Instead**: `git reset --hard HEAD~1` (no force-push) to undo a bad local merge before pushing.
+**Instead**: `git revert -m 1 --no-edit HEAD` (history-preserving, no force-push) to undo a bad merge commit. `git reset --hard` is blocked by bash-guard.
 
 ## Related
 - `orchestrator-rhythm.md` — merges happen during heartbeat ticks, not in the middle of dispatch

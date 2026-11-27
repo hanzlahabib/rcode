@@ -335,9 +335,11 @@ const RM_SAFE_TARGET = /^(?:\.\/)?(?:node_modules|dist|build|coverage|\.next|out
  * conventions, not a sandbox.
  */
 async function bashGuard() {
+  let guardedCommand = '';
   try {
     const input = await readInputJson();
     const command = (input.tool_input?.command || input.command || '').trim();
+    guardedCommand = command;
 
     if (!command) {
       process.exit(0);
@@ -349,89 +351,26 @@ async function bashGuard() {
       process.exit(2);
     };
 
-    const isPush = /\bgit\s+push\b/.test(command);
-
-    // A `+`-prefixed refspec (`git push origin +main`) is a force-push that
-    // matches neither `--force` nor `-f`. Detect it by scanning the tokens
-    // after `push` for a non-flag token starting with `+` (`+` is not a glob
-    // or option char, so a leading-`+` token is unambiguously a refspec).
-    const isPlusRefspecForce =
-      isPush &&
-      (() => {
-        const tokens = command.split(/\s+/);
-        const pushIdx = tokens.findIndex((t) => t === 'push');
-        if (pushIdx === -1) return false;
-        return tokens
-          .slice(pushIdx + 1)
-          .some((t) => t.startsWith('+'));
-      })();
-
-    // Force-push is never permitted through an agent.
-    if (
-      isPush &&
-      (/(--force\b|--force-with-lease\b|(?:^|\s)-f\b)/.test(command) ||
-        isPlusRefspecForce)
-    ) {
-      block(
-        'git push --force is never permitted.',
-        'A human must run a force-push manually. See AGENTS.md.'
-      );
-    }
-
-    // Plain git push requires an explicit per-push authorization token.
-    // Token must be a real leading env-var assignment — substring match is
-    // bypassable via 'echo RCODE_PUSH_OK; git push'.
-    if (isPush && !/^\s*RCODE_PUSH_OK=1(\s|$)/.test(command)) {
-      block(
-        'git push requires explicit human approval.',
-        'If the user authorized THIS push, prefix the command with RCODE_PUSH_OK=1. See AGENTS.md.'
-      );
-    }
-
-    // Bypassing git hooks is banned.
-    if (/--no-verify\b/.test(command)) {
-      block(
-        '--no-verify bypasses git hooks.',
-        'Fix the underlying hook failure instead of skipping it.'
-      );
-    }
-
-    // Destructive git operations.
-    if (/\bgit\s+reset\s+--hard\b/.test(command)) {
-      block(
-        'git reset --hard discards uncommitted work.',
-        'Confirm with the user; they should run it manually if intended.'
-      );
-    }
-    if (/\bgit\s+clean\s+-[a-zA-Z]*f/.test(command)) {
-      block(
-        'git clean -f permanently deletes untracked files.',
-        'Confirm with the user; they should run it manually if intended.'
-      );
-    }
-
-    // rm -rf outside the safe build/cache allowlist.
-    for (const segment of command.split(/(?:&&|\|\||;|\|)/)) {
-      const m = segment.trim().match(/^(?:\S+=\S+\s+)*rm\s+(.+)$/);
-      if (!m) continue;
-      const tokens = m[1].split(/\s+/).filter(Boolean);
-      const flags = tokens.filter((t) => /^-[a-zA-Z]+$/.test(t)).join('');
-      if (!(/r/.test(flags) && /f/.test(flags))) continue;
-      const targets = tokens.filter((t) => !t.startsWith('-'));
-      const unsafe =
-        targets.length === 0 ||
-        targets.some((t) => {
-          if (t.startsWith(os.tmpdir() + path.sep)) return false;
-          if (t.includes('..') || t.includes('*')) return true;
-          if (t.startsWith('/') || t.startsWith('~') || t === '.') return true;
-          return !RM_SAFE_TARGET.test(t);
-        });
-      if (unsafe) {
-        block(
-          `rm -rf targets a path outside the safe allowlist: ${targets.join(', ') || '(none)'}`,
-          `Safe targets: node_modules, dist, build, temp, ${os.tmpdir()}${path.sep}*. Confirm anything else with the user.`
-        );
+    // P0-04: argv-level policy (quote-aware, resolves `git -C/-c ...`, looks
+    // inside `bash -c` / eval / $(...)). See lib/bash-policy.cjs.
+    const { analyze } = require('./lib/bash-policy.cjs');
+    if (process.env.RCODE_TEST_GUARD_CRASH === '1') throw new Error('injected guard crash (test)');
+    const cwd = process.cwd();
+    for (const f of analyze(command)) {
+      if (f.kind !== 'push') block(f.reason, f.guidance);
+      const targetDir = f.dir ? path.resolve(cwd, f.dir) : cwd;
+      const approval = require('./lib/push-approval.cjs').check(targetDir);
+      if (approval.ok) continue;
+      // Deprecated escape hatch, OFF unless the project opts in via
+      // `hooks.bash_guard.legacy_token: true` (rollback for one release).
+      let legacy = false;
+      try { legacy = /^\s*legacy_token:\s*true\s*$/m.test(fs.readFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'utf8')); } catch { /* off */ }
+      if (legacy && f.env && f.env.RCODE_PUSH_OK === '1') {
+        console.error('⚠ RCODE_PUSH_OK=1 is deprecated; use `rcode-hooks approve-push` (a human-created approval bound to branch + commit).');
+        continue;
       }
+      block(`${f.reason} (${approval.reason})`,
+        'The user must run `! node .rcode/bin/rcode-hooks.cjs approve-push` for THIS commit, then retry. See AGENTS.md.');
     }
 
     process.exit(0);
@@ -441,6 +380,11 @@ async function bashGuard() {
     // so main()'s .catch would never see them.
     const _tripped = recordCrash(process.argv[2], err.message);
     if (!_tripped) console.error(`Hook error: ${err.message}`);
+    // P0-04: fail CLOSED when the guard crashed on a command that touches the deny set.
+    if (guardedCommand && /\b(git|gh|npm|pnpm|yarn|vercel|rm)\b/.test(guardedCommand)) {
+      console.error('⛔ BLOCKED by rcode bash-guard: guard error on a protected command; refusing rather than allowing.');
+      process.exit(2);
+    }
     process.exit(_tripped ? 0 : 1);
   }
 }
@@ -1326,6 +1270,25 @@ async function main() {
     case 'post-commit':
       await postCommit();
       break;
+    case 'approve-push': {
+      const rec = require('./lib/push-approval.cjs').create(process.cwd(),
+        { minutes: process.argv[3] === '--minutes' ? process.argv[4] : undefined });
+      console.log(`Push approved for branch ${rec.branch} at ${rec.head_sha.slice(0, 8)} until ${rec.expires_at} (single use).`);
+      break;
+    }
+    case 'pre-push': {
+      // git pre-push hook: stdin lines "<local ref> <local sha> <remote ref> <remote sha>".
+      const pa = require('./lib/push-approval.cjs');
+      const lines = fs.readFileSync(0, 'utf8').split('\n').filter(Boolean);
+      for (const l of lines) {
+        const [, localSha, remoteRef] = l.split(' ');
+        if (/^0+$/.test(localSha)) continue; // deleting a ref is handled by bash-guard
+        const r = pa.check(process.cwd(), { localSha, branch: remoteRef.replace(/^refs\/heads\//, '') });
+        if (!r.ok) { console.error(`⛔ rcode pre-push: ${r.reason}. Run: node .rcode/bin/rcode-hooks.cjs approve-push`); process.exit(1); }
+      }
+      pa.consume(process.cwd());
+      break;
+    }
     case 'bash-guard':
       await bashGuard();
       break;

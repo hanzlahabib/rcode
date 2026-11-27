@@ -81,7 +81,7 @@ git worktree add ../sm-worktrees/camp-<area> -b campaign-<area> campaign-integra
 git merge campaign-<area> --no-edit
 NEW_TSC=$(pnpm tsc --noEmit 2>&1 | grep -c "error TS")
 if [ "$NEW_TSC" -gt "$INTEGRATION_BASELINE_TSC" ]; then
-  git reset --hard HEAD~1   # back out of integration branch, NOT master
+  git revert -m 1 --no-edit HEAD   # back out of integration branch (history-preserving), NOT master
 fi
 ```
 

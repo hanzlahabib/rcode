@@ -33,8 +33,8 @@ test('plain git push is blocked', () => {
   assert.strictEqual(runGuard('git push origin main'), BLOCKED);
 });
 
-test('git push with RCODE_PUSH_OK token is allowed', () => {
-  assert.strictEqual(runGuard('RCODE_PUSH_OK=1 git push origin main'), ALLOWED);
+test('P0-04: the self-typable RCODE_PUSH_OK token no longer authorizes a push', () => {
+  assert.strictEqual(runGuard('RCODE_PUSH_OK=1 git push origin main'), BLOCKED);
 });
 
 test('git push --force is blocked even with the token', () => {
@@ -92,6 +92,6 @@ test('+-prefixed refspec force-push is blocked', () => {
   );
 });
 
-test('genuine authorized push still works', () => {
-  assert.strictEqual(runGuard('RCODE_PUSH_OK=1 git push origin main'), ALLOWED);
+test('genuine push needs a human-created approval (see bash-guard-corpus.test.cjs)', () => {
+  assert.strictEqual(runGuard('git push origin main'), BLOCKED);
 });
