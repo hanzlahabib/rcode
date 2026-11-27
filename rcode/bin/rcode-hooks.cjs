@@ -1257,7 +1257,7 @@ const BREAKER_THRESHOLD = 3;
 // `--no-verify`, and `rm -rf`; pre-tool-use and pre-edit gate writes. A crashing
 // guard must fail loudly and keep failing — silently disabling it converts a
 // bug into an open door, which is a far worse outcome than a noisy terminal.
-const NEVER_BREAK = new Set(['bash-guard', 'pre-tool-use', 'pre-edit', 'pre-workflow', 'task-gate']);
+const NEVER_BREAK = new Set(['bash-guard', 'pre-tool-use', 'pre-edit', 'pre-workflow', 'task-gate', 'read-guard']);
 
 function breakerPath(name) {
   return path.join(os.tmpdir(), `rcode-hook-breaker-${process.ppid || 0}-${name}.json`);
@@ -1326,6 +1326,20 @@ async function main() {
     case 'post-commit':
       await postCommit();
       break;
+    case 'read-guard': {
+      // PreToolUse on Read: block an unbounded read of a large text file. Fails OPEN on any error.
+      // Rollback: `hooks.read_guard: off` in .rcode/config.yaml.
+      let input = {};
+      try { input = await readInputJson(); } catch { process.exit(0); }
+      let v = { blocked: false };
+      try {
+        let off = false;
+        try { off = /^\s*read_guard:\s*["']?off["']?\s*$/m.test(fs.readFileSync(path.join(process.cwd(), '.rcode', 'config.yaml'), 'utf8')); } catch { /* default: on */ }
+        if (!off) v = require('./lib/read-guard.cjs').check(process.cwd(), input.tool_input || input);
+      } catch { v = { blocked: false }; }
+      if (v.blocked) { console.error(`⛔ BLOCKED by rcode read-guard: ${v.reason}.`); process.exit(2); }
+      process.exit(0);
+    }
     case 'task-gate': {
       // PreToolUse on Task/Agent: enforce the active dispatch's agent budget. Fails OPEN on any internal error and
       // when no dispatch is active (explicit /rcode-* workflows, no prompt-router): it never bricks the host.
@@ -1400,7 +1414,7 @@ async function main() {
       break;
     default:
       console.error(`Unknown subcommand: ${subcommand}`);
-      console.error('Usage: rcode-hooks.cjs pre-edit|task-gate|pre-workflow|post-commit|bash-guard|pre-compact|stop-verify|cost-track|stop|compact-nudge|pre-tool-use|prompt-router|session-start|drift');
+      console.error('Usage: rcode-hooks.cjs pre-edit|task-gate|read-guard|pre-workflow|post-commit|bash-guard|pre-compact|stop-verify|cost-track|stop|compact-nudge|pre-tool-use|prompt-router|session-start|drift');
       process.exit(1);
   }
 }

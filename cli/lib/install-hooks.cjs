@@ -136,7 +136,7 @@ function ensureRcodeSettingsHooks(target, options = {}) {
   const VALID_SUBS = new Set([
     'pre-edit', 'pre-workflow', 'post-commit', 'bash-guard', 'pre-compact',
     'stop-verify', 'cost-track', 'stop', 'compact-nudge', 'pre-tool-use',
-    'prompt-router', 'session-start', 'drift', 'task-gate',
+    'prompt-router', 'session-start', 'drift', 'task-gate', 'read-guard',
   ]);
   const rcodeHookSub = (cmd) => {
     if (typeof cmd !== 'string' || !cmd.includes('rcode-hooks.cjs')) return null;

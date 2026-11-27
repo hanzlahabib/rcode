@@ -889,10 +889,10 @@
     {
       "id": "OPT-17",
       "title": "Unbounded-read guard: PreToolUse Read hook that stats the file and blocks (exit 2) over 40 KB without offset/limit with an instruction; neve",
-      "status": "not_started",
-      "evidence": "",
+      "status": "implemented_verified",
+      "evidence": "read-guard PreToolUse hook on Read: blocks an unbounded read of a text file over 128 KiB (exit 2, message names offset/limit/Grep); ranged reads, small files, images/PDF/notebooks and allow_large pass; fails open; rollback hooks.read_guard: off. 4 tests through the real hook.",
       "tests": [],
-      "remaining_work": "",
+      "remaining_work": "Threshold is a judgement (128 KiB); the token saving was not measured.",
       "notes": "",
       "depends_on": [
         "OPT-00"
