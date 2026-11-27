@@ -2164,7 +2164,7 @@ function cmdPhasePlanIndex(rawArgs) {
       : (body.match(/^\s*-\s*path:\s*["']?([^"'\n]+)/gm) || []).length;
     const hasSummary = summarySet.has(stem);
     if (/checkpoint/i.test(body)) hasCheckpoints = true;
-    return { id, wave, dependsOn, autonomous, gap_closure: gapClosure, objective, task_count: taskCount, files_modified: filesModified, has_summary: hasSummary, file: path.relative(PROJECT_ROOT, path.join(phaseDir, file)) };
+    return { id, wave, dependsOn, autonomous, gap_closure: gapClosure, objective, task_count: taskCount, files_modified: filesModified, files_list: filesModifiedList, has_summary: hasSummary, file: path.relative(PROJECT_ROOT, path.join(phaseDir, file)) };
   });
 
   // Resolve waves left undetermined (no explicit `wave:` key) from depends_on:
@@ -2192,7 +2192,8 @@ function cmdPhasePlanIndex(rawArgs) {
     return p.wave;
   }
   for (const p of plans) resolveWave(p, new Set());
-  for (const p of plans) delete p.dependsOn;
+  // depends_on is exposed (additive) so the shadow comparator can run the scheduler on real dependencies.
+  for (const p of plans) { p.depends_on = p.dependsOn; delete p.dependsOn; }
 
   const waves = {};
   for (const p of plans) {
@@ -3961,6 +3962,31 @@ async function main() {
       case 'customize': {
         const customize = require(path.join(__dirname, 'lib', 'customize.cjs'));
         result = customize.dispatch(RCODE_DIR, args);
+        break;
+      }
+      case 'shadow': {
+        // P1-05: record scheduler-vs-orchestrator agreement. ALWAYS exits 0 and never changes workflow behaviour.
+        const shadow = require(path.join(__dirname, 'lib', 'shadow.cjs'));
+        const sub = args[0];
+        if (sub === 'report') { result = { ok: true, ...shadow.report(PROJECT_ROOT) }; break; }
+        if (sub === 'compare') {
+          const phase = args[1]; const actualArg = args.find((a) => a.startsWith('--actual='));
+          try {
+            if (!phase) throw new Error('shadow compare needs a phase number');
+            const idx = cmdPhasePlanIndex(String(phase));
+            // No plans means we could not observe the phase: that is an error, never a "divergence".
+            if (!idx || !Array.isArray(idx.plans) || idx.plans.length === 0) throw new Error(`no plans found for phase ${phase}`);
+            const actual = actualArg ? actualArg.slice('--actual='.length).split(',').map((x) => x.trim()).filter(Boolean) : [];
+            const c = shadow.compare(idx.plans, actual);
+            const w = shadow.record(PROJECT_ROOT, { kind: 'compare', phase, ...c });
+            result = { ok: true, shadow: true, ...c, ...w };
+          } catch (e) {
+            const w = shadow.record(PROJECT_ROOT, { kind: 'error', phase, message: String(e.message).slice(0, 200) });
+            result = { ok: false, shadow: true, error: String(e.message).slice(0, 200), ...w, note: 'shadow failure never blocks or completes anything' };
+          }
+          break;
+        }
+        result = { ok: false, error: 'usage: shadow compare <phase> --actual=a,b | shadow report' };
         break;
       }
       case 'route': {

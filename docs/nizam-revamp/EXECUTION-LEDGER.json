@@ -240,6 +240,13 @@
       "title": "classify-plan token matching",
       "status": "VERIFIED",
       "evidence": "6cf5d03d; 25 tests; build/guide/rapid/quiet no longer misroute"
+    },
+    {
+      "id": "P1-05",
+      "title": "Shadow mode in execute workflows",
+      "status": "PARTIAL",
+      "evidence": "shadow compare/report + one additive line in execute-waves.md; 7 tests incl. failure paths",
+      "note": "Only execute-waves is wired; execute-sprint/claim/report/merge/gate call sites and the 'N real phases' divergence data do not exist yet. No dogfood phase run."
     }
   ],
   "not_started": [

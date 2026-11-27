@@ -481,6 +481,12 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
 
    For real failures: report which plan failed → ask "Continue?" or "Stop?" → if continue, dependent plans may also fail. If stop, partial completion report.
 
+7a. **Shadow check (informational — never blocks, never changes what you run):** once you have decided which plan ids to spawn in this wave, record how the scheduler would have chosen:
+    ```bash
+    node ".rcode/bin/rcode-tools.cjs" shadow compare {phase} --actual={comma-separated plan ids you will spawn}
+    ```
+    Print the result. If `agree` is false, note it in one line and continue with YOUR choice; the divergence log (`rcode-tools shadow report`) is what decides whether the scheduler is ever allowed to drive.
+
 7b. **Pre-wave dependency check (waves 2+ only):**
 
     Before spawning wave N+1, for each plan in the upcoming wave:

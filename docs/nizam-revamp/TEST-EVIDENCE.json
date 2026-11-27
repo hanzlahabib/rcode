@@ -9,11 +9,11 @@
     "fail": 2
   },
   "final": {
-    "tests": 1338,
-    "pass": 1336,
+    "tests": 1345,
+    "pass": 1343,
     "fail": 2
   },
-  "new_tests": 372,
+  "new_tests": 379,
   "preexisting_failures": [
     "install-shared resolves the package root from inside a bundle",
     "skill description over-budget count does not exceed baseline"
