@@ -485,7 +485,7 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
 
     Before spawning wave N+1, for each plan in the upcoming wave:
     ```bash
-    node ".rcode/bin/rcode-tools.cjs" verify key-links {phase_dir}/{plan}-SPRINT.md
+    node ".rcode/bin/rcode-tools.cjs" verify key-links {phase_dir}/{plan}-SPRINT.md || echo "[GATE NOT IMPLEMENTED] verify key-links — check cross-wave links manually; this is NOT a pass"
     ```
 
     If any key-link from a PRIOR wave's artifact fails verification:

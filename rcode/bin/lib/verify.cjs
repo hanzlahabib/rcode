@@ -117,8 +117,14 @@ function dispatch(projectRoot, subArgs) {
       const block = rest.includes('--block');
       return cmdSchemaDrift(projectRoot, phase, { block });
     }
+    case 'artifacts':
+    case 'key-links':
+      // P0-10: these gates are referenced by verify-phase.md but were never
+      // built. Fail loudly (non-zero) instead of letting a caller's
+      // `2>/dev/null` turn "not implemented" into an empty pass.
+      throw new Error(`verify ${sub} is NOT IMPLEMENTED — use the manual checks in verify-phase.md (this is a gap, not a pass)`);
     default:
-      throw new Error(`Unknown verify subcommand: ${sub}. Valid: schema-drift`);
+      throw new Error(`Unknown verify subcommand: ${sub}. Valid: schema-drift (artifacts, key-links: not implemented)`);
   }
 }
 
