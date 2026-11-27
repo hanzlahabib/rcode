@@ -122,8 +122,8 @@
       "id": "P1-04",
       "title": "Scheduler / waves / admission",
       "status": "VERIFIED",
-      "evidence": "61d5c56d; 22 tests incl. property sweep",
-      "note": "Pure scheduler + admission verified and used by the M4 fixture; old phase-plan-index/cmdInitExecute NOT yet delegated to it (no regression risk taken)"
+      "evidence": "61d5c56d + ed4de0a2; init execute and phase-plan-index share one algorithm, cycles hard-error, block-list depends_on now read by both",
+      "note": "behaviour change: dependencies naming no plan in the phase are external (ignored), previously init execute left such plans at wave 0"
     },
     {
       "id": "P1-07",
@@ -153,7 +153,8 @@
       "id": "OPT-03",
       "title": "Deterministic router",
       "status": "VERIFIED",
-      "evidence": "7a2c1d47; advisory only, NOT wired into /rcode-do or any dispatch"
+      "evidence": "7a2c1d47; advisory only, NOT wired into /rcode-do or any dispatch",
+      "note": "Advisory only. Surfaced as route_advice in `init execute` output (additive); NOT used by /rcode-do or any dispatch decision."
     },
     {
       "id": "OPT-06",

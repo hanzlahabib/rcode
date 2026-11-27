@@ -986,8 +986,9 @@ function cmdInitExecute(rawArgs) {
         // (This used to take only the comma scalar, so block-list dependencies were invisible here.)
         let fmBlock = '';
         if (text.startsWith('---\n')) { const end = text.indexOf('\n---', 4); if (end !== -1) fmBlock = text.slice(4, end); }
+        const filesModified = fmListField(fmBlock, 'files_modified');
         const depends = fmListField(fmBlock, 'depends_on').flatMap((d) => d.split(',')).map((d) => d.trim()).filter(Boolean);
-        return { path: f, depends_on: depends, wave: 0, plan: frontmatter.plan || path.basename(path.dirname(f)) };
+        return { path: f, depends_on: depends, wave: 0, files_modified: filesModified, plan: frontmatter.plan || path.basename(path.dirname(f)) };
       });
       // One wave algorithm (P1-04): Kahn layering from the scheduler. A dependency cycle is a
       // hard error (it used to leave plans silently at wave 0); a dependency naming no plan in
@@ -1005,6 +1006,16 @@ function cmdInitExecute(rawArgs) {
     }
   }
 
+  // OPT-03: ADVISORY routing facts for the workflow; nothing here changes dispatch or gates.
+  let route_advice = null;
+  try {
+    const touched = [...new Set(plans.flatMap((q) => q.files_modified || []))];
+    const r = require(path.join(__dirname, 'lib', 'route.cjs')).route({
+      intent: 'mutate', files: touched.length ? touched : null, plan: { tasks: plans.length, phases: 1 },
+    });
+    route_advice = { advisory: true, level: r.level, floor: r.floor, confidence: r.confidence, required_gates: r.required_gates, risk_signals: r.risk_signals, reasons: r.reasons.slice(0, 4) };
+  } catch { route_advice = null; }
+
   return {
     workflow: 'execute',
     target,
@@ -1012,6 +1023,7 @@ function cmdInitExecute(rawArgs) {
     plan_path: planPath,
     phase_dir: phaseDir,
     plans,
+    route_advice,
     // Surface response_language at top level so workflows don't have to drill
     // into config — matches cmdInit's contract (#721). null means English.
     response_language: config.response_language || config.language || null,

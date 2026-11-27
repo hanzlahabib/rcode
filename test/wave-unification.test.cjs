@@ -60,3 +60,20 @@ test('a dependency on a plan from another phase is external, not an error', () =
   assert.deepStrictEqual(initWaves(root), { '7.1': 0, '7.2': 1 });
   assert.strictEqual(tools(root, 'phase-plan-index', '7').code, 0);
 });
+
+test('OPT-03: init execute carries advisory route facts and does not change the plan list or waves', () => {
+  const root = project({ '7.1': [], '7.2': ['7.1'] });
+  const dir = path.join(root, '.planning', 'phases', '7-demo');
+  fs.writeFileSync(path.join(dir, '7.1-SPRINT.md'), ['---', 'sprint: 7.1', 'plan: 7.1', 'files_modified:', '  - src/auth/login.ts', '---', '', '### Story 7.1.01 — x', ''].join('\n'));
+  const j = JSON.parse(tools(root, 'init', 'execute', '7').out);
+  assert.strictEqual(j.route_advice.advisory, true);
+  assert.strictEqual(j.route_advice.level, 'L3');
+  assert.ok(j.route_advice.risk_signals.includes('risk:auth'));
+  assert.deepStrictEqual(Object.fromEntries(j.plans.map((p) => [p.plan, p.wave])), { '7.1': 0, '7.2': 1 });
+});
+
+test('OPT-03: with no declared files the advice is conservative (unknown scope), never trivial', () => {
+  const j = JSON.parse(tools(project({ '7.1': [] }), 'init', 'execute', '7').out);
+  assert.ok(['L2', 'L3'].includes(j.route_advice.level));
+  assert.ok(j.route_advice.risk_signals.includes('unknown-scope'));
+});
