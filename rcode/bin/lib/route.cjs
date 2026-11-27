@@ -62,6 +62,7 @@ function normPath(p) { return String(p).replace(/\\/g, '/').replace(/^\.\//, '')
  * @param {boolean} [input.gates_available]         default true
  * @param {number} [input.budget_tokens]            only trims OPTIONAL steps
  * @param {{tasks?:number, phases?:number}|null} [input.plan]
+ * @param {string[]} [input.risk_topics]            topics named in the task text (auth, payments, migration, ...)
  * @param {string} [input.previous_level]           never silently downgrade
  */
 function routeUnsafe(input) {
@@ -104,6 +105,14 @@ function routeUnsafe(input) {
       else if (code.length >= 4 || dirs.size > 2) raise('L2', `multi-file scope: ${code.length} files across ${dirs.size} areas`);
       else raise('L1', `focused scope: ${code.length} file(s)`);
     }
+  }
+
+  // Risk topics named in the task text itself (no file path needed): a mutation about auth/payments/migrations/
+  // secrets/crypto/infra/destructive operations floors at L3. A read-only question only records a signal.
+  const topics = Array.isArray(i.risk_topics) ? [...new Set(i.risk_topics.map(String))] : [];
+  if (topics.length) {
+    if (intent === 'read') signals.push('read-mentions-risk-topic');
+    else for (const t of topics) { raise('L3', `risk topic in the task: ${t}`); signals.push(`risk:${t}`); }
   }
 
   // Change shape.

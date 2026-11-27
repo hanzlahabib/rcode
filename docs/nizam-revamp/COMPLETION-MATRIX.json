@@ -693,16 +693,19 @@
     {
       "id": "OPT-03",
       "title": "Deterministic router `rcode-tools route` (L0-L3, no LLM) with segment-based path matching and a separate risk-path table; advisory mode firs",
-      "status": "implemented_verified",
-      "evidence": "7a2c1d47; advisory only, NOT wired into /rcode-do or any dispatch",
-      "tests": [],
-      "remaining_work": "",
+      "status": "implemented_live_validation_pending",
+      "evidence": "dispatch.cjs + prompt-facts.cjs + prompt-router/task-gate hooks: the level now DRIVES behaviour. test/dispatch.test.cjs (34 tests): 0/1/6/12 agent spawns admitted for L0/L1/L2/L3 through the real task-gate hook; L0 injects nothing; escalation never lowers; narrowing only from unknown scope; parallel hooks cannot race past the cap.",
+      "tests": [
+        "test/dispatch.test.cjs",
+        "test/route.test.cjs"
+      ],
+      "remaining_work": "Live validation in a real Claude Code session (hook payload shape for Task/Agent tool_input, UserPromptSubmit prompt field). Workflow steps (plan/execute/do) do not yet read the dispatch decision for their plan-panel/checker/review choices.",
       "notes": "Advisory only. Surfaced as route_advice in `init execute` output (additive); NOT used by /rcode-do or any dispatch decision.",
       "depends_on": [
         "OPT-04"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": true
     },
     {
       "id": "OPT-04",
@@ -823,10 +826,12 @@
     {
       "id": "OPT-13",
       "title": "Per-run budget with spawn/token/wall-clock ceilings enforced by a PreToolUse hook on the Task/Agent tool (counter in .rcode/telemetry/run-<i",
-      "status": "not_started",
-      "evidence": "",
-      "tests": [],
-      "remaining_work": "",
+      "status": "partial",
+      "evidence": "task-gate PreToolUse hook enforces the per-level SPAWN ceiling atomically (lib/dispatch.cjs admitSpawn). Token and wall-clock ceilings are not enforced (no measured data).",
+      "tests": [
+        "test/dispatch.test.cjs"
+      ],
+      "remaining_work": "token/wall-clock ceilings once usage telemetry exists; budget.cjs check() is wired to run events but not to this gate.",
       "notes": "",
       "depends_on": [
         "OPT-00",

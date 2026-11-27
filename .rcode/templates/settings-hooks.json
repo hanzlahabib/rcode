@@ -1,5 +1,5 @@
 {
-  "_comment": "pre-edit blocks writes to rcode-owned evidence/ledger/approval/host-config paths (read-before-edit remains advisory). Full session-read tracking requires PostToolUse Read hook to write state file. Implemented in follow-up. prompt-router (UserPromptSubmit) is advisory \u2014 emits additionalContext to nudge toward the right rcode command; never blocks. session-start (SessionStart) emits a one-line project status primer at session open.",
+  "_comment": "pre-edit blocks writes to rcode-owned evidence/ledger/approval/host-config paths (read-before-edit remains advisory). Full session-read tracking requires PostToolUse Read hook to write state file. Implemented in follow-up. prompt-router (UserPromptSubmit) is advisory — emits additionalContext to nudge toward the right rcode command; never blocks. session-start (SessionStart) emits a one-line project status primer at session open.",
   "hooks": {
     "PreToolUse": [
       {
@@ -30,6 +30,15 @@
           {
             "type": "command",
             "command": "sh -c 'H=\".rcode/bin/rcode-hooks.cjs\"; [ -f \"$H\" ] || { G=$(git rev-parse --git-common-dir 2>/dev/null) && H=\"$(cd \"$(dirname \"$G\")\" 2>/dev/null && pwd)/.rcode/bin/rcode-hooks.cjs\"; }; [ -f \"$H\" ] && exec node \"$H\" bash-guard || exit 0'"
+          }
+        ]
+      },
+      {
+        "matcher": "Task|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'H=\".rcode/bin/rcode-hooks.cjs\"; [ -f \"$H\" ] || { G=$(git rev-parse --git-common-dir 2>/dev/null) && H=\"$(cd \"$(dirname \"$G\")\" 2>/dev/null && pwd)/.rcode/bin/rcode-hooks.cjs\"; }; [ -f \"$H\" ] && exec node \"$H\" task-gate || exit 0'"
           }
         ]
       }

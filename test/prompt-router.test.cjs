@@ -252,7 +252,9 @@ test('once-per-intent: first call emits; second call with same session+intent is
   const session = uniqueSession();
   cleanupDedupe(session);
 
-  const tmpDir = makeTempProject('prompt_nudge: once-per-intent\n');
+  // hooks.dispatch: off: this test pins the LEGACY once-per-intent nag dedupe. Under router-driven dispatch a read-only
+  // question deliberately gets no workflow nag at all (covered in test/dispatch.test.cjs).
+  const tmpDir = makeTempProject('prompt_nudge: once-per-intent\nhooks:\n  dispatch: off\n');
   const payload = JSON.stringify({ prompt: 'explore how authentication works', session_id: session });
 
   try {

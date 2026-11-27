@@ -2308,43 +2308,8 @@ function cmdPlanCheckWaveOverlaps(rawArgs) {
  * the orchestrating LLM in execute-waves.md — kept here as the single source
  * of truth so both the CLI and the workflow doc describe the same behavior.
  */
-// OPT-04: match whole path TOKENS (split on / . _ - and camelCase), never substrings:
-// `scripts/build.cjs` is not UI, `src/rapid/x.ts` is not API, `docs/guide` is not UI.
-function pathTokens(file) {
-  return String(file || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-}
-const FRONTEND_TOKENS = new Set(['client', 'ui']);
-const BACKEND_TOKENS = new Set(['api', 'server', 'db', 'service', 'services']);
-function matchesFrontendGlob(file) {
-  if (/\.(tsx|jsx|css)$/i.test(String(file || ''))) return true;
-  return pathTokens(file).some((t) => FRONTEND_TOKENS.has(t));
-}
-function matchesBackendGlob(file) {
-  return pathTokens(file).some((t) => BACKEND_TOKENS.has(t));
-}
-
-const CLASSIFY_PLAN_ROUTE = { frontend: 'rcode-haitham', backend: 'rcode-yousef', 'full-stack': 'rcode-hanzla', other: 'rcode-executor' };
-
-function classifyPlanFiles(files, objective) {
-  const touchesFrontend = files.some(matchesFrontendGlob);
-  const touchesBackend = files.some(matchesBackendGlob);
-  let classification;
-  if (touchesFrontend && touchesBackend) classification = 'full-stack';
-  else if (touchesFrontend) classification = 'frontend';
-  else if (touchesBackend) classification = 'backend';
-  else classification = 'other';
-
-  if (classification === 'other') {
-    const obj = String(objective || '').toLowerCase();
-    const frontendKeywords = ['react', 'component', 'ui', 'css', 'tailwind', 'frontend', 'client-side', 'accessibility', 'a11y'];
-    const backendKeywords = ['api', 'endpoint', 'database', 'schema', 'service', 'queue', 'backend', 'server-side'];
-    // Whole-word match: 'ui' must not hit 'build'/'required', 'api' must not hit 'rapid'.
-    const hasWord = (k) => new RegExp(`(?:^|[^a-z0-9])${k.replace(/[-]/g, '\\-')}(?:$|[^a-z0-9])`).test(obj);
-    if (frontendKeywords.some(hasWord)) classification = 'frontend';
-    else if (backendKeywords.some(hasWord)) classification = 'backend';
-  }
-  return classification;
-}
+// One shared implementation (also used by the dispatch engine): lib/plan-classify.cjs.
+const { matchesFrontendGlob, matchesBackendGlob, classifyPlanFiles, CLASSIFY_PLAN_ROUTE } = require(path.join(__dirname, 'lib', 'plan-classify.cjs'));
 
 /**
  * classify-plan — deterministic replacement for execute-waves.md's
@@ -4011,6 +3976,31 @@ async function main() {
           break;
         }
         result = { ok: false, error: 'usage: shadow compare <phase> --actual=a,b | shadow report' };
+        break;
+      }
+      case 'dispatch': {
+        // Router-DRIVEN dispatch: start/status/escalate/narrow/clear the active execution level (see lib/dispatch.cjs).
+        const D = require(path.join(__dirname, 'lib', 'dispatch.cjs'));
+        const sub = args[0] || 'status';
+        const flag = (n) => { const i = args.indexOf(`--${n}`); return i === -1 ? null : args[i + 1]; };
+        try {
+          if (sub === 'start') {
+            const prompt = flag('prompt'); const json = flag('json');
+            const st = D.start(PROJECT_ROOT, json ? JSON.parse(json) : { prompt: prompt || '' });
+            result = { ok: true, level: st.level, steps: st.decision.steps, agents: st.decision.agents, context: st.decision.context, required_gates: st.decision.required_gates, reasons: st.reasons, injection: D.injection(st) };
+          } else if (sub === 'status') {
+            const st = D.load(PROJECT_ROOT);
+            result = st ? { ok: true, active: true, level: st.level, spawn_count: st.spawn_count, max_spawns: st.decision.agents.max_spawns, steps: st.decision.steps, history: st.history } : { ok: true, active: false };
+          } else if (sub === 'escalate') {
+            const topics = flag('topics') ? flag('topics').split(',') : undefined; const files = flag('files') ? flag('files').split(',') : undefined;
+            const st = D.escalate(PROJECT_ROOT, { risk_topics: topics, files, to: flag('to') || undefined }, flag('reason'));
+            result = { ok: true, level: st.level, max_spawns: st.decision.agents.max_spawns, history: st.history };
+          } else if (sub === 'narrow') {
+            const st = D.narrow(PROJECT_ROOT, (flag('files') || '').split(',').filter(Boolean));
+            result = { ok: true, level: st.level, max_spawns: st.decision.agents.max_spawns, history: st.history };
+          } else if (sub === 'clear') { result = { ok: true, cleared: D.clear(PROJECT_ROOT) }; }
+          else result = { ok: false, error: 'usage: dispatch start --prompt "<text>" | status | escalate --reason "<why>" [--topics a,b] [--files x,y] [--to L2|L3] | narrow --files a,b | clear' };
+        } catch (e) { result = { ok: false, error: String(e.message).slice(0, 200), code: e.code || 'INVALID_INPUT' }; process.exitCode = 1; }
         break;
       }
       case 'route': {

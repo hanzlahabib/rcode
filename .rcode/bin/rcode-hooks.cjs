@@ -929,19 +929,53 @@ function promptRouter() {
     const trimmed = prompt.trimStart();
 
     // Skip prompts that already start with /rcode- — slash router handles those.
-    if (/^\/rcode-/.test(trimmed)) process.exit(0);
+    // An explicit /rcode-* workflow was chosen by the user: no dispatch gate applies to it.
+    if (/^\/rcode-/.test(trimmed)) {
+      try { require('./lib/dispatch.cjs').clear(process.cwd()); } catch { /* fail open */ }
+      process.exit(0);
+    }
 
     const hookEventName =
       data.hook_event_name || data.hookEventName || 'UserPromptSubmit';
     const cwd = process.cwd();
 
+    // ── Router-DRIVEN dispatch ────────────────────────────────────────────
+    // The prompt's facts decide the execution level, the level decides what the session may do (agents, plan chain,
+    // context) and the task-gate hook enforces the agent budget. L0 injects nothing at all. A bare continuation
+    // ("yes", "go ahead") keeps the current dispatch. Rollback: `hooks.dispatch: off` in .rcode/config.yaml.
+    let dispatchText = '';
+    let dispatchLevel = null;
+    try {
+      let dispatchOff = false;
+      try { dispatchOff = /^\s*dispatch:\s*["']?off["']?\s*$/m.test(fs.readFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'utf8')); } catch { /* default on */ }
+      if (!dispatchOff && fs.existsSync(path.join(cwd, '.rcode'))) {
+        const D = require('./lib/dispatch.cjs');
+        const facts = require('./lib/prompt-facts.cjs').promptFacts(prompt);
+        const active = D.load(cwd);
+        if (facts.followup && active) { dispatchLevel = active.level; }
+        else if (!facts.followup) {
+          const st = D.start(cwd, { prompt }, { sessionId: data.session_id || null });
+          dispatchLevel = st.level;
+          // The same task at the same level as the dispatch that was already announced is not announced twice.
+          const same = active && active.level === st.level && active.input && active.input.description === st.input.description;
+          dispatchText = same ? '' : D.injection(st);
+        }
+      }
+    } catch { /* dispatch must never break the host prompt: fail open */ }
+    let nudgeSuppressed = false; // `prompt_nudge: off` = the user wants no injected text; the spawn gate still enforces
+    const finish = (extra) => {
+      const text = [nudgeSuppressed ? '' : dispatchText, extra].filter(Boolean).join('\n');
+      if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName, additionalContext: text } }));
+      process.exit(0);
+    };
+
     // ── Config toggle ────────────────────────────────────────────────────
     const nudgeMode = readPromptNudgeToggle(cwd);
-    if (nudgeMode === 'off') process.exit(0);
+    if (nudgeMode === 'off') { nudgeSuppressed = true; finish(); }
 
     // ── when-stale: check if state is stale ──────────────────────────────
     if (nudgeMode === 'when-stale' && !isStateStaleFallbackTrue(cwd)) {
-      process.exit(0);
+      finish();
     }
 
     // ── Missing data file: warn once instead of silently no-op-ing (#952) ──
@@ -965,7 +999,7 @@ function promptRouter() {
         process.stdout.write(JSON.stringify(payload));
         process.exit(0);
       }
-      process.exit(0);
+      finish();
     }
 
     // ── Keyword match (first-match-wins, case-insensitive, word-boundary) ─
@@ -983,7 +1017,12 @@ function promptRouter() {
       if (matched) break;
     }
 
-    if (!matched) process.exit(0);
+    if (!matched) finish();
+
+    // A trivial task (L0/L1) gets NO "use an rcode workflow" nag: that advisory is itself the overhead the dispatch
+    // exists to avoid. Decide BEFORE the once-per-intent dedupe so a suppressed nag never marks the intent as shown.
+    const wantsWorkflow = dispatchLevel === null || dispatchLevel === 'L2' || dispatchLevel === 'L3';
+    if (!wantsWorkflow) finish();
 
     // ── once-per-intent dedupe ───────────────────────────────────────────
     if (nudgeMode === 'once-per-intent') {
@@ -1006,7 +1045,7 @@ function promptRouter() {
           if (!Array.isArray(seen)) seen = [];
         } catch { /* first run or missing file */ }
 
-        if (seen.includes(matched.intent)) process.exit(0);
+        if (seen.includes(matched.intent)) finish();
 
         seen.push(matched.intent);
         try { fs.writeFileSync(dedupeFile, JSON.stringify(seen)); } catch {}
@@ -1027,13 +1066,7 @@ function promptRouter() {
       `Use ${matched.command} for this ${matched.intent} task — it's the rcode workflow built for it. ` +
       `Prefer it over handling this ad-hoc; if you do proceed manually, run /rcode-memory-update afterward so long-term memory stays consistent.`;
 
-    const payload = {
-      hookSpecificOutput: {
-        hookEventName,
-        additionalContext: advisory,
-      },
-    };
-    process.stdout.write(JSON.stringify(payload));
+    finish(advisory);
   } catch {
     // Fail open — never break the host CLI's prompt.
   }
@@ -1224,7 +1257,7 @@ const BREAKER_THRESHOLD = 3;
 // `--no-verify`, and `rm -rf`; pre-tool-use and pre-edit gate writes. A crashing
 // guard must fail loudly and keep failing — silently disabling it converts a
 // bug into an open door, which is a far worse outcome than a noisy terminal.
-const NEVER_BREAK = new Set(['bash-guard', 'pre-tool-use', 'pre-edit', 'pre-workflow']);
+const NEVER_BREAK = new Set(['bash-guard', 'pre-tool-use', 'pre-edit', 'pre-workflow', 'task-gate']);
 
 function breakerPath(name) {
   return path.join(os.tmpdir(), `rcode-hook-breaker-${process.ppid || 0}-${name}.json`);
@@ -1293,6 +1326,23 @@ async function main() {
     case 'post-commit':
       await postCommit();
       break;
+    case 'task-gate': {
+      // PreToolUse on Task/Agent: enforce the active dispatch's agent budget. Fails OPEN on any internal error and
+      // when no dispatch is active (explicit /rcode-* workflows, no prompt-router): it never bricks the host.
+      let input = {};
+      try { input = await readInputJson(); } catch { process.exit(0); }
+      const tool = input.tool_name || input.toolName || '';
+      if (tool && !/^(?:Task|Agent)$/.test(tool)) process.exit(0);
+      const agent = input.tool_input?.subagent_type || input.tool_input?.agent_type || 'general-purpose';
+      let verdict;
+      try { verdict = require('./lib/dispatch.cjs').admitSpawn(process.cwd(), agent); } catch (e) { console.error(`rcode task-gate: ${String(e.message).slice(0, 80)} (allowing)`); process.exit(0); }
+      if (!verdict.allowed) {
+        console.error(`⛔ BLOCKED by rcode task-gate: ${verdict.reason}.`);
+        console.error('   If this really needs more: node .rcode/bin/rcode-tools.cjs dispatch escalate --reason "<why>" (levels only go up).');
+        process.exit(2);
+      }
+      process.exit(0);
+    }
     case 'approve-push': {
       const rec = require('./lib/push-approval.cjs').create(process.cwd(),
         { minutes: process.argv[3] === '--minutes' ? process.argv[4] : undefined });
@@ -1350,7 +1400,7 @@ async function main() {
       break;
     default:
       console.error(`Unknown subcommand: ${subcommand}`);
-      console.error('Usage: rcode-hooks.cjs pre-edit|pre-workflow|post-commit|bash-guard|pre-compact|stop-verify|cost-track|stop|compact-nudge|pre-tool-use|prompt-router|session-start|drift');
+      console.error('Usage: rcode-hooks.cjs pre-edit|task-gate|pre-workflow|post-commit|bash-guard|pre-compact|stop-verify|cost-track|stop|compact-nudge|pre-tool-use|prompt-router|session-start|drift');
       process.exit(1);
   }
 }
