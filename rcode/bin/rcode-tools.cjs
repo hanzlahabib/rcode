@@ -982,26 +982,26 @@ function cmdInitExecute(rawArgs) {
       plans = planFiles.map((f) => {
         const text = fs.readFileSync(f, 'utf8');
         const { frontmatter } = parseFrontmatter(text);
-        const depends = frontmatter.depends_on
-          ? frontmatter.depends_on.split(',').map((s) => s.trim()).filter(Boolean)
-          : [];
+        // Same reader as phase-plan-index: inline [a, b], scalar 'a, b' and block lists all count.
+        // (This used to take only the comma scalar, so block-list dependencies were invisible here.)
+        let fmBlock = '';
+        if (text.startsWith('---\n')) { const end = text.indexOf('\n---', 4); if (end !== -1) fmBlock = text.slice(4, end); }
+        const depends = fmListField(fmBlock, 'depends_on').flatMap((d) => d.split(',')).map((d) => d.trim()).filter(Boolean);
         return { path: f, depends_on: depends, wave: 0, plan: frontmatter.plan || path.basename(path.dirname(f)) };
       });
-      // Simple wave assignment: wave 0 = no deps, wave 1 = depends on wave 0, etc.
-      const assigned = new Set();
-      let wave = 0;
-      while (assigned.size < plans.length) {
-        const prev = assigned.size;
-        for (const p of plans) {
-          if (assigned.has(p.path)) continue;
-          const depsResolved = p.depends_on.every((dep) =>
-            plans.some((q) => q.plan === dep && assigned.has(q.path))
-          );
-          if (depsResolved) { p.wave = wave; assigned.add(p.path); }
-        }
-        if (assigned.size === prev) break; // circular or missing dep — break
-        wave++;
+      // One wave algorithm (P1-04): Kahn layering from the scheduler. A dependency cycle is a
+      // hard error (it used to leave plans silently at wave 0); a dependency naming no plan in
+      // this phase is external (earlier phase) and ignored.
+      const schedLib = require(path.join(__dirname, 'lib', 'scheduler.cjs'));
+      const byName = new Map(plans.map((q) => [q.plan, q.path]));
+      let assigned;
+      try {
+        assigned = schedLib.assignWaves(plans.map((q) => ({ id: q.path, depends_on: q.depends_on.map((d) => byName.get(d)).filter(Boolean) })));
+      } catch (e) {
+        if (e instanceof schedLib.SchedulerError) throw new Error(`Cannot compute waves: ${e.message}`);
+        throw e;
       }
+      for (const q of plans) q.wave = assigned.wave[q.path];
     }
   }
 
@@ -2158,6 +2158,14 @@ function cmdPhasePlanIndex(rawArgs) {
   // Resolve waves left undetermined (no explicit `wave:` key) from depends_on:
   // wave(p) = 1 + max(wave of each same-phase dependency), or 1 if none.
   const idToPlan = new Map(plans.map((p) => [p.id, p]));
+  // P1-04: a dependency cycle is a hard error, not a silent wave 1. Dependencies outside this phase are external.
+  {
+    const schedLib = require(path.join(__dirname, 'lib', 'scheduler.cjs'));
+    try { schedLib.assignWaves(plans.map((p) => ({ id: p.id, depends_on: p.dependsOn }))); } catch (e) {
+      if (e instanceof schedLib.SchedulerError) throw new Error(`Cannot compute waves for phase ${phaseArg}: ${e.message}`);
+      throw e;
+    }
+  }
   function resolveWave(p, seen) {
     if (p.wave !== null) return p.wave;
     if (seen.has(p.id)) { p.wave = 1; return 1; }

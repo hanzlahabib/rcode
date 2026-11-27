@@ -44,6 +44,24 @@ function computeWaves(tasks) {
   return waves;
 }
 
+/**
+ * Wave assignment for callers holding plan nodes: dependencies that name no node in
+ * this set are EXTERNAL (e.g. an earlier phase) and ignored but reported; a cycle
+ * throws. Returns 0-based layers: wave 0 = no in-set deps.
+ */
+function assignWaves(nodes) {
+  const ids = new Set(nodes.map((n) => n.id));
+  const unknown_deps = [];
+  const clean = nodes.map((n) => ({
+    id: n.id,
+    depends_on: (n.depends_on || []).filter((d) => { if (ids.has(d)) return true; unknown_deps.push({ id: n.id, dep: d }); return false; }),
+  }));
+  const layers = computeWaves(clean);
+  const wave = {};
+  layers.forEach((l, i) => l.forEach((id) => { wave[id] = i; }));
+  return { wave, layers, unknown_deps };
+}
+
 // ---- file claims ---------------------------------------------------------
 const norm = (p) => String(p).replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
 const hasGlob = (p) => /[*?[]/.test(p);
@@ -117,4 +135,4 @@ function admit({ tasks, max_parallel = 3, dependency_policy = 'verified', serial
   return { admit: admitted, deferred, running: running.map((t) => t.id), max_parallel: cap, notes };
 }
 
-module.exports = { computeWaves, admit, claimsOverlap, SchedulerError };
+module.exports = { computeWaves, assignWaves, admit, claimsOverlap, SchedulerError };
