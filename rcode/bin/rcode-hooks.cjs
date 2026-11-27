@@ -695,30 +695,31 @@ async function costTrack() {
     const path = require('path');
     const input = await readInputJson();
 
+    const telemetryDir = path.join(process.cwd(), '.rcode', 'telemetry');
     const usage = input.usage || input.tool_input?.usage || null;
-    if (!usage || typeof usage !== 'object') {
+    if (usage && typeof usage === 'object') {
+      // Direct payload usage: absent fields stay null (unknown), never 0.
+      const record = { ts: new Date().toISOString(), source: 'hook-payload' };
+      for (const f of ['input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens']) {
+        record[f] = Number.isFinite(usage[f]) ? usage[f] : null;
+      }
+      fs.mkdirSync(telemetryDir, { recursive: true });
+      fs.appendFileSync(path.join(telemetryDir, 'cost.jsonl'), JSON.stringify(record) + '\n');
       process.exit(0);
     }
-
-    const record = {
-      ts: new Date().toISOString(),
-      input_tokens: usage.input_tokens ?? 0,
-      output_tokens: usage.output_tokens ?? 0,
-    };
-    if (usage.cache_creation_input_tokens != null) {
-      record.cache_creation_input_tokens = usage.cache_creation_input_tokens;
+    // Real Claude Code hook payloads carry transcript_path, not usage: read the
+    // provider-reported numbers from the session transcript (allowlisted fields only).
+    if (typeof input.transcript_path === 'string') {
+      const r = require('./lib/usage-reader.cjs').readTranscriptUsage(input.transcript_path);
+      if (r.ok && r.messages > 0) {
+        fs.mkdirSync(telemetryDir, { recursive: true });
+        // One snapshot per call; the newest record per session_id is the current total.
+        fs.appendFileSync(path.join(telemetryDir, 'cost.jsonl'), JSON.stringify({
+          ts: new Date().toISOString(), source: 'transcript', session_id: typeof input.session_id === 'string' ? input.session_id.slice(0, 64) : null,
+          messages: r.messages, models: r.models, ...r.totals,
+        }) + '\n');
+      }
     }
-    if (usage.cache_read_input_tokens != null) {
-      record.cache_read_input_tokens = usage.cache_read_input_tokens;
-    }
-
-    const telemetryDir = path.join(process.cwd(), '.rcode', 'telemetry');
-    fs.mkdirSync(telemetryDir, { recursive: true });
-    fs.appendFileSync(
-      path.join(telemetryDir, 'cost.jsonl'),
-      JSON.stringify(record) + '\n'
-    );
-
     process.exit(0);
   } catch (err) {
     // Route through the circuit breaker: these inner catches are where hook

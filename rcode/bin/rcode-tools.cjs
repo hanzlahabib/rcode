@@ -3936,6 +3936,15 @@ async function main() {
         result = customize.dispatch(RCODE_DIR, args);
         break;
       }
+      case 'route': {
+        // Advisory only: prints a decision for the given JSON input; executes nothing.
+        const raw = args[0] === '--json' ? args[1] : args.join(' ');
+        let input;
+        try { input = raw ? JSON.parse(raw) : {}; } catch { input = null; }
+        const routeLib = require(path.join(__dirname, 'lib', 'route.cjs'));
+        result = input === null ? routeLib.failClosed('input is not valid JSON') : routeLib.route(input);
+        break;
+      }
       case 'run':
       case 'gate': {
         // P1-02: single JSON envelope on stdout; exit 0 only when ok.

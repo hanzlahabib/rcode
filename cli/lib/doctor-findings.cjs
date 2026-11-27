@@ -162,9 +162,9 @@ function analyze(cwd, measured, { packageRoot } = {}) {
 
   // Usage telemetry availability: absent data is unknown, not zero.
   let usageLines = null;
-  try { usageLines = fs.readFileSync(path.join(cwd, '.rcode', 'cost.jsonl'), 'utf8').split('\n').filter(Boolean).length; } catch { /* absent */ }
-  if (usageLines == null) unknown.push('provider_token_usage: no .rcode/cost.jsonl; measured usage is unknown (static estimates only)');
-  else if (usageLines === 0) unknown.push('provider_token_usage: .rcode/cost.jsonl is empty');
+  try { usageLines = fs.readFileSync(path.join(cwd, '.rcode', 'telemetry', 'cost.jsonl'), 'utf8').split('\n').filter(Boolean).length; } catch { /* absent */ }
+  if (usageLines == null) unknown.push('provider_token_usage: no .rcode/telemetry/cost.jsonl; measured usage is unknown (static estimates only)');
+  else if (usageLines === 0) unknown.push('provider_token_usage: .rcode/telemetry/cost.jsonl is empty');
 
   // Memory injected at session start (bounded by its own cap).
   try {
