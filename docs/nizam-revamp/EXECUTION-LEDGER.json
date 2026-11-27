@@ -263,6 +263,13 @@
       "status": "VERIFIED",
       "evidence": "scripts/token-budget.cjs now gates agent file + one-level @includes per agent (46 ceilings, +15%) and the total; 5 tests prove fat agent / new unlisted agent / stale entry / broad creep all fail",
       "note": "Measured: heaviest spawn rcode-debugger ~7.9k tokens (chars/4); all 46 agents sum ~182.7k. Nested includes are not counted (unverified upper bound). Gate protects against growth; it does not reduce anything."
+    },
+    {
+      "id": "OPT-19",
+      "title": "autonomous: no nested Task+Skill; review gate key/default",
+      "status": "VERIFIED",
+      "evidence": "3 workflow tests; both LAT-07 defects confirmed present on the base before the fix",
+      "note": "Behaviour change: the interactive-mode background plan/execute overlap is retired (it could not actually spawn its children). Prose-level change to workflows; not exercised by a live autonomous run."
     }
   ],
   "not_started": [
