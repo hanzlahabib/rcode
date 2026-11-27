@@ -25,9 +25,15 @@ function stripNoise(text) {
 const PATH_RE = /(?:^|[\s"'`(])((?:\.{0,2}\/)?(?:[\w@.-]+\/)+[\w@.-]*|(?:\.{0,2}\/)?[\w@-][\w@.-]*\.[A-Za-z][A-Za-z0-9]{0,7})(?=$|[\s"'`),:;?!])/g;
 const NOT_PATH = /^(?:e\.g|i\.e|etc|vs|a\.m|p\.m)\.?$/i;
 
+// Windows-style paths (C:\proj\src\a.ts, src\util\format.ts) are converted to forward slashes first, but ONLY tokens
+// that look like real paths (a drive letter, or 2+ segments ending in a file extension): a stray "\n" or "\t" in prose
+// must never become a fake path.
+const WIN_PATH = /(?:[A-Za-z]:)?(?:[\w@.-]+\\)+[\w@.-]+\.[A-Za-z][A-Za-z0-9]{0,7}\b|[A-Za-z]:\\(?:[\w@.-]+\\?)+/g;
+const winToPosix = (text) => String(text).replace(WIN_PATH, (m) => m.replace(/^[A-Za-z]:/, '').replace(/\\/g, '/'));
+
 function extractPaths(text) {
   const out = new Set();
-  for (const m of stripNoise(text).matchAll(PATH_RE)) {
+  for (const m of winToPosix(stripNoise(text)).matchAll(PATH_RE)) {
     const p = m[1].replace(/[.,;:]+$/, '');
     if (!p || NOT_PATH.test(p) || /^\d+(?:\.\d+)+$/.test(p) || p === '/' || p.length > 200) continue;
     out.add(p);
