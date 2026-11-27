@@ -28,7 +28,10 @@ test('P0-08: no execSync/exec call takes a template literal with ${}', () => {
     for (const f of walk(abs)) {
       const lines = fs.readFileSync(f, 'utf8').split('\n');
       lines.forEach((l, i) => {
-        if (/\b(?:execSync|exec)\(\s*`[^`]*\$\{/.test(l) && !/^\s*(\/\/|\*)/.test(l)) {
+        const inline = /\b(?:execSync|exec)\(\s*`[^`]*\$\{/.test(l);
+        // `const cmd = `...${x}...`` later handed to execSync is the same sink.
+        const viaVar = /\b(?:const|let)\s+(?:cmd|command)\s*=\s*`[^`]*\$\{/.test(l) && /\bexecSync\(\s*(?:cmd|command)\b/.test(lines.slice(i, i + 4).join('\n'));
+        if ((inline || viaVar) && !/^\s*(\/\/|\*)/.test(l)) {
           offenders.push(`${path.relative(ROOT, f)}:${i + 1}: ${l.trim().slice(0, 110)}`);
         }
       });

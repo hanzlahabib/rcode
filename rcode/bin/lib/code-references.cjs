@@ -24,7 +24,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 // Common English words to filter when detecting CamelCase symbols
 const COMMON_ENGLISH = new Set([
@@ -151,15 +151,13 @@ function verifyReferences(refs, projectRoot) {
     for (const symbol of refs.symbols) {
       // Try grep to find symbol in the project
       try {
-        // Search for the symbol as a whole word (with word boundaries)
-        // Pattern: \bsymbol\b or \bsymbol\( to catch function definitions or calls
-        const cmd = `grep -r "\\b${symbol}\\b" "${projectRoot}" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.py" --include="*.go" --include="*.rs" 2>/dev/null | head -1`;
-        const output = execSync(cmd, { encoding: 'utf8', stdio: 'pipe' });
-        if (output && output.trim()) {
-          verifiedSymbols.add(symbol);
-        } else {
-          missingSymbols.add(symbol);
-        }
+        // Symbols come from plan text (agent-written): only plain identifiers
+        // are searched, and they go to grep as an argv entry, never a shell string.
+        if (!/^[A-Za-z_$][\w$.]{0,120}$/.test(symbol)) { missingSymbols.add(symbol); continue; }
+        execFileSync('grep', ['-rqE',
+          '--include=*.ts', '--include=*.tsx', '--include=*.js', '--include=*.jsx', '--include=*.py', '--include=*.go', '--include=*.rs',
+          '-e', `\\b${symbol.replace(/[.$]/g, '\\$&')}\\b`, projectRoot], { stdio: 'ignore' }); // exit 0 = found
+        verifiedSymbols.add(symbol);
       } catch {
         // grep failed or found nothing
         missingSymbols.add(symbol);
