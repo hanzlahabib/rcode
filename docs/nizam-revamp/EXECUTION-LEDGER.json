@@ -78,7 +78,7 @@
       "title": "Trust fence + secret scan",
       "status": "VERIFIED",
       "evidence": "7c99f2ae",
-      "note": "PARTIAL: memory WRITE-side secret scan and digest-mismatch refusal not done"
+      "note": "Read-side fence+redaction done; write-side covered for memlog only (P4-06); digest-mismatch refusal not done"
     },
     {
       "id": "P1-01",
@@ -202,6 +202,13 @@
       "id": "M4-fixture",
       "status": "VERIFIED",
       "evidence": "M4 project-build fixture: ordering, caps, resources, failed-worker retry, crash recovery; stress 8/8"
+    },
+    {
+      "id": "P4-06",
+      "title": "Memory write path secret scan",
+      "status": "PARTIAL",
+      "evidence": "8365d9aa; memlog redacts before persisting",
+      "note": "other memory writers (memory-bank, distill) not routed through secret-scan yet"
     }
   ],
   "not_started": [
