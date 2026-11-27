@@ -353,7 +353,7 @@ function _poll() {
  * @param {{ runner?: string, model?: string }} [opts] — agent CLI selection
  */
 export function runAndOpenTerm(storyId, cmd, title, opts) {
-  if (isViewOnly()) { showToast('View-only mode — runs are disabled'); return; }
+  if (isViewOnly()) { showToast('View-only (default) — to run agents set dashboard.view_only: false in .rcode/config.yaml, then restart the dashboard'); return; }
   // #916 — spawning an orchestrator session launches a real agent with
   // permissions skipped. Gate it behind an explicit confirmation dialog
   // instead of running on the first click. The dialog calls execRunAndOpenTerm
@@ -471,7 +471,7 @@ export const ALLOWED_COMMANDS = [
  */
 export function runCommandFromUI(cmd, opts) {
   if (!cmd) return;
-  if (isViewOnly()) { showToast('View-only mode — runs are disabled'); return; }
+  if (isViewOnly()) { showToast('View-only (default) — to run agents set dashboard.view_only: false in .rcode/config.yaml, then restart the dashboard'); return; }
   // #916 — gate command-runner spawns behind the same confirmation dialog.
   const title = cmd + ' (command runner)';
   setState({

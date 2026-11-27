@@ -250,7 +250,8 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
   console.log(`   👉 OPEN THIS:  http://localhost:${PORT}`);
   if (viewOnly) {
-    console.log(`   Mode:          view-only (read only) — orchestrator NOT started`);
+    console.log(`   Mode:          view-only (read only, the default) — orchestrator NOT started`);
+    console.log(`   Run agents:    opt in with  dashboard.view_only: false  in .rcode/config.yaml (or VIEW_ONLY=0), then restart`);
   } else {
     console.log(`   Mode:          live (read + orchestration)`);
   }

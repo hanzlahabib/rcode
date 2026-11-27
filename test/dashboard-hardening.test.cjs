@@ -140,3 +140,11 @@ test('dashboard: rebound Host refused; /api/orch-token needs same-origin proof',
     assert.strictEqual((await req(p, { path: '/api/orch-token', headers: { host: `localhost:${p}`, 'sec-fetch-site': 'same-origin' } })).status, 200);
   } finally { proc.kill('SIGKILL'); }
 });
+
+test('the view-only messages tell the user exactly how to opt in to running agents', () => {
+  const dash = fs.readFileSync(path.join(ROOT, 'server', 'dashboard.js'), 'utf8');
+  assert.match(dash, /dashboard\.view_only: false/);
+  const client = fs.readFileSync(path.join(ROOT, 'server', 'lib', 'html', 'client', 'orchestrator.js'), 'utf8');
+  assert.match(client, /dashboard\.view_only: false in \.rcode\/config\.yaml/);
+  assert.doesNotMatch(client, /View-only mode — runs are disabled'/);
+});
