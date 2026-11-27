@@ -7,12 +7,14 @@
  * commit on the same branch. Missing migration directories → drift.
  */
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const path = require('path');
 
 function git(args, cwd) {
+  // No shell: args is a whitespace-separated string of simple tokens (hashes,
+  // fixed flags); it is split into an argv array so nothing is shell-interpreted.
   try {
-    return execSync(`git ${args}`, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    return execFileSync('git', args.split(/\s+/).filter(Boolean), { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   } catch (e) {
     return '';
   }

@@ -3,7 +3,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 function safeReadJson(filepath) {
   let raw;
@@ -753,7 +753,8 @@ function extractFrontmatterValue(frontmatterText, key) {
 function gitLastCommitMs(projectRoot, repoRelPath) {
   let out;
   try {
-    out = execSync(`git log -1 --format=%cI -- ${JSON.stringify(repoRelPath)}`, {
+    // argv array, no shell: a path containing $(...) or backticks is a literal pathspec.
+    out = execFileSync('git', ['log', '-1', '--format=%cI', '--', String(repoRelPath)], {
       cwd: projectRoot,
       encoding: 'utf8',
       timeout: 3000,
