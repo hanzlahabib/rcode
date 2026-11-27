@@ -3922,6 +3922,10 @@ async function main() {
         result = customize.dispatch(RCODE_DIR, args);
         break;
       }
+      case 'handoff': {
+        result = require(path.join(__dirname, 'lib', 'handoff.cjs')).dispatch(args, PROJECT_ROOT);
+        break;
+      }
       case 'memlog': {
         const memlog = require(path.join(__dirname, 'lib', 'memlog.cjs'));
         result = memlog.dispatch(PLANNING_DIR, args);

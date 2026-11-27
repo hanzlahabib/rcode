@@ -56,7 +56,7 @@ test('no active phase — exits 0 and writes no HANDOFF.json', () => {
   assert.ok(!fs.existsSync(path.join(dir, 'HANDOFF.json')));
 });
 
-test('active phase — writes HANDOFF.json with phase number and current_plan', () => {
+test('active phase — writes HANDOFF.precompact.json with phase number and current_plan', () => {
   const dir = makeTempCwd({
     current_phase: 'Audit Gap Closure',
     current_plan: 1,
@@ -67,7 +67,7 @@ test('active phase — writes HANDOFF.json with phase number and current_plan', 
   });
   const result = runHook(dir, { trigger: 'auto' });
   assert.strictEqual(result.status, 0);
-  const handoffPath = path.join(dir, '.rcode', 'HANDOFF.json');
+  const handoffPath = path.join(dir, '.rcode', 'HANDOFF.precompact.json');
   assert.ok(fs.existsSync(handoffPath));
   const handoff = JSON.parse(fs.readFileSync(handoffPath, 'utf8'));
   assert.strictEqual(handoff.reason, 'pre-compact');

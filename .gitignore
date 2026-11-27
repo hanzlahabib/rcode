@@ -81,3 +81,7 @@ package.json.prepack-backup
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Per-session handoff files (P0-03)
+.rcode/HANDOFF.json
+.rcode/HANDOFF.precompact.json

@@ -242,6 +242,8 @@ function ensureRcodeGitignore(target, options = {}) {
     '# Runtime noise',
     'node_modules/',
     '.rcode/state.json.lock',
+    '.rcode/HANDOFF.json',
+    '.rcode/HANDOFF.precompact.json',
     '.planning/debug/',
     '.planning/_backup/',
   ];

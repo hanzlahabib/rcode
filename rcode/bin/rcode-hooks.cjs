@@ -503,6 +503,7 @@ async function preCompact() {
 
     // ── 7. Build enriched HANDOFF.json ───────────────────────────────────
     const handoff = {
+      ...require('./lib/handoff.cjs').stamp({}, cwd),
       generated_at: new Date().toISOString(),
       reason: 'pre-compact',
       phase: phaseLabel,
@@ -522,7 +523,8 @@ async function preCompact() {
       process.exit(0); // not a rcode project
     }
 
-    const handoffPath = path.join(rcodeDir, 'HANDOFF.json');
+    // P0-03: distinct file so a compaction cannot clobber pause-work's richer HANDOFF.json.
+    const handoffPath = path.join(rcodeDir, 'HANDOFF.precompact.json');
     fs.writeFileSync(handoffPath + '.tmp', JSON.stringify(handoff, null, 2) + '\n');
     fs.renameSync(handoffPath + '.tmp', handoffPath);
 
