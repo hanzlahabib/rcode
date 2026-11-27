@@ -28,7 +28,9 @@
     "README.md",
     "AGENTS.md",
     "CLAUDE.md",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "ATTRIBUTION.md",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "keywords": [
     "rcode",
