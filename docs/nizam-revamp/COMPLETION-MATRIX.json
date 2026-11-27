@@ -371,17 +371,17 @@
     {
       "id": "P2-05",
       "title": "Regression gate via gate config",
-      "status": "not_started",
-      "evidence": "",
+      "status": "implemented_verified",
+      "evidence": "rcode/templates/gates.example.json ships a `regression` gate (plus typecheck) as ordinary argv-only gates; test proves the example is valid, that an unapproved gate refuses to run, and that after `gate approve` the regression gate records evidence at the current HEAD whose hash verifies.",
       "tests": [],
-      "remaining_work": "Regression gate is a config entry in .rcode/gates.json using the existing gate runner; no code needed beyond documentation and a template. Not authored this release.",
+      "remaining_work": "The example's commands (node --test, pnpm tsc) are placeholders to edit per project; no auto-detection of a project's test command.",
       "notes": "",
       "depends_on": [
         "P2-01"
       ],
       "blockers": [],
       "live_validation_required": false,
-      "disposition": "deferred"
+      "disposition": "verified"
     },
     {
       "id": "P2-06",
