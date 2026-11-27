@@ -110,6 +110,16 @@ For each truth: identify supporting artifacts → check artifact status → chec
 **Example:** Truth "User can see existing messages" depends on Chat.tsx (renders), /api/chat GET (provides), Message model (schema). If Chat.tsx is a stub or API returns hardcoded [] → FAILED. If all exist, are substantive, and connected → VERIFIED.
 </step>
 
+<step name="run_plan_checks">
+Run the plan's own `<automated>` checks once, in code, so you read results instead of re-deriving them:
+
+```bash
+RUN_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify run "$PHASE_DIR" 2>&1) || RUN_RESULT="[GATE ERROR] verify run failed to run: this is NOT a pass"
+echo "$RUN_RESULT"
+```
+`passed` results are evidence for that task; `failed`/`timeout` are verification failures; `skipped` (shell syntax, non-test-runner program) means nobody ran it: check it yourself or call it UNCERTAIN, never a pass.
+</step>
+
 <step name="verify_artifacts">
 Use rcode-tools for artifact verification against must_haves in each PLAN:
 
