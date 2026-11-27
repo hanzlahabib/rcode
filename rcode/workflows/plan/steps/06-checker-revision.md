@@ -2,6 +2,17 @@
 
 This step file was split verbatim out of `workflows/plan.md`. Any `@path` below is a plain path, not an auto-include: use the Read tool on each referenced file before acting on this step.
 
+## 10.0 Deterministic plan lint (free; run BEFORE spawning the checker)
+
+```bash
+node ".rcode/bin/rcode-tools.cjs" plan lint "${PHASE_NUMBER}"
+```
+
+It checks, in code, what the checker used to be asked to eyeball: complete and uniquely-numbered tasks with no unfilled template placeholders, dependency cycles, explicit waves that are not after their dependency, aggregators missing dependencies, and file claims that collide between plans that can run in parallel.
+
+- **Exit 1 (errors):** do NOT spawn the checker. Treat the JSON `errors` as the checker's ISSUES FOUND and go straight to the revision loop below (send them to the planner). Re-run the lint after each revision.
+- **Exit 0:** continue. Pass any `warnings` to the checker as context. A clean lint is necessary, not sufficient: the checker still judges goal coverage.
+
 ## 10. Spawn rcode-sprint-checker Agent
 
 Display banner:

@@ -281,9 +281,9 @@
     {
       "id": "OPT-12",
       "title": "SPRINT.md schema lint in code",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence": "`rcode-tools plan lint <phase>`: 11 tests; ran over this repo's 61 real plans without a crash (rule counts: 37 incomplete/no-task, 21 no id, 2 file collisions incl. a plausible real one in phase 29)",
-      "note": "Read-only; NOT wired into the sprint-checker agent or the plan workflow, so it removes no LLM gate yet. The rule set (PL-001..006, PW-001..004) is my concrete reading of a thin spec. Savings estimate (3-8k tok) not measured."
+      "note": "Now wired: plan workflow step 06 runs `plan lint` BEFORE spawning the sprint-checker and sends lint errors straight to the revision loop (no checker spawn until clean). Verified by a workflow-text test and the CLI tests; NOT exercised by a live /rcode-plan run, and the 3-8k token saving is an unmeasured estimate. Behaviour change for users: a plan that fails lint no longer reaches the checker."
     }
   ],
   "not_started": [

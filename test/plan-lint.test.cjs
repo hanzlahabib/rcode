@@ -106,3 +106,10 @@ test('the lint is read-only and survives every real plan in this repo (no crash,
   }
   assert.ok(plans > 0);
 });
+
+test('the plan workflow runs `plan lint` before spawning the sprint-checker and gates on its errors', () => {
+  const t = fs.readFileSync(path.join(__dirname, '..', 'rcode', 'workflows', 'plan', 'steps', '06-checker-revision.md'), 'utf8');
+  const lintAt = t.indexOf('plan lint'); const spawnAt = t.indexOf('## 10. Spawn rcode-sprint-checker Agent');
+  assert.ok(lintAt > -1 && lintAt < spawnAt, 'lint comes first');
+  assert.match(t, /Exit 1 \(errors\):\*\* do NOT spawn the checker/);
+});
