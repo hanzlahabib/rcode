@@ -21,3 +21,7 @@ All work is unpushed commits on `nizam/rearchitecture-20261127`; `git reset`/bra
 
 ## Not covered
 A global (`--global`) install is not backed up before overwrite the way project installs are.
+
+## Revert the lean default profile
+
+`rcode install --profile minimal` (project or `--global`) restores the previous default listing (40 commands, 19 agents); `--profile full` restores everything. The profile is persisted as `profile:` in `.rcode/_config/manifest.yaml`, so a re-install or `update` keeps whatever you chose. Existing installs are never shrunk by an upgrade: a manifest with `profile: minimal` (or no `profile:` key, treated as full) stays as is.

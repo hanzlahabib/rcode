@@ -73,6 +73,7 @@ test('every /rcode-* hint in shipped source names a real command or skill', () =
 });
 
 for (const [label, args] of [
+  ['lean', ['--profile', 'lean']],
   ['minimal', ['--profile', 'minimal']],
   ['minimal + frontend', ['--profile', 'minimal', '--purpose', 'frontend']],
   ['minimal + seo', ['--profile', 'minimal', '--purpose', 'seo']],

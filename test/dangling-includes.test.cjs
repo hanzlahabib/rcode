@@ -78,6 +78,7 @@ function danglingIncludes(dir) {
 
 for (const [label, args] of [
   ['full', ['--profile', 'full']],
+  ['lean', ['--profile', 'lean']],
   ['minimal', ['--profile', 'minimal']],
   ['minimal + every purpose', ['--profile', 'minimal', '--purpose', 'frontend,seo,strategy,audits']],
 ]) {

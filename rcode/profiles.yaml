@@ -7,6 +7,16 @@
 # (plan step 9.5, not skippable in yolo) and the roadmap team review; ux-designer
 # is spawned by ui-phase, which plan offers for frontend phases.
 # `full` installs everything (the pre-profile behavior).
+# `lean` is the default for new installs (Nizam, 2026-11-28): the 2026-11-28 ablation
+# (docs/nizam-revamp/PERFORMANCE-RESULTS.md) measured agents + commands at ~80% of the
+# framework's fixed ~11k-token overhead per session, so the default lists only the core
+# loop on an existing project (10 agents: plan panel, executor, reviewer, verifier, debugger). Project
+# bootstrap, milestones, codebase mapping and review/fix are in `minimal`
+# (`--profile minimal` is the rollback) or via purposes.
+lean:
+  commands: [init, discuss-phase, research-phase, plan, execute, verify-phase, verify-work, status, next, quick, do, help, progress, resume-work, pause-work, ship, debug, update, settings]
+  skills: [rcode-do, rcode-help, rcode-init, rcode-debug]
+  agents: [rcode-planner, rcode-executor, rcode-verifier, rcode-sprint-checker, rcode-phase-researcher, rcode-debugger, rcode-reviewer, rcode-ux-designer, rcode-waleed, rcode-fatima]
 minimal:
   commands: [init, new-project, new-milestone, complete-milestone, discuss-phase, research-phase, plan, execute, verify-phase, verify-work, status, next, quick, do, review, code-review, review-fix, ship, help, progress, resume-work, pause-work, phase, add-phase, add-todo, note, health, update, install, settings, enable-hooks, undo, scan, map-codebase, ui-phase, debug, memory-init, memory-update, memory-audit, memory-distill]
   skills: [rcode-do, rcode-help, rcode-init, rcode-debug, rcode-code-review, rcode-memory-init, rcode-memory-update, rcode-memory-audit, rcode-memory-distill]

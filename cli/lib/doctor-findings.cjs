@@ -74,7 +74,7 @@ function analyze(cwd, measured, { packageRoot } = {}) {
 
   // Profile / listing size.
   const g = (measured.scopes || []).find((s) => s.scope === 'global');
-  if (g && g.installed && g.profile !== 'minimal' && g.overGate) {
+  if (g && g.installed && g.profile !== 'minimal' && g.profile !== 'lean' && g.overGate) {
     findings.push(finding({
       id: 'full-profile-over-gate', severity: 'medium',
       title: `Global listing is ${g.total} tok (estimated, chars/4) vs the ${measured.gate} tok minimal-profile gate`,

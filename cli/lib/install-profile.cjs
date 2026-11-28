@@ -4,7 +4,7 @@
  * A profile decides which of the three always-listed surfaces land in the
  * target: slash commands, user-invocable skills and subagents. Workflows,
  * references, bin, data, templates and internal skills are never filtered, so
- * no @-include can dangle in a minimal install.
+ * no @-include can dangle in a lean or minimal install.
  *
  * The manifest of record is rcode/profiles.yaml; the chosen profile is
  * persisted as `profile:` in .rcode/_config/manifest.yaml. An install whose
@@ -16,15 +16,15 @@ const fs = require('fs');
 const path = require('path');
 const { SOURCE_ROOT } = require('./install-shared.cjs');
 
-const PROFILE_NAMES = ['minimal', 'full'];
+const PROFILE_NAMES = ['lean', 'minimal', 'full'];
 // New project installs start small: the always-listed surfaces cost tokens on
 // every turn, and the core loop does not need the other ~75 commands.
-const DEFAULT_NEW_PROFILE = 'minimal';
+const DEFAULT_NEW_PROFILE = 'lean';
 // --global (and the npm postinstall that runs it) also starts minimal: the
 // global copy is listed in every project on every turn, so defaulting it to
 // full made the advertised token savings unreachable for default users (#1114).
 // `--profile full` / `--purpose` opt back in.
-const DEFAULT_GLOBAL_PROFILE = 'minimal';
+const DEFAULT_GLOBAL_PROFILE = 'lean';
 // Existing installs without a `profile:` key were full installs.
 const LEGACY_PROFILE = 'full';
 

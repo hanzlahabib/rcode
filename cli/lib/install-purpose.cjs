@@ -200,10 +200,12 @@ async function resolvePurposeChoice(opts, io = {}) {
 /** One-line profile + purposes status, including the documented ways to change it. */
 function reportSelection(sel) {
   const { profile, persisted, requested, purposes } = sel;
-  const other = profile === 'minimal' ? 'full' : 'minimal';
+  const other = profile === 'full' ? 'lean' : profile === 'lean' ? 'minimal' : 'full';
   const label = purposes.length ? `${profile} + ${purposes.join(', ')}` : profile;
   if (persisted === null) {
-    const hint = profile === 'minimal'
+    const hint = profile === 'lean'
+      ? 'core loop on an existing project, smallest session overhead; project bootstrap, milestones and review: --profile minimal'
+      : profile === 'minimal'
       ? 'core loop; add more with: rcode install --purpose <name> (frontend, seo, strategy, audits) or --profile full'
       : 'every command, skill and agent';
     console.log('  ' + info(`Profile: ${label} (${hint})`));

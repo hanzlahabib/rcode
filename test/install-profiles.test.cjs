@@ -39,6 +39,9 @@ test('profiles.yaml minimal set sizes match the design', () => {
   assert.strictEqual(minimal.skills.size, 9);
   assert.strictEqual(minimal.agents.size, 19);
   assert.strictEqual(full.all, true);
+  const { lean } = loadProfiles();
+  assert.deepStrictEqual([lean.commands.size, lean.skills.size, lean.agents.size], [19, 4, 10]);
+  for (const k of ['commands', 'skills', 'agents']) for (const n of lean[k]) assert.ok(minimal[k].has(n), `lean ${k} ${n} must be inside minimal`);
 });
 
 test('every name in the minimal profile exists in the package', () => {
@@ -57,12 +60,12 @@ test('every name in the minimal profile exists in the package', () => {
   for (const s of minimal.skills) assert.ok(s === 'rcode-do' || skillDirs.has(s), `skill ${s}`);
 });
 
-test('a new install defaults to minimal and persists the profile', () => {
+test('a new install defaults to lean and persists the profile', () => {
   const dir = tmp();
   const r = install(dir);
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
-  assert.match(manifest(dir), /^profile: minimal$/m);
-  const { minimal } = loadProfiles();
+  assert.match(manifest(dir), /^profile: lean$/m);
+  const { lean: minimal } = loadProfiles();
   assert.deepStrictEqual(
     ls(dir, '.claude/commands'),
     [...minimal.commands].map((c) => `rcode-${c}.md`).sort(),
@@ -72,7 +75,7 @@ test('a new install defaults to minimal and persists the profile', () => {
 
 test('minimal ships the core loop and every @.rcode include its commands make resolves', () => {
   const dir = tmp();
-  assert.strictEqual(install(dir).status, 0);
+  assert.strictEqual(install(dir, ['--profile', 'minimal']).status, 0);
   for (const c of CORE_LOOP) assert.ok(fs.existsSync(path.join(dir, '.claude', 'commands', `rcode-${c}.md`)), `core command ${c}`);
   for (const f of ls(dir, '.claude/commands')) {
     const text = fs.readFileSync(path.join(dir, '.claude', 'commands', f), 'utf8');
@@ -104,8 +107,8 @@ function workflowFiles(wf) {
   return out.filter((f) => fs.existsSync(f));
 }
 
-test('every agent a minimal command spawns unconditionally is in the minimal profile', () => {
-  const { minimal } = loadProfiles();
+for (const profileName of ['lean', 'minimal']) test(`every agent a ${profileName} command spawns unconditionally is in the ${profileName} profile`, () => {
+  const minimal = loadProfiles()[profileName];
   // Agents register under their frontmatter `name`; test/agent-name-parity
   // pins that to the file name, so either spelling counts as installed.
   const installedNames = new Set(
@@ -129,7 +132,7 @@ test('every agent a minimal command spawns unconditionally is in the minimal pro
       }
     }
   }
-  assert.deepStrictEqual(missing, [], 'minimal command workflows spawn agents the profile does not install');
+  assert.deepStrictEqual(missing, [], `${profileName} command workflows spawn agents the profile does not install`);
 });
 
 test('--profile full installs everything the package ships', () => {
@@ -163,14 +166,14 @@ test('a manifest without a profile key is full: update and --force keep every fi
   assert.match(manifest(dir), /^profile: full$/m);
 });
 
-test('re-install and update keep a persisted minimal profile', () => {
+test('re-install and update keep a persisted lean profile', () => {
   const dir = tmp();
   assert.strictEqual(install(dir).status, 0);
   const r = install(dir, ['--force']);
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /Profile: minimal \(unchanged\)/);
-  assert.match(manifest(dir), /^profile: minimal$/m);
-  assert.strictEqual(ls(dir, '.claude/commands').length, loadProfiles().minimal.commands.size);
+  assert.match(r.stdout, /Profile: lean \(unchanged\)/);
+  assert.match(manifest(dir), /^profile: lean$/m);
+  assert.strictEqual(ls(dir, '.claude/commands').length, loadProfiles().lean.commands.size);
 });
 
 test('minimal -> full adds files and keeps user edits', () => {

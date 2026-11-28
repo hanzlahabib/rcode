@@ -62,3 +62,14 @@ Findings (n = 1 each, so +/- a few hundred tokens is within noise):
 2. The effect is roughly additive: 4903 + 3860 + 1086 + 646 + 99 = 10594 of the 11080 total.
 3. **Agents and commands are about 80% of the overhead.** Hooks cost essentially nothing in tokens. The static chars/4 estimate (about 1.1k for agents, 2.2k for commands) understates what the host actually charges by 3-4x.
 4. The lever is therefore the always-listed surfaces, not dispatch or hooks.
+
+## Lean default profile (2026-11-28): measured result
+
+Change: new `lean` install profile (19 commands, 4 skills, 10 agents: core loop on an existing project) is the default for new project and global installs; `minimal` (the previous default: 40 commands, 19 agents) stays one flag away. Pilot `lean-2026-11-28`, two real runs, same conditions, no limit signal.
+
+| task | native | nizam, minimal profile (before) | nizam, lean profile (after) | overhead before | overhead after |
+|---|---|---|---|---|---|
+| T1 | 57618 | 68611 | **63565** | +10993 (+19.1%) | **+5947 (+10.3%)** |
+| T2 | 57698 | 69215 | **64238** | +11517 (+20.0%) | **+6540 (+11.3%)** |
+
+The default's fixed overhead drops by about 46% (n = 1 per cell; a few hundred tokens is within noise). It is **still not native-parity**: about +6k tokens remain (10 agents, 19 commands, rule block, skills). Further cuts need on-demand install of agents at L2+, which is not done. Project bootstrap, milestone and review/fix commands are no longer in the default listing: `--profile minimal` (or `--purpose ...`) restores them.

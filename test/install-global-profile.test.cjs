@@ -33,12 +33,12 @@ function installGlobal(home, args = []) {
 const ls = (dir) => fs.readdirSync(dir).sort();
 const manifest = (claude) => fs.readFileSync(path.join(path.dirname(claude), '.rcode', '_config', 'manifest.yaml'), 'utf8');
 
-test('a fresh bare --global install is minimal', () => {
+test('a fresh bare --global install is lean', () => {
   const { home, claude } = makeHome();
   const r = installGlobal(home);
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
-  assert.match(manifest(claude), /^profile: minimal$/m);
-  const { minimal } = loadProfiles();
+  assert.match(manifest(claude), /^profile: lean$/m);
+  const { lean: minimal } = loadProfiles();
   assert.deepStrictEqual(ls(path.join(claude, 'commands')), [...minimal.commands].map((c) => `rcode-${c}.md`).sort());
   // Global installs skip a few project-scoped skills (e.g. rcode-init), so the
   // listed skills must be a subset of minimal, never beyond it.

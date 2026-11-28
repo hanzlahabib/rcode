@@ -18,13 +18,14 @@ const { readPersistedProfile } = require('./install-profile.cjs');
 const { effectiveProfiles, readPersistedPurposes } = require('./install-purpose.cjs');
 
 /**
- * A `minimal` install (plus any purposes) deliberately omits most agents and
+ * A `lean` or `minimal` install (minimal plus any purposes) deliberately omits most agents and
  * skills, so the expected set for `cwd` is the profile's allow-list, not the
  * whole package. Full and legacy (no `profile:` line) installs expect everything.
  */
 function restrictToInstalledProfile(manifest, cwd, sourceRoot) {
-  if (readPersistedProfile(cwd) !== 'minimal') return manifest;
-  const def = effectiveProfiles(readPersistedPurposes(cwd), sourceRoot).minimal;
+  const persisted = readPersistedProfile(cwd);
+  if (persisted !== 'minimal' && persisted !== 'lean') return manifest;
+  const def = effectiveProfiles(readPersistedPurposes(cwd), sourceRoot)[persisted];
   return {
     agents: new Set([...manifest.agents].filter((n) => def.agents.has(`rcode-${n}`))),
     actions: new Set([...manifest.actions].filter((n) => def.skills.has(n))),

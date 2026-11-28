@@ -52,10 +52,10 @@ function sourceSkillNames() {
 
 // ── data ──────────────────────────────────────────────────────────────────
 
-test('profiles.yaml declares exactly the documented purposes, and profiles stay minimal/full', () => {
+test('profiles.yaml declares exactly the documented purposes, and profiles stay lean/minimal/full', () => {
   const defs = purposeLib.loadPurposes();
   assert.deepStrictEqual(Object.keys(defs).sort(), [...PURPOSES].sort());
-  assert.deepStrictEqual(Object.keys(loadProfiles()).sort(), ['full', 'minimal']);
+  assert.deepStrictEqual(Object.keys(loadProfiles()).sort(), ['full', 'lean', 'minimal']);
   for (const [name, def] of Object.entries(defs)) {
     assert.ok(def.description.length > 10, `${name} needs a description`);
   }
@@ -176,10 +176,10 @@ function withManifest(dir, body) {
   fs.writeFileSync(path.join(dir, '.rcode', '_config', 'manifest.yaml'), body);
 }
 
-test('precedence: fresh install, --purpose adds to minimal, --profile full wins', () => {
+test('precedence: fresh install is lean, --purpose adds to minimal, --profile full wins', () => {
   const dir = tmp();
   const fresh = purposeLib.resolveSelection({ target: dir });
-  assert.deepStrictEqual([fresh.profile, fresh.purposes], ['minimal', []]);
+  assert.deepStrictEqual([fresh.profile, fresh.purposes], ['lean', []]);
   const seo = purposeLib.resolveSelection({ target: dir, purpose: 'seo' });
   assert.deepStrictEqual([seo.profile, seo.purposes], ['minimal', ['seo']]);
   const viaProfile = purposeLib.resolveSelection({ target: dir, profile: 'full', purpose: 'seo' });
@@ -189,9 +189,9 @@ test('precedence: fresh install, --purpose adds to minimal, --profile full wins'
   assert.throws(() => purposeLib.resolveSelection({ target: dir, profile: 'minimal', purpose: 'full' }), /conflicts/);
 });
 
-test('precedence: --global is minimal by default; a purpose adds to it', () => {
+test('precedence: --global is lean by default; a purpose moves it to minimal + purpose', () => {
   const dir = tmp();
-  assert.strictEqual(purposeLib.resolveSelection({ target: dir, global: true }).profile, 'minimal');
+  assert.strictEqual(purposeLib.resolveSelection({ target: dir, global: true }).profile, 'lean');
   const g = purposeLib.resolveSelection({ target: dir, global: true, purpose: 'audits' });
   assert.deepStrictEqual([g.profile, g.purposes], ['minimal', ['audits']]);
 });
@@ -288,13 +288,13 @@ test('an install through the picker records the chosen purposes (in-process, stu
 
 // ── real installs ─────────────────────────────────────────────────────────
 
-test('--yes without flags is unchanged: minimal, no purposes line', () => {
+test('--yes without flags is lean with no purposes line', () => {
   const dir = tmp();
   const r = install(dir);
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
-  assert.match(manifest(dir), /^profile: minimal$/m);
+  assert.match(manifest(dir), /^profile: lean$/m);
   assert.doesNotMatch(manifest(dir), /^purposes:/m);
-  assert.strictEqual(ls(dir, '.claude/commands').length, loadProfiles().minimal.commands.size);
+  assert.strictEqual(ls(dir, '.claude/commands').length, loadProfiles().lean.commands.size);
 });
 
 test('--purpose seo,frontend installs minimal + both bundles and persists them', () => {
