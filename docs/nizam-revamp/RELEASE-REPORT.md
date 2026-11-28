@@ -39,3 +39,10 @@ No measured efficiency gain: fixed-context budget is byte-identical before/after
 4. Choose the package name (`nizamify`/`nizam-cli`/`nizamkit`) and the outcome of the `nizam` request.
 5. Optionally re-verify the ported-skills MIT notice byte-for-byte against the upstream LICENSE before a public release (the copyright line and MIT body already match).
 6. Say whether to collect real shadow-mode divergence data on a live phase.
+
+## Update 2026-11-28: efficiency ablation and lean default
+
+- Ablation (6 real runs): agents and commands are ~80% of the framework's fixed ~11k-token overhead; hooks cost ~0. See PERFORMANCE-RESULTS.md.
+- New `lean` install profile is the default; measured overhead fell from ~+11k (+19-20%) to ~+6k (+10-11%) tokens per trivial task (n = 1 per cell). **Native parity is still not reached.** Rollback: `--profile minimal`.
+- Full suite: 1426 tests, 1424 pass; the 2 failures are the known environmental ones (install-shared needs `node_modules`; skill-description budget reads the real `~/.claude/skills`). Two dashboard orchestrator tests failed once under full-suite load and passed alone and on re-run: treat as load-sensitive, not fixed.
+- Still parked (needs your explicit yes): push/PR/npm name, `.github/workflows` Windows matrix, dashboard write endpoint, `AGENTS.md`/`CLAUDE.md` edit. Rust: not adopted (overhead is context tokens, not CPU).
