@@ -42,3 +42,23 @@ All six tasks were completed correctly. The Nizam hook demonstrably ran in headl
 ## What this implies (next engineering steps, not yet done)
 
 The remaining ~11k is carried by what the installer puts in the project. Where exactly it goes cannot be bisected with six runs; it needs an ablation (installed surface removed in steps) that this authorisation does not cover. Directions worth evaluating once measurement is authorised: a lean default install (router entry point and hooks only, workflow commands and agents installed on demand when a dispatch reaches L2+), shorter agent and command descriptions, and removing the agent listing from L0/L1 sessions.
+
+## Ablation (2026-11-28): where the ~11k tokens go
+
+**Authorisation.** The owner said (2026-11-28) "jo be chahie chalao, do not wait for me", which I read as lifting the six-run cap for this ablation only: six more real runs, same subscription, same conditions, no credits/overage (every run reported no limit signal). Pilot id `ablation-2026-11-28`; raw records appended to `BENCHMARK-RAW.jsonl`. Task T1, config `nizam`, n = 1 per cell, harness `--ablate <surface>` removes one installed surface from the fixture after install.
+
+| removed surface | total tokens | vs full nizam T1 (68611) | cache read | cache create |
+|---|---|---|---|---|
+| (none, earlier pilot) | 68611 | - | 57494 | 10869 |
+| `.claude/agents` (19 agents) | 63708 | **-4903** | 54249 | 9236 |
+| `.claude/commands` (40 commands) | 64751 | **-3860** | 54947 | 9583 |
+| `CLAUDE.md` rule block | 67525 | -1086 | 56797 | 10508 |
+| `.claude/skills` (8 skills) | 67965 | -646 | 57089 | 10650 |
+| `.claude/settings.json` (hooks) | 68512 | -99 | 57423 | 10836 |
+| all five | 57531 | **-11080** | 50133 | 7174 |
+
+Findings (n = 1 each, so +/- a few hundred tokens is within noise):
+1. The harness is sound: removing everything lands on the native baseline (57531 vs native 57618).
+2. The effect is roughly additive: 4903 + 3860 + 1086 + 646 + 99 = 10594 of the 11080 total.
+3. **Agents and commands are about 80% of the overhead.** Hooks cost essentially nothing in tokens. The static chars/4 estimate (about 1.1k for agents, 2.2k for commands) understates what the host actually charges by 3-4x.
+4. The lever is therefore the always-listed surfaces, not dispatch or hooks.

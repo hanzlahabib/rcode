@@ -113,3 +113,13 @@ test('records the dispatch level the framework hook wrote (evidence that hooks r
   assert.strictEqual(B.runOne({ config: 'nizam', task: 'T1', pilot: 'u', claudeBin: asHook, real: false, rawPath: raw }).dispatch_level_recorded, 'L0');
   assert.strictEqual(B.runOne({ config: 'native', task: 'T1', pilot: 'u', claudeBin: fakeClaude(SUCCESS), real: false, rawPath: raw }).dispatch_level_recorded, null);
 });
+
+test('makeFixture --ablate removes exactly the named installed surfaces and rejects unknown names', () => {
+  const fs = require('fs'); const path = require('path');
+  const { makeFixture } = require('../scripts/benchmark-pilot.cjs');
+  const dir = makeFixture('nizam', { ablate: ['agents', 'claudemd'] });
+  assert.equal(fs.existsSync(path.join(dir, '.claude', 'agents')), false);
+  assert.equal(fs.existsSync(path.join(dir, 'CLAUDE.md')), false);
+  assert.equal(fs.existsSync(path.join(dir, '.claude', 'commands')), true);
+  assert.throws(() => makeFixture('nizam', { ablate: ['bogus'] }), /unknown ablation/);
+});

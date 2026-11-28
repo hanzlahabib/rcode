@@ -58,7 +58,9 @@ function parseStream(text) {
 
 function git(cwd, ...a) { return spawnSync('git', a, { cwd, encoding: 'utf8' }); }
 
-function makeFixture(config, { legacyRoot } = {}) {
+const ABLATIONS = { agents: ['.claude/agents'], commands: ['.claude/commands'], skills: ['.claude/skills'], claudemd: ['CLAUDE.md'], hooks: ['.claude/settings.json'] };
+
+function makeFixture(config, { legacyRoot, ablate = [] } = {}) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `nizam-bench-${config}-`)));
   git(dir, 'init', '-q'); git(dir, 'config', 'user.email', 'b@e.t'); git(dir, 'config', 'user.name', 'B'); git(dir, 'config', 'commit.gpgsign', 'false');
   fs.mkdirSync(path.join(dir, 'src', 'util'), { recursive: true });
@@ -72,6 +74,7 @@ function makeFixture(config, { legacyRoot } = {}) {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-bench-home-')); // installer writes nothing outside the project
     const r = spawnSync(process.execPath, [path.join(root, 'cli', 'index.js'), 'install', dir, '--yes', '--ide', 'claude'], { cwd: dir, env: { ...process.env, HOME: home }, encoding: 'utf8' });
     if (r.status !== 0) throw new Error(`install failed (${config}): ${(r.stderr || r.stdout).slice(-300)}`);
+    for (const k of ablate) for (const rel of (ABLATIONS[k] || (() => { throw new Error(`unknown ablation: ${k}`); })())) fs.rmSync(path.join(dir, rel), { recursive: true, force: true });
     git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'chore: framework install', '--no-verify');
   }
   return dir;
@@ -81,9 +84,9 @@ function realRunsRecorded(pilot, rawPath = RAW) {
   try { return fs.readFileSync(rawPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((r) => r.pilot === pilot && r.real === true).length; } catch { return 0; }
 }
 
-function runOne({ config, task, pilot, claudeBin = 'claude', legacyRoot, real = true, timeoutMs = 900000, rawPath = RAW }) {
+function runOne({ config, task, pilot, claudeBin = 'claude', legacyRoot, ablate = [], real = true, timeoutMs = 900000, rawPath = RAW }) {
   if (real && realRunsRecorded(pilot, rawPath) >= MAX_REAL_RUNS) throw new Error(`refusing: ${MAX_REAL_RUNS} real runs already recorded for pilot ${pilot} (the authorisation covers six)`);
-  const dir = makeFixture(config, { legacyRoot });
+  const dir = makeFixture(config, { legacyRoot, ablate });
   const t0 = Date.now();
   const emptyMcp = path.join(dir, '..', `empty-mcp-${path.basename(dir)}.json`); fs.writeFileSync(emptyMcp, '{"mcpServers":{}}');
   const args = ['-p', TASKS[task].prompt, '--output-format', 'stream-json', '--verbose', '--model', MODEL, '--permission-mode', 'acceptEdits',
@@ -98,7 +101,7 @@ function runOne({ config, task, pilot, claudeBin = 'claude', legacyRoot, real = 
   const limitEvidence = badStatus.length ? `rate_limit status: ${badStatus.join(',')}` : (LIMIT_WORDS.test(String(r.stderr || '').slice(-2000)) ? `stderr: ${String(r.stderr).slice(-160).replace(/\s+/g, ' ')}` : (parsed.is_error && LIMIT_WORDS.test(String(r.stdout || '').slice(-2000)) ? 'error result mentions a limit' : null));
   const limitHit = !!limitEvidence;
   const rec = {
-    pilot, real, config, task, level_expectation: TASKS[task].level, model: MODEL, claude_version: spawnSync(claudeBin, ['--version'], { encoding: 'utf8' }).stdout.trim() || null,
+    pilot, real, config, ablate, task, level_expectation: TASKS[task].level, model: MODEL, claude_version: spawnSync(claudeBin, ['--version'], { encoding: 'utf8' }).stdout.trim() || null,
     git_rev: git(REPO, 'rev-parse', 'HEAD').stdout.trim(), host: `${os.platform()}-${os.arch()}`, started_at: new Date(t0).toISOString(), wall_ms: Date.now() - t0,
     exit_code: r.status, signal: r.signal || null, timed_out: !!(r.error && r.error.code === 'ETIMEDOUT'), limit_or_charge_signal: limitHit, limit_evidence: limitEvidence,
     task_correct: TASKS[task].check(dir),
@@ -117,12 +120,12 @@ function summarize(pilot, rawPath = RAW) {
   return rows.map((r) => ({ config: r.config, task: r.task, ok: r.ok, correct: r.task_correct, ...r.usage, total_tokens: tot(r), turns: r.num_turns, tool_calls: r.tool_calls, agent_spawns: r.agent_spawns, wall_ms: r.wall_ms, cost_usd: r.total_cost_usd }));
 }
 
-module.exports = { parseStream, makeFixture, runOne, summarize, realRunsRecorded, MAX_REAL_RUNS, TASKS };
+module.exports = { ABLATIONS, parseStream, makeFixture, runOne, summarize, realRunsRecorded, MAX_REAL_RUNS, TASKS };
 
 if (require.main === module) {
   const a = process.argv.slice(2); const sub = a[0]; const f = (n) => { const i = a.indexOf(`--${n}`); return i === -1 ? null : a[i + 1]; };
   if (sub === 'run') {
-    const rec = runOne({ config: f('config'), task: f('task'), pilot: f('pilot'), claudeBin: f('claude') || 'claude', legacyRoot: f('legacy-root') });
+    const rec = runOne({ config: f('config'), task: f('task'), pilot: f('pilot'), claudeBin: f('claude') || 'claude', legacyRoot: f('legacy-root'), ablate: (f('ablate') || '').split(',').filter(Boolean) });
     console.log(JSON.stringify({ config: rec.config, task: rec.task, ok: rec.ok, correct: rec.task_correct, usage: rec.usage, turns: rec.num_turns, agent_spawns: rec.agent_spawns, wall_ms: rec.wall_ms, limit_signal: rec.limit_or_charge_signal }, null, 2));
   } else if (sub === 'summarize') console.log(JSON.stringify(summarize(f('pilot')), null, 2));
   else { console.error('usage: run --config native|legacy|nizam --task T1|T2 --pilot <id> | summarize --pilot <id>'); process.exit(1); }
