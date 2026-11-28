@@ -6,6 +6,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const net = require('node:net');
 const http = require('node:http');
 const { spawn } = require('node:child_process');
 
@@ -94,10 +95,23 @@ test('source check: the orchestrator maps exit 0 to reported, and the client-wri
 });
 
 // ---- live servers ------------------------------------------------------------
+// Ask the OS for a free port (no collisions with other test files running concurrently) and wait until the child is
+// actually accepting connections, instead of a fixed sleep that races a loaded machine.
+const freePort = () => new Promise((resolve, reject) => { const srv = net.createServer(); srv.on('error', reject); srv.listen(0, '127.0.0.1', () => { const { port: pp } = srv.address(); srv.close(() => resolve(pp)); }); });
+async function waitListening(p, proc, ms = 15000) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (proc.exitCode !== null) throw new Error(`orchestrator exited early (code ${proc.exitCode})`);
+    const ok = await new Promise((resolve) => { const c = net.connect(p, '127.0.0.1', () => { c.destroy(); resolve(true); }); c.on('error', () => resolve(false)); });
+    if (ok) return;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error(`orchestrator did not listen on ${p} within ${ms} ms`);
+}
 async function withOrch(env, fn) {
-  const p = port(); const root = project(env.cfg ?? null);
+  const p = await freePort(); const root = project(env.cfg ?? null);
   const proc = spawn(process.execPath, [ORCH], { env: { ...envWithout('VIEW_ONLY'), ORCH_TOKEN: 'tok', CLAUDE_BIN: 'true', ORCH_PORT: String(p), PROJECT_ROOT: root, DASH_PORT: '7717', ...env.vars }, stdio: 'ignore' });
-  try { await new Promise((r) => setTimeout(r, 800)); return await fn(p, { 'x-project-root': fs.realpathSync(root) }); } finally { proc.kill('SIGKILL'); }
+  try { await waitListening(p, proc); return await fn(p, { 'x-project-root': fs.realpathSync(root) }); } finally { proc.kill('SIGKILL'); }
 }
 const auth = { authorization: 'Bearer tok' };
 
