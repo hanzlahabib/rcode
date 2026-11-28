@@ -386,17 +386,18 @@
     {
       "id": "P2-06",
       "title": "Mutation check on gates (honest-gate test)",
-      "status": "not_started",
-      "evidence": "",
-      "tests": [],
-      "remaining_work": "Mutation check of gates (break the tree, expect red) is buildable on gate-runner but needs per-project fixtures; not started.",
+      "status": "implemented_verified",
+      "evidence": "rcode/bin/lib/gate-mutation.cjs + `rcode-tools gate mutation-check <id> --run <r> --file <f> (--append T | --find A --replace B)`: runs the gate clean (must pass), applies a text break to one file, re-runs, restores byte-for-byte in a finally. Verdicts honest / vacuous (GATE_VACUOUS) / not-applicable / inconclusive. Mutation-checked: removing the restore fails 4 of 5 tests. Verified end to end through the real CLI.",
+      "tests": [
+        "test/gate-mutation.test.cjs"
+      ],
+      "remaining_work": "",
       "notes": "",
       "depends_on": [
         "P2-03"
       ],
       "blockers": [],
-      "live_validation_required": false,
-      "disposition": "deferred"
+      "live_validation_required": false
     },
     {
       "id": "P3-01",
@@ -688,9 +689,14 @@
       "id": "OPT-01",
       "title": "Move this box (and any full-profile install) to the minimal profile; keep postinstall default minimal; add doctor --tokens nudge",
       "status": "partial",
-      "evidence": "MEASURED: the minimal install still adds ~11k tokens (+19%) over the bare host on a trivial task (PERFORMANCE-RESULTS.md). The static estimator says ~2.2k, so it understates reality ~5x.",
-      "tests": [],
-      "remaining_work": "Reduce the installed fixed context toward native. Needs an ablation (installed surface removed in steps) that the six-run authorisation does not cover; the primary efficiency objective is NOT yet met.",
+      "evidence": "MEASURED. Ablation (6 runs, 2026-11-28): agents ~4.9k, commands ~3.9k, CLAUDE.md ~1.1k, skills ~0.6k, hooks ~0.1k of the ~11k. New `lean` default profile cuts the overhead to ~+6k (+10-11%, T1 63565 vs native 57618; T2 64238 vs 57698), n=1 per cell. Rollback: --profile minimal. See PERFORMANCE-RESULTS.md.",
+      "tests": [
+        "test/install-profiles.test.cjs",
+        "test/install-purposes.test.cjs",
+        "test/dangling-includes.test.cjs",
+        "test/slash-hints.test.cjs"
+      ],
+      "remaining_work": "Native parity is NOT reached; ~6k remains (10 agents, 19 commands, rule block, skills). On-demand agent install cannot work mid-session (host resolves the agent list at start); the agent-rules-subtree hypothesis was refuted.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
@@ -741,17 +747,17 @@
     {
       "id": "OPT-05",
       "title": "Register bash-guard + post-commit by default at install; extend bash-guard with `git add -A|.` rule; then shrink repeated safety prose to po",
-      "status": "not_started",
-      "evidence": "",
+      "status": "partial",
+      "evidence": "bash-guard and post-commit are registered by default in rcode/templates/settings-hooks.json (verified in a fresh install's settings.json).",
       "tests": [],
-      "remaining_work": "Default registration of bash-guard exists via the installer template; the git add -A rule and prose shrink were not done.",
+      "remaining_work": "The `git add -A|.` rule is deliberately NOT added: it is an AGENTS.md rule for this repo, and bash-guard runs in every consumer project where `git add .` is ordinary; blocking it by default would regress users. Could be an opt-in config switch. Safety-prose shrink not done.",
       "notes": "",
       "depends_on": [
         "OPT-00"
       ],
       "blockers": [],
       "live_validation_required": false,
-      "disposition": "deferred"
+      "disposition": "declined"
     },
     {
       "id": "OPT-06",

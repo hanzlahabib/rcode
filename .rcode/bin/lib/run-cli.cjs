@@ -8,6 +8,7 @@
 const L = require('./run-ledger.cjs');
 const Lease = require('./run-lease.cjs');
 const G = require('./gate-runner.cjs');
+const M = require('./gate-mutation.cjs');
 const C = require('./completion.cjs');
 const { execFileSync } = require('child_process');
 
@@ -94,7 +95,12 @@ async function gate(sub, pos, f, root) {
       const r = await G.runGate(root, L.runDir(root, runId), { gate_id: pos[0], task_id: f.task || null });
       return r.status === 'passed' && r.evidence_valid ? ok(r) : { ...err('GATE_FAILED', `gate ${pos[0]}: ${r.status}`), data: r };
     }
-    default: return err('INVALID_INPUT', `unknown gate subcommand: ${sub}. Valid: list approve run`);
+    case 'mutation-check': {
+      if (!f.run || !f.file || (f.append == null && (f.find == null || f.replace == null))) return err('INVALID_INPUT', 'gate mutation-check <id> needs --run <run_id> --file <path> and either --append <text> or --find <text> --replace <text>');
+      const r = await M.mutationCheck(root, L.runDir(root, f.run), { gate_id: pos[0], file: f.file, find: f.find, replace: f.replace, append: f.append });
+      return r.verdict === 'honest' ? ok(r) : { ...err(r.verdict === 'vacuous' ? 'GATE_VACUOUS' : 'GATE_INCONCLUSIVE', `gate ${pos[0]} is ${r.verdict} for this break`), data: r };
+    }
+    default: return err('INVALID_INPUT', `unknown gate subcommand: ${sub}. Valid: list approve run mutation-check`);
   }
 }
 
