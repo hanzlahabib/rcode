@@ -491,6 +491,8 @@ test('install-shared resolves the package root from inside a bundle', () => {
   buildSync({
     stdin: { contents: `console.log(require('./cli/lib/install-shared.cjs').PACKAGE_ROOT)`, resolveDir: REPO },
     bundle: true, platform: 'node', outfile: out, logLevel: 'silent',
+    // esbuild ignores NODE_PATH unless told; honour it the way node does so a worktree without node_modules can resolve its deps.
+    nodePaths: (process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean),
     external: ['node:*', 'fs', 'path', 'os', 'readline', 'tty', 'util', 'child_process', 'crypto', 'events', 'stream', 'url', 'process'],
   });
   const r = spawnSync(process.execPath, [out], { encoding: 'utf8' });

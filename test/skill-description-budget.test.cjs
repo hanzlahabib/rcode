@@ -23,9 +23,9 @@ const os = require('node:os');
 const path = require('node:path');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const PROJECT_SKILLS_DIR = path.join(PROJECT_ROOT, '.claude', 'skills');
-const GLOBAL_SKILLS_DIR = path.join(os.homedir(), '.claude', 'skills');
-const HARD_CAP_CHARS = 100;
+// 200 = the design hard cap set by token diet T1 (#1102), the same cap the source-tree gate below enforces. The original 100 (2026-04-30)
+// predates it and was already unmeetable: 79 shipped skills sit at 100-167 chars by design.
+const HARD_CAP_CHARS = 200;
 
 // Snapshot: current count of skills exceeding HARD_CAP_CHARS, captured
 // 2026-04-30 against 105 installed skills. Drop this number whenever
@@ -33,19 +33,25 @@ const HARD_CAP_CHARS = 100;
 const BASELINE_OFFENDERS = 0;
 
 /**
- * Resolve which skills directory has the rcode-* set. After #679 dedup,
- * .claude/skills/ may be empty when globals shadow it. Mirror runtime
- * fallback.
+ * The skills directory under audit. Hermetic: a full-profile install of THIS
+ * package into a throwaway project, so the result depends on what the repo
+ * ships and not on whatever copy happens to sit in the developer's own
+ * ~/.claude/skills (generated, machine-specific, and unrelated to the diff).
  */
+let installed = null;
 function resolveSkillsDir() {
-  for (const dir of [PROJECT_SKILLS_DIR, GLOBAL_SKILLS_DIR]) {
-    if (!fs.existsSync(dir)) continue;
-    try {
-      const has = fs.readdirSync(dir).some(d => d.startsWith('rcode-'));
-      if (has) return dir;
-    } catch { /* continue */ }
-  }
-  return null;
+  if (installed !== null) return installed || null;
+  const { spawnSync } = require('child_process');
+  const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-skill-budget-'));
+  const home = path.join(proj, '_home');
+  fs.mkdirSync(home);
+  const r = spawnSync(process.execPath, [path.join(PROJECT_ROOT, 'cli', 'install.js'), proj, '--yes', '--ide', 'claude', '--no-update-check', '--profile', 'full'],
+    { encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home } });
+  const dir = path.join(proj, '.claude', 'skills');
+  // A failed install must fail the test: returning null here would make every assertion below pass vacuously.
+  if (r.status !== 0 || !fs.existsSync(dir)) throw new Error(`hermetic skill install failed (status ${r.status}): ${(r.stderr || r.stdout || '').slice(-300)}`);
+  installed = dir;
+  return installed;
 }
 
 function countOffenders() {
