@@ -73,3 +73,7 @@ Change: new `lean` install profile (19 commands, 4 skills, 10 agents: core loop 
 | T2 | 57698 | 69215 | **64238** | +11517 (+20.0%) | **+6540 (+11.3%)** |
 
 The default's fixed overhead drops by about 46% (n = 1 per cell; a few hundred tokens is within noise). It is **still not native-parity**: about +6k tokens remain (10 agents, 19 commands, rule block, skills). Further cuts need on-demand install of agents at L2+, which is not done. Project bootstrap, milestone and review/fix commands are no longer in the default listing: `--profile minimal` (or `--purpose ...`) restores them.
+
+### Negative result: agent rule files are not the cost (pilot `rules-2026-11-28`, 1 run)
+
+Hypothesis: the 28 `.claude/agents/rules/**` files (no frontmatter) are scanned by the host as agents and explain why 19 agents cost ~4.9k instead of the ~1.1k their frontmatter suggests. Test: lean install with only that subtree removed (`--ablate agentrules`). Result: 63557 vs 63565 for the unmodified lean install, a difference of 8 tokens, so **refuted**. The per-agent host cost (about 100-260 tokens each) is not reducible by moving rule files. Trimming it further means fewer or shorter agent entries; on-demand install does not work mid-session because the host resolves the agent list at session start. The remaining ~6k is therefore mostly a floor for this feature set, not a bug.

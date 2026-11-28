@@ -58,7 +58,7 @@ function parseStream(text) {
 
 function git(cwd, ...a) { return spawnSync('git', a, { cwd, encoding: 'utf8' }); }
 
-const ABLATIONS = { agents: ['.claude/agents'], commands: ['.claude/commands'], skills: ['.claude/skills'], claudemd: ['CLAUDE.md'], hooks: ['.claude/settings.json'] };
+const ABLATIONS = { agents: ['.claude/agents'], commands: ['.claude/commands'], skills: ['.claude/skills'], claudemd: ['CLAUDE.md'], agentrules: ['.claude/agents/rules'], hooks: ['.claude/settings.json'] };
 
 function makeFixture(config, { legacyRoot, ablate = [] } = {}) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `nizam-bench-${config}-`)));
