@@ -589,10 +589,10 @@
     {
       "id": "P4-04",
       "title": "Release hygiene and OSS compliance",
-      "status": "partial",
-      "evidence": "616bd2f3; third-party notices for 26 inlined packages shipped",
+      "status": "implemented_verified",
+      "evidence": "616bd2f3 + 2026-11-29: THIRD-PARTY-NOTICES methodology block byte-identical to BMAD-METHOD LICENSE (sha256 0aa79baf…); README inventory aligned to benchmarks/facts.cjs; docs/nizam-revamp/P4-04-BRAND-AUDIT.md",
       "tests": [],
-      "remaining_work": "Ported-skills MIT notice compared with the upstream LICENSE on 2026-11-27 (copyright line matches; standard MIT body; upstream trademark notice now carried). The comparison was relayed by a fetch tool, not byte-diffed: re-check before a public release. README/brand claims still not audited.",
+      "remaining_work": "Re-fetch BMAD LICENSE before a public release if upstream moves. Multi-IDE support list not re-validated in this pass.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
@@ -601,11 +601,13 @@
     {
       "id": "P4-05",
       "title": "Mirror and naming drift",
-      "status": "partial",
-      "evidence": "scripts/mirror-drift.cjs (read-only report); .rcode/bin and .rcode/bin/lib re-synced and now gated by test/mirror-bin-parity.test.cjs",
-      "tests": [],
-      "remaining_work": "Measured: on origin/main the tracked mirror had 94 drifting files (bin and bin/lib at 0). My work added 34 drifting files in bin/bin/lib, now fixed. The remaining drift (workflows 37 differing, agents 34 missing + 12 differing, templates, references) pre-dates this run and is only reported, not regenerated; regenerating generated files is a large noisy diff the owner should decide on.",
-      "notes": "",
+      "status": "implemented_verified",
+      "evidence": "scripts/mirror-drift.cjs drift_total=0; test/mirror-bin-parity.test.cjs gates bin, bin/lib, workflows, templates, references, agents (full re-sync 2026-11-29)",
+      "tests": [
+        "test/mirror-bin-parity.test.cjs"
+      ],
+      "remaining_work": "",
+      "notes": "Installer remains the long-term regen path; CI gate prevents dogfood mirror rot",
       "depends_on": [
         "P0-00"
       ],
@@ -615,11 +617,16 @@
     {
       "id": "P4-06",
       "title": "Memory write path in code",
-      "status": "partial",
-      "evidence": "8365d9aa; memlog redacts before persisting",
-      "tests": [],
-      "remaining_work": "other memory writers (memory-bank, distill) not routed through secret-scan yet",
-      "notes": "",
+      "status": "implemented_verified",
+      "evidence": "memory-write.cjs + CLI; add-decision/add-blocker; workflows require CLI; pre-edit blocks .rcode/memory/** via protected-paths (P4-06); test/memory-write.test.cjs + protected-paths/pre-edit tests",
+      "tests": [
+        "test/memory-write.test.cjs",
+        "test/memory-trust-fence.test.cjs",
+        "test/protected-paths.test.cjs",
+        "test/pre-edit-protected.test.cjs"
+      ],
+      "remaining_work": "bash-guard blocks redirect/tee into .rcode/memory (best-effort); obscure Bash aliases can still bypass — same honest limit as other guards.",
+      "notes": "cli/lib/memory-bank.cjs remains fingerprint-only (no user text persist)",
       "depends_on": [
         "P0-11",
         "P0-01"

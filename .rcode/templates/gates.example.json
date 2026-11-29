@@ -1,0 +1,6 @@
+{
+  "gates": [
+    { "id": "regression", "argv": ["node", "--test"], "cwd": ".", "timeout_s": 900 },
+    { "id": "typecheck", "argv": ["pnpm", "exec", "tsc", "--noEmit"], "cwd": ".", "timeout_s": 300 }
+  ]
+}

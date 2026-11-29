@@ -64,11 +64,12 @@ Compression target: ~30% of source token count. If output is larger, the source 
 
 Walk each source file and confirm every "fact" (sentence containing a name, date, decision, or technical term) appears in the distillate either verbatim or via a directly-equivalent phrase. List any potential drops as warnings; user can `--force` past warnings if confident.
 
-### Step 5 — Write output
+### Step 5 — Write output (must use secret-scanned write path)
 
-For each target distillate, write:
+**Do not Write/Edit distillate files directly.** Persist through the P4-06 path so any secret that survived compression is redacted before disk:
 
-```markdown
+```bash
+node .rcode/bin/rcode-tools.cjs memory write --file distillates/<project|stack>.distillate.md --stdin <<'EOF'
 ---
 generated: true
 do-not-edit: true
@@ -85,7 +86,10 @@ token-estimate: <approximate>
 # Project Distillate — <project-name>
 
 <compressed content>
+EOF
 ```
+
+If `redacted` in the JSON result is > 0, mention it in the Step 6 summary.
 
 ### Step 6 — Summary
 

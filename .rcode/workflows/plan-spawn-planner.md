@@ -34,14 +34,20 @@ When `GAPS_MODE=true`, use the prompt below in place of the standard planner pro
 
 <files_to_read>
 - {VERIFICATION_FILE} (Authoritative verification report — source of truth for gaps)
-- {state_path} (Project State)
 - {roadmap_path} (Roadmap)
 - {requirements_path} (Requirements)
 - Existing plan files in this phase: {EXISTING_PLAN_FILES}
 - Existing summary files in this phase: {EXISTING_SUMMARY_FILES}
 </files_to_read>
 
-${AGENT_SKILLS_PLANNER}
+<project_state_digest>
+{state_digest as JSON — current phase, recent decisions, open blockers. Slim
+extract of state.json (#948); do NOT separately Read .rcode/state.json — its
+full history (all phases, all sprints) is not needed here and costs 10-20K+
+tokens on a mature project.}
+</project_state_digest>
+
+{agent_skills.planner}
 
 <gap_list>
 {Serialized GAP_LIST — for each gap include id, title, expected behavior, actual behavior, status (gap_found|partial), and source section.}
@@ -86,7 +92,6 @@ Default: `phase` (one SPRINT.md, up to 8 stories — see Scope-Driven Sizing in 
 **Self-upgrade to `initiative` mid-decomposition** if, once you've read CONTEXT.md/ROADMAP.md and started breaking down the work, it splits into independent waves or work-streams (e.g. shared-primitive foundation → feature-local migrations → cleanup/tests) and total stories would exceed 8. When that happens, emit multiple SPRINT.md files (`{phase}-1-SPRINT.md`, `{phase}-2-SPRINT.md`, ...) in this same run instead of one oversized plan. Do not wait for rcode-sprint-checker's "scope exceeds context budget" rejection to force a resharding pass — that costs a full extra planner run. Decide the split now, while you're already looking at the file/story list.
 
 <files_to_read>
-- {state_path} (Project State)
 - {roadmap_path} (Roadmap)
 - {requirements_path} (Requirements)
 - {context_path} (USER DECISIONS from /rcode-discuss-phase — read `<decisions>` for locked choices AND `<code_context>` for existing code patterns, reusable assets, and architectural notes gathered during discuss-phase)
@@ -102,7 +107,14 @@ ${CONTEXT_WINDOW >= 500000 ? `
 ` : ''}
 </files_to_read>
 
-${AGENT_SKILLS_PLANNER}
+<project_state_digest>
+{state_digest as JSON — current phase, recent decisions, open blockers. Slim
+extract of state.json (#948); do NOT separately Read .rcode/state.json — its
+full history (all phases, all sprints) is not needed here and costs 10-20K+
+tokens on a mature project.}
+</project_state_digest>
+
+{agent_skills.planner}
 
 **Phase requirement IDs (every ID MUST appear in a plan's `requirements` field):** {phase_req_ids}
 
@@ -266,6 +278,21 @@ Every task MUST include these fields — they are NOT optional:
 4. **`<verify>`** — Shell commands that PROVE the `<done>` criteria are met. Run by executor after task completes and by verifier during post-execution check. The block MUST contain an `<automated>` child with the exact commands to run (Dimension 8 hard-blocks without it). Rules:
    - `<automated>` commands must exit 0 on success, non-zero on failure
    - Prefer `grep -q` for presence checks, `test -f` for file existence, project test runner for behavior
+   - **A task that adds or changes a guard test MUST prove the test fails on the
+     unfixed code first ("red first").** A guard test is any test whose job is to
+     make a class of mistake impossible: meta-tests, schema invariant tests,
+     forbidden-pattern scans, coverage/manifest tests, lint-rule tests. Write the
+     task so the `<action>` states the red step explicitly ("run the new test on
+     the current tree and record that it fails, then apply the fix") and the
+     `<verify><automated>` block asserts the green state. A guard test that has
+     never been observed red is indistinguishable from one that greps the wrong
+     path — that is exactly how a `route.ts`-only glob left every Server Action
+     unguarded for nine phases while CI stayed green the whole time.
+   - **Absence checks use `! grep -q PATTERN FILE`, never `grep -qv`.** `-v` inverts per-line
+     matching, so `grep -qv PATTERN FILE` exits 0 as soon as ANY line fails to match — i.e. it
+     passes on virtually every file, including one that contains the forbidden pattern. This is a
+     silently-always-green assertion, the worst possible verify command. Same for "file must not
+     exist": `! test -f path`.
    - Keep commands short and composable — one check per line
    - If test file doesn't exist yet (TDD tasks), write `<automated>MISSING</automated>` and add a Wave 0 task to create the test
    - Example structure:
@@ -323,6 +350,7 @@ Every task MUST include these fields — they are NOT optional:
 - [ ] Every task has `<files>` listing exact files this task will modify or create
 - [ ] Every task has `<evidence>` with grep/lines/creates codebase grounding per issue #649 — not a prose checklist tag (none exists in the real plan schema)
 - [ ] Every task has `<verify>` with an `<automated>` child containing at least one shell command (Dimension 8 blocker)
+- [ ] Every guard-test task states its red-first step in `<action>` (Dimension 8 blocker)
 - [ ] Every task has `<done>` with a single observable acceptance sentence (Dimension 2 requirement)
 - [ ] Every `<action>` contains concrete values (no "align X with Y" without specifying what)
 - [ ] Tasks extending existing code have `<interfaces>` with relevant signatures

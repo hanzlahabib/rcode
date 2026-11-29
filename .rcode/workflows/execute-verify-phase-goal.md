@@ -11,20 +11,7 @@ VERIFIER_SKILLS=$(node ".rcode/bin/rcode-tools.cjs" agent-skills rcode-verifier 
 
 If init JSON has `response_language` set, prepend `Respond in {response_language}.` to the prompt and require VERIFICATION.md prose (rationale, gap descriptions, human_verification items) to be written in that language. Status keys, file paths, and requirement IDs stay English.
 
-### OPT-10 — spawn verifier and falsifier concurrently
-
-A verifier that sets out to confirm the phase will confirm it. Spawn the
-**confirming verifier** and the **falsifier** in the **same assistant message**
-so they run in parallel (wall-clock saving). Do NOT wait for VERIFICATION.md
-before starting the falsifier.
-
-**Falsifier input isolation (mandatory):** the falsifier prompt must forbid
-reading `*-SUMMARY.md` and `*-VERIFICATION.md` (and must not receive their
-contents). It starts from the goal + SPRINT must-haves + codebase only, so it
-cannot inherit the confirming agent's conclusions even when both run at once.
-
 ```
-# BOTH Task() calls in ONE assistant message — concurrent, not sequential.
 Task(
   description="Verify phase {phase_number} goal achievement",
   prompt="${response_language ? `Respond in ${response_language}. Write VERIFICATION.md prose in ${response_language}; keep status keys, file paths, and requirement IDs in English.\n\n` : ''}Verify phase {phase_number} goal achievement.
@@ -54,15 +41,44 @@ ${VERIFIER_SKILLS}",
   subagent_type="rcode-verifier",
   model="{verifier_model}"
 )
+```
 
+Read status (fail-safe: missing or empty file means verifier never produced a result):
+```bash
+VERIFICATION_FILE=$(ls "$PHASE_DIR"/*-VERIFICATION.md 2>/dev/null | head -1)
+if [ -z "$VERIFICATION_FILE" ] || [ ! -s "$VERIFICATION_FILE" ]; then
+  VERIFY_STATUS="verifier_failed"
+else
+  VERIFY_STATUS=$(grep "^status:" "$VERIFICATION_FILE" | head -1 | cut -d: -f2 | tr -d ' ')
+  [ -z "$VERIFY_STATUS" ] && VERIFY_STATUS="verifier_failed"
+fi
+```
+
+| Status | Action |
+|--------|--------|
+| `passed` | → **falsification pass (below), then** update_roadmap |
+| `human_needed` | Present items for human testing, get approval or feedback |
+| `gaps_found` | Present gap summary, offer `/rcode-plan {phase} --gaps ${RCODE_WS}` |
+| `verifier_failed` | Abort: VERIFICATION.md missing/empty/unparseable. Do NOT mark phase complete. Print the verifier-failure message below and exit 1. |
+
+### Falsification pass — mandatory when status is `passed`
+
+A verifier that set out to confirm the phase will confirm it. Before any
+`passed` is allowed to reach `update_roadmap`, spawn a SECOND agent whose only
+job is to break the result. It gets no summaries and no verification report —
+it starts from the goal and the codebase, so it cannot inherit the first
+agent's conclusions.
+
+```
 Task(
   description="Falsify phase {phase_number} verification",
-  prompt="${response_language ? `Respond in ${response_language}.\n\n` : ''}Independently attack phase {phase_number}'s claim of completion. Do NOT assume it passed — you are running in parallel with the confirming verifier and must not wait for or read its report.
+  prompt="${response_language ? `Respond in ${response_language}.\n\n` : ''}A previous agent concluded phase {phase_number} PASSED. Your job is to prove it wrong.
 
 Phase goal: {goal from ROADMAP.md}
 Phase directory: {phase_dir}
 
-INPUT ISOLATION: Do NOT read any *-SUMMARY.md or *-VERIFICATION.md — they contain conclusions you must not inherit. Do not ask for them. Read {phase_dir}/*-SPRINT.md for the must-haves, then work from the codebase itself.
+Do NOT read any *-SUMMARY.md or *-VERIFICATION.md — they contain the conclusion you are testing.
+Read {phase_dir}/*-SPRINT.md for the must-haves, then work from the codebase itself.
 
 Attack in this order, and report the first thing that holds:
 1. REACHABILITY — for each module this phase delivered, list its importers. If every
@@ -87,29 +103,15 @@ more expensive than a false REFUTED.",
 )
 ```
 
-Wait for **both** Task results, then merge:
+**If the falsifier returns REFUTED:** rewrite VERIFICATION.md `status:` to
+`gaps_found`, append the finding to its gaps section attributed to the
+falsification pass, and follow the `gaps_found` row above. Do NOT mark the phase
+complete. The first verifier being wrong is the expected outcome sometimes —
+that is what this pass is for.
 
-Read status (fail-safe: missing or empty file means verifier never produced a result):
-```bash
-VERIFICATION_FILE=$(ls "$PHASE_DIR"/*-VERIFICATION.md 2>/dev/null | head -1)
-if [ -z "$VERIFICATION_FILE" ] || [ ! -s "$VERIFICATION_FILE" ]; then
-  VERIFY_STATUS="verifier_failed"
-else
-  VERIFY_STATUS=$(grep "^status:" "$VERIFICATION_FILE" | head -1 | cut -d: -f2 | tr -d ' ')
-  [ -z "$VERIFY_STATUS" ] && VERIFY_STATUS="verifier_failed"
-fi
-```
-
-| Verifier status | Falsifier result | Action |
-|-----------------|------------------|--------|
-| `passed` | `UPHELD` | Record `falsification: upheld` in VERIFICATION.md frontmatter → update_roadmap |
-| `passed` | `REFUTED` | Rewrite `status:` to `gaps_found`, append finding attributed to falsification pass → gaps_found flow. Do NOT mark complete. |
-| `passed` | missing / unusable | Treat as unfalsified — do NOT stamp `falsification:`; downstream must refuse a bare `passed` |
-| `human_needed` | (any) | Ignore falsifier for routing; present human testing items |
-| `gaps_found` | (any) | Ignore falsifier for routing; present gap summary, offer `/rcode-plan {phase} --gaps ${RCODE_WS}` |
-| `verifier_failed` | (any) | Abort: VERIFICATION.md missing/empty/unparseable. Do NOT mark phase complete. Print the verifier-failure message below and exit 1. |
-
-A `passed` with no `falsification:` key means the falsifier never produced a usable result, and downstream should treat it as unverified. The confirming verifier being wrong is the expected outcome sometimes — that is what the falsifier is for.
+**If UPHELD:** record `falsification: upheld` in VERIFICATION.md frontmatter and
+proceed to update_roadmap. A `passed` with no `falsification:` key means the pass
+never ran, and downstream should treat it as unverified.
 
 **If verifier_failed:**
 

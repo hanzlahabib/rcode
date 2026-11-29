@@ -193,9 +193,9 @@
     },
     {
       "id": "P4-04",
-      "status": "PARTIAL",
-      "evidence": "616bd2f3; third-party notices for 26 inlined packages shipped",
-      "note": "Ported-skills MIT notice compared with the upstream LICENSE on 2026-11-27 (copyright line matches; standard MIT body; upstream trademark notice now carried). The comparison was relayed by a fetch tool, not byte-diffed: re-check before a public release. README/brand claims still not audited."
+      "status": "VERIFIED",
+      "evidence": "616bd2f3 + 2026-11-29 byte-identical BMAD LICENSE in THIRD-PARTY-NOTICES; README aligned to facts.cjs; P4-04-BRAND-AUDIT.md",
+      "note": "Re-fetch upstream LICENSE before public release if it moves. Multi-IDE list not re-validated."
     },
     {
       "id": "OPT-02",
@@ -210,9 +210,9 @@
     {
       "id": "P4-06",
       "title": "Memory write path secret scan",
-      "status": "PARTIAL",
-      "evidence": "8365d9aa; memlog redacts before persisting",
-      "note": "other memory writers (memory-bank, distill) not routed through secret-scan yet"
+      "status": "VERIFIED",
+      "evidence": "memory-write CLI + pre-edit block + bash-guard redirect/tee block on .rcode/memory/**",
+      "note": "bash-guard is best-effort not a sandbox; memory-bank.cjs fingerprint-only"
     },
     {
       "id": "P3-03",
@@ -274,9 +274,9 @@
     {
       "id": "P4-05",
       "title": "Mirror drift",
-      "status": "PARTIAL",
-      "evidence": "scripts/mirror-drift.cjs (read-only report); .rcode/bin and .rcode/bin/lib re-synced and now gated by test/mirror-bin-parity.test.cjs",
-      "note": "Measured: on origin/main the tracked mirror had 94 drifting files (bin and bin/lib at 0). My work added 34 drifting files in bin/bin/lib, now fixed. The remaining drift (workflows 37 differing, agents 34 missing + 12 differing, templates, references) pre-dates this run and is only reported, not regenerated; regenerating generated files is a large noisy diff the owner should decide on."
+      "status": "VERIFIED",
+      "evidence": "full rcode→.rcode sync; drift_total=0; mirror-bin-parity gates all six dirs",
+      "note": "workflows/agents/references/templates/bin/bin/lib all byte-identical; CI gate prevents rot"
     },
     {
       "id": "OPT-12",

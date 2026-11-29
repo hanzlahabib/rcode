@@ -391,13 +391,11 @@ See .rcode/templates/verification-report.md for complete template.
 </step>
 
 <step name="falsification_pass">
-**MANDATORY when `$STATUS` is `passed`.** Follow the falsifier Task (and merge
-table) in `@.rcode/workflows/execute-verify-phase-goal.md` (OPT-10). Prefer
-spawning the falsifier **concurrently** with the confirming verifier when this
-workflow is driving both; if this session already wrote VERIFICATION.md itself,
-spawn the falsifier alone afterward. Either way: falsifier gets the goal and
-codebase but NOT summaries or VERIFICATION.md (input isolation). Attack order:
-production reachability, guard shape, runtime truth, claim-without-evidence.
+**MANDATORY when `$STATUS` is `passed`.** Run the falsification pass defined in
+`@.rcode/workflows/execute-verify-phase-goal.md` — a second agent, given the goal
+and the codebase but NOT the summaries or this report, whose only job is to
+refute the pass. Attack order: production reachability, guard shape, runtime
+truth, claim-without-evidence.
 
 - REFUTED → set `$STATUS=gaps_found`, append the finding to VERIFICATION.md's
   gaps section, and skip the write-back below.

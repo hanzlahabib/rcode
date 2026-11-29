@@ -1,4 +1,4 @@
-DONE. Branch fanout/nizam-opt-hooks. Pane=rc-hooks.
-COMPLETION-MATRIX OPT-02/05/11/13 shipped with tests (a59cc29a + 6442d468 + 708a1772).
-Remaining only live-session measurement (OPT-11 token-saving, OPT-13 cost-track ceilings in practice) — not local-code work.
-Local commits only. No push. No merge main.
+DONE. Branch fanout/nizam-p4-hygiene (pane rc-p4).
+COMPLETION-MATRIX: P4-04, P4-05, P4-06 → implemented_verified.
+Evidence in docs/nizam-revamp/. Local commits only — no push.
+Residual (honest limits): re-fetch BMAD LICENSE before public release; bash-guard is best-effort not a sandbox.

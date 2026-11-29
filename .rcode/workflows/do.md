@@ -55,6 +55,8 @@ If the input concerns SEO, schema, backlinks, AI search, local SEO, content gene
 </step>
 
 <step name="route">
+**Dispatch first.** Run `node ".rcode/bin/rcode-tools.cjs" dispatch start --prompt "$QUESTION"`. If the returned `level` is L0 or L1, do NOT route to an rcode command: the task is small, so do it directly in this session (the dispatch already allows at most `agents.max_spawns` agents). Only L2/L3 continue to the table below.
+
 Apply the FIRST matching row.
 
 | If the text describes... | Route to | Why |

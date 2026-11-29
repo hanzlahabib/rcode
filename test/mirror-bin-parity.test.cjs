@@ -1,21 +1,24 @@
 'use strict';
-// P4-05: .rcode/bin and .rcode/bin/lib are the repo's tracked dogfood mirror of rcode/bin and rcode/bin/lib.
-// They were byte-identical on the base, and the mirrored code is what `.rcode/bin/rcode-tools.cjs` runs when the
-// repo dogfoods itself, so a stale or half-synced mirror (a new module required but missing) breaks it.
-// Other mirrored dirs (workflows, agents, ...) were already stale on the base and are only REPORTED by
-// scripts/mirror-drift.cjs, not gated here.
+// P4-05: tracked dogfood mirror (.rcode/{bin,bin/lib,workflows,templates,references,agents})
+// must stay byte-identical to rcode/. Stale mirrors break dogfood (missing requires, old workflows).
 const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const { measure } = require('../scripts/mirror-drift.cjs');
 
-test('.rcode/bin and .rcode/bin/lib mirror rcode/bin and rcode/bin/lib exactly', () => {
+const GATED = ['bin', 'bin/lib', 'workflows', 'templates', 'references', 'agents'];
+
+test('tracked .rcode mirror dirs match rcode/ exactly (P4-05)', () => {
   const r = measure(path.join(__dirname, '..'));
-  for (const dir of ['bin', 'bin/lib']) {
+  for (const dir of GATED) {
     const d = r.dirs[dir];
-    assert.deepStrictEqual({ missing: d.missing_files, differing: d.differing_files }, { missing: [], differing: [] },
-      `mirror drift in ${dir}. Sync with: for f in rcode/${dir}/*.cjs; do cp "$f" ".rcode/${dir}/"; done; git add -f .rcode/${dir}`);
+    assert.deepStrictEqual(
+      { missing: d.missing_files || [], differing: d.differing_files || [] },
+      { missing: [], differing: [] },
+      `mirror drift in ${dir}. Sync: cp rcode/${dir}/* .rcode/${dir}/ (git add -f for gitignored paths)`,
+    );
   }
+  assert.strictEqual(r.drift_total, 0, 'expected zero mirror drift across gated dirs');
 });
 
 test('mirror-drift is read-only and reports counts per directory', () => {

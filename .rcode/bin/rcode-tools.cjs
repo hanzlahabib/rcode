@@ -4271,6 +4271,12 @@ async function main() {
         result = memoryDigest.cmdMemoryDigest(args, { RCODE_DIR });
         break;
       }
+      case 'memory': {
+        // P4-06: redact-then-write for Memory Bank files (update + distill).
+        const memoryWrite = require(path.join(__dirname, 'lib', 'memory-write.cjs'));
+        result = memoryWrite.dispatch(args, { RCODE_DIR });
+        break;
+      }
       case 'agent-skills':
         result = cmdAgentInfo(args[0]);
         break;
@@ -4325,6 +4331,7 @@ async function main() {
         console.log('  customize <resolve <name>|list|init <name>>  → per-workflow overrides in .rcode/custom/ that survive an update');
         console.log('  memlog <init|append|read|open>               → append-only run memory (.planning/MEMLOG.md)');
         console.log('    memlog append --type <decision|change|override|assumption|event|blocker> --text "..." [--phase N]');
+        console.log('  memory <write|append> --file <rel> --text "..."|--stdin  → Memory Bank write with secret-scan (P4-06)');
         console.log('  workflow-config-audit                        → find workflows still referencing .planning/config.json (#733)');
         console.log('  commit "<msg>" [--files p1 p2 ...]          → atomic git commit with conventional-commits validation (no AI attribution, no --no-verify, no auto-push)');
         console.log('  commit-to-subrepo --subrepo <p> "<msg>"     → atomic commit inside a git subrepo (same validation as commit)');
