@@ -14,7 +14,9 @@ Evidence, ledger, approvals and gate pinning are tamper-EVIDENT, not tamper-proo
 - Gemini CLI install is unimplemented upstream.
 
 ## Not built / partial
-See COMPLETION-MATRIX.json for the per-requirement status: open items include state.json as a projection (P1-08), run budgets in code beyond the spawn cap (P1-07/OPT-13), context index and memory-retrieval upgrades (OPT-14/15), hook multiplexer (OPT-18), executor boilerplate move (OPT-07/08), parallel verifier+falsifier (OPT-10), `verify run` (OPT-11), AgentSpec/permissions enforcement (P3-06..08), plugin packaging spike (P4-02), multi-project queue (P4-09).
+See COMPLETION-MATRIX.json for the per-requirement status: open items include state.json as a projection (P1-08), run budgets in code beyond the spawn cap (P1-07/OPT-13), context index and memory-retrieval upgrades (OPT-14/15), hook multiplexer (OPT-18), parallel verifier+falsifier (OPT-10), `verify run` (OPT-11), AgentSpec/permissions enforcement (P3-06..08), plugin packaging spike (P4-02), multi-project queue (P4-09).
+
+OPT-07/08 (executor Task boilerplate → rcode-tools; execute-sprint core vs on-demand) are implemented with tests; live wave/checkpoint/tdd validation still pending.
 
 ## Tests
 Previously two environment-dependent test failures; both resolved 2026-11-28 without weakening an assertion. `install-shared resolves the package root from inside a bundle` now passes `NODE_PATH` to esbuild (`nodePaths`), so a worktree without `node_modules` resolves deps the way node does. `skill description over-budget` was reading the owner's real `~/.claude/skills`; it now audits a throwaway full-profile install of this package and throws if that install fails (an earlier claim here that it "passes with an empty HOME" was wrong: it skipped vacuously). Making it real exposed that its 2026-04-30 cap of 100 chars contradicted the later 200-char token-diet cap (#1102) that 79 shipped skills are designed to; the cap is now 200, baseline 0, and a mutation (a 230-char description) fails both gates.

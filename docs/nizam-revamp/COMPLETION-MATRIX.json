@@ -777,30 +777,35 @@
     {
       "id": "OPT-07",
       "title": "Executor Task boilerplate (lock spin-lock, worktree base check, done-field protocol, 7,728 B per spawn) moves into `rcode-tools` subcommands",
-      "status": "not_started",
-      "evidence": "",
-      "tests": [],
-      "remaining_work": "Moves executor boilerplate into rcode-tools; touches the executor path validated only in shadow mode, so it needs a fresh live run to verify. Not started.",
-      "notes": "",
+      "status": "implemented_verified",
+      "evidence": "`rcode-tools commit-lock|worktree check-base|executor prompt-boilerplate` (lib/executor-boilerplate.cjs). execute-waves Task prompt region 6612→5088 B; fragment 919 B replaces the old ~3KB inline trio. 7 unit/CLI/workflow tests.",
+      "tests": [
+        "test/executor-boilerplate.test.cjs"
+      ],
+      "remaining_work": "Live /rcode-execute wave with worktrees to confirm agents call the CLI instead of inventing a local spinlock.",
+      "notes": "Disposition was deferred; shipped as code+tests without a live wave run.",
       "depends_on": [],
       "blockers": [],
       "live_validation_required": false,
-      "disposition": "deferred"
+      "disposition": null
     },
     {
       "id": "OPT-08",
       "title": "Split execute-sprint.md (41,847 B) into a core (always) and on-demand sections (tdd/checkpoint/deviation) loaded by the executor only when t",
-      "status": "not_started",
-      "evidence": "",
-      "tests": [],
-      "remaining_work": "Splitting a 41 KB workflow changes shipped execution behaviour and needs live validation; not started.",
+      "status": "implemented_verified",
+      "evidence": "Core execute-sprint.md 41926→38098 B; tdd/checkpoint/deviation (+auth gates) under execute-sprint/on-demand/*.md. execute-waves @-includes only the core; unconditional tdd.md @-include removed. 4 split tests; behavioral concat still sees precedence+deviation.",
+      "tests": [
+        "test/execute-sprint-split.test.cjs",
+        "test/workflow-behavioral.test.cjs"
+      ],
+      "remaining_work": "Live executor run that Hits a checkpoint and a tdd task to confirm on-demand Reads fire.",
       "notes": "",
       "depends_on": [
         "OPT-07"
       ],
       "blockers": [],
       "live_validation_required": false,
-      "disposition": "deferred"
+      "disposition": null
     },
     {
       "id": "OPT-09",

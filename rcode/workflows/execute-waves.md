@@ -185,13 +185,14 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
       The orchestrator still validates state once after all agents complete.
       </executor_boilerplate>
 
-       <execution_context>
-       @.rcode/workflows/execute-sprint.md
-       @.rcode/templates/summary.md
-       @.rcode/references/tdd.md
-       <!-- checkpoints.md (778 lines) loaded only when a task contains "checkpoint" or a prior wave failed -->
-       ${SPRINT_HAS_CHECKPOINT || PRIOR_WAVE_FAILED ? '@.rcode/references/checkpoints.md' : ''}
-       </execution_context>
+      <execution_context>
+      <!-- OPT-08: execute-sprint.md is the CORE only. tdd/checkpoint/deviation live under
+           execute-sprint/on-demand/ and are Read by the executor only when needed — never @-include them here. -->
+      @.rcode/workflows/execute-sprint.md
+      @.rcode/templates/summary.md
+      <!-- tdd.md / checkpoints.md: executor Reads on demand per execute-sprint.md's on_demand_sections table -->
+      ${SPRINT_HAS_CHECKPOINT || PRIOR_WAVE_FAILED ? '@.rcode/references/checkpoints.md' : ''}
+      </execution_context>
 
        <files_to_read>
        Read these files at execution start using the Read tool:
