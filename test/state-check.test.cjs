@@ -79,8 +79,22 @@ test('CLI: state-check is read-only', () => {
   const before = fs.readFileSync(sp, 'utf8'); const mtime = fs.statSync(sp).mtimeMs;
   const r = spawnSync(process.execPath, [TOOLS, 'state-check'], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.strictEqual(JSON.parse(r.stdout).non_canonical_status, 1);
+  const out = JSON.parse(r.stdout);
+  assert.strictEqual(out.non_canonical_status, 1);
+  assert.strictEqual(out.mode, 'checker_only');
   assert.ok(JSON.parse(fs.readFileSync(sp, 'utf8')).phases[0].status === 'completed', 'legacy alias must not be migrated by a read-only check');
   assert.strictEqual(fs.readFileSync(sp, 'utf8'), before);
   assert.strictEqual(fs.statSync(sp).mtimeMs, mtime);
+});
+
+test('proposed_rewrites lists mismatch but skips legacy_unverified', () => {
+  const mismatch = check(state('complete'), planning({ plans: 2, summaries: 1 }));
+  assert.strictEqual(mismatch.mode, 'checker_only');
+  assert.strictEqual(mismatch.aligned, false);
+  assert.strictEqual(mismatch.proposed_rewrites.length, 1);
+  assert.deepStrictEqual(mismatch.proposed_rewrites[0], { phase: '5', from: 'complete', to: 'executing' });
+
+  const legacy = check(state('complete'), planning({ plans: 1, summaries: 1 }));
+  assert.strictEqual(legacy.legacy_unverified, 1);
+  assert.deepStrictEqual(legacy.proposed_rewrites, []);
 });

@@ -70,11 +70,19 @@ function check(state, planningDir) {
   if (state.plans !== undefined) structural.push('top-level plans present: legacy scalar/array that diverges from per-phase sprints');
   if (state.schema_version !== 2) structural.push(`schema_version is ${state.schema_version}, current is 2`);
   const bad = phases.filter((p) => p.issues.length);
+  // Dry-run projection: what a future writer WOULD change. Never includes
+  // legacy_unverified (evidence unknown — needs owner approval to migrate).
+  const proposed_rewrites = phases
+    .filter((p) => p.derived_status && p.state_status != null && !p.legacy_unverified
+      && (ALIASES[p.state_status] || p.state_status) !== p.derived_status)
+    .map((p) => ({ phase: p.phase, from: p.state_status, to: p.derived_status }));
   return {
+    mode: 'checker_only',
+    aligned: bad.length === 0 && structural.length === 0,
     phases_checked: phases.length, matching: phases.filter((p) => p.match === true && !p.issues.length).length,
     with_issues: bad.length, legacy_unverified: phases.filter((p) => p.legacy_unverified).length,
     non_canonical_status: phases.filter((p) => p.issues.some((i) => i.startsWith('non-canonical') || i.startsWith('unknown status'))).length,
-    structural, phases: bad,
+    structural, proposed_rewrites, phases: bad,
   };
 }
 

@@ -269,10 +269,13 @@
       "id": "P1-07",
       "title": "Run budgets in code",
       "status": "partial",
-      "evidence": "budget.cjs check/canSpawn with unknown-not-zero; NOT enforced by a hook (OPT-13)",
-      "tests": [],
-      "remaining_work": "Spawn ceiling is enforced (task-gate); token and wall-clock ceilings are not. Needs a usage source per spawn (OPT-06). Deferred to the next release.",
-      "notes": "",
+      "evidence": "budget.cjs check/canSpawn/observeUsage; wall_ms from run.started_at + enforceBudget halt test; spawn ceiling via task-gate; NOT enforced by a hook (OPT-13)",
+      "tests": [
+        "test/scheduler-budget.test.cjs",
+        "test/run-ledger.test.cjs"
+      ],
+      "remaining_work": "Token ceiling still needs a usage source per spawn (OPT-06). task-gate does not yet call observeUsage for wall_ms. Deferred.",
+      "notes": "2026-11-29 slice: observeUsage + wall_ms halt verified",
       "depends_on": [
         "P1-01"
       ],
@@ -284,16 +287,19 @@
       "id": "P1-08",
       "title": "state.json becomes a projection",
       "status": "partial",
-      "evidence": "state-check (read-only) derives phase status from artifacts and reports mismatches; 14 tests incl. a run on this repo's own state.json",
-      "tests": [],
-      "remaining_work": "CHECKER ONLY: no migration or writer change. On this repo: 26 phases checked, 0 exactly matching, 25 complete-without-passing-VERIFICATION (legacy_unverified), 1 non-canonical 'in_progress', plus top-level sprints[]/plans divergence. Rewriting state.json from artifacts needs owner approval.",
-      "notes": "",
+      "evidence": "state-check (read-only) derives phase status; mode=checker_only + proposed_rewrites dry-run (skips legacy_unverified); tests incl. repo self-check",
+      "tests": [
+        "test/state-check.test.cjs"
+      ],
+      "remaining_work": "CHECKER ONLY: no migration or writer change. Rewriting state.json from artifacts needs owner approval (disposition blocked_owner for writer).",
+      "notes": "2026-11-29 slice: proposed_rewrites + aligned/mode fields",
       "depends_on": [
         "P1-01",
         "P0-02"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "partial"
     },
     {
       "id": "P1-09",
