@@ -91,19 +91,50 @@ test('budget: spawn ceiling is enforceable without provider data', () => {
   assert.strictEqual(B.canSpawn({}, { spawns: 99 }).allowed, true);
 });
 
-test('budget: observeUsage derives wall_ms from started_at; tokens stay unknown', () => {
-  const started = '2026-01-01T00:00:00.000Z';
-  const now = Date.parse(started) + 6000;
-  const usage = B.observeUsage({
-    run: { started_at: started, status: 'running' },
-    tasks: { T1: { attempts: 2 }, T2: { attempts: 1 } },
-  }, { now });
-  assert.strictEqual(usage.wall_ms, 6000);
-  assert.strictEqual(usage.spawns, 3);
-  assert.strictEqual(usage.tokens, null);
-  assert.strictEqual(usage.tool_calls, null);
-  const over = B.check({ max_wall_ms: 5000 }, usage);
+test('OPT-13: enforceAtGate blocks on wall_ms, leaves tokens unknown, writes telemetry/run-<id>.json', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-budget-gate-'));
+  const dispatch = {
+    id: 'd-testwall',
+    level: 'L1',
+    created_at: new Date(Date.now() - 20 * 60 * 1000).toISOString(), // 20 min ago > L1 15 min default
+    spawn_count: 0,
+    decision: { agents: { max_spawns: 1 }, budget: { max_tokens: 100000 } },
+  };
+  const over = B.enforceAtGate(root, dispatch);
   assert.strictEqual(over.ok, false);
-  assert.strictEqual(over.exceeded[0].dimension, 'wall_ms');
-  assert.deepStrictEqual(B.check({ max_tokens: 10 }, usage).unknown, ['tokens']);
+  assert.ok(over.exceeded.some((e) => e.dimension === 'wall_ms'));
+  assert.ok(over.unknown.includes('tokens'), 'tokens stay unknown without cost.jsonl (never treated as zero)');
+  const telem = JSON.parse(fs.readFileSync(path.join(root, '.rcode', 'telemetry', 'run-d-testwall.json'), 'utf8'));
+  assert.strictEqual(telem.usage.tokens, null);
+  const ok = B.enforceAtGate(root, {
+    ...dispatch,
+    created_at: new Date().toISOString(),
+    decision: { agents: { max_spawns: 1 }, budget: { max_wall_ms: 60 * 60 * 1000, max_tokens: 100000 } },
+  });
+  assert.strictEqual(ok.ok, true);
+  assert.ok(ok.unknown.includes('tokens'));
+});
+
+test('OPT-13: measured cost.jsonl tokens enforce a max_tokens ceiling (unknown-not-zero still holds when empty)', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-budget-tok-'));
+  fs.mkdirSync(path.join(root, '.rcode', 'telemetry'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.rcode', 'telemetry', 'cost.jsonl'),
+    `${JSON.stringify({ input_tokens: 4000, output_tokens: 2000, total_tokens: 6000 })}\n`);
+  const dispatch = {
+    id: 'd-tok',
+    level: 'L2',
+    created_at: new Date().toISOString(),
+    spawn_count: 0,
+    decision: { agents: { max_spawns: 6 }, budget: { max_tokens: 5000, max_wall_ms: 60 * 60 * 1000 } },
+  };
+  const r = B.enforceAtGate(root, dispatch);
+  assert.strictEqual(r.ok, false);
+  assert.deepStrictEqual(r.exceeded, [{ dimension: 'tokens', limit: 5000, used: 6000 }]);
+  assert.strictEqual(r.unknown.includes('tokens'), false);
 });

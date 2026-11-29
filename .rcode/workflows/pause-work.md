@@ -34,8 +34,9 @@ STOP — do not proceed.
 # Check rcode project exists
 [ -d .rcode ] || (echo "❌ Not a rcode project" && exit 1)
 
-# Load state.json
-cat .rcode/state.json 2>/dev/null || echo "{}"
+# Load bounded state (OPT-02 — never cat the raw state file)
+node .rcode/bin/rcode-tools.cjs state brief --full-history 2>/dev/null || echo "{}"
+node .rcode/bin/rcode-tools.cjs state get current_phase current_plan current_sprint 2>/dev/null || echo "{}"
 
 # Get git status
 git status --short
@@ -47,13 +48,13 @@ git log -5 --oneline --no-decorate
 find .planning -type f -name "*.md" 2>/dev/null | sort || true
 ```
 
-Extract from state.json:
+Extract from the brief / get slices:
 - `current_phase` — active phase name
-- `current_sprint` — active plan index
-- `phases` — list of all phases
-- `executions` — completed executions
-- `blockers` — unresolved blockers
-- `decisions` — recent decisions
+- `current_plan` / `current_sprint` — active plan index
+- `phase_history` — compact list of all phases
+- `executions` — completed executions (full-history)
+- `open_blockers` — unresolved blockers
+- `recent_decisions` — recent decisions (bounded)
 
 ## Step 2 — Read Active Plan (if any)
 
@@ -114,7 +115,9 @@ UNTRACKED=$(echo "$GIT_STATUS" | grep "^?" | awk '{print $2}' | tr '\n' ', ')
 
 ## Step 5 — Build HANDOFF.json
 
-Write `.rcode/HANDOFF.json` with structured data:
+Write `.rcode/HANDOFF.json` with structured data, then run
+`node .rcode/bin/rcode-tools.cjs session-handoff stamp` to add `project`, `branch` and `head_sha`
+so `/rcode-resume-work` can reject a handoff from another branch:
 
 ```json
 {

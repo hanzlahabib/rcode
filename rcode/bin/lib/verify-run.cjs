@@ -39,6 +39,19 @@ function classify(cmd) {
   return { run: true, argv };
 }
 
+function teeLogs(phaseDir, results) {
+  // OPT-11: full command output lives under phase logs/; the return value keeps a short tail for agents.
+  try {
+    const logDir = require('node:path').join(phaseDir, 'logs');
+    fs.mkdirSync(logDir, { recursive: true });
+    const lines = results.map((r) => JSON.stringify({
+      plan: r.plan, task: r.task, command: r.command, status: r.status,
+      exit: r.exit ?? null, reason: r.reason ?? null, log: r.log ?? r.tail ?? '',
+    }));
+    fs.writeFileSync(require('node:path').join(logDir, 'verify-run.jsonl'), `${lines.join('\n')}\n`);
+  } catch { /* never fail verification because of log IO */ }
+}
+
 function runPhase(projectRoot, phaseDir, { timeoutMs = DEFAULT_TIMEOUT_MS, exec = spawnSync } = {}) {
   if (!fs.existsSync(phaseDir)) throw new Error(`phase dir not found: ${phaseDir}`);
   const results = [];
@@ -48,9 +61,15 @@ function runPhase(projectRoot, phaseDir, { timeoutMs = DEFAULT_TIMEOUT_MS, exec 
       if (!c.run) { results.push({ plan: plan.file, task: t.id, command: t.automated, status: 'skipped', reason: c.reason }); continue; }
       const r = exec(c.argv[0], c.argv.slice(1), { cwd: projectRoot, encoding: 'utf8', timeout: timeoutMs, shell: false });
       const timedOut = r.error && r.error.code === 'ETIMEDOUT';
-      results.push({ plan: plan.file, task: t.id, command: t.automated, status: timedOut ? 'timeout' : r.status === 0 ? 'passed' : 'failed', exit: r.status, tail: String((r.stdout || '') + (r.stderr || '')).slice(-400) });
+      const log = String((r.stdout || '') + (r.stderr || ''));
+      results.push({
+        plan: plan.file, task: t.id, command: t.automated,
+        status: timedOut ? 'timeout' : r.status === 0 ? 'passed' : 'failed',
+        exit: r.status, log, tail: log.slice(-400),
+      });
     }
   }
+  teeLogs(phaseDir, results);
   const count = (s) => results.filter((x) => x.status === s).length;
   return { ok: count('failed') + count('timeout') === 0, passed: count('passed'), failed: count('failed'), timeout: count('timeout'), skipped: count('skipped'), results };
 }

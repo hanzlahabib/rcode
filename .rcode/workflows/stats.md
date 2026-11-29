@@ -23,36 +23,35 @@ STOP — do not proceed.
 
 ## Step 1 — Load state
 
-Read `.rcode/state.json`:
+Load a bounded projection (OPT-02 — never `cat` the raw state file):
 
 ```bash
-cat .rcode/state.json 2>/dev/null || echo '{}'
+STATE=$(node .rcode/bin/rcode-tools.cjs state brief --full-history 2>/dev/null || echo '{}')
+META=$(node .rcode/bin/rcode-tools.cjs state get created last_session project current_plan 2>/dev/null || echo '{}')
 ```
 
-Parse as JSON. If parse fails or file doesn't exist, print:
+Parse both as JSON. If `$STATE` is empty/`{}` and has no `phase_history`, print:
 ```
 ℹ️ No rcode state found in this project yet.
 Run /rcode-help to get started.
 ```
 Exit.
 
-Store the parsed state as `$STATE`.
-
 ## Step 2 — Compute statistics
 
-From `$STATE`, extract:
+From `$STATE` (digest) + `$META` (dot-path slice), extract:
 
-- **phases**: `$STATE.phases.length` (total)
-- **active_phases**: count of phases with status = "active"
-- **plans_completed**: `$STATE.current_plan` (number completed in current phase)
-- **council_sessions**: `$STATE.council_sessions.length`
-- **chains_run**: `$STATE.executions.length` (all execution records)
-- **decisions**: `$STATE.decisions.length` (total)
-- **blockers_open**: count of blockers with status = "open"
-- **blockers_resolved**: count of blockers with status = "resolved"
-- **last_3_decisions**: extract summaries from the last 3 items in `$STATE.decisions` array (summary field or description field)
-- **timeline_start**: `$STATE.created` (ISO timestamp of first session)
-- **timeline_end**: `$STATE.last_session` (ISO timestamp of most recent activity)
+- **phases**: `$STATE.phase_history.length` (total)
+- **active_phases**: count of `phase_history` entries with status = "active" or "in_progress"
+- **plans_completed**: `$META.current_plan` (number completed in current phase)
+- **council_sessions**: `$STATE.council_sessions.length` (full-history only)
+- **chains_run**: `$STATE.executions.length` (full-history only)
+- **decisions**: `$STATE.recent_decisions.length` (bounded — last 10)
+- **blockers_open**: `$STATE.open_blockers.length`
+- **blockers_resolved**: not in brief — report as "n/a (use state get blockers for full)"
+- **last_3_decisions**: last 3 of `$STATE.recent_decisions` (summary field)
+- **timeline_start**: `$META.created`
+- **timeline_end**: `$META.last_session`
 
 ## Step 3 — Compute timeline duration
 

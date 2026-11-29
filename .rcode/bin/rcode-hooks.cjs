@@ -375,10 +375,15 @@ async function bashGuard() {
 
     // P0-04: argv-level policy (quote-aware, resolves `git -C/-c ...`, looks
     // inside `bash -c` / eval / $(...)). See lib/bash-policy.cjs.
+    // OPT-05: `git add -A|.` is opt-in via hooks.bash_guard.block_git_add_all.
     const { analyze } = require('./lib/bash-policy.cjs');
     if (process.env.RCODE_TEST_GUARD_CRASH === '1') throw new Error('injected guard crash (test)');
     const cwd = process.cwd();
-    for (const f of analyze(command)) {
+    let blockGitAddAll = false;
+    try {
+      blockGitAddAll = /block_git_add_all:\s*true/.test(fs.readFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'utf8'));
+    } catch { /* default off — consumer projects */ }
+    for (const f of analyze(command, { blockGitAddAll })) {
       if (f.kind !== 'push') block(f.reason, f.guidance);
       const targetDir = f.dir ? path.resolve(cwd, f.dir) : cwd;
       const approval = require('./lib/push-approval.cjs').check(targetDir);
@@ -1341,26 +1346,34 @@ async function main() {
       process.exit(0);
     }
     case 'task-gate': {
-      // PreToolUse on Task/Agent: enforce the active dispatch's agent budget, then optional
-      // per-run wall_ms from `.rcode/runs/<id>/budget.json` (P1-07). Fails OPEN on internal
-      // errors and when no dispatch/run budget is active — never bricks the host.
+      // PreToolUse on Task/Agent: enforce the active dispatch's agent + run budget (OPT-13). Fails OPEN on any
+      // internal error and when no dispatch is active: it never bricks the host.
       let input = {};
       try { input = await readInputJson(); } catch { process.exit(0); }
       const tool = input.tool_name || input.toolName || '';
       if (tool && !/^(?:Task|Agent)$/.test(tool)) process.exit(0);
       const agent = input.tool_input?.subagent_type || input.tool_input?.agent_type || 'general-purpose';
+      const root = process.cwd();
+      try {
+        const dispatch = require('./lib/dispatch.cjs');
+        const st = dispatch.load(root);
+        if (st) {
+          const br = require('./lib/budget.cjs').enforceAtGate(root, st);
+          if (!br.ok) {
+            const dims = br.exceeded.map((e) => `${e.dimension} ${e.used}/${e.limit}`).join(', ');
+            console.error(`⛔ BLOCKED by rcode task-gate: run budget exceeded (${dims}).`);
+            console.error('   Raise the ceiling via dispatch.decision.budget or start a fresh dispatch.');
+            process.exit(2);
+          }
+        }
+      } catch (e) {
+        console.error(`rcode task-gate: budget check ${String(e.message).slice(0, 60)} (continuing to spawn gate)`);
+      }
       let verdict;
-      try { verdict = require('./lib/dispatch.cjs').admitSpawn(process.cwd(), agent); } catch (e) { console.error(`rcode task-gate: ${String(e.message).slice(0, 80)} (allowing)`); process.exit(0); }
+      try { verdict = require('./lib/dispatch.cjs').admitSpawn(root, agent); } catch (e) { console.error(`rcode task-gate: ${String(e.message).slice(0, 80)} (allowing)`); process.exit(0); }
       if (!verdict.allowed) {
         console.error(`⛔ BLOCKED by rcode task-gate: ${verdict.reason}.`);
         console.error('   If this really needs more: node .rcode/bin/rcode-tools.cjs dispatch escalate --reason "<why>" (levels only go up).');
-        process.exit(2);
-      }
-      let wall;
-      try { wall = require('./lib/run-lease.cjs').gateWallBudget(process.cwd()); } catch (e) { console.error(`rcode task-gate wall: ${String(e.message).slice(0, 80)} (allowing)`); process.exit(0); }
-      if (wall && wall.allowed === false) {
-        console.error(`⛔ BLOCKED by rcode task-gate: ${wall.reason}.`);
-        console.error('   Resume the run after raising max_wall_ms in budget.json, or start a new run.');
         process.exit(2);
       }
       process.exit(0);
