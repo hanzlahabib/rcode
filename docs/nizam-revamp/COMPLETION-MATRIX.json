@@ -269,13 +269,14 @@
       "id": "P1-07",
       "title": "Run budgets in code",
       "status": "partial",
-      "evidence": "budget.cjs check/canSpawn/observeUsage; wall_ms from run.started_at + enforceBudget halt test; spawn ceiling via task-gate; NOT enforced by a hook (OPT-13)",
+      "evidence": "budget.cjs check/canSpawn/observeUsage; gateWallBudget + task-gate blocks Task when runs/<id>/budget.json max_wall_ms exceeded; spawn ceiling via admitSpawn",
       "tests": [
         "test/scheduler-budget.test.cjs",
-        "test/run-ledger.test.cjs"
+        "test/run-ledger.test.cjs",
+        "test/dispatch.test.cjs"
       ],
-      "remaining_work": "Token ceiling still needs a usage source per spawn (OPT-06). task-gate does not yet call observeUsage for wall_ms. Deferred.",
-      "notes": "2026-11-29 slice: observeUsage + wall_ms halt verified",
+      "remaining_work": "Token ceiling still needs a usage source per spawn (OPT-06). OPT-13 token half still open.",
+      "notes": "2026-11-29: observeUsage + task-gate wall_ms gate via budget.json",
       "depends_on": [
         "P1-01"
       ],
@@ -865,12 +866,13 @@
       "id": "OPT-13",
       "title": "Per-run budget with spawn/token/wall-clock ceilings enforced by a PreToolUse hook on the Task/Agent tool (counter in .rcode/telemetry/run-<i",
       "status": "partial",
-      "evidence": "task-gate PreToolUse hook enforces the per-level SPAWN ceiling atomically (lib/dispatch.cjs admitSpawn). Token and wall-clock ceilings are not enforced (no measured data).",
+      "evidence": "task-gate enforces spawn ceiling (admitSpawn) and wall_ms via gateWallBudget + runs/<id>/budget.json (observeUsage from started_at). Tokens still unmeasured.",
       "tests": [
-        "test/dispatch.test.cjs"
+        "test/dispatch.test.cjs",
+        "test/run-ledger.test.cjs"
       ],
-      "remaining_work": "token/wall-clock ceilings once usage telemetry exists; budget.cjs check() is wired to run events but not to this gate.",
-      "notes": "",
+      "remaining_work": "token ceiling once OPT-06 usage telemetry exists.",
+      "notes": "2026-11-29: wall-clock half of OPT-13 wired to task-gate",
       "depends_on": [
         "OPT-00",
         "OPT-06"

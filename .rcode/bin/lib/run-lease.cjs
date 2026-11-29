@@ -165,4 +165,51 @@ function enforceBudget(dir, budget, usage, { now } = {}) {
   return r;
 }
 
-module.exports = { requeue, halt, resume, quarantine, enforceBudget, declareTask, claim, heartbeat, report, fail, recover, claimFile, DEFAULT_TTL_S, DEFAULT_MAX_ATTEMPTS };
+/** Optional per-run ceilings: `.rcode/runs/<id>/budget.json` (`max_wall_ms`, …). */
+function readBudget(dir) {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(dir, 'budget.json'), 'utf8'));
+    return raw && typeof raw === 'object' ? raw : null;
+  } catch { return null; }
+}
+
+function writeBudget(dir, budget) {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'budget.json'), `${JSON.stringify(budget, null, 2)}\n`);
+  return budget;
+}
+
+/**
+ * P1-07 / OPT-13 slice: when an active run has max_wall_ms, block further Task
+ * spawns after wall clock exceeds the ceiling (observeUsage from started_at).
+ * No active run / no budget.json / unknown tokens → allow (fail open).
+ */
+function gateWallBudget(projectRoot, { now = Date.now() } = {}) {
+  const B = require('./budget.cjs');
+  let ids;
+  try { ids = fs.readdirSync(L.runsRoot(projectRoot)); } catch { return { allowed: true }; }
+  for (const id of ids) {
+    const dir = L.runDir(projectRoot, id);
+    let fold;
+    try { fold = L.foldRun(dir); } catch { continue; }
+    if (fold.run?.status !== 'running') continue;
+    const budget = readBudget(dir);
+    if (!budget || !Number.isFinite(budget.max_wall_ms)) continue;
+    const usage = B.observeUsage(fold, { now });
+    const r = enforceBudget(dir, budget, usage, { now });
+    if (!r.ok) {
+      return {
+        allowed: false,
+        reason: `run wall_ms budget exceeded (${usage.wall_ms}>${budget.max_wall_ms})`,
+        run_id: fold.run.id || id,
+        exceeded: r.exceeded,
+      };
+    }
+  }
+  return { allowed: true };
+}
+
+module.exports = {
+  requeue, halt, resume, quarantine, enforceBudget, gateWallBudget, readBudget, writeBudget,
+  declareTask, claim, heartbeat, report, fail, recover, claimFile, DEFAULT_TTL_S, DEFAULT_MAX_ATTEMPTS,
+};

@@ -1341,8 +1341,9 @@ async function main() {
       process.exit(0);
     }
     case 'task-gate': {
-      // PreToolUse on Task/Agent: enforce the active dispatch's agent budget. Fails OPEN on any internal error and
-      // when no dispatch is active (explicit /rcode-* workflows, no prompt-router): it never bricks the host.
+      // PreToolUse on Task/Agent: enforce the active dispatch's agent budget, then optional
+      // per-run wall_ms from `.rcode/runs/<id>/budget.json` (P1-07). Fails OPEN on internal
+      // errors and when no dispatch/run budget is active — never bricks the host.
       let input = {};
       try { input = await readInputJson(); } catch { process.exit(0); }
       const tool = input.tool_name || input.toolName || '';
@@ -1353,6 +1354,13 @@ async function main() {
       if (!verdict.allowed) {
         console.error(`⛔ BLOCKED by rcode task-gate: ${verdict.reason}.`);
         console.error('   If this really needs more: node .rcode/bin/rcode-tools.cjs dispatch escalate --reason "<why>" (levels only go up).');
+        process.exit(2);
+      }
+      let wall;
+      try { wall = require('./lib/run-lease.cjs').gateWallBudget(process.cwd()); } catch (e) { console.error(`rcode task-gate wall: ${String(e.message).slice(0, 80)} (allowing)`); process.exit(0); }
+      if (wall && wall.allowed === false) {
+        console.error(`⛔ BLOCKED by rcode task-gate: ${wall.reason}.`);
+        console.error('   Resume the run after raising max_wall_ms in budget.json, or start a new run.');
         process.exit(2);
       }
       process.exit(0);

@@ -152,6 +152,25 @@ test('fail-open: corrupt state, stale state, non-Task tools and no dispatch neve
   assert.strictEqual(spawnTask(project()).status, 0, 'no dispatch at all => allow');
 });
 
+test('P1-07: task-gate blocks Task when active run wall_ms budget is already exceeded', () => {
+  const L = require(path.join(lib, 'run-ledger.cjs'));
+  const Lease = require(path.join(lib, 'run-lease.cjs'));
+  const root = project();
+  // No dispatch → spawn would normally be allowed; wall budget alone must block.
+  const { dir } = L.startRun(root, 'r-wall-hook');
+  const started = L.foldRun(dir).run.started_at;
+  // Rewrite started_at into the past by appending is not supported; instead write a
+  // tiny max_wall_ms and sleep past it, or mutate events file started ts.
+  const eventsPath = L.eventsPath(dir);
+  const raw = fs.readFileSync(eventsPath, 'utf8');
+  const past = new Date(Date.now() - 60_000).toISOString();
+  fs.writeFileSync(eventsPath, raw.replace(started, past));
+  Lease.writeBudget(dir, { max_wall_ms: 1_000 });
+  const r = spawnTask(root);
+  assert.strictEqual(r.status, 2);
+  assert.match(r.stderr, /wall_ms budget exceeded/);
+});
+
 test('the old "use an rcode workflow" nag is gone for trivial work, kept for L2+, and a suppressed nag never burns the once-per-intent dedupe', () => {
   // Same session (same parent pid) for both prompts: the trivial one must not mark the `debug` intent as already shown.
   const trivial = prompt(project(), 'debug this typo in README.md');

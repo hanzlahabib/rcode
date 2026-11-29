@@ -221,6 +221,19 @@ test('P1-07: observeUsage wall_ms breach via enforceBudget halts the run', () =>
   assert.match(f.run.halt_reason, /wall_ms/);
 });
 
+test('P1-07: gateWallBudget blocks when active run exceeds max_wall_ms; no budget stays allow', () => {
+  const root = tmp();
+  const { dir } = L.startRun(root, 'r-wall');
+  assert.strictEqual(Lease.gateWallBudget(root).allowed, true, 'no budget.json => allow');
+  const startedMs = Date.parse(L.foldRun(dir).run.started_at);
+  Lease.writeBudget(dir, { max_wall_ms: 5_000 });
+  assert.strictEqual(Lease.gateWallBudget(root, { now: startedMs + 1_000 }).allowed, true);
+  const blocked = Lease.gateWallBudget(root, { now: startedMs + 10_000 });
+  assert.strictEqual(blocked.allowed, false);
+  assert.match(blocked.reason, /wall_ms/);
+  assert.strictEqual(L.foldRun(dir).run.status, 'halted');
+});
+
 test('requeue sends a reported task back (attempts kept); verified/quarantined cannot be requeued', () => {
   const { dir } = newRun();
   Lease.declareTask(dir, { task_id: 'T1' });
