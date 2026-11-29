@@ -274,9 +274,9 @@
     {
       "id": "P4-05",
       "title": "Mirror drift",
-      "status": "PARTIAL",
-      "evidence": "mirror-drift.cjs; mirror-bin-parity gates bin+bin/lib+templates (templates synced 2026-11-29)",
-      "note": "Remaining: workflows 1 missing + 38 differing, agents 34 missing + 12 differing, references 7 differing — owner must approve regenerating those."
+      "status": "VERIFIED",
+      "evidence": "full rcode→.rcode sync; drift_total=0; mirror-bin-parity gates all six dirs",
+      "note": "workflows/agents/references/templates/bin/bin/lib all byte-identical; CI gate prevents rot"
     },
     {
       "id": "OPT-12",

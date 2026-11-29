@@ -71,8 +71,10 @@ awk '/^## /{p=(tolower($0) ~ /what this is|vision|requirement|decision|constrain
 Look for incomplete work that needs attention:
 
 ```bash
-# Check for structured handoff (preferred — machine-readable)
-cat .planning/HANDOFF.json 2>/dev/null || true
+# Check for structured handoff (preferred — machine-readable). Resolves
+# .rcode/HANDOFF.json (pause-work), .rcode/HANDOFF.precompact.json (pre-compact),
+# then legacy .planning/HANDOFF.json; reports branch/project mismatch as stale.
+node .rcode/bin/rcode-tools.cjs session-handoff resolve 2>/dev/null || true
 
 # Check for continue-here files (mid-plan resumption)
 ls .planning/phases/*/.continue-here*.md 2>/dev/null || true
@@ -99,8 +101,10 @@ for plan in .planning/phases/*/*-SPRINT.md; do
 done 2>/dev/null || true
 ```
 
-**If HANDOFF.json exists:**
+**If `session-handoff resolve` returns `found: true`:**
 
+- If `stale_rejected` is true (branch/project mismatch): do NOT resume from it — report the `stale` reasons and ask the user.
+- If `warnings` mention HEAD moved: inspect `git log` since the handoff's `head_sha` before resuming.
 - This is the primary resumption source — structured data from `/rcode-pause-work`
 - Parse `status`, `phase`, `plan`, `task`, `total_tasks`, `next_action`
 - Check `blockers` and `human_actions_pending` — surface these immediately

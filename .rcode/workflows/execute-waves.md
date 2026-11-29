@@ -3,6 +3,8 @@ Sub-step of execute.md — execute_waves. Executes each wave of plans in sequenc
 </purpose>
 
 <step name="execute_waves">
+**Dispatch gate (router-driven).** Run `node ".rcode/bin/rcode-tools.cjs" dispatch status` once. If `active: true` and `steps.execute` is `inline` (L0/L1): do NOT spawn executors: implement the plan's tasks yourself in this session, committing per task as usual (the task-gate hook allows at most `max_spawns` agents and will refuse the rest). If `waves` (L2/L3), or no dispatch is active, or the user typed `/rcode-execute`, continue below; never exceed `max_spawns` agents in total (verifier excluded). If the work turns out bigger or riskier than the level assumed, run `rcode-tools dispatch escalate --reason "<why>"` instead of working around the gate.
+
 Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZATION=true`, sequential if `false`.
 
 **For each wave:**
@@ -142,6 +144,15 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
 
        Routing note: this plan touches {classification} paths → dispatched to {subagent_type} (see step 3's classification logic in execute-waves.md).
        </objective>
+
+       <!--
+         #1092: when the user granted --on-main at orchestrator launch (execute.md
+         branch check), forward that consent verbatim — execute-sprint.md's
+         task_commit preflight refuses to commit on main/master/develop without
+         this line, and spawned executors cannot see the launch-time grant
+         otherwise. Omit entirely when not on a protected branch.
+       -->
+       ${ON_MAIN_GRANTED ? 'Branch consent: --on-main (user-granted at orchestrator launch)' : ''}
 
        <!--
          #721 i18n: when init JSON's response_language is set, prepend this line
@@ -448,7 +459,7 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
    - Check `git log --oneline --all --grep="{phase}-{plan}"` returns ≥1 commit
    - Check for `## Self-Check: FAILED` marker
 
-   If ANY spot-check fails: report which plan failed, route to failure handler — ask "Retry plan?" or "Continue with remaining waves?"
+   If ANY spot-check fails: report which plan failed, set `PRIOR_WAVE_FAILED=true` (so the next wave lazy-loads checkpoints.md via the conditional include in step 3's execution_context — this variable is read there; declaring it without setting it here left that gate permanently false, #1090), route to failure handler — ask "Retry plan?" or "Continue with remaining waves?"
 
    If pass — these spot-checks confirm artifacts exist and were committed, not that the wave's goal was achieved. The self-check marker is the executor's own report, not an independent verification. Label the banner accordingly:
    ```
@@ -472,11 +483,17 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
 
    For real failures: report which plan failed → ask "Continue?" or "Stop?" → if continue, dependent plans may also fail. If stop, partial completion report.
 
+7a. **Shadow check (informational — never blocks, never changes what you run):** once you have decided which plan ids to spawn in this wave, record how the scheduler would have chosen:
+    ```bash
+    node ".rcode/bin/rcode-tools.cjs" shadow compare {phase} --actual={comma-separated plan ids you will spawn}
+    ```
+    Print the result. If `agree` is false, note it in one line and continue with YOUR choice; the divergence log (`rcode-tools shadow report`) is what decides whether the scheduler is ever allowed to drive.
+
 7b. **Pre-wave dependency check (waves 2+ only):**
 
     Before spawning wave N+1, for each plan in the upcoming wave:
     ```bash
-    node ".rcode/bin/rcode-tools.cjs" verify key-links {phase_dir}/{plan}-SPRINT.md
+    node ".rcode/bin/rcode-tools.cjs" verify key-links {phase_dir}/{plan}-SPRINT.md || echo "[GATE ERROR] verify key-links failed to run — check cross-wave links manually; this is NOT a pass"
     ```
 
     If any key-link from a PRIOR wave's artifact fails verification:
@@ -492,6 +509,8 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
     2. Continue (may cause cascading failures in wave {N+1})
 
     Key-links referencing files in the CURRENT (upcoming) wave are skipped.
+
+    If the user chooses option 2 (continue), set `PRIOR_WAVE_FAILED=true` — same rule as the spot-check failure path in step 6 (#1090).
 
 8. **Execute checkpoint plans between waves** — see `<checkpoint_handling>`.
 

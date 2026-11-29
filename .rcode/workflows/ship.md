@@ -163,16 +163,24 @@ Verify the work is ready to ship:
 </step>
 
 <step name="push_branch">
-Push the current branch to remote:
+Pushing is outward-facing and needs the user's explicit approval for THIS commit.
+
+1. Tell the user exactly what will be pushed: `{branch}` at `{short_sha}` to `origin`, `{commit_count}` commits ahead of `${BASE_BRANCH}`. Ask for permission to push.
+2. Only after the user says yes, they approve it themselves (do NOT run this for them):
+   `! node .rcode/bin/rcode-hooks.cjs approve-push`
+   This writes a short-lived approval bound to the branch and the current HEAD sha; bash-guard and the git pre-push hook check it.
+3. Then push:
 
 ```bash
 git push origin ${CURRENT_BRANCH} 2>&1
 ```
 
-If push fails (e.g., no upstream): set upstream:
+If push fails (e.g., no upstream): set upstream (needs a fresh approval if the first one was consumed):
 ```bash
 git push --set-upstream origin ${CURRENT_BRANCH} 2>&1
 ```
+
+If bash-guard blocks with "approval" in the reason, stop and ask the user to run the approve command — never retry with an env-var prefix, never bypass.
 
 Report: "Pushed `{branch}` to origin ({commit_count} commits ahead of ${BASE_BRANCH})"
 </step>

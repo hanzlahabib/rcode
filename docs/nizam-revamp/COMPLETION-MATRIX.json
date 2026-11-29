@@ -599,13 +599,13 @@
     {
       "id": "P4-05",
       "title": "Mirror and naming drift",
-      "status": "partial",
-      "evidence": "scripts/mirror-drift.cjs; test/mirror-bin-parity.test.cjs gates bin, bin/lib, and templates (templates re-synced 2026-11-29; drift_total 92 → gated dirs at 0)",
+      "status": "implemented_verified",
+      "evidence": "scripts/mirror-drift.cjs drift_total=0; test/mirror-bin-parity.test.cjs gates bin, bin/lib, workflows, templates, references, agents (full re-sync 2026-11-29)",
       "tests": [
         "test/mirror-bin-parity.test.cjs"
       ],
-      "remaining_work": "workflows (1 missing + 38 differing), agents (34 missing + 12 differing), references (7 differing) still only reported. Regenerating those is a large noisy diff — owner decision required.",
-      "notes": "templates closed this pass; bin/bin/lib already gated",
+      "remaining_work": "",
+      "notes": "Installer remains the long-term regen path; CI gate prevents dogfood mirror rot",
       "depends_on": [
         "P0-00"
       ],
