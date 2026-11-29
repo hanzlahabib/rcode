@@ -211,8 +211,8 @@
       "id": "P4-06",
       "title": "Memory write path secret scan",
       "status": "VERIFIED",
-      "evidence": "memory-write CLI + pre-edit block on .rcode/memory/**; tests for write + protected-paths + pre-edit",
-      "note": "Bash bypass still possible (edit-tool guard only); memory-bank.cjs fingerprint-only"
+      "evidence": "memory-write CLI + pre-edit block + bash-guard redirect/tee block on .rcode/memory/**",
+      "note": "bash-guard is best-effort not a sandbox; memory-bank.cjs fingerprint-only"
     },
     {
       "id": "P3-03",

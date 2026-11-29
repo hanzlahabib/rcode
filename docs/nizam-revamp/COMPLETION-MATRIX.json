@@ -623,7 +623,7 @@
         "test/protected-paths.test.cjs",
         "test/pre-edit-protected.test.cjs"
       ],
-      "remaining_work": "Bash/redirect writes to .rcode/memory/** are still outside the edit-tool guard (same honest limit as other protected paths).",
+      "remaining_work": "bash-guard blocks redirect/tee into .rcode/memory (best-effort); obscure Bash aliases can still bypass — same honest limit as other guards.",
       "notes": "cli/lib/memory-bank.cjs remains fingerprint-only (no user text persist)",
       "depends_on": [
         "P0-11",

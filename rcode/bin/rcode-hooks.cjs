@@ -397,6 +397,20 @@ async function bashGuard() {
         'The user must run `! node .rcode/bin/rcode-hooks.cjs approve-push` for THIS commit, then retry. See AGENTS.md.');
     }
 
+    // P4-06: Bash redirects/tee into Memory Bank bypass secret-scan. Block the
+    // common shapes; allow the scanned CLI. Best-effort (same as the rest of
+    // this guard) — not a sandbox.
+    const memoryCli = /\brcode-tools\.cjs\s+memory\s+(?:write|append)\b/;
+    const memoryRedirect =
+      /(?:^|[;&|\s])>{1,2}\s*['"]?(?:\.\/)?\.rcode\/memory\b/.test(command) ||
+      /\btee(?:\s+-a)?\s+['"]?(?:\.\/)?\.rcode\/memory\b/.test(command);
+    if (memoryRedirect && !memoryCli.test(command)) {
+      block(
+        'writes to .rcode/memory/** must go through secret-scan',
+        'Use: node .rcode/bin/rcode-tools.cjs memory write|append --file <rel-under-memory> --text "..."|--stdin',
+      );
+    }
+
     process.exit(0);
   } catch (err) {
     // Route through the circuit breaker: these inner catches are where hook

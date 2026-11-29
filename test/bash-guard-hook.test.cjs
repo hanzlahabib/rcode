@@ -95,3 +95,17 @@ test('+-prefixed refspec force-push is blocked', () => {
 test('genuine push needs a human-created approval (see bash-guard-corpus.test.cjs)', () => {
   assert.strictEqual(runGuard('git push origin main'), BLOCKED);
 });
+
+test('P4-06: Bash redirect/tee into .rcode/memory is blocked', () => {
+  assert.strictEqual(runGuard('echo secret > .rcode/memory/project/stack.md'), BLOCKED);
+  assert.strictEqual(runGuard('cat x >> ./.rcode/memory/decisions.md'), BLOCKED);
+  assert.strictEqual(runGuard('tee .rcode/memory/distillates/x.md'), BLOCKED);
+});
+
+test('P4-06: memory CLI and memory reads stay allowed', () => {
+  assert.strictEqual(
+    runGuard('node .rcode/bin/rcode-tools.cjs memory append --file project/stack.md --text "ok"'),
+    ALLOWED,
+  );
+  assert.strictEqual(runGuard('cat .rcode/memory/project/stack.md'), ALLOWED);
+});
