@@ -11,7 +11,20 @@ VERIFIER_SKILLS=$(node ".rcode/bin/rcode-tools.cjs" agent-skills rcode-verifier 
 
 If init JSON has `response_language` set, prepend `Respond in {response_language}.` to the prompt and require VERIFICATION.md prose (rationale, gap descriptions, human_verification items) to be written in that language. Status keys, file paths, and requirement IDs stay English.
 
+### OPT-10 — spawn verifier and falsifier concurrently
+
+A verifier that sets out to confirm the phase will confirm it. Spawn the
+**confirming verifier** and the **falsifier** in the **same assistant message**
+so they run in parallel (wall-clock saving). Do NOT wait for VERIFICATION.md
+before starting the falsifier.
+
+**Falsifier input isolation (mandatory):** the falsifier prompt must forbid
+reading `*-SUMMARY.md` and `*-VERIFICATION.md` (and must not receive their
+contents). It starts from the goal + SPRINT must-haves + codebase only, so it
+cannot inherit the confirming agent's conclusions even when both run at once.
+
 ```
+# BOTH Task() calls in ONE assistant message — concurrent, not sequential.
 Task(
   description="Verify phase {phase_number} goal achievement",
   prompt="${response_language ? `Respond in ${response_language}. Write VERIFICATION.md prose in ${response_language}; keep status keys, file paths, and requirement IDs in English.\n\n` : ''}Verify phase {phase_number} goal achievement.
@@ -25,7 +38,11 @@ Create VERIFICATION.md.
 <files_to_read>
 Read these files before verification:
 - {phase_dir}/*-SPRINT.md (All plans — understand intent, check must_haves)
-- {phase_dir}/*-SUMMARY.md (All summaries — cross-reference claimed vs actual)
+- {phase_dir}/*-SUMMARY.md (All summaries — these are CLAIMS made by the agent
+  that did the work, not evidence. Every 'done' in a SUMMARY must be re-proven
+  against the codebase. A must-have supported only by a SUMMARY line is
+  UNVERIFIED, and a phase whose SUMMARY was written by the same sprint that
+  built it has been self-certified — say so in VERIFICATION.md.)
 - .planning/REQUIREMENTS.md (Requirement traceability)
 ${CONTEXT_WINDOW >= 500000 ? `- {phase_dir}/*-CONTEXT.md (User decisions — verify they were honored)
 - {phase_dir}/*-RESEARCH.md (Known pitfalls — check for traps)
@@ -37,7 +54,40 @@ ${VERIFIER_SKILLS}",
   subagent_type="rcode-verifier",
   model="{verifier_model}"
 )
+
+Task(
+  description="Falsify phase {phase_number} verification",
+  prompt="${response_language ? `Respond in ${response_language}.\n\n` : ''}Independently attack phase {phase_number}'s claim of completion. Do NOT assume it passed — you are running in parallel with the confirming verifier and must not wait for or read its report.
+
+Phase goal: {goal from ROADMAP.md}
+Phase directory: {phase_dir}
+
+INPUT ISOLATION: Do NOT read any *-SUMMARY.md or *-VERIFICATION.md — they contain conclusions you must not inherit. Do not ask for them. Read {phase_dir}/*-SPRINT.md for the must-haves, then work from the codebase itself.
+
+Attack in this order, and report the first thing that holds:
+1. REACHABILITY — for each module this phase delivered, list its importers. If every
+   importer is a test file, the feature does not run in production. Then read what
+   production actually calls for this behaviour: does it call the delivered module, or
+   re-implement it inline? Two implementations side by side is a failure.
+2. GUARD SHAPE — for each test or check this phase added, find one input it should
+   catch and does not. Guards that enumerate a location (a glob, one filename, one
+   role, one directory) instead of deriving from a property are the target. If you can
+   construct a violation the guard misses, the guard is decorative.
+3. RUNTIME TRUTH — where the phase claims a database, auth, or permission property,
+   verify it against the running system, not the migration text. Owner roles, FORCE
+   flags, session variables, and env-dependent config lie in source and tell the truth
+   at runtime.
+4. CLAIM WITHOUT EVIDENCE — any must-have you cannot trace to a file:line.
+
+Return REFUTED with the specific finding and its file:line, or UPHELD if every
+attack failed. Default to REFUTED when you are uncertain — a false UPHELD is far
+more expensive than a false REFUTED.",
+  subagent_type="rcode-verifier",
+  model="{verifier_model}"
+)
 ```
+
+Wait for **both** Task results, then merge:
 
 Read status (fail-safe: missing or empty file means verifier never produced a result):
 ```bash
@@ -50,12 +100,16 @@ else
 fi
 ```
 
-| Status | Action |
-|--------|--------|
-| `passed` | → update_roadmap |
-| `human_needed` | Present items for human testing, get approval or feedback |
-| `gaps_found` | Present gap summary, offer `/rcode-plan {phase} --gaps ${RCODE_WS}` |
-| `verifier_failed` | Abort: VERIFICATION.md missing/empty/unparseable. Do NOT mark phase complete. Print the verifier-failure message below and exit 1. |
+| Verifier status | Falsifier result | Action |
+|-----------------|------------------|--------|
+| `passed` | `UPHELD` | Record `falsification: upheld` in VERIFICATION.md frontmatter → update_roadmap |
+| `passed` | `REFUTED` | Rewrite `status:` to `gaps_found`, append finding attributed to falsification pass → gaps_found flow. Do NOT mark complete. |
+| `passed` | missing / unusable | Treat as unfalsified — do NOT stamp `falsification:`; downstream must refuse a bare `passed` |
+| `human_needed` | (any) | Ignore falsifier for routing; present human testing items |
+| `gaps_found` | (any) | Ignore falsifier for routing; present gap summary, offer `/rcode-plan {phase} --gaps ${RCODE_WS}` |
+| `verifier_failed` | (any) | Abort: VERIFICATION.md missing/empty/unparseable. Do NOT mark phase complete. Print the verifier-failure message below and exit 1. |
+
+A `passed` with no `falsification:` key means the falsifier never produced a usable result, and downstream should treat it as unverified. The confirming verifier being wrong is the expected outcome sometimes — that is what the falsifier is for.
 
 **If verifier_failed:**
 

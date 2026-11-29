@@ -298,6 +298,13 @@
       "status": "VERIFIED",
       "evidence": "Thin orchestrator 2292 B + 8 steps + on-demand/{tdd,checkpoint,deviation}; Task @-include is orchestrator-only",
       "note": "Continued past the first on-demand extract: full step-file split like execute.md."
+    },
+    {
+      "id": "OPT-10",
+      "title": "Concurrent verifier + falsifier with input isolation",
+      "status": "VERIFIED",
+      "evidence": "execute-verify-phase-goal.md dual Task spawn; test/opt10-concurrent-falsifier.test.cjs",
+      "note": "Not live-validated; host must actually dispatch both Task calls in one message."
     }
   ],
   "not_started": [

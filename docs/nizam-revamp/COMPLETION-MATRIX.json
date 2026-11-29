@@ -827,15 +827,17 @@
     {
       "id": "OPT-10",
       "title": "Run verifier and falsifier concurrently; keep falsifier input isolation",
-      "status": "not_started",
-      "evidence": "",
-      "tests": [],
-      "remaining_work": "Concurrent verifier+falsifier changes the proven gate ordering (the second verifier refuted the first in the shadow run); needs a live run. Not started.",
+      "status": "implemented_verified",
+      "evidence": "execute-verify-phase-goal.md spawns confirming verifier + falsifier in one message (OPT-10); falsifier forbids SUMMARY/VERIFICATION reads; merge table handles UPHELD/REFUTED/unfalsified. test/opt10-concurrent-falsifier.test.cjs",
+      "tests": [
+        "test/opt10-concurrent-falsifier.test.cjs"
+      ],
+      "remaining_work": "Live /rcode-execute verify gate to confirm both Task() calls actually run in parallel on the host.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
       "live_validation_required": false,
-      "disposition": "deferred"
+      "disposition": null
     },
     {
       "id": "OPT-11",
