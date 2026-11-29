@@ -38,6 +38,15 @@ test('ordinary edits are unaffected (exit 0), including rcode config and state',
   }
 });
 
+test('P4-06: Edit/Write under .rcode/memory/ is blocked with the memory CLI hint', () => {
+  const root = project();
+  fs.mkdirSync(path.join(root, '.rcode', 'memory', 'project'), { recursive: true });
+  const r = run(root, { file_path: path.join(root, '.rcode', 'memory', 'project', 'stack.md') });
+  assert.strictEqual(r.status, 2, r.stderr);
+  assert.match(r.stderr, /BLOCKED by rcode pre-edit/);
+  assert.match(r.stderr, /memory write/);
+});
+
 test('P2-02-C03: a symlink pointing into the evidence dir is blocked', () => {
   const root = project();
   fs.symlinkSync(path.join(root, '.rcode', 'evidence'), path.join(root, 'src', 'innocent'));

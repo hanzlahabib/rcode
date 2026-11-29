@@ -211,8 +211,8 @@
       "id": "P4-06",
       "title": "Memory write path secret scan",
       "status": "VERIFIED",
-      "evidence": "memory-write.cjs + CLI memory write|append; add-decision/add-blocker; workflows require CLI; test/memory-write.test.cjs",
-      "note": "No hard hook against raw Write to .rcode/memory/** yet; memory-bank.cjs is fingerprint-only"
+      "evidence": "memory-write CLI + pre-edit block on .rcode/memory/**; tests for write + protected-paths + pre-edit",
+      "note": "Bash bypass still possible (edit-tool guard only); memory-bank.cjs fingerprint-only"
     },
     {
       "id": "P3-03",

@@ -17,6 +17,16 @@ for (const p of ['src/app.ts', 'README.md', '.rcode/config.yaml', '.rcode/state.
   test(`allowed: ${p}`, () => assert.strictEqual(check(root(), p).protected, false, p));
 }
 
+test('P4-06: Memory Bank paths are protected (must use memory write CLI)', () => {
+  const r = root();
+  fs.mkdirSync(path.join(r, '.rcode', 'memory', 'project'), { recursive: true });
+  const v = check(r, '.rcode/memory/project/decisions.md');
+  assert.strictEqual(v.protected, true);
+  assert.strictEqual(v.kind, 'memory');
+  assert.match(v.reason, /memory write/);
+  assert.strictEqual(check(r, '.rcode/memory/distillates/project.distillate.md').protected, true);
+});
+
 test('P2-02-C03: a symlink into the evidence dir is protected (and so is a new file beneath it)', () => {
   const r = root();
   fs.symlinkSync(path.join(r, '.rcode', 'evidence'), path.join(r, 'src', 'innocent'));

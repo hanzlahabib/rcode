@@ -616,12 +616,14 @@
       "id": "P4-06",
       "title": "Memory write path in code",
       "status": "implemented_verified",
-      "evidence": "8365d9aa memlog; memory-write.cjs + rcode-tools memory write|append; state add-decision/add-blocker redact; memory-update.md + memory-distill.md require the CLI; test/memory-write.test.cjs",
+      "evidence": "memory-write.cjs + CLI; add-decision/add-blocker; workflows require CLI; pre-edit blocks .rcode/memory/** via protected-paths (P4-06); test/memory-write.test.cjs + protected-paths/pre-edit tests",
       "tests": [
         "test/memory-write.test.cjs",
-        "test/memory-trust-fence.test.cjs"
+        "test/memory-trust-fence.test.cjs",
+        "test/protected-paths.test.cjs",
+        "test/pre-edit-protected.test.cjs"
       ],
-      "remaining_work": "Agents can still bypass by raw Write/Edit of .rcode/memory/** — workflow text forbids it; no hard hook enforcement yet.",
+      "remaining_work": "Bash/redirect writes to .rcode/memory/** are still outside the edit-tool guard (same honest limit as other protected paths).",
       "notes": "cli/lib/memory-bank.cjs remains fingerprint-only (no user text persist)",
       "depends_on": [
         "P0-11",
