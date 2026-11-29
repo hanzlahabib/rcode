@@ -36,11 +36,12 @@ Next steps:
 
 **Brownfield (`--here` mode):**
 ```
-✅ rcode initialized in existing project!
+✅ rcode installed in existing project!
 
 📁 Location:  {target_path}
-🗂  Added:     .rcode/config.json
-📝 Note:      No existing files were modified.
+🗂  Added:     .rcode/config.yaml + skills/bin (via cli/install.js)
+📝 Planning:  .planning/* are INSTALL STUBs until /rcode-new-project
+📝 Note:      Existing source/README/package.json were not overwritten.
 
 Next steps:
   /rcode-init         ← configure rcode for this project

@@ -13,7 +13,12 @@ cloning the template. Existing files are never modified in brownfield mode.
 Locate and follow the installed skill:
 
 ```bash
-find .rcode/skills/actions -path "*rcode-scaffold-project/workflow.md" 2>/dev/null | head -1
+# Prefer installed copy; fall back to package source in this checkout
+WF=$(find .rcode/skills/actions -path "*rcode-scaffold-project/workflow.md" 2>/dev/null | head -1)
+if [ -z "$WF" ]; then
+  WF=$(find rcode/skills/actions -path "*rcode-scaffold-project/workflow.md" 2>/dev/null | head -1)
+fi
+echo "$WF"
 ```
 
 Read and follow the workflow at that path. If the path is empty:
