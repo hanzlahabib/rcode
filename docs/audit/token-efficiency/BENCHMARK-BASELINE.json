@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "schema_notes": "Only static, script-measured numbers and ONE historical LLM run. Every unmeasured field is an explicit null. 'verified_by_synthesis' = re-run or re-computed by the synthesis agent on 2026-11-27 (see method). Token figures are NEVER measured here except in historical_llm_run; est_tokens = bytes/4 is an ESTIMATE.",
+  "generated": "2026-11-27",
+  "audited_tree": {
+    "working_tree": "fix/first-run HEAD c017a1f7 (v4.17.0 + 13 commits, pre-diet), dirty",
+    "origin_main": "219ae600 (v4.19.1, token diet)",
+    "installed_global": "~/.claude is byte-identical to origin/main v4.19.1 content, FULL profile (not minimal)"
+  },
+  "estimator": { "name": "chars_div_4", "formula": "est_tokens = bytes / 4", "status": "ESTIMATE", "excludes": ["Claude Code harness system prompt", "tool schemas", "MCP name listings", "prompt-cache effects"] },
+  "static_baseline": {
+    "turn0_typo_task_installed_full_profile": {
+      "status": "MEASURED_BYTES",
+      "total_bytes": 78811,
+      "est_tokens": 19703,
+      "rcode_attributable_bytes": 41978,
+      "components_bytes": { "global_claude_md_plus_rtk": 10130, "repo_claude_md": 8027, "auto_memory_index": 5718, "skill_listing_chars": 26899, "agent_listing_chars": 9254, "command_listing_chars": 12356, "session_start_hook": 6427 },
+      "source": "CONTEXT-LOADING-TRACE.md section 2",
+      "verified_by_synthesis": { "session_start_hook_bytes": 6427, "method": "ran rcode/bin/rcode-hooks.cjs session-start in a scratchpad copy with HOME/TMPDIR redirected; wc -c" }
+    },
+    "turn0_typo_task_origin_main_minimal_profile": {
+      "status": "MEASURED_BYTES (listing via script over frontmatter; hook via execution on main)",
+      "total_bytes": 47755,
+      "est_tokens": 11939,
+      "rcode_attributable_bytes": 10922,
+      "session_start_hook_bytes": 2776,
+      "reduction_rcode_attributable_pct": 74,
+      "reduction_total_turn0_pct": 39,
+      "verified_by_synthesis": { "token_budget_script_listing_tokens_est": { "minimal": 2112, "full": 8043 }, "method": "node scripts/token-budget.cjs --json on git-archive of origin/main in scratchpad; npm deps stubbed (no install); note CHANGELOG reports 2113 / 8318 from an isolated-HOME install", "session_start_main_bytes_rerun": null }
+    },
+    "token_budget_gate_origin_main_est_tokens": {
+      "status": "ESTIMATE (script, chars/4, one @-include level, nested excluded)",
+      "direct": { "plan": 925, "execute": 757, "do": 2693, "discuss-phase": 824, "new-project": 663, "autonomous": 1141, "quick": 2664, "next": 1378, "status": 1926 },
+      "verified_by_synthesis": true,
+      "caveat": "Measures only command + one include level; step files, nested refs, agent spawns and tool output are excluded (LAT-04)."
+    },
+    "workflow_sizes_bytes": {
+      "status": "MEASURED_BYTES",
+      "plan": { "monolith_wt": 62943, "origin_main_router": 3009, "origin_main_steps_total": 66328, "origin_main_total": 69337, "delta_pct": 10.2 },
+      "execute": { "monolith_wt": 54761, "origin_main_router": 2317, "origin_main_steps_total": 57482, "origin_main_total": 59799, "delta_pct": 9.2 },
+      "execute_sprint_md": 41847,
+      "execute_waves_md": 25049,
+      "verified_by_synthesis": true,
+      "interpretation": "Step files defer cost; a full run reads about 9-10% MORE bytes."
+    },
+    "executor_spawn_static_upper_bound_bytes": { "status": "MEASURED_BYTES (include expansion semantics UNVERIFIED => upper bound)", "inline_boilerplate": 7728, "execute_sprint_md": 41847, "tdd": 7902, "summary_template": 2179, "agent_definition_expanded_wt": 26266, "agent_definition_expanded_main": 19860, "total_range": [79000, 86000] },
+    "state_json_bytes": { "status": "MEASURED_BYTES", "state_read_or_get": 75358, "state_brief_origin_main": 5031, "council_md_line_203_cats_whole_file": true, "verified_by_synthesis": { "state_json": 75358, "council_md_203": "test -f .rcode/state.json && cat .rcode/state.json" } },
+    "hook_latency_ms_quiet_wsl2": { "status": "MEASURED", "node_floor_median": 26, "session_start_median": 94, "prompt_router_median": 122, "pre_compact_median": 98, "stop_verify_median": 56, "others_median": "33-36", "source": "LATENCY-PROFILE.md", "verified_by_synthesis": false },
+    "rcode_tools_cli_latency_ms": { "status": "MEASURED", "typical_median": "35-60", "source": "LATENCY-PROFILE.md LAT-17", "verified_by_synthesis": false },
+    "prompt_router_trivial_prompt_bytes": { "status": "MEASURED_BYTES", "value": 0, "verified_by_synthesis": true },
+    "classify_plan_bug": { "status": "MEASURED", "input": "scripts/build.cjs", "output": "frontend / rcode-haitham", "cause": "substring 'ui' in 'build' (rcode/bin/rcode-tools.cjs:2230-2237)", "verified_by_synthesis": true },
+    "telemetry_present": { "status": "MEASURED", "cost_jsonl_exists": false, "token_usage_jsonl_exists": false, "verified_by_synthesis": true }
+  },
+  "historical_llm_run": {
+    "status": "MEASURED (n=1, trivial task, 2026-08-08, older version; not reproducible, scratch project deleted)",
+    "source": ".planning/audits/AUDIT-golden-path.md:22-26",
+    "task": "init -> add-phase -> plan -> execute for one 1-paragraph markdown file",
+    "subagent_tokens": 202858,
+    "subagent_spawns": 5,
+    "tool_calls": 49,
+    "wall_clock_seconds": 455,
+    "breakdown_tokens": { "planner_plus_checker": 87768, "executor": 43428, "reviewer": 35599, "verifier": 36063 },
+    "breakdown_seconds": { "executor": 237, "reviewer": 35, "verifier": 37, "planner_plus_checker": 146 },
+    "orchestrator_tokens": null,
+    "orchestrator_tokens_note": "CHANGELOG headline 262,500 = 202,858 measured + about 59.6k ESTIMATED orchestrator; only 202,858 is hard data",
+    "cache_read_tokens": null,
+    "cache_creation_tokens": null,
+    "cost_usd": null
+  },
+  "unmeasured_nulls": {
+    "provider_input_tokens_per_task_tier": null,
+    "provider_output_tokens_per_task_tier": null,
+    "cache_hit_rate": null,
+    "cold_vs_warm_delta": null,
+    "per_spawn_tokens_current_version": null,
+    "per_spawn_latency_current_version": null,
+    "harness_system_prompt_and_tool_schema_tokens": null,
+    "mcp_listing_tokens": null,
+    "quality_pass_rate_any_arm": null,
+    "defect_detection_rate_per_agent": null,
+    "marginal_value_of_panel_checker_reviewer_falsifier": null,
+    "doctor_tokens_output": null,
+    "hook_payload_fields_stop_posttooluse_pretooluse": null,
+    "variance_any_metric": null
+  },
+  "spawn_counts_static_from_prose": {
+    "status": "DERIVED_FROM_PROSE (no code enforces; not measured)",
+    "quick": 0,
+    "plan_default": "4-6",
+    "plan_static_max_per_pass": 11,
+    "execute": "N+3",
+    "council_round1": "3 (1-4 by scorer)",
+    "new_project": 7,
+    "code_review": 1,
+    "verify_phase": 1
+  }
+}

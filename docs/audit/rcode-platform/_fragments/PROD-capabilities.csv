@@ -1,0 +1,14 @@
+id,capability,classification,path,lines,confidence,notes
+PROD-01,README version and count truthfulness,Partially implemented,README.md,9;26;157;160;232-234,high,README v4.9.0/45 agents/598 tests vs package 4.17.0/46/610; tags to v4.19.1 not ancestors of HEAD
+PROD-02,Multi-IDE support claim (Gemini/Antigravity/Codex),Documentation or prompt only,cli/install.js;package.json,install.js:501-556;package.json:4,high,Gemini not implemented; Antigravity experimental + global-only; Codex needs --global
+PROD-03,Multi-agent / 45 agents positioning,Documentation or prompt only,README.md;package.json,README:9;72;124;package.json keywords,high,agents are markdown personas; README denies multi-agent framework yet sells agent counts
+PROD-04,Quick-start and time-to-first-value,Partially implemented,README.md;docs/getting-started.md,README:169-204,medium,1 install + restart + >=3 slash commands to first executed sprint; TTFV not measured; examples/ unlinked
+PROD-05,Dependency health and zero-dep claim,Implemented but insufficiently tested,package.json;pnpm-lock.yaml,package.json:67-90,medium,ws runtime + optional beta node-pty; CLI bundled zero-dep; no audit run
+PROD-06,Repo identity drift (rcode vs rihal-code),Partially implemented,package.json;README.md;git remote,package.json:50-55,high,package.json repo=rihal-code; README+origin=rcode
+PROD-07,Community and governance files,Fully implemented,CONTRIBUTING.md;SECURITY.md;.github/,n/a,medium,templates/CODEOWNERS/CodeQL/semantic present; solo maintainer; no GH advisories mention
+PROD-08,Release process and version discipline,Implemented but insufficiently tested,.github/workflows/release.yml,1-80,high,test gate present; no npm publish/provenance in CI; versions diverge
+PROD-09,Licence and attribution,Partially implemented,ATTRIBUTION.md;package.json,ATTRIBUTION.md:1-25,medium,stale paths; not in npm files; no upstream MIT text; Karpathy omitted
+PROD-10,Arabic persona naming onboarding,Documentation or prompt only,README.md;rcode/team.yaml,README:11;242;team.yaml:7-129,medium,explained only at L242; swap-via-team.yaml claim unverified
+PROD-11,Competitor comparison table accuracy,Documentation or prompt only,README.md,131-142,high,CrewAI called Python server/Vector DB/Tracing dashboard - inaccurate; AutoGen successor ignored
+PROD-12,Unverifiable docs claims (48h P1 SLA etc.),Documentation or prompt only,README.md,41;126;235,medium,SLAs and dogfood-before-publish not evidenced
+PROD-13,Orchestrator write endpoints vs view-only messaging,Partially implemented,server/orchestrator.js;CLAUDE.md,orchestrator.js:1-30;98-125,medium,POST /api/run spawns PTYs; non-claude runners beta/untested; tests exist
