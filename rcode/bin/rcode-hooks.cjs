@@ -375,10 +375,15 @@ async function bashGuard() {
 
     // P0-04: argv-level policy (quote-aware, resolves `git -C/-c ...`, looks
     // inside `bash -c` / eval / $(...)). See lib/bash-policy.cjs.
+    // OPT-05: `git add -A|.` is opt-in via hooks.bash_guard.block_git_add_all.
     const { analyze } = require('./lib/bash-policy.cjs');
     if (process.env.RCODE_TEST_GUARD_CRASH === '1') throw new Error('injected guard crash (test)');
     const cwd = process.cwd();
-    for (const f of analyze(command)) {
+    let blockGitAddAll = false;
+    try {
+      blockGitAddAll = /block_git_add_all:\s*true/.test(fs.readFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'utf8'));
+    } catch { /* default off — consumer projects */ }
+    for (const f of analyze(command, { blockGitAddAll })) {
       if (f.kind !== 'push') block(f.reason, f.guidance);
       const targetDir = f.dir ? path.resolve(cwd, f.dir) : cwd;
       const approval = require('./lib/push-approval.cjs').check(targetDir);

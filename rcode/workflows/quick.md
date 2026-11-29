@@ -153,10 +153,13 @@ Resume blocked tasks: {one-line guidance on what to provide and re-run}
 </step>
 
 <step name="commit">
-Commit atomically with conventional commit format (`fix:`, `feat:`, `docs:`, `chore:`, `refactor:`):
+Commit atomically with conventional commit format (`fix:`, `feat:`, `docs:`, `chore:`, `refactor:`).
+Stage **specific paths** only (bash-guard may block `git add -A|.` when
+`hooks.bash_guard.block_git_add_all: true` — OPT-05; this repo's AGENTS.md
+always requires named paths):
 
 ```bash
-git add -A
+git add path/to/changed-file.js path/to/other.js
 git commit -m "{type}: {concise description of what changed}"
 ```
 </step>

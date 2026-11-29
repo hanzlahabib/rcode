@@ -117,3 +117,24 @@ test('OPT-13: enforceAtGate blocks on wall_ms, leaves tokens unknown, writes tel
   assert.strictEqual(ok.ok, true);
   assert.ok(ok.unknown.includes('tokens'));
 });
+
+test('OPT-13: measured cost.jsonl tokens enforce a max_tokens ceiling (unknown-not-zero still holds when empty)', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-budget-tok-'));
+  fs.mkdirSync(path.join(root, '.rcode', 'telemetry'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.rcode', 'telemetry', 'cost.jsonl'),
+    `${JSON.stringify({ input_tokens: 4000, output_tokens: 2000, total_tokens: 6000 })}\n`);
+  const dispatch = {
+    id: 'd-tok',
+    level: 'L2',
+    created_at: new Date().toISOString(),
+    spawn_count: 0,
+    decision: { agents: { max_spawns: 6 }, budget: { max_tokens: 5000, max_wall_ms: 60 * 60 * 1000 } },
+  };
+  const r = B.enforceAtGate(root, dispatch);
+  assert.strictEqual(r.ok, false);
+  assert.deepStrictEqual(r.exceeded, [{ dimension: 'tokens', limit: 5000, used: 6000 }]);
+  assert.strictEqual(r.unknown.includes('tokens'), false);
+});

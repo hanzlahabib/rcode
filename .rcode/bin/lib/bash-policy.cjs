@@ -116,8 +116,10 @@ const hasLong = (args, name) => args.some((a) => a === name || a.startsWith(name
 /**
  * @returns {Array<{kind:string, reason:string, guidance?:string}>} findings; empty = allowed.
  * kind 'push' = needs approval; every other kind is a hard block.
+ * OPT-05: `blockGitAddAll` is OFF by default (consumer projects use `git add .`
+ * routinely); enable via `hooks.bash_guard.block_git_add_all: true`.
  */
-function analyze(command, { rmTmp = os.tmpdir() } = {}) {
+function analyze(command, { rmTmp = os.tmpdir(), blockGitAddAll = false } = {}) {
   const findings = [];
   let commands;
   try {
@@ -137,7 +139,7 @@ function analyze(command, { rmTmp = os.tmpdir() } = {}) {
       findings.push({ kind: 'unparseable', reason: 'command name comes from a shell variable next to a protected verb' });
     }
     if (argv.includes('--no-verify')) findings.push({ kind: 'no-verify', reason: '--no-verify bypasses git hooks.', guidance: 'Fix the underlying hook failure instead of skipping it.' });
-    if (prog === 'git') analyzeGit(argv, env, findings);
+    if (prog === 'git') analyzeGit(argv, env, findings, { blockGitAddAll });
     else if (prog === 'gh') analyzeGh(argv, findings);
     else if (['npm', 'pnpm', 'yarn', 'bun'].includes(prog)) {
       if (argv.slice(1).includes('publish')) findings.push({ kind: 'publish', reason: `${prog} publish is an outward-facing release.`, guidance: 'A human must publish.' });
@@ -148,7 +150,14 @@ function analyze(command, { rmTmp = os.tmpdir() } = {}) {
   return findings;
 }
 
-function analyzeGit(argv, env, findings) {
+function isGitAddAll(args) {
+  // `git add -A` / `--all` / `-u` / bare `.` — blanket stage, not a named path.
+  if (hasLong(args, '--all') || hasShort(args, 'A') || hasLong(args, '--update') || hasShort(args, 'u')) return true;
+  const paths = args.filter((a) => !a.startsWith('-'));
+  return paths.length === 1 && paths[0] === '.';
+}
+
+function analyzeGit(argv, env, findings, { blockGitAddAll = false } = {}) {
   const { sub, args, globals } = gitInvocation(argv);
   if (globals.c.some((kv) => /^core\.hookspath=/i.test(kv))) findings.push({ kind: 'no-verify', reason: 'git -c core.hooksPath=... disables hooks.' });
   if (globals.c.some((kv) => /^alias\./i.test(kv))) findings.push({ kind: 'alias', reason: 'git -c alias.* can disguise a protected command.' });
@@ -162,6 +171,15 @@ function analyzeGit(argv, env, findings) {
       else findings.push({ kind: 'push', reason: 'git push requires explicit human approval.', env, dir: globals.dir });
       break;
     }
+    case 'add':
+      if (blockGitAddAll && isGitAddAll(args)) {
+        findings.push({
+          kind: 'git-add-all',
+          reason: 'git add -A|. is blocked when hooks.bash_guard.block_git_add_all is true.',
+          guidance: 'Stage specific paths: `git add <file>` (this repo\'s AGENTS.md rule).',
+        });
+      }
+      break;
     case 'reset': if (hasLong(args, '--hard')) findings.push({ kind: 'destructive', reason: 'git reset --hard discards uncommitted work.', guidance: 'Confirm with the user; they should run it manually if intended.' }); break;
     case 'clean': if (hasShort(args, 'f') || hasLong(args, '--force')) findings.push({ kind: 'destructive', reason: 'git clean -f permanently deletes untracked files.', guidance: 'Confirm with the user; they should run it manually if intended.' }); break;
     case 'branch': if (hasShort(args, 'D') || ((hasShort(args, 'd') || hasLong(args, '--delete')) && (hasShort(args, 'f') || hasLong(args, '--force')))) findings.push({ kind: 'destructive', reason: 'git branch -D force-deletes a branch.', guidance: 'Confirm with the user.' }); break;

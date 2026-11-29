@@ -371,7 +371,7 @@ branch and pass naturally; only an ungated direct-on-main executor trips.
 
 **1. Check:** `git status --short`
 
-**2. Stage individually** (NEVER `git add .` or `git add -A`):
+**2. Stage individually** (named paths only — see bash-guard / AGENTS.md; never `git add .` / `-A`):
 ```bash
 git add src/api/auth.ts
 git add src/types/user.ts

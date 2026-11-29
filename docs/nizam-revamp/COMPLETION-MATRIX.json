@@ -754,12 +754,13 @@
       "id": "OPT-05",
       "title": "Register bash-guard + post-commit by default at install; extend bash-guard with `git add -A|.` rule; then shrink repeated safety prose to po",
       "status": "implemented_verified",
-      "evidence": "bash-guard + post-commit registered by default in rcode/templates/settings-hooks.json; pinned by test/hooks-defaults-opt05.test.cjs. git add -A|. rule remains declined (consumer projects).",
+      "evidence": "bash-guard+post-commit default in settings-hooks.json; opt-in git add -A|. via hooks.bash_guard.block_git_add_all (bash-policy + hook); safety prose shrunk in quick/execute-sprint/task-commit-protocol. Tests: hooks-defaults-opt05, bash-guard-git-add-opt05.",
       "tests": [
         "test/hooks-defaults-opt05.test.cjs",
+        "test/bash-guard-git-add-opt05.test.cjs",
         "test/bash-guard-hook.test.cjs"
       ],
-      "remaining_work": "Safety-prose shrink across workflows still optional; git add -A rule stays opt-in/declined.",
+      "remaining_work": "",
       "notes": "",
       "depends_on": [
         "OPT-00"
@@ -848,7 +849,7 @@
       "tests": [
         "test/verify-run.test.cjs"
       ],
-      "remaining_work": "Token saving vs agent re-derivation unmeasured.",
+      "remaining_work": "Live token-saving vs agent re-derivation unmeasured (behaviour shipped).",
       "notes": "",
       "depends_on": [],
       "blockers": [],
@@ -871,12 +872,12 @@
       "id": "OPT-13",
       "title": "Per-run budget with spawn/token/wall-clock ceilings enforced by a PreToolUse hook on the Task/Agent tool (counter in .rcode/telemetry/run-<i",
       "status": "implemented_verified",
-      "evidence": "task-gate calls budget.enforceAtGate before admitSpawn; wall_ms defaults by level; tokens unknown-not-zero until cost.jsonl; counter at .rcode/telemetry/run-<id>.json. test/scheduler-budget.test.cjs OPT-13 case + dispatch spawn tests.",
+      "evidence": "task-gate enforceAtGate before admitSpawn; wall_ms by level; tokens from cost.jsonl when measured (unknown-not-zero); counter .rcode/telemetry/run-<id>.json. Tests: scheduler-budget OPT-13 cases.",
       "tests": [
         "test/scheduler-budget.test.cjs",
         "test/dispatch.test.cjs"
       ],
-      "remaining_work": "Token ceilings activate only when cost-track has measurements; optional custom limits via dispatch.decision.budget.",
+      "remaining_work": "Live sessions still need cost-track data before token ceilings bite in practice.",
       "notes": "",
       "depends_on": [
         "OPT-00",

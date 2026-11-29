@@ -49,21 +49,16 @@ Understand what changed:
 
 ## Step 2: Stage Files Individually
 
-**NEVER use `git add .` or `git add -A`**
+Stage each changed path explicitly (never `git add .` / `git add -A` — enforced
+by AGENTS.md here; optionally by bash-guard when `hooks.bash_guard.block_git_add_all: true`):
 
-Stage each file explicitly:
 ```bash
 git add src/auth/login.ts
 git add src/types/user.ts
 git add src/auth/refresh.ts
 ```
 
-Or for multiple related files:
-```bash
-git add src/auth/
-```
-
-Only stage files changed by this task. If other files were modified (e.g., from previous unrelated work), leave them unstaged.
+Or for multiple related files: `git add src/auth/`. Only stage this task's files.
 
 ---
 
