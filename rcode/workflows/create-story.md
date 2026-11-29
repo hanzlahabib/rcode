@@ -109,6 +109,7 @@ Run story through checklist-story-draft.md validation:
 - ✓ 3+ acceptance criteria
 - ✓ Out-of-scope listed
 - ✓ Effort estimated
+- ✓ If Dev Notes / pseudocode exist: no live-iterator mutation, no bare `except Exception`, no blind overwrite (FIXLIST #20)
 
 If any check fails, print error and stop:
 
@@ -188,6 +189,8 @@ Prevents scope creep during development.
 ### Technical Approach
 
 {Implementation hints from epic}
+
+If including pseudocode: follow checklist-story-draft.md FIXLIST #20 gates (no iterator mutation while looping, no bare broad exception swallow, no blind file overwrite).
 
 ### Known Risks
 

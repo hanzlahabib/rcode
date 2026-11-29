@@ -43,6 +43,17 @@ Use this checklist when **writing the first draft of a user story** — before i
 [Any research, design decisions, or open questions]
 ```
 
+## Generated implementation / Dev Notes quality (FIXLIST #20)
+
+When the story includes **pseudocode, algorithms, or sample Python/JS**, gate it before handoff to `/rcode-dev-story`:
+
+- [ ] **No live-iterator mutation** — never add/remove items from a list/dict/set while iterating that same collection (copy first, or iterate indices/keys snapshot)
+- [ ] **No bare `except Exception` / `catch (e)` swallow** — catch the specific error types the path can raise; re-raise or surface unexpected failures
+- [ ] **No blind overwrite** — before writing/replacing a file or path, check existence (or require an explicit `--force` / overwrite flag in the story AC)
+- [ ] **Inputs validated** — empty paths, missing dirs, and None/null args are rejected before processing
+
+Harness regressions (file-organizer style) usually fail these four — treat a miss as a draft failure, not a “fix later in code review.”
+
 ## Passing the Draft Check
 
 A story is ready to move forward when:
@@ -51,3 +62,4 @@ A story is ready to move forward when:
 3. Out-of-scope list prevents misunderstanding
 4. Estimate is realistic (check with implementer if uncertain)
 5. Story fits in one sprint/phase (if L estimate, consider splitting)
+6. Any embedded pseudocode passes the FIXLIST #20 quality gates above

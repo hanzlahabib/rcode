@@ -25,6 +25,9 @@ A story is "Done" only when all these items are checked:
 - [ ] **No console.log left** — Debug logs removed from production code (tests may have logging)
 - [ ] **Follows project patterns** — Uses existing architecture, naming, folder structure
 - [ ] **Imports correct** — All dependencies exist and are installed
+- [ ] **No live-iterator mutation** — collections are not mutated while being iterated (FIXLIST #20)
+- [ ] **No bare broad exception swallow** — no `except Exception:` / empty `catch` that hides failures
+- [ ] **No unintentional overwrite** — writes check for existing paths unless AC explicitly allows replace
 
 ## Documentation
 

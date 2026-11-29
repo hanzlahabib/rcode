@@ -93,8 +93,8 @@ Source audits:
     - `cli/lib/python-probe.cjs` + doctor preflight (warn if missing or `< 3.10`).
     - Regression gates assert 3.10+ via `python3` before pytest.
 
-20. File-organizer harness surfaced planning quality gaps.
-    - Generated story pseudocode included a live directory iterator mutation bug, broad `except Exception`, and overwrite risk. This is mainly a content/checklist issue rather than a package runtime bug.
+20. ✅ FIXED (this branch) — File-organizer harness surfaced planning quality gaps.
+    - `checklist-story-draft.md` / `checklist-story-dod.md` + `create-story` entry gate now reject live-iterator mutation, bare `except Exception`, and blind overwrite in story pseudocode/Dev Notes.
 
 ## Working Priority
 
