@@ -356,6 +356,7 @@ Options:
   --mode <guided|yolo> default mode (default: guided)
   --ide <name>       target IDE (default: claude). Implemented: claude, cursor, codex,
                      vscode, windsurf, antigravity, grok. Planned (not implemented): gemini
+  --global           install into ~/.claude (+ ~/.rcode) instead of the project
   --enable-hooks     merge rcode guardrail hooks into .claude/settings.json (default: on)
   --no-hooks         skip guardrail hooks; enable later via /rcode-enable-hooks
   --dry-run          preview what would be written; exit without writing any files
@@ -370,6 +371,13 @@ Installs (IDE-specific):
   grok:    Claude-compatible; use global ~/.claude install
   gemini:  PLANNED — installer refuses; see docs/install.md
   All IDEs also get target/.planning/ for artifacts
+
+Footprint (FIXLIST #13):
+  Project install  → many files under .rcode/, IDE surfaces, .planning/ stubs
+                     Prefer --profile minimal; preview with --dry-run
+  Global install   → ~/.claude + ~/.rcode (explicit --global, or npm -g postinstall)
+  Skip postinstall → RCODE_NO_POSTINSTALL=1  (or npm --rcode-no-postinstall)
+  Cleanup          → rcode uninstall [--purge]  |  rcode nuke (dry-run default)
 `);
 }
 

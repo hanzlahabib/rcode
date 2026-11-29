@@ -12,6 +12,8 @@ In any project directory:
 pnpm dlx @hanzlaa/rcode install
 ```
 
+That is a **project** install (`.rcode/` + IDE surfaces + `.planning/` stubs). Preview with `--dry-run`; keep size down with `--profile minimal`. A separate **global** write to `~/.claude` only happens if you pass `--global` or run `npm i -g` (postinstall can be skipped via `RCODE_NO_POSTINSTALL=1` — see [install.md](install.md) footprint section).
+
 Restart your IDE (Claude Code, Cursor, VS Code, or Windsurf). All `/rcode-*` commands now appear when you type `/`.
 
 **Codex CLI:** install globally (`pnpm dlx @hanzlaa/rcode install --global --ide codex`), enable `hooks = true` in `~/.codex/config.toml`, then **type** `/rcode-<name>` — a UserPromptSubmit hook injects the command (Codex has no `/` menu, so they won't autocomplete). See the Codex section in [install.md](install.md). **Grok** reads global `~/.claude/`, so a global install surfaces `/rcode-*` directly. Gemini CLI install is not yet implemented.

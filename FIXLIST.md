@@ -63,9 +63,9 @@ Source audits:
     - Cleanup already shipped: `rcode doctor` warns, `rcode migrate-namespace [--yes]` backs up + removes legacy twins, `rcode update` auto-migrates.
     - Install warning + getting-started/install docs now point at that path so users find it without hunting (#954 tooling).
 
-13. Installer has surprising global side effects and high footprint.
-    - Local install/first `npx rcode` writes global `~/.claude` assets; project install writes hundreds of files and duplicates IDE surfaces.
-    - Impact: isolation is poor and cleanup burden is high.
+13. ✅ FIXED (this branch, disclosure + opt-out slice) — Installer has surprising global side effects and high footprint.
+    - Help/docs now separate project vs `--global` / npm `-g` postinstall footprint; `RCODE_NO_POSTINSTALL` + `uninstall`/`nuke` called out; `--dry-run` / `--profile minimal` recommended.
+    - Remaining product choice: whether postinstall should default off — not flipped here.
 
 14. ✅ FIXED (this branch, messaging slice) — Install and docs remain Claude-centric despite cross-IDE claims.
     - `rcode install --help` + install/getting-started docs no longer list Gemini as a live peer; VS Code→`.claude/` and Codex/Grok surfaces are stated honestly.

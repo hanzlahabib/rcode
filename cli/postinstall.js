@@ -97,6 +97,9 @@ if (isGlobalInstall(process.env, __dirname, process.cwd())) {
       // surface later for users who never saw the original line.
       const receiptLine = `✓ rcode installed → ${globalTarget}  (run 'rcode install' in a project to configure)`;
       process.stderr.write('\n' + receiptLine + '\n');
+      process.stderr.write('  Wrote global IDE assets under ~/.claude (and ~/.rcode). This is intentional for npm -g.\n');
+      process.stderr.write('  Skip next time: RCODE_NO_POSTINSTALL=1  or  npm i -g @hanzlaa/rcode --rcode-no-postinstall\n');
+      process.stderr.write('  Cleanup: rcode uninstall --purge   or   rcode nuke (dry-run default).\n');
       process.stderr.write('  All /rcode-* commands are now available in every project.\n\n');
       try {
         const fs = require('fs');

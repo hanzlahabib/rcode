@@ -21,6 +21,16 @@ That's it. One command ships everything. No global install needed — `pnpm dlx`
 > pnpm dlx @hanzlaa/rcode install
 > ```
 
+### Install footprint & isolation (FIXLIST #13)
+
+| Kind | What it touches | How to preview / limit |
+|------|-----------------|------------------------|
+| **Project** (`rcode install`) | `.rcode/`, IDE surfaces (`.claude/` / `.cursor/` / …), `.planning/` stubs — can be hundreds of files on `full` | Prefer `--profile minimal`; always `--dry-run` first |
+| **Global** (`rcode install --global` or `npm i -g`) | `~/.claude` + `~/.rcode` (shared across projects) | Opt out of npm postinstall: `RCODE_NO_POSTINSTALL=1` or `npm i -g @hanzlaa/rcode --rcode-no-postinstall` |
+| **Cleanup** | project: `rcode uninstall [--purge]`; everywhere: `rcode nuke` (dry-run until `--yes`) | |
+
+Project install does **not** require a prior global install. Global writes are for hosts that only read home-dir commands (Codex/Grok) or for convenience after `npm -g`.
+
 ---
 
 ## What gets installed
