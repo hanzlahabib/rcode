@@ -354,7 +354,8 @@ Options:
   --project <name>   set project_name (default: basename of target-dir)
   --language <lang>  set communication_language (default: English)
   --mode <guided|yolo> default mode (default: guided)
-  --ide <name>       target IDE (claude, cursor, gemini; default: claude)
+  --ide <name>       target IDE (default: claude). Implemented: claude, cursor, codex,
+                     vscode, windsurf, antigravity, grok. Planned (not implemented): gemini
   --enable-hooks     merge rcode guardrail hooks into .claude/settings.json (default: on)
   --no-hooks         skip guardrail hooks; enable later via /rcode-enable-hooks
   --dry-run          preview what would be written; exit without writing any files
@@ -362,12 +363,13 @@ Options:
   --help             this text
 
 Installs (IDE-specific):
-  claude:  target/.rcode/          config, workflows, references, bin
-           target/.claude/agents/  first-class rcode subagents
-           target/.claude/commands/rcode/  slash commands
-  cursor:  target/.cursor/rules/rcode/    Cursor-specific rules + agents
-  gemini:  target/.gemini/rcode/          Gemini CLI commands + agents
-  target/.planning/       artifact output dir (all IDEs)
+  claude:  target/.rcode/ + .claude/{agents,commands,skills}/  (Claude Code native)
+  cursor:  target/.cursor/rules/rcode/                         Cursor rules + agents
+  vscode:  same .claude/ layout (extensions read it) — not a separate VS Code surface
+  codex:   .rcode/ + (global) ~/.codex hooks for typed /rcode-* (no slash menu)
+  grok:    Claude-compatible; use global ~/.claude install
+  gemini:  PLANNED — installer refuses; see docs/install.md
+  All IDEs also get target/.planning/ for artifacts
 `);
 }
 

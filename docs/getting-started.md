@@ -165,7 +165,7 @@ Every command reads/writes `.rcode/state.json`. View your project's state anytim
 ## Troubleshooting
 
 ### Commands don't appear
-Restart your IDE (Command Palette → Restart Claude Code).
+Restart the host IDE/CLI after install. Claude Code: Command Palette → Reload Window. Cursor: reload window. Codex: start a new session and **type** `/rcode-<name>` (no autocomplete). Grok: ensure a global `~/.claude` install. Gemini CLI is not wired yet — see [install.md](install.md).
 
 ### Not sure which command to use
 Run `/rcode-do` — interactive router guides you based on your project state.

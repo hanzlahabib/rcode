@@ -312,10 +312,10 @@ Your git history of your own project's artifacts in `.planning/` is yours — ba
 ## Troubleshooting
 
 ### `command not found: claude`
-Install Claude Code first: see https://claude.ai/code. rcode is a package you install *into* Claude Code / Cursor / Gemini — it doesn't ship the IDE itself.
+Install Claude Code first: see https://claude.ai/code. rcode is a package you install *into* a supported IDE/CLI (Claude Code, Cursor, Codex, VS Code, Windsurf, Antigravity, Grok) — it doesn't ship the IDE itself. **Gemini CLI install is not implemented yet** (see the editor support matrix above).
 
 ### Install succeeds but skills don't activate
-Make sure you're running in the directory that has `.claude/skills/`. Some IDEs require a restart after a new skill folder appears. Claude Code: `Cmd+Shift+P → Reload Window`.
+Surfaces differ by `--ide`: Claude Code / VS Code extensions / Grok look under `.claude/`; Cursor under `.cursor/rules/`; Codex uses typed `/rcode-*` via hooks (no menu). Restart the host after install. Claude Code: `Cmd+Shift+P → Reload Window`.
 
 ### `pnpm dlx @hanzlaa/rcode` hangs at "resolving packages"
 npm registry mirror issue. Try `npm config set registry https://registry.npmjs.org/` then re-run.

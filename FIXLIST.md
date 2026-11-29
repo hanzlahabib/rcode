@@ -67,9 +67,9 @@ Source audits:
     - Local install/first `npx rcode` writes global `~/.claude` assets; project install writes hundreds of files and duplicates IDE surfaces.
     - Impact: isolation is poor and cleanup burden is high.
 
-14. Install and docs remain Claude-centric despite cross-IDE claims.
-    - Output advertises `.claude` paths for VS Code/Copilot, Gemini is explicitly not implemented, and Grok has no native surface.
-    - Impact: Codex/Copilot/Grok users get methodology files but no direct runtime integration.
+14. ✅ FIXED (this branch, messaging slice) — Install and docs remain Claude-centric despite cross-IDE claims.
+    - `rcode install --help` + install/getting-started docs no longer list Gemini as a live peer; VS Code→`.claude/` and Codex/Grok surfaces are stated honestly.
+    - Remaining: deeper native surfaces (true VS Code UX, Gemini implementation) are product work — not claimed as done.
 
 15. ✅ FIXED (this branch) — Generated artifacts leak internal references.
     - INSTALL STUB banner no longer embeds GitHub issue URLs; `scripts/build.cjs` banner uses `rcode` not `rihal-code`.
