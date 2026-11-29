@@ -30,9 +30,9 @@ function copyDirRecursive(source, dest) {
 }
 
 /**
- * Seed .planning/ with starter ROADMAP.md + STATE.md + PROJECT.md so
- * workflows work immediately after install. User can /rcode-sprint-planning
- * on a fresh install without manual setup.
+ * Seed .planning/ with starter ROADMAP.md + STATE.md + PROJECT.md marked as
+ * INSTALL STUBs. Downstream plan/execute/sprint-planning refuse stub state via
+ * project-status — run /rcode-new-project before those commands.
  *
  * Only seeds if .planning/ROADMAP.md doesn't already exist (preserves user data).
  */

@@ -16,11 +16,21 @@ Render a human-readable project status dashboard. All data comes from a single `
 ## Step 1 — Fetch the snapshot
 
 ```bash
+PROJECT_STATUS=$(node .rcode/bin/rcode-tools.cjs project-status 2>/dev/null || echo '{"status":"uninstalled"}')
 SNAPSHOT=$(node .rcode/bin/rcode-tools.cjs progress init)
 VERBOSE=$(node .rcode/bin/rcode-tools.cjs config-get output.verbose 2>/dev/null || echo "false")
 ```
 
 Parse as JSON. If `SNAPSHOT.ok` is not true, print a one-line error and stop.
+
+**Stub gate** — if `PROJECT_STATUS.status` is `stub` (install scaffolding only; issue #670):
+
+```
+Project is still an INSTALL STUB — planning artifacts are templates, not a real roadmap.
+Next: /rcode-new-project   (creates PROJECT, REQUIREMENTS, ROADMAP, phases, state)
+```
+
+Then stop. Do not render a fake dashboard.
 
 **Slim mode** (default when `VERBOSE != "true"`): Output Steps 2–3 only (banner + phases list). Skip decisions, blockers detail, and route menu — just print the top route as a single "Next: `/rcode-X`" line. Append `(run /rcode-status --verbose for full detail)`.
 
@@ -29,7 +39,7 @@ Parse as JSON. If `SNAPSHOT.ok` is not true, print a one-line error and stop.
 If `SNAPSHOT.project` is empty and `SNAPSHOT.phases` is empty, print:
 
 ```
-No state found. Run a council session or execute a plan to initialize state.
+No state found. Run /rcode-new-project to bootstrap, or a council session to initialize state.
 ```
 
 Then stop.
