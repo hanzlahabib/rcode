@@ -51,10 +51,11 @@ function seedStarterPlanning(target, projectName) {
 
   // Stub planning files: clearly marked as install templates so users (and
   // /rcode-new-project Step 0.5 detection) can tell them apart from real
-  // planning artifacts. See issues #670 #671 #676.
+  // planning artifacts. Keep the banner free of internal issue URLs / old brand
+  // names — those leak into every consumer project's .planning/ (FIXLIST #15).
   const STUB_BANNER =
     `<!-- INSTALL STUB — overwritten by /rcode-new-project. Delete this file or run\n` +
-    `     /rcode-new-project before committing. See https://github.com/hanzlahabib/rcode/issues/670 -->\n\n`;
+    `     /rcode-new-project before committing. -->\n\n`;
 
   fs.writeFileSync(projectPath,
     STUB_BANNER +

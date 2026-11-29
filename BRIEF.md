@@ -1,4 +1,5 @@
-SPEED. rihal-code → nizam migration. Branch fanout/nizam-fixlist-p1.
-From FIXLIST.md OPEN P1 items: #7 golden-path init stubs, #8 phase/sprint helper inconsistency, #10 scaffold --here/brownfield.
-Also COMPLETION-MATRIX partial: P1-07 run budgets, P1-08 state.json projection — take the smallest verifiable slice with tests.
-Local commits. No push. No merge to main. Prefer targeted tests over full suite.
+SPEED. Branch fanout/nizam-fixlist-p1. Pane=rc-fixlist.
+Done: FIXLIST P1 #7/#8/#10; matrix P1-07 wall_ms (+ task-gate); P1-08 checker dry-run; FIXLIST #15 stub/banner leaks.
+Next open (no install): FIXLIST #19 python interpreter guidance (docs), or #18 dashboard orchestrator disclosure, or #12 namespace bloat (larger).
+Blocked: P1-08 writer (owner), OPT-06 tokens.
+Local commits. No push. No merge to main. Prefer targeted tests.

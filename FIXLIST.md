@@ -71,9 +71,10 @@ Source audits:
     - Output advertises `.claude` paths for VS Code/Copilot, Gemini is explicitly not implemented, and Grok has no native surface.
     - Impact: Codex/Copilot/Grok users get methodology files but no direct runtime integration.
 
-15. Generated artifacts leak internal references.
-    - Planning stubs and skill bodies mention internal GitHub issue numbers and `rihal-code` references.
-    - Impact: user-facing output looks unfinished.
+15. ✅ FIXED (this branch) — Generated artifacts leak internal references.
+    - INSTALL STUB banner no longer embeds GitHub issue URLs; `scripts/build.cjs` banner uses `rcode` not `rihal-code`.
+    - NOTE: `package.json` / nuke legacy `@hanzlahabib/rihal-code` refs stay for package metadata / cleanup compat.
+    - Impact was: user-facing planning stubs looked unfinished.
 
 16. ✅ FIXED (f9128e4) — Config value quoting is sloppy.
     - `config-set` now strips surrounding quotes from stored values.

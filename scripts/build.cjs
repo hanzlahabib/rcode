@@ -51,7 +51,7 @@ if (result.errors && result.errors.length > 0) {
 // may have preserved from the source file to avoid a duplicate on line 2.
 let bundle = fs.readFileSync(OUT, 'utf8');
 bundle = bundle.replace(/^#!.*\n/, '');  // strip any existing shebang
-bundle = '#!/usr/bin/env node\n/* rcode — built with esbuild. Source: github.com/hanzlahabib/rihal-code */\n' + bundle;
+bundle = '#!/usr/bin/env node\n/* rcode — built with esbuild. Source: github.com/hanzlahabib/rcode */\n' + bundle;
 fs.writeFileSync(OUT, bundle, 'utf8');
 
 // Make the bundle executable
