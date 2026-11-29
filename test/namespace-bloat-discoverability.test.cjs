@@ -1,6 +1,6 @@
 'use strict';
 /**
- * FIXLIST #12 — duplicate rihal-*/rcode-* roster cleanup must be discoverable
+ * FIXLIST #12 — duplicate rihal- and rcode- roster cleanup must be discoverable
  * from install warning + getting-started / install docs (tooling already exists).
  */
 const { test } = require('node:test');
