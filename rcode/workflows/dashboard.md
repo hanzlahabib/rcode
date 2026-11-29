@@ -1,7 +1,7 @@
 # Workflow: rcode-dashboard
 
 <purpose>
-Start the Diwan view-only dashboard — a local web UI that visualizes .rcode/state.json, .planning/ artifacts, phases, decisions, and council sessions. The dashboard is read-only (no write endpoints) and runs dep-free on Node stdlib.
+Start the Diwan dashboard — a local web UI that visualizes .rcode/state.json, .planning/ artifacts, phases, decisions, and council sessions. Default is **view-only** (no write endpoints, orchestrator process NOT started). Opting into live mode (`dashboard.view_only: false`) starts a **second** local process — the orchestrator — on a separate port near `PORT+1` for agent runs; that port is an internal API, not the browser URL. Dep-free on Node stdlib.
 </purpose>
 
 ## Step 0 — Usage check
@@ -99,7 +99,9 @@ If not 200/301/302, print the error and exit.
 Print:
 ```
 🏛️ Diwan dashboard running at http://localhost:$PORT
-    (view-only — browse phases, decisions, council sessions)
+    Mode: view-only by default — orchestrator NOT started (no second port).
+    Live mode (dashboard.view_only: false) starts a second process near PORT+1
+    for the internal orchestrator API — that is NOT the browser URL.
     Ctrl+C in the terminal to stop.
 ```
 

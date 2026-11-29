@@ -258,12 +258,13 @@ server.listen(PORT, '127.0.0.1', () => {
     console.log(`   Mode:          view-only (read only, the default) — orchestrator NOT started`);
     console.log(`   Run agents:    opt in with  dashboard.view_only: false  in .rcode/config.yaml (or VIEW_ONLY=0), then restart`);
   } else {
-    console.log(`   Mode:          live (read + orchestration)`);
+    console.log(`   Mode:          live (read + orchestration) — starts a SECOND local process`);
+    console.log(`   Disclosure:    orchestrator is an internal API on a separate port (not the URL above)`);
   }
   console.log(`   Scanning:      ${RCODE_DIR}`);
   console.log(`   Refresh:       30s soft poll`);
   if (!viewOnly) {
-    console.log(`   Note:          the orchestrator (internal API, not for the browser) starts scanning near port ${PORT + 1}`);
+    console.log(`   Orch scan:     will bind near ${PORT + 1} (watch for "[orch] orchestrator ready (port N)" below)`);
   }
   console.log(`   Stop:          kill $(ss -ltnp 'sport = :${PORT}' | awk 'NR>1{match($6,/pid=([0-9]+)/,m); print m[1]}')`);
   console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`);
@@ -336,7 +337,7 @@ function spawnOrchestrator() {
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'orch-ready' && Number.isInteger(msg.port)) {
         orchPort = msg.port;
-        console.log(`[orch] orchestrator ready (port ${orchPort})`);
+        console.log(`[orch] orchestrator ready on http://127.0.0.1:${orchPort} (internal API only — browser stays on dashboard port ${PORT})`);
       } else if (msg.type === 'orch-error') {
         orchPort = null;
         console.log(`[orch] orchestrator failed to bind (${msg.reason}) — orchestration disabled for this dashboard.`);

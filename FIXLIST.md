@@ -84,7 +84,9 @@ Source audits:
 
 ## P3 - Product Polish
 
-18. Dashboard "view-only" starts an additional orchestrator port without clear disclosure.
+18. ✅ FIXED (this branch) — Dashboard "view-only" starts an additional orchestrator port without clear disclosure.
+    - Default view-only still does **not** spawn the orchestrator; live mode banner + `[orch] ready` log disclose the second internal port vs browser URL.
+    - `/rcode-dashboard` workflow + command description document the two-process model.
 
 19. ✅ FIXED (this branch) — Python/mixed-language workflows lack interpreter/version guidance.
     - `docs/getting-started.md` Runtimes table (Node 18+ / Python 3.10+).

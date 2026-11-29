@@ -163,6 +163,15 @@ test('the view-only messages tell the user exactly how to opt in to running agen
   assert.doesNotMatch(client, /View-only mode — runs are disabled'/);
 });
 
+test('FIXLIST #18: live-mode banner discloses the second orchestrator port is not the browser URL', () => {
+  const dash = fs.readFileSync(path.join(ROOT, 'server', 'dashboard.js'), 'utf8');
+  assert.match(dash, /orchestrator NOT started/);
+  assert.match(dash, /SECOND local process/);
+  assert.match(dash, /separate port \(not the URL above\)/);
+  assert.match(dash, /internal API only — browser stays on dashboard port/);
+  assert.match(dash, /if \(viewOnly\) return/);
+});
+
 // ---- read-only execution policy (directive §12) -------------------------------------------------------------------
 const { handleApiExecPolicy } = require('../server/lib/api.js');
 const DispatchLib = require('../rcode/bin/lib/dispatch.cjs');
