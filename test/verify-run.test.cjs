@@ -23,6 +23,17 @@ test('runPhase executes passing and failing commands without a shell and reports
   assert.match(r.results.find((x) => x.status === 'skipped').reason, /shell syntax/);
 });
 
+test('OPT-11: runPhase tees full results to phaseDir/logs/verify-run.jsonl', () => {
+  const d = phase(['node -e "console.log(\'hello-verify\'); process.exit(0)"']);
+  const r = V.runPhase(d, d);
+  assert.strictEqual(r.passed, 1);
+  const logFile = path.join(d, 'logs', 'verify-run.jsonl');
+  assert.ok(fs.existsSync(logFile), 'verify-run.jsonl missing');
+  const line = JSON.parse(fs.readFileSync(logFile, 'utf8').trim().split('\n')[0]);
+  assert.strictEqual(line.status, 'passed');
+  assert.match(String(line.log), /hello-verify/);
+});
+
 test('a hung command is a timeout, not a pass', () => {
   const d = phase(['node -e "setInterval(()=>{},1000)"']);
   const r = V.runPhase(d, d, { timeoutMs: 300 });

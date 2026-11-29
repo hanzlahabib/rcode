@@ -1341,15 +1341,31 @@ async function main() {
       process.exit(0);
     }
     case 'task-gate': {
-      // PreToolUse on Task/Agent: enforce the active dispatch's agent budget. Fails OPEN on any internal error and
-      // when no dispatch is active (explicit /rcode-* workflows, no prompt-router): it never bricks the host.
+      // PreToolUse on Task/Agent: enforce the active dispatch's agent + run budget (OPT-13). Fails OPEN on any
+      // internal error and when no dispatch is active: it never bricks the host.
       let input = {};
       try { input = await readInputJson(); } catch { process.exit(0); }
       const tool = input.tool_name || input.toolName || '';
       if (tool && !/^(?:Task|Agent)$/.test(tool)) process.exit(0);
       const agent = input.tool_input?.subagent_type || input.tool_input?.agent_type || 'general-purpose';
+      const root = process.cwd();
+      try {
+        const dispatch = require('./lib/dispatch.cjs');
+        const st = dispatch.load(root);
+        if (st) {
+          const br = require('./lib/budget.cjs').enforceAtGate(root, st);
+          if (!br.ok) {
+            const dims = br.exceeded.map((e) => `${e.dimension} ${e.used}/${e.limit}`).join(', ');
+            console.error(`⛔ BLOCKED by rcode task-gate: run budget exceeded (${dims}).`);
+            console.error('   Raise the ceiling via dispatch.decision.budget or start a fresh dispatch.');
+            process.exit(2);
+          }
+        }
+      } catch (e) {
+        console.error(`rcode task-gate: budget check ${String(e.message).slice(0, 60)} (continuing to spawn gate)`);
+      }
       let verdict;
-      try { verdict = require('./lib/dispatch.cjs').admitSpawn(process.cwd(), agent); } catch (e) { console.error(`rcode task-gate: ${String(e.message).slice(0, 80)} (allowing)`); process.exit(0); }
+      try { verdict = require('./lib/dispatch.cjs').admitSpawn(root, agent); } catch (e) { console.error(`rcode task-gate: ${String(e.message).slice(0, 80)} (allowing)`); process.exit(0); }
       if (!verdict.allowed) {
         console.error(`⛔ BLOCKED by rcode task-gate: ${verdict.reason}.`);
         console.error('   If this really needs more: node .rcode/bin/rcode-tools.cjs dispatch escalate --reason "<why>" (levels only go up).');

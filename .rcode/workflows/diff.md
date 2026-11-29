@@ -22,7 +22,7 @@ Usage:
 
 Extract SHAs:
 - If no args: `sha1 = HEAD~1`, `sha2 = HEAD`
-- If `--last`: Read `.rcode/state.json`, extract `sessions[].commit`, use oldest in current session as sha1, HEAD as sha2
+- If `--last`: `node .rcode/bin/rcode-tools.cjs state get last_session_commit sessions` (OPT-02 — no raw cat); extract `sessions[].commit`, use oldest in current session as sha1, HEAD as sha2
 - If explicit SHAs: Use as provided
 
 ## Step 2: Run Git Diff

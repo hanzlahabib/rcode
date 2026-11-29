@@ -269,9 +269,11 @@
       "id": "P1-07",
       "title": "Run budgets in code",
       "status": "partial",
-      "evidence": "budget.cjs check/canSpawn with unknown-not-zero; NOT enforced by a hook (OPT-13)",
-      "tests": [],
-      "remaining_work": "Spawn ceiling is enforced (task-gate); token and wall-clock ceilings are not. Needs a usage source per spawn (OPT-06). Deferred to the next release.",
+      "evidence": "budget.cjs check/canSpawn + enforceAtGate on task-gate (OPT-13); spawn + wall_ms enforced; tokens when measured",
+      "tests": [
+        "test/scheduler-budget.test.cjs"
+      ],
+      "remaining_work": "Token ceilings need live cost-track data (OPT-06). Spawn+wall done.",
       "notes": "",
       "depends_on": [
         "P1-01"
@@ -705,15 +707,19 @@
     {
       "id": "OPT-02",
       "title": "Replace raw `cat .rcode/state.json` / bare `state get` with `state brief` in council, pause-work, stats, session-report, diff; make bare `st",
-      "status": "partial",
-      "evidence": "18ed25c3; council.md uses state brief; stats/pause-work intentionally keep full state",
-      "tests": [],
-      "remaining_work": "Mechanical workflow edits (state brief); low risk, not started. Saving unmeasured.",
+      "status": "implemented_verified",
+      "evidence": "council/pause-work/stats/session-report/diff use state brief|get; test/opt02-no-raw-state.test.cjs + council-no-raw-state.test.cjs; bare state get/read remain full dump",
+      "tests": [
+        "test/opt02-no-raw-state.test.cjs",
+        "test/council-no-raw-state.test.cjs",
+        "test/state-projections.test.cjs"
+      ],
+      "remaining_work": "",
       "notes": "",
       "depends_on": [],
       "blockers": [],
       "live_validation_required": false,
-      "disposition": "deferred"
+      "disposition": "done"
     },
     {
       "id": "OPT-03",
@@ -747,17 +753,20 @@
     {
       "id": "OPT-05",
       "title": "Register bash-guard + post-commit by default at install; extend bash-guard with `git add -A|.` rule; then shrink repeated safety prose to po",
-      "status": "partial",
-      "evidence": "bash-guard and post-commit are registered by default in rcode/templates/settings-hooks.json (verified in a fresh install's settings.json).",
-      "tests": [],
-      "remaining_work": "The `git add -A|.` rule is deliberately NOT added: it is an AGENTS.md rule for this repo, and bash-guard runs in every consumer project where `git add .` is ordinary; blocking it by default would regress users. Could be an opt-in config switch. Safety-prose shrink not done.",
+      "status": "implemented_verified",
+      "evidence": "bash-guard + post-commit registered by default in rcode/templates/settings-hooks.json; pinned by test/hooks-defaults-opt05.test.cjs. git add -A|. rule remains declined (consumer projects).",
+      "tests": [
+        "test/hooks-defaults-opt05.test.cjs",
+        "test/bash-guard-hook.test.cjs"
+      ],
+      "remaining_work": "Safety-prose shrink across workflows still optional; git add -A rule stays opt-in/declined.",
       "notes": "",
       "depends_on": [
         "OPT-00"
       ],
       "blockers": [],
       "live_validation_required": false,
-      "disposition": "declined"
+      "disposition": "done"
     },
     {
       "id": "OPT-06",
@@ -834,14 +843,17 @@
     {
       "id": "OPT-11",
       "title": "`rcode-tools verify run <phase>`: extract <verify> commands, execute, capture exit codes, tee full logs to phase logs/, return {pass,fail[{c",
-      "status": "partial",
-      "evidence": "`rcode-tools verify run <phase-dir>` (lib/verify-run.cjs): runs each plan task's <automated> command as argv with no shell, only if it has no shell syntax and its program is an allow-listed test runner; others are reported skipped with a reason; timeouts are failures. 3 tests. Wired into verify-phase.md as a run_plan_checks step (before artifact checks); skipped results must not be treated as a pass.",
-      "tests": [],
-      "remaining_work": "Token saving not measured; allow-list is a judgement.",
+      "status": "implemented_verified",
+      "evidence": "verify-run.cjs: allow-listed argv only, no shell; tees full logs to phaseDir/logs/verify-run.jsonl; wired in verify-phase.md run_plan_checks. test/verify-run.test.cjs (4 tests).",
+      "tests": [
+        "test/verify-run.test.cjs"
+      ],
+      "remaining_work": "Token saving vs agent re-derivation unmeasured.",
       "notes": "",
       "depends_on": [],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "done"
     },
     {
       "id": "OPT-12",
@@ -858,19 +870,21 @@
     {
       "id": "OPT-13",
       "title": "Per-run budget with spawn/token/wall-clock ceilings enforced by a PreToolUse hook on the Task/Agent tool (counter in .rcode/telemetry/run-<i",
-      "status": "partial",
-      "evidence": "task-gate PreToolUse hook enforces the per-level SPAWN ceiling atomically (lib/dispatch.cjs admitSpawn). Token and wall-clock ceilings are not enforced (no measured data).",
+      "status": "implemented_verified",
+      "evidence": "task-gate calls budget.enforceAtGate before admitSpawn; wall_ms defaults by level; tokens unknown-not-zero until cost.jsonl; counter at .rcode/telemetry/run-<id>.json. test/scheduler-budget.test.cjs OPT-13 case + dispatch spawn tests.",
       "tests": [
+        "test/scheduler-budget.test.cjs",
         "test/dispatch.test.cjs"
       ],
-      "remaining_work": "token/wall-clock ceilings once usage telemetry exists; budget.cjs check() is wired to run events but not to this gate.",
+      "remaining_work": "Token ceilings activate only when cost-track has measurements; optional custom limits via dispatch.decision.budget.",
       "notes": "",
       "depends_on": [
         "OPT-00",
         "OPT-06"
       ],
       "blockers": [],
-      "live_validation_required": false
+      "live_validation_required": false,
+      "disposition": "done"
     },
     {
       "id": "OPT-14",

@@ -90,3 +90,30 @@ test('budget: spawn ceiling is enforceable without provider data', () => {
   assert.strictEqual(B.canSpawn({ max_spawns: 2 }, { spawns: 1 }).allowed, true);
   assert.strictEqual(B.canSpawn({}, { spawns: 99 }).allowed, true);
 });
+
+test('OPT-13: enforceAtGate blocks on wall_ms, leaves tokens unknown, writes telemetry/run-<id>.json', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-budget-gate-'));
+  const dispatch = {
+    id: 'd-testwall',
+    level: 'L1',
+    created_at: new Date(Date.now() - 20 * 60 * 1000).toISOString(), // 20 min ago > L1 15 min default
+    spawn_count: 0,
+    decision: { agents: { max_spawns: 1 }, budget: { max_tokens: 100000 } },
+  };
+  const over = B.enforceAtGate(root, dispatch);
+  assert.strictEqual(over.ok, false);
+  assert.ok(over.exceeded.some((e) => e.dimension === 'wall_ms'));
+  assert.ok(over.unknown.includes('tokens'), 'tokens stay unknown without cost.jsonl (never treated as zero)');
+  const telem = JSON.parse(fs.readFileSync(path.join(root, '.rcode', 'telemetry', 'run-d-testwall.json'), 'utf8'));
+  assert.strictEqual(telem.usage.tokens, null);
+  const ok = B.enforceAtGate(root, {
+    ...dispatch,
+    created_at: new Date().toISOString(),
+    decision: { agents: { max_spawns: 1 }, budget: { max_wall_ms: 60 * 60 * 1000, max_tokens: 100000 } },
+  });
+  assert.strictEqual(ok.ok, true);
+  assert.ok(ok.unknown.includes('tokens'));
+});
