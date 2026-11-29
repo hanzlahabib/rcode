@@ -3,6 +3,7 @@
 ## Verified
 - **Untrusted-data envelope**: memory text injected into context is fenced as data, not instructions (`memory-trust-fence`).
 - **Secret redaction** on read and on write via one shared `secret-scan` used by `memory-select`, `memlog`, `memory-write` (Memory Bank CLI + distill/update workflows), and `state add-decision` / `add-blocker`.
+- **Hard edit-tool guard:** `pre-edit` blocks Write/Edit under `.rcode/memory/**` (via `protected-paths`) and points agents at `rcode-tools memory write|append`.
 - **Selection timing**: the existing memory-select timing test is stable except under heavy load (one flake, base shows the same spread).
 - Handoff/session state: resolver and rename regression (`handoff-resolver`).
 
