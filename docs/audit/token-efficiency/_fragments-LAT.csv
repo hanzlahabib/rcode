@@ -1,0 +1,44 @@
+id,capability,classification,path,lines,confidence,notes
+LAT-01,Spawn counts per flow enforced only by prose,Documentation or prompt only,rcode/workflows/plan.md|execute-waves.md,100;414;74-95,high,min/typical/max derived statically; classify-plan only picks type; origin/main OPEN
+LAT-02,Per-spawn @include weight 14-32 KB,Partially implemented,rcode/agents/rcode-executor.md|rcode-planner.md,8-13,medium,origin/main agent-core.md trims 0.9-4.9 KB per agent; @ expansion in agents unverified
+LAT-03,Executor prompt inlines execute-sprint.md 41.8 KB,Partially implemented,rcode/workflows/execute-waves.md,222;225;229-242,high,~19k tok est per executor spawn; OPEN on origin/main
+LAT-04,v4.19 15.3k->0.9k plan figure is deferral (command+1-level includes chars/4),Implemented but insufficiently tested,scripts/token-budget.cjs (origin/main),directTokens(),high,full plan text on origin/main 69337 B vs 62943 B+refs at HEAD; no LLM; nested includes excluded
+LAT-05,Plan chain planner+panel+checker+revisions redundancy,Documentation or prompt only,rcode/workflows/plan.md,675-985,medium,panel mandatory in yolo; panel||checker independent; effort-tier gate partial mitigation; OPEN
+LAT-06,Execute verification chain reviewer+verifier+falsifier,Documentation or prompt only,rcode/workflows/execute.md|execute-verify-phase-goal.md,677-780;15-135,medium,golden path measured 115090 tok for executor+reviewer+verifier; OPEN
+LAT-07,Autonomous multiplies chain and nests agents; code_review gate likely always false,Documentation or prompt only,rcode/workflows/autonomous.md|plan.md,464-491;517;plan.md:1214,medium,contradiction on nested Task; config with no subcommand exits 1
+LAT-08,Council fan-out spec 3-5 vs code 1-4; R2 conditional,Partially implemented,rcode/workflows/council.md|rcode/bin/lib/council-panel.cjs,86;297-418;32-37,high,council.md:203 cats 75 KB state.json OPEN on origin/main
+LAT-09,new-project 4 researchers + synthesizer + roadmapper + reviewers,Documentation or prompt only,rcode/workflows/new-project-research.md|new-project-roadmap.md,59-294;178-310,medium,which of duplicate research/roadmap files is live unverified
+LAT-10,Output verbosity contracts (templates small; planner per-task fields large),Partially implemented,rcode/templates/*|plan-spawn-planner.md,quality_gate,medium,549-line SPRINT.md for 6-task doc fix per AUDIT-token-cost
+LAT-11,/rcode-quick zero spawns but ~30 KB instructions,Fully implemented and tested,rcode/workflows/quick.md,1-232,high,git add -A in commit step noted (out of scope)
+LAT-12,Prior measurement inventory (what was actually measured),Implemented but insufficiently tested,benchmarks/;.planning/audits/AUDIT-golden-path.md;CHANGELOG.md,various,high,only hard LLM number: 202858 tok/5 spawns/455 s n=1; no quality-per-agent measurement exists
+LAT-13,Hook execution cost (timed),Fully implemented and tested,rcode/bin/rcode-hooks.cjs,100-1352,high,7/13 ~floor+8 ms; prompt-router ~122 ms per prompt emits 0 B
+LAT-14,Hook process count per event (one node per hook),Implemented but insufficiently tested,rcode/templates/settings-hooks.json,6-100,medium,Stop=3 procs Bash=2 Edit=2 prompt=1; OPEN
+LAT-15,stop-verify scales with dirty tree,Partially implemented,rcode/bin/rcode-hooks.cjs,638-725,medium,git diff whole tree + node --check per file every response
+LAT-16,Telemetry hooks read usage/response fields Stop payload likely lacks,Implemented but insufficiently tested,rcode/bin/rcode-hooks.cjs,746-775;1154-1181,medium,no cost.jsonl on box; inference not live payload
+LAT-17,rcode-tools startup 33-60 ms; payload size dominates,Fully implemented and tested,rcode/bin/rcode-tools.cjs,n/a,high,state read 75358 B; origin/main state brief 5031 B ADDRESSED
+LAT-18,Retry/checkpoint stalls without numeric timeouts,Documentation or prompt only,rcode/workflows/execute-waves.md,297-330,medium,spot-check fallback waits longer unbounded
+LAT-19,Independent steps written sequentially (panel||checker; verifier||falsifier),Documentation or prompt only,rcode/workflows/plan.md|execute-verify-phase-goal.md,675-845;82-85,medium,saving unmeasured; OPEN
+LAT-20,Wave dispatch serialized; commit spinlock real timeout ~30 s not 60,Implemented but insufficiently tested,rcode/workflows/execute-waves.md,116-130;186-212,high,counter increments per 0.5 s sleep
+LAT-21,Human gates AskUserQuestion counts per workflow,Documentation or prompt only,rcode/workflows/*.md,various,medium,plan 8 new-project 12 council 6 execute 4
+LAT-22,Where parallelism would not help,Documentation or prompt only,rcode/workflows/plan.md|execute-waves.md,988-1030,medium,data-dependency chains and memory-bound box
+LAT-23,Deterministic candidate: file inventory,Partially implemented,rcode/workflows/map-codebase.md,173-183,medium,find-files exists; mapper agents LLM; OPEN
+LAT-24,Deterministic candidate: dependency analysis,Documentation or prompt only,rcode/workflows/analyze-dependencies.md,n/a,medium,no CLI found; OPEN
+LAT-25,Deterministic candidate: git changed files,Documentation or prompt only,rcode/workflows/code-review.md,250-270,medium,bash in prose; no subcommand; OPEN
+LAT-26,Deterministic candidate: agent availability,Fully implemented and tested,rcode/bin/rcode-tools.cjs,list-agents|classify-plan,medium,ADDRESSED
+LAT-27,Deterministic candidate: task dependency resolution,Partially implemented,rcode/bin/rcode-tools.cjs,949-1010,medium,phase-plan-index exists; cycle validation not found
+LAT-28,Deterministic candidate: resource ownership,Partially implemented,rcode/workflows/plan.md,498-570,medium,check-wave-overlaps covers only same-wave modify; OPEN
+LAT-29,Deterministic candidate: exit-code verification (verify run),Documentation or prompt only,rcode/workflows/execute.md,635-676,medium,python3 extract then LLM runs commands; OPEN
+LAT-30,Deterministic candidate: SPRINT schema validation,Partially implemented,rcode/workflows/plan-spawn-planner.md,quality_gate,medium,validate-evidence only; OPEN
+LAT-31,Deterministic candidate: budget enforcement,Not implemented,rcode/workflows/autonomous.md,n/a,medium,no spawn/token budget in code; memory budget is code; needs usage telemetry
+LAT-32,Deterministic candidate: duplicate detection,Not implemented,rcode/workflows/enable-hooks.md,52,low,only hook dedupe found
+LAT-33,Deterministic candidate: token counting,Partially implemented,cli/lib/token-estimate.cjs (origin/main),n/a,medium,install-time only; no run-time spawn counter
+LAT-34,Deterministic candidate: session monitoring/state dumps,Partially implemented,rcode/workflows/session-report.md|stats.md|pause-work.md,41;29;38,high,forensics converted on origin/main; others OPEN
+LAT-35,Deterministic candidate: state transitions,Partially implemented,rcode/workflows/autonomous.md,505-520,medium,state sync --from-disk added because LLM skipped writes
+LAT-36,Raw state.json and ROADMAP cat in workflows,Partially implemented,rcode/workflows/council.md|pause-work.md|stats.md,203;38;29,high,75358 B in this repo; origin/main PARTIAL
+LAT-37,state get bare alias returns full dump,Partially implemented,rcode/bin/rcode-tools.cjs,state dispatch,high,measured 75358 B on origin/main; OPEN
+LAT-38,Unbounded command/file output directed at agents,Documentation or prompt only,rcode/workflows/execute.md|execute-regression-gates.md|karpathy-audit.md,660;38;227-236,medium,bounded forms exist elsewhere; OPEN
+LAT-39,Directory/listing patterns mostly bounded,Documentation or prompt only,rcode/workflows/council.md,213-215,medium,spot-sampled
+LAT-40,pre-tool-use large-read hook is filename regex and not installed by template,Partially implemented,rcode/bin/rcode-hooks.cjs|rcode/templates/settings-hooks.json,1114-1152,high,stderr visibility to model unverified
+LAT-41,post-commit reads tool_input.output field,Implemented but insufficiently tested,rcode/bin/rcode-hooks.cjs,236-247,medium,likely never validates commits
+LAT-42,RTK/lean-ctx vs bash-guard ordering,Unable to verify,~/.claude/RTK.md;rcode/bin/rcode-hooks.cjs,336-460,low,hook registration not visible in settings.json
+LAT-43,Large deferred MCP tool surface (~1000 names),Unable to verify,~/.claude.json mcpServers,n/a,low,11 global servers; counts by eye; schemas not fetched

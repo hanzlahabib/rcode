@@ -1,0 +1,54 @@
+id,capability,classification,path,lines,confidence,notes
+RAES-01,Raees is a prompt contract not a runtime,Documentation or prompt only,rcode/agents/rcode-orchestrator.md,1-94,high,persona has no Task tool; contract.md:3-6 says session is the orchestrator
+RAES-02,server/orchestrator.js PTY launcher (not planner),Implemented but insufficiently tested,server/orchestrator.js,1-27;121-198;561-709,high,security tests only (16 cases); no spawn/lifecycle tests
+RAES-03,Launched sessions privileged ephemeral single-shot,Implemented but insufficiently tested,server/orchestrator.js,133-135;239;636-695,high,in-memory sessions; --dangerously-skip-permissions; no retry/timeout
+RAES-04,Crash recovery is artifact archaeology; interrupted-agent detector dead,Partially implemented,rcode/workflows/execute-sprint.md,159-176,high,rm -f at :164 before test at :165; no agent-history writer (rcode-tools.cjs:660-664)
+RAES-05,Durable state atomic write but non-atomic RMW; no task table,Partially implemented,rcode/bin/lib/state-io.cjs,184-241,high,lock check-then-create only around write; global orch-history keyed by storyId
+RAES-06,No live external session discovery,Not implemented,server/orchestrator.js,529-554,high,herdr discovery is prose only
+RAES-07,No capacity model,Not implemented,rcode/skills/actions/4-implementation/rcode-herdr-orchestration/rules/wave-design.md,wave size rules,high,"PARALLELIZATION undefined (execute-waves.md:6,48)"
+RAES-08,Conflict detection code at plan time prose at execute time,Partially implemented,rcode/bin/rcode-tools.cjs,2165-2225,high,called from plan.md:1001; execute-time check is pseudocode
+RAES-09,Dependency scheduling computed in code run by LLM; two wave algorithms,Partially implemented,rcode/bin/rcode-tools.cjs,974-1000;2046-2140,high,cycle handling differs (silent break vs wave=1)
+RAES-10,Duplicate-execution prevention by artifact existence,Partially implemented,rcode/workflows/execute.md,490;612;1129-1136,high,no lease; 409 in launcher is in-memory
+RAES-11,Completion criteria not mechanically enforced,Documentation or prompt only,rcode/bin/lib/state-phase-lifecycle.cjs,296-340,high,complete-phase ignores VERIFICATION.md; falsification untested
+RAES-12,Reported vs verified conflated by launcher,Implemented but insufficiently tested,server/orchestrator.js,680-695;765-780,high,exit 0 => done; /api/task-status accepts client done
+RAES-13,No multi-repo orchestration,Not implemented,server/orchestrator.js,57-59;372-392,high,only sub_repos commit routing
+RAES-14,Raees skill self-contradiction; unread dispatch artifact,Documentation or prompt only,rcode/skills/agents/orchestrator/SKILL.md,53;96;113;150,high,dispatch-{date}.md has no reader
+RAES-15,herdr orchestration prose runbook,Documentation or prompt only,rcode/skills/actions/4-implementation/rcode-herdr-orchestration/SKILL.md,1-170,high,only executable piece is heartbeat.sh
+RAES-16,Skill duplication repo vs user-level herdr-orchestration,Documentation or prompt only,rcode/skills/actions/4-implementation/rcode-herdr-orchestration/SKILL.md,1-170,medium,user-level copy 251 lines diverged
+RAES-17,Blocked-session detection regex heuristic,Experimental,server/orchestrator.js,460-515,high,no tests
+RAES-18,Raees vs Hussain-PM split is convention,Documentation or prompt only,rcode/agents/rcode-orchestrator.md,62-71,medium,no mechanism enforces single dispatcher
+RAES-19,Routing hybrid: deterministic helpers advise LLM decides,Partially implemented,rcode/bin/rcode-tools.cjs,2233-2262,high,classify-plan substring false positive verified (build->frontend)
+RAES-20,Catalog consistent and registration tested,Fully implemented and tested,rcode/team.yaml,1-542,high,46 agent files + 37 rule files = 83
+RAES-21,Frontmatter only name/description/tools/color,Partially implemented,rcode/agents/,frontmatter lines 1-8,high,no model/version/permissions/contracts
+RAES-22,Filename != runtime name for fixer and reviewer; wrong subagent_type in code-review-fix,Partially implemented,rcode/workflows/code-review-fix.md,216;332,high,parity test accepts filename OR name so cannot catch; runtime resolution inferred
+RAES-23,Selection hybrid LLM plus three deterministic helpers,Partially implemented,rcode/bin/lib/council-panel.cjs,1-60,high,three roster definitions
+RAES-24,Two model sources; quality opus mapping dead,Partially implemented,rcode/bin/rcode-tools.cjs,2875-2925,high,QUALITY_AGENTS keys prefixed rcode- never match ids; JSON omits 15 agents
+RAES-25,Overlap clusters among agents,Documentation or prompt only,rcode/agents/,n/a,medium,see agent-inventory.csv overlaps_with
+RAES-26,No agent can spawn; installed copies drift from source,Partially implemented,rcode/agents/,tools lines,high,9 tools drifts in .claude/agents; orchestrator missing there
+RAES-27,Five personas dual-mode advisory/executor by prompt pairing,Documentation or prompt only,rcode/references/persona-executor-mode.md,1-30,high,over-grants tools in advisory mode
+RAES-28,Typed AgentSpec feasible via team.yaml sidecar,Not implemented,rcode/team.yaml,n/a,medium,flat regex frontmatter parsers; harness tolerance untested
+RAES-29,Four roster sources no owner,Partially implemented,rcode/bin/rcode-tools.cjs,292-307,high,team.yaml council-panel model-profiles agent-manifest
+RAES-30,Skill/command discovery registration parity-tested,Fully implemented and tested,cli/lib/install-skills.cjs,63-196,high,99 skills 117 commands 131 workflows
+RAES-31,Namespace residue; no per-artifact versions,Partially implemented,rcode/workflows/execute-sprint.md,150,high,rihal-executor fallback; 3/99 skills versioned
+RAES-32,Validation structural not behavioural,Implemented but insufficiently tested,test/skills-compliance.test.cjs,1-25,high,snapshot structural; no trigger-collision lint
+RAES-33,Composition by @include and Skill() no dependency graph,Documentation or prompt only,rcode/workflows/autonomous.md,424;452;477,high,sub-skills SQ/PL/HO planned
+RAES-34,Redundant overlapping entry points,Documentation or prompt only,rcode/skills/agents/orchestrator/SKILL.md,1-30,high,rcode-raees-orchestrator stale user install; herdr duplicate; six routers
+RAES-35,Portability matrix per IDE,Partially implemented,cli/lib/install-ide.cjs,114-231,high,only Claude-family first-class; codex needs --global
+RAES-36,Gemini advertised but not implemented,Not implemented,cli/install.js,534-545,high,contradicts install-ide.cjs:141-147
+RAES-37,Cursor/Windsurf mdc conversion identity function,Partially implemented,cli/lib/install-ide.cjs,273-283,high,pass-through
+RAES-38,MCP/portable skill convention compatibility,Partially implemented,rcode/skills/,SKILL.md layout,medium,no MCP server no plugin manifest
+RAES-39,Token discipline reshapes installed artifacts,Implemented but insufficiently tested,cli/generate-command-skills.cjs,21-45,medium,tests validate source not installed
+RAES-50,Workflows are LLM-interpreted prompts,Documentation or prompt only,rcode/workflows/execute-waves.md,1-515,high,tests assert wording only
+RAES-51,Deterministic helper layer is the engine seam,Implemented but insufficiently tested,rcode/bin/rcode-tools.cjs,383;918;2046;2165;2265,high,thin behavioural tests
+RAES-52,Parallelism depends on parent session and undefined switch,Documentation or prompt only,rcode/workflows/execute-waves.md,6;115-124;297-318,high,worktree merge loop is untested prose
+RAES-53,Approvals/checkpoints not durable records,Documentation or prompt only,rcode/workflows/execute.md,513,high,pending questions vanish on session death
+RAES-54,Pause writes .rcode/HANDOFF.json resume reads .planning/HANDOFF.json,Partially implemented,rcode/workflows/resume-work.md,86-90;114-129,high,impact end-to-end medium
+RAES-55,Retry timeout cancellation absent,Not implemented,rcode/workflows/execute-waves.md,441-505,high,only ask-user and name fallback
+RAES-56,Idempotency SUMMARY.md only completion marker,Partially implemented,rcode/workflows/execute.md,490;1129-1136,high,partial plans restart from scratch
+RAES-57,rerun does not match how execution chooses plans,Documentation or prompt only,rcode/workflows/rerun.md,44-72,high,executions[] has no status/plan_id; execute skips by has_summary
+RAES-58,replay is council replay not workflow replay,Documentation or prompt only,rcode/workflows/replay.md,1-60,high,
+RAES-59,Versioning for state not workflows,Partially implemented,rcode/bin/lib/state-schema.cjs,34-130,medium,no workflow_version in runs
+RAES-60,Inert self-healing claims,Documentation or prompt only,rcode/workflows/execute-sprint.md,159-176,high,recurring class of unset gate vars
+RAES-61,State writes lost-update risk under concurrency,Partially implemented,rcode/bin/lib/state-io.cjs,184-241,high,single-writer by convention
+RAES-62,Completion gating in prompts; hook coverage Claude-only,Partially implemented,rcode/workflows/execute-verify-phase-goal.md,59;108-113,medium,
+RAES-63,Recommendation own lightweight engine (ledger+runner+verifier gate),Not implemented,n/a,n/a,medium,not adapter to general platform; not none

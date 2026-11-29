@@ -1,0 +1,27 @@
+id,capability,classification,path,lines,confidence,notes
+RT-01,Herdr skill drives panes via send-text/send-keys + screen-scraped status,Documentation or prompt only,rcode/skills/actions/4-implementation/rcode-herdr-orchestration/SKILL.md,44-49;85-93;105-109,high,no code enforcement; no tests
+RT-02,Herdr 0.9.5 agent start/prompt --wait/wait/events API unused by rcode,Not implemented,rcode/skills/actions/4-implementation/rcode-herdr-orchestration/SKILL.md,85-93,high,verified via local herdr help; live behaviour unverified
+RT-03,Completion detection = status heuristics + SUMMARY.md/commit spot-check,Documentation or prompt only,rcode/workflows/execute-waves.md,297-309,high,no structured result contract
+RT-04,cld alias launch path and failure modes,Documentation or prompt only,rcode/skills/actions/4-implementation/rcode-herdr-orchestration/SKILL.md,44-63;105,high,alias only in interactive bashrc; sleep 7 race; model flag conflicts with owner policy (medium)
+RT-05,Model profiles Claude-tier centric; runtime_compatibility prose only,Partially implemented,rcode/config/model-profiles.json,whole file,high,stale 4.x aliases; no capability metadata
+RT-06,Per-provider install surfaces; Gemini install not implemented,Partially implemented,cli/lib/install-ide.cjs;cli/install.js,25;127-230;534-541,high,guardrail hooks Claude-only
+RT-07,No RuntimeAdapter boundary in code,Not implemented,rcode/workflows/execute.md,143-212,high,herdr only referenced in prompts
+RT-08,Herdr integration freshness and hook coexistence,Partially implemented,cli/lib/install-router.cjs,52-78,high,claude v7<v11 codex v6<v10 on this box; no doctor check
+RT-09,Herdr availability = cached command -v probe,Partially implemented,rcode/workflows/execute.md,143-212,high,no version/protocol check
+RT-10,Headless structured modes exist in all providers but forbidden under Herdr,Unable to verify,SKILL.md (herdr skill),47-49,medium,help-only; event schemas not run
+RT-11,Recovery split between Herdr layout and rcode files,Documentation or prompt only,rcode/skills/actions/4-implementation/rcode-herdr-orchestration/rules/orchestrator-rhythm.md,98;104-108,medium,.planning often gitignored
+RT-12,Provider ToS and safety posture,Documentation or prompt only,rcode/skills/actions/4-implementation/rcode-herdr-orchestration/SKILL.md,68-76,medium,skip-permissions; no quota evasion code seen
+RT-13,No rcode<->Project OS integration,Not implemented,(repo-wide grep),n/a,high,zero hits
+RT-14,Inferred Project OS contract,Unable to verify,(tool names only),n/a,low,no tool calls made
+RT-15,Source-of-truth overlap risk (rcode state vs Project OS),Not implemented,rcode/bin/rcode-tools.cjs,3790-3793,medium,design risk
+RT-16,No MCP config/server shipped by installer,Not implemented,cli/lib/install-hooks.cjs,94-180,high,grep mcp in cli/ empty
+RT-17,Prompts reference MCP tools opportunistically,Documentation or prompt only,rcode/workflows/verify-work.md,107-133,high,literal mcp__ names; browser-verify fails closed
+RT-18,MCP brain server is draft ADR; stale v3.0 claim,Documentation or prompt only,docs/adr/0003-mcp-server-for-rcode-brain.md,1-142,high,package is 4.17.0
+RT-19,rcode-tools.cjs JSON tool layer; monolith; module list drift,Implemented but insufficiently tested,rcode/bin/rcode-tools.cjs,2806-2817;3850;3996;4263,high,4275 lines; test/rcode-tools-subcommands.test.cjs
+RT-20,Hooks fail-open advisory Claude-schema specific,Implemented but insufficiently tested,rcode/bin/rcode-hooks.cjs,1285-1352,high,not a security boundary
+RT-21,Module manifests limited internal extension unit,Partially implemented,cli/lib/install-plan.cjs,165-211,high,hand-rolled yaml parser; no external search path
+RT-22,Customization overlay append-only,Implemented but insufficiently tested,rcode/bin/lib/customize.cjs,1-40,medium,test/memlog-customize.test.cjs
+RT-23,Zod frontmatter/state schemas enforced by doctor,Implemented but insufficiently tested,cli/lib/schemas.cjs,1-50,medium,internal contract only
+RT-24,Declarative registries with parity tests,Partially implemented,rcode/internal-workflows.yaml;rcode/command-aliases.yaml,1-30,medium,custom agents not in sweep protect list
+RT-25,No SDK/plugin manifest/stable API,Not implemented,cli/index.js;package.json,1-30,high,de facto contract = rcode-tools JSON + file formats
+RT-26,Coupling blocks third-party extension,Partially implemented,cli/lib/install-ide.cjs,25,medium,provider/spawner/model/project gates baked in
