@@ -147,7 +147,7 @@ grep -n "type=\"checkpoint" .planning/phases/XX-name/{phase}-{plan}-SPRINT.md
 
 **Pattern A:** init_agent_tracking → capture `EXPECTED_BASE=$(git rev-parse HEAD)` → run `owner_agent_resolution` to get `$EXEC_AGENT` → spawn Task(subagent_type="$EXEC_AGENT", model=executor_model) with prompt: execute plan at [path], autonomous, all tasks + SUMMARY + commit, follow deviation/auth rules, report: plan name, tasks, SUMMARY path, commit hash → track agent_id → wait → update tracking → report. **Include `isolation="worktree"` only if `workflow.use_worktrees` is not `false`** (read via `config-get workflow.use_worktrees`). **When using `isolation="worktree"`, include a `<worktree_branch_check>` block in the prompt** instructing the executor to run `git merge-base HEAD {EXPECTED_BASE}` and, if the result differs from `{EXPECTED_BASE}`, reset the branch base with `git reset --soft {EXPECTED_BASE}` before starting work. This corrects a known issue on Windows where `EnterWorktree` creates branches from `main` instead of the feature branch HEAD.
 
-**Post-install namespace fallback:** If `Task(subagent_type="$EXEC_AGENT")` fails with "Agent type not found": if `$EXEC_AGENT` was a persona (not `rcode-executor`), retry once with `subagent_type="rcode-executor"` (the persona may not be installed in this project) and note the fallback in SUMMARY.md. If `rcode-executor` itself fails "Agent type not found", the runtime has not yet registered the agent (requires IDE reload after install) — retry with `subagent_type="rihal-executor"`. If that also fails, fall back to Pattern C (execute in main context) and log `[execute-sprint] ${EXEC_AGENT} not available — reload IDE or executing in main context`.
+**Post-install namespace fallback:** If `Task(subagent_type="$EXEC_AGENT")` fails with "Agent type not found": if `$EXEC_AGENT` was a persona (not `rcode-executor`), retry once with `subagent_type="rcode-executor"` (the persona may not be installed in this project) and note the fallback in SUMMARY.md. If `rcode-executor` itself fails "Agent type not found", the runtime has not yet registered the agent (requires IDE reload after install) — fall back to Pattern C (execute in main context) and log `[execute-sprint] ${EXEC_AGENT} not available — reload IDE or executing in main context`.
 
 **Pattern B:** Execute segment-by-segment. Autonomous segments: spawn subagent for assigned tasks only (no SUMMARY/commit). Checkpoints: main context. After all segments: aggregate, create SUMMARY, commit. See segment_execution.
 
@@ -161,14 +161,14 @@ Fresh context per subagent preserves peak quality. Main context stays lean.
 if [ ! -f .planning/agent-history.json ]; then
   echo '{"version":"1.0","max_entries":50,"entries":[]}' > .planning/agent-history.json
 fi
-rm -f .planning/current-agent-id.txt
+# Test BEFORE clearing: removing first made this detector dead code (P0-10).
 if [ -f .planning/current-agent-id.txt ]; then
   INTERRUPTED_ID=$(cat .planning/current-agent-id.txt)
   echo "Found interrupted agent: $INTERRUPTED_ID"
 fi
 ```
 
-If interrupted: ask user to resume (Task `resume` parameter) or start fresh.
+If interrupted: ask user to resume (Task `resume` parameter) or start fresh. Only after they choose (or if none was found) clear the marker: `rm -f .planning/current-agent-id.txt`.
 
 **Tracking protocol:** On spawn: write agent_id to `current-agent-id.txt`, append to agent-history.json: `{"agent_id":"[id]","task_description":"[desc]","phase":"[phase]","plan":"[plan]","segment":[num|null],"timestamp":"[ISO]","status":"spawned","completion_timestamp":null}`. On completion: status → "completed", set completion_timestamp, delete current-agent-id.txt. Prune: if entries > max_entries, remove oldest "completed" (never "spawned").
 
@@ -344,9 +344,34 @@ git rev-parse --git-dir
 ```
 If this fails, stop and emit: `No git repository found. Run git init first, then re-run this workflow.`
 
+**Preflight — protected-branch check (#1092):**
+```bash
+COMMIT_BRANCH=$(git branch --show-current 2>/dev/null)
+BRANCHING_STRATEGY=$(node .rcode/bin/rcode-tools.cjs config-get git.branching_strategy 2>/dev/null)
+```
+
+If `COMMIT_BRANCH` is `main`, `master`, `develop`, or `v2-prototype` AND `BRANCHING_STRATEGY` is not `none` AND consent is absent from this context — consent is either the `Branch consent: --on-main` line the orchestrator forwards in the spawn prompt (see execute-waves.md dispatch) or the user typing `--on-main` this turn (inline sequential runs) — **STOP before staging anything** and emit:
+
+```
+⛔ Executor refuses to commit: on protected branch '{COMMIT_BRANCH}'.
+
+The orchestrator's launch-time check does not reach this commit — executors
+run in spawned contexts that never inherited it (#1092).
+
+Fix path: run /rcode-execute from a feature branch, or pass --on-main to
+/rcode-execute if committing directly to {COMMIT_BRANCH} is intended.
+```
+
+This mirrors `git-preflight.md`'s protected-branch condition and its
+`branching_strategy: none` skip, but does NOT `@`-include the full contract
+here: git-preflight's dirty-tree check would halt every `task_commit`, since
+the working tree is intentionally dirty at commit time (the task's own changes
+are what's being committed). Worktree-dispatched executors sit on their own
+branch and pass naturally; only an ungated direct-on-main executor trips.
+
 **1. Check:** `git status --short`
 
-**2. Stage individually** (NEVER `git add .` or `git add -A`):
+**2. Stage individually** (named paths only — see bash-guard / AGENTS.md; never `git add .` / `-A`):
 ```bash
 git add src/api/auth.ts
 git add src/types/user.ts
@@ -565,7 +590,7 @@ fi
 grep -A 50 "^user_setup:" .planning/phases/XX-name/{phase}-{plan}-SPRINT.md | head -50
 ```
 
-If user_setup exists: create `{phase}-USER-SETUP.md` using template `.rcode/templates/user-setup.md`. Per service: env vars table, account setup checklist, dashboard config, local dev notes, verification commands. Status "Incomplete". Set `USER_SETUP_CREATED=true`. If empty/missing: skip.
+If user_setup exists: create `{phase}-USER-SETUP.md` using `.rcode/templates/user-setup.md` if present (not shipped — normally absent; the per-service section list that follows is the contract). Per service: env vars table, account setup checklist, dashboard config, local dev notes, verification commands. Status "Incomplete". Set `USER_SETUP_CREATED=true`. If empty/missing: skip.
 </step>
 
 <step name="create_summary">
