@@ -207,6 +207,20 @@ test('P1-09: budget breach records the event and halts; unknown usage never halt
   assert.ok(L.readEvents(dir).events.some((e) => e.type === 'budget_exceeded'));
 });
 
+test('P1-07: observeUsage wall_ms breach via enforceBudget halts the run', () => {
+  const B = require(path.join(lib, 'budget.cjs'));
+  const { dir } = newRun();
+  const fold = L.foldRun(dir);
+  assert.ok(fold.run.started_at);
+  const startedMs = Date.parse(fold.run.started_at);
+  const usage = B.observeUsage(fold, { now: startedMs + 10_000 });
+  assert.strictEqual(usage.wall_ms, 10_000);
+  Lease.enforceBudget(dir, { max_wall_ms: 5_000 }, usage);
+  const f = L.foldRun(dir);
+  assert.strictEqual(f.run.status, 'halted');
+  assert.match(f.run.halt_reason, /wall_ms/);
+});
+
 test('requeue sends a reported task back (attempts kept); verified/quarantined cannot be requeued', () => {
   const { dir } = newRun();
   Lease.declareTask(dir, { task_id: 'T1' });

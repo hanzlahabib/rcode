@@ -30,4 +30,17 @@ function canSpawn(budget, usage, n = 1) {
   return used + n <= limit ? { allowed: true } : { allowed: false, reason: `spawn ceiling ${limit} would be exceeded (${used}+${n})` };
 }
 
-module.exports = { check, canSpawn, DIMENSIONS };
+/**
+ * Derive observed usage from a ledger fold. Wall-clock comes from run.started_at
+ * (no provider). Tokens/tool_calls stay null until OPT-06 supplies a source —
+ * unknown must never be coerced to zero.
+ */
+function observeUsage(runFold, { now = Date.now() } = {}) {
+  const started = runFold?.run?.started_at ? Date.parse(runFold.run.started_at) : NaN;
+  const wall_ms = Number.isFinite(started) ? Math.max(0, now - started) : null;
+  const tasks = runFold?.tasks ? Object.values(runFold.tasks) : [];
+  const spawns = tasks.reduce((n, t) => n + (Number(t.attempts) || 0), 0);
+  return { spawns, wall_ms, tool_calls: null, tokens: null };
+}
+
+module.exports = { check, canSpawn, observeUsage, DIMENSIONS };

@@ -90,3 +90,20 @@ test('budget: spawn ceiling is enforceable without provider data', () => {
   assert.strictEqual(B.canSpawn({ max_spawns: 2 }, { spawns: 1 }).allowed, true);
   assert.strictEqual(B.canSpawn({}, { spawns: 99 }).allowed, true);
 });
+
+test('budget: observeUsage derives wall_ms from started_at; tokens stay unknown', () => {
+  const started = '2026-01-01T00:00:00.000Z';
+  const now = Date.parse(started) + 6000;
+  const usage = B.observeUsage({
+    run: { started_at: started, status: 'running' },
+    tasks: { T1: { attempts: 2 }, T2: { attempts: 1 } },
+  }, { now });
+  assert.strictEqual(usage.wall_ms, 6000);
+  assert.strictEqual(usage.spawns, 3);
+  assert.strictEqual(usage.tokens, null);
+  assert.strictEqual(usage.tool_calls, null);
+  const over = B.check({ max_wall_ms: 5000 }, usage);
+  assert.strictEqual(over.ok, false);
+  assert.strictEqual(over.exceeded[0].dimension, 'wall_ms');
+  assert.deepStrictEqual(B.check({ max_tokens: 10 }, usage).unknown, ['tokens']);
+});
