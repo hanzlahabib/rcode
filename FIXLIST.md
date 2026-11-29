@@ -86,7 +86,10 @@ Source audits:
 
 18. Dashboard "view-only" starts an additional orchestrator port without clear disclosure.
 
-19. Python/mixed-language workflows lack interpreter/version guidance.
+19. ✅ FIXED (this branch) — Python/mixed-language workflows lack interpreter/version guidance.
+    - `docs/getting-started.md` Runtimes table (Node 18+ / Python 3.10+).
+    - `rcode doctor` preflight probes `python3`/`python` (warn if missing or `< 3.10`).
+    - Regression gates assert 3.10+ before pytest.
 
 20. File-organizer harness surfaced planning quality gaps.
     - Generated story pseudocode included a live directory iterator mutation bug, broad `except Exception`, and overwrite risk. This is mainly a content/checklist issue rather than a package runtime bug.
