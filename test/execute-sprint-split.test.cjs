@@ -10,22 +10,24 @@ const CORE = path.join(WORKFLOWS_DIR, 'execute-sprint.md');
 const ON_DEMAND = path.join(WORKFLOWS_DIR, 'execute-sprint', 'on-demand');
 const EXPECTED = ['checkpoint.md', 'deviation.md', 'tdd.md'];
 
-test('execute-sprint core is smaller than the pre-split ~42KB and declares on-demand table', () => {
+test('execute-sprint orchestrator is thin and points at steps + on-demand without @-includes', () => {
   const core = fs.readFileSync(CORE, 'utf8');
   const bytes = Buffer.byteLength(core);
-  assert.ok(bytes < 40000, `core is ${bytes} B — expected under 40KB after OPT-08`);
-  assert.match(core, /<on_demand_sections>/);
+  assert.ok(bytes < 4000, `orchestrator is ${bytes} B — expected under 4KB after step-file split`);
+  assert.ok(core.split('\n').length <= 150);
   assert.match(core, /OPT-08/);
-  for (const f of EXPECTED) {
-    const rel = `.rcode/workflows/execute-sprint/on-demand/${f}`;
-    assert.ok(core.includes(`\`${rel}\``), `${rel} must be listed`);
-    assert.ok(!core.includes(`@${rel}`), `${rel} must not be @-included`);
+  // Step files listed as plain paths.
+  for (let i = 1; i <= 8; i++) {
+    const n = String(i).padStart(2, '0');
+    assert.match(core, new RegExp(`\`\\.rcode/workflows/execute-sprint/steps/${n}-`));
   }
-  // Moved content must not remain inline in the core.
+  for (const f of EXPECTED) {
+    // on-demand paths live in step 01; orchestrator mentions the on-demand dir
+    assert.ok(!core.includes(`@\.rcode/workflows/execute-sprint/on-demand/${f}`));
+  }
   assert.doesNotMatch(core, /<deviation_rules>/);
   assert.doesNotMatch(core, /<tdd_plan_execution>/);
-  assert.doesNotMatch(core, /<step name="checkpoint_protocol">/);
-  assert.doesNotMatch(core, /<authentication_gates>/);
+  assert.doesNotMatch(core, /<task_commit>/);
 });
 
 test('on-demand files exist, carry the moved sections, and stay small', () => {
@@ -40,6 +42,13 @@ test('on-demand files exist, carry the moved sections, and stay small', () => {
   for (const f of files) {
     const lines = bodies[f].split('\n').length;
     assert.ok(lines <= 120, `${f} has ${lines} lines`);
+  }
+  // Step 01 lists each on-demand path as a plain (non-@) reference.
+  const step01 = fs.readFileSync(path.join(WORKFLOWS_DIR, 'execute-sprint', 'steps', '01-owner-preamble.md'), 'utf8');
+  for (const f of EXPECTED) {
+    const rel = `.rcode/workflows/execute-sprint/on-demand/${f}`;
+    assert.ok(step01.includes(`\`${rel}\``), `${rel} must be listed in step 01`);
+    assert.ok(!step01.includes(`@${rel}`), `${rel} must not be @-included`);
   }
 });
 

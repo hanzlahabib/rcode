@@ -186,11 +186,10 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
       </executor_boilerplate>
 
       <execution_context>
-      <!-- OPT-08: execute-sprint.md is the CORE only. tdd/checkpoint/deviation live under
-           execute-sprint/on-demand/ and are Read by the executor only when needed — never @-include them here. -->
+      <!-- OPT-08 continue: execute-sprint.md is a thin orchestrator (~2KB). Steps + on-demand
+           are Read by the executor as the table says — never @-include those files here. -->
       @.rcode/workflows/execute-sprint.md
       @.rcode/templates/summary.md
-      <!-- tdd.md / checkpoints.md: executor Reads on demand per execute-sprint.md's on_demand_sections table -->
       ${SPRINT_HAS_CHECKPOINT || PRIOR_WAVE_FAILED ? '@.rcode/references/checkpoints.md' : ''}
       </execution_context>
 
