@@ -31,14 +31,14 @@ Source audits:
 
 ## P1 - Workflow/State Consistency
 
-7. OPEN — Golden paths skip required project initialization.
-   - Several lifecycle sequences assume `/rcode-new-project` created real `PROJECT`, `REQUIREMENTS`, `ROADMAP`, phases, and state, but install only creates stubs.
-   - Impact: downstream commands need manual ROADMAP/STATE edits.
+7. ✅ FIXED (this branch) — Golden paths skip required project initialization.
+   - Install still seeds INSTALL STUB planning + `_seeded_stub` state (intentional).
+   - `project-status` classifies stub vs real; plan/execute/sprint-planning/autonomous/status refuse stubs and point at `/rcode-new-project`.
 
-8. OPEN — Phase and sprint helpers are inconsistent.
-   - `init phase-op` can return `padded_phase: "1"` for Phase `01`, with null `phase_slug` and `phase_dir`.
-   - `sprint add` rejects phase names and gives no sync hint when state is stale.
-   - Manual artifact naming with `001-*` vs `01-*` is under-documented and detection is brittle.
+8. ✅ FIXED (this branch) — Phase and sprint helpers are inconsistent.
+   - `padded_phase` is unpadded by design (#652); `1-`/`01-`/`001-` dirs resolve via phase resolver.
+   - `sprint add` accepts phase name, unpadded, or zero-padded `--phase` (normalize leading zeros) and hints `state sync` when missing.
+   - `docs/numbering.md` documents canonical unpadded dirs + legacy padded acceptance.
 
 9. ✅ FIXED (this branch) — Guided/default modes block automation.
    - sprint-planning.md: yolo/--auto mode bypasses first-sprint velocity prompt and capacity confirmation.
@@ -48,9 +48,9 @@ Source audits:
    - create-architecture/workflow.md: added AUTO MODE section + config.json→config.yaml fix.
    - create-architecture/steps/step-01-init.md: confirmation gate now skipped in auto/yolo mode.
 
-10. Scaffold-project cannot initialize an existing working directory.
-    - It is greenfield clone-only, with no `--here` or "planning only" path.
-    - Impact: harnesses and brownfield projects cannot use the command as the first lifecycle step.
+10. ✅ FIXED (this branch) — Scaffold-project cannot initialize an existing working directory.
+    - `--here` / brownfield path runs real `cli/install.js --target … --yes` (not a solo config.json stub).
+    - Skill `workflow.md` restored so `/rcode-scaffold-project` can locate the flow.
 
 ## P2 - Token Waste and Output Quality
 
