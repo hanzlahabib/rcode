@@ -18,6 +18,14 @@ test('.rcode/bin and .rcode/bin/lib mirror rcode/bin and rcode/bin/lib exactly',
   }
 });
 
+// P4-05 incremental: templates are small and now gated the same way as bin.
+test('.rcode/templates mirrors rcode/templates exactly', () => {
+  const r = measure(path.join(__dirname, '..'));
+  const d = r.dirs.templates;
+  assert.deepStrictEqual({ missing: d.missing_files, differing: d.differing_files }, { missing: [], differing: [] },
+    'mirror drift in templates. Sync with: cp rcode/templates/* .rcode/templates/');
+});
+
 test('mirror-drift is read-only and reports counts per directory', () => {
   const r = measure(path.join(__dirname, '..'));
   assert.ok(Number.isInteger(r.drift_total));
