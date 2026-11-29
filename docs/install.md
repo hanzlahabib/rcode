@@ -326,6 +326,17 @@ Someone ran `rcode update` and the other hasn't. Either commit the `.rcode/` cha
 ### Want to uninstall one module but keep others
 Not yet supported. Re-install with only the modules you want via `--module` flags + `--force`.
 
+### Both `rcode-*` and `rihal-*` skills/commands appear (roster bloat)
+That doubles context every turn (FIXLIST #12). The installer warns when it sees both. Cleanup (backs up under `~/.claude/.rcode-backup/` first; only removes legacy entries that already have an `rcode-*` twin):
+
+```bash
+rcode doctor                     # warns with counts
+rcode migrate-namespace          # dry-run
+rcode migrate-namespace --yes    # execute
+```
+
+`rcode update` runs the same migration after refreshing package files.
+
 ---
 
 ## Namespace coexistence

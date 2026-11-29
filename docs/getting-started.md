@@ -180,6 +180,16 @@ Saves context in `.rcode/HANDOFF.json` and `.planning/.continue-here.md`. Come b
 ```
 It re-surfaces your blocking constraints and last session context.
 
+### Slash menu / skills listed twice (rcode-* and rihal-*)
+Legacy `rihal-*` installs beside `rcode-*` twins double every-turn roster cost (FIXLIST #12). Check with `rcode doctor`, then clean safely:
+
+```bash
+rcode migrate-namespace          # dry-run: lists what would be removed
+rcode migrate-namespace --yes    # backup under ~/.claude/.rcode-backup/ then delete twins
+```
+
+`rcode update` runs the same cleanup automatically after refreshing files.
+
 ### Want to customize something
 Edit `.rcode/config.yaml` directly, or run:
 ```

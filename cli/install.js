@@ -1098,7 +1098,14 @@ function printInstallSummary(opts, report) {
       if (entries.some(e => e.startsWith('rihal-'))) hasRihal = true;
     }
     if (hasRcode && hasRihal) {
-      process.stderr.write(pc.yellow('WARNING: rcode-* and rihal-* namespaces both detected — consider removing one to reduce roster size.') + '\n');
+      // FIXLIST #12 — duplicate rosters cost tokens every turn. Point at the
+      // existing safe cleanup (backup then delete only when rcode-* twin exists).
+      process.stderr.write(
+        pc.yellow(
+          'WARNING: rcode-* and rihal-* namespaces both detected — this doubles slash/skill roster size. ' +
+            'Run `rcode doctor` to count dupes, then `rcode migrate-namespace --yes` (or `rcode update`) to back up and remove legacy rihal-* twins.',
+        ) + '\n',
+      );
     }
   } catch { /* non-fatal */ }
 

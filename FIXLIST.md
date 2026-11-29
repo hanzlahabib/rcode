@@ -59,9 +59,9 @@ Source audits:
     - `council.md`: removed output-format.md (398 lines) from <required_reading> — council is self-contained via its own <output_format> block. Saves 398 tokens on every council invocation.
     - `discuss-phase.md`: condensed <philosophy> block (17→3 lines).
 
-12. Duplicate global namespace bloat.
-    - Installing `rcode-*` alongside existing `rihal-*` commands/skills doubles visible rosters in some runtimes.
-    - Impact: every turn can pay for duplicate skill listings.
+12. ✅ FIXED (this branch, discoverability slice) — Duplicate global namespace bloat.
+    - Cleanup already shipped: `rcode doctor` warns, `rcode migrate-namespace [--yes]` backs up + removes legacy twins, `rcode update` auto-migrates.
+    - Install warning + getting-started/install docs now point at that path so users find it without hunting (#954 tooling).
 
 13. Installer has surprising global side effects and high footprint.
     - Local install/first `npx rcode` writes global `~/.claude` assets; project install writes hundreds of files and duplicates IDE surfaces.
