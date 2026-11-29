@@ -1990,3 +1990,4 @@
 |------|------|------|--------|
 | 2026-11-29 | quick | OPT-05/02/11/13 hooks+verify+budgets | ✓ |
 | 2026-11-29 | quick | OPT-05/11/13 hooks continue | ✓ |
+| 2026-11-29 | quick | rc-hooks pane closeout (BRIEF+pause-work mirror) | ✓ |
