@@ -713,7 +713,7 @@ SOFTWARE.
 
 ## Methodology ported into rcode skills (MIT)
 
-See ATTRIBUTION.md for the list of ported skills. The upstream MIT licence requires its copyright and permission notice to accompany copies and substantial portions. The text below was compared on 2026-11-27 with the upstream repository's LICENSE file (raw file, HTTP 200): the copyright line matches and the body is the standard MIT text. That comparison was relayed by a fetch tool, not diffed byte-for-byte, so re-check against the upstream file before a public release. The upstream file also carries a short contributors pointer and a trademark notice, reproduced here.
+See ATTRIBUTION.md for the list of ported skills. The upstream MIT licence requires its copyright and permission notice to accompany copies and substantial portions. Compared byte-for-byte on 2026-11-29 against https://raw.githubusercontent.com/bmad-code-org/BMAD-METHOD/main/LICENSE (HTTP 200; sha256 0aa79baf6328b4a1e694ce10a12ffc36d7666554da128dff0e8fcda0fc536a66). The fenced block below is that file verbatim (including its TRADEMARK NOTICE). Re-fetch and re-diff before a public release if upstream moves.
 
 ```text
 MIT License
@@ -721,7 +721,7 @@ MIT License
 Copyright (c) 2025 BMad Code, LLC
 
 This project incorporates contributions from the open source community.
-See CONTRIBUTORS.md (in the upstream repository) for contributor attribution.
+See [CONTRIBUTORS.md](CONTRIBUTORS.md) for contributor attribution.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -742,8 +742,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 TRADEMARK NOTICE:
-The upstream project states that its names and marks are trademarks of BMad
-Code, LLC, and that using them in the software grants no rights to use them for
-any other purpose (see TRADEMARK.md in the upstream repository). Nothing in this
-package grants or implies any right to those marks.
+BMad™, BMad Method™, and BMad Core™ are trademarks of BMad Code, LLC, covering all
+casings and variations (including BMAD, bmad, BMadMethod, BMAD-METHOD, etc.). The use of
+these trademarks in this software does not grant any rights to use the trademarks
+for any other purpose. See [TRADEMARK.md](TRADEMARK.md) for detailed guidelines.
 ```

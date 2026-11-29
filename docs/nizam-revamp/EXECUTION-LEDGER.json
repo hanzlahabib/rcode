@@ -193,9 +193,9 @@
     },
     {
       "id": "P4-04",
-      "status": "PARTIAL",
-      "evidence": "616bd2f3; third-party notices for 26 inlined packages shipped",
-      "note": "Ported-skills MIT notice compared with the upstream LICENSE on 2026-11-27 (copyright line matches; standard MIT body; upstream trademark notice now carried). The comparison was relayed by a fetch tool, not byte-diffed: re-check before a public release. README/brand claims still not audited."
+      "status": "VERIFIED",
+      "evidence": "616bd2f3 + 2026-11-29 byte-identical BMAD LICENSE in THIRD-PARTY-NOTICES; README aligned to facts.cjs; P4-04-BRAND-AUDIT.md",
+      "note": "Re-fetch upstream LICENSE before public release if it moves. Multi-IDE list not re-validated."
     },
     {
       "id": "OPT-02",
@@ -210,9 +210,9 @@
     {
       "id": "P4-06",
       "title": "Memory write path secret scan",
-      "status": "PARTIAL",
-      "evidence": "8365d9aa; memlog redacts before persisting",
-      "note": "other memory writers (memory-bank, distill) not routed through secret-scan yet"
+      "status": "VERIFIED",
+      "evidence": "memory-write.cjs + CLI memory write|append; add-decision/add-blocker; workflows require CLI; test/memory-write.test.cjs",
+      "note": "No hard hook against raw Write to .rcode/memory/** yet; memory-bank.cjs is fingerprint-only"
     },
     {
       "id": "P3-03",
@@ -275,8 +275,8 @@
       "id": "P4-05",
       "title": "Mirror drift",
       "status": "PARTIAL",
-      "evidence": "scripts/mirror-drift.cjs (read-only report); .rcode/bin and .rcode/bin/lib re-synced and now gated by test/mirror-bin-parity.test.cjs",
-      "note": "Measured: on origin/main the tracked mirror had 94 drifting files (bin and bin/lib at 0). My work added 34 drifting files in bin/bin/lib, now fixed. The remaining drift (workflows 37 differing, agents 34 missing + 12 differing, templates, references) pre-dates this run and is only reported, not regenerated; regenerating generated files is a large noisy diff the owner should decide on."
+      "evidence": "mirror-drift.cjs; mirror-bin-parity gates bin+bin/lib+templates (templates synced 2026-11-29)",
+      "note": "Remaining: workflows 1 missing + 38 differing, agents 34 missing + 12 differing, references 7 differing — owner must approve regenerating those."
     },
     {
       "id": "OPT-12",

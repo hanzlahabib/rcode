@@ -6,7 +6,7 @@
 
 ### An engineering org in a folder — and you can watch it work.
 
-*A roster of specialist agents, phase-driven delivery, and a persistent Memory Bank — running as plain files your IDE reads. **45 agents · 117 commands · 1 runtime dependency** — test count and CI status tracked by the badge above.*
+*A roster of specialist agents, phase-driven delivery, and a persistent Memory Bank — running as plain files your IDE reads. **46 agents · 117 commands · 1 runtime dependency** — live counts from `node benchmarks/facts.cjs`; CI status on the badge above.*
 
 <p align="center"><img src="brand/dashboard-team.png" alt="rcode agent roster grouped by function — Leadership (Sadiq / strategy, Waleed / CTO, Ahmed / delivery, Nasser / eng manager), Engineering (Omar, Haitham / frontend, Yousef / backend, Zayd / ML, Khalid / DevOps), Product (Hussain / PM, Mariam / marketing), each card showing its role and tools" width="860"></p>
 
@@ -23,7 +23,7 @@ pnpm dlx @hanzlaa/rcode install
 [![CI](https://github.com/hanzlahabib/rcode/actions/workflows/test.yml/badge.svg)](https://github.com/hanzlahabib/rcode/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Status: `@hanzlaa/rcode` v4.9.0 on npm. 45 agents · 117 commands · 130 workflows · **1 runtime dependency**. Test status tracked by CI badge above. Actively dogfooded on real projects every week.
+Status: `@hanzlaa/rcode` on npm (see badge). Inventory from `node benchmarks/facts.cjs`: **46 agents · 117 commands · 131 workflows · 101 skills · 1 runtime dependency**. Test status tracked by CI badge above. Actively dogfooded on real projects every week.
 
 ---
 
@@ -133,7 +133,7 @@ I dogfood this hard, so the honest version:
 | | Cursor / Windsurf | CrewAI / AutoGen | LangChain / LlamaIndex | **rcode** |
 |---|---|---|---|---|
 | **Per-project memory** | Per-user, not git-tracked | Vector DB | Vector DB + chunking | Git-tracked markdown |
-| **Specialist agents** | 1 generalist | Define in Python | Define in Python | 45 shipped |
+| **Specialist agents** | 1 generalist | Define in Python | Define in Python | 46 shipped |
 | **Install** | IDE extension | `pip install` + config | `pip install` + code | `pnpm dlx` — one command |
 | **Infrastructure** | Cloud API | Python server | Vector store + indexer | Zero — pure files |
 | **IDE lock-in** | Cursor only | Framework-specific | Framework-specific | Claude / Cursor / Codex / VS Code / Antigravity / Windsurf |
@@ -153,16 +153,16 @@ The point isn't "I beat LangChain." The point is **you don't need LangChain for 
 
 | Metric | Value | Why it's not a vanity number |
 |---|---|---|
-| **Portable methodology corpus** | **~105,000 lines** of markdown | A 10-person eng org's playbooks (agents + commands + workflows + skills + references) — as files you own and grep, not a SaaS you rent. |
-| **Automated tests** | **598** across 74 files | The methodology is *guarded*, not vibes. Live pass/fail status is on the CI badge above; `node --test` (or `node benchmarks/facts.cjs`) reproduces locally in seconds. |
-| **Tested CLI engine** | **~9,700 lines** (`rcode-tools.cjs` + `lib/`) | The deterministic brain — routing, state, planning math — is real code under test, not prompt soup. |
+| **Portable methodology corpus** | **~108,000 lines** of markdown | A 10-person eng org's playbooks (agents + commands + workflows + skills + references) — as files you own and grep, not a SaaS you rent. |
+| **Automated tests** | **see CI badge** / `node benchmarks/facts.cjs` | The methodology is *guarded*, not vibes. Live pass/fail status is on the CI badge above; `node --test` (or `node benchmarks/facts.cjs`) reproduces locally. |
+| **Tested CLI engine** | **~15,600 lines** (`rcode-tools.cjs` + `lib/`) | The deterministic brain — routing, state, planning math — is real code under test, not prompt soup. |
 | **Runtime dependencies** | **1** (`ws`, for the dashboard socket) | The dashboard is otherwise pure Node stdlib. Almost nothing to audit, nothing to CVE-scan, nothing to break on `npm install`. |
-| **Specialist agents / commands / workflows / skills** | **45 / 117 / 130 / 96** | An entire engineering org, phrase-activated, that travels with you across Claude Code, Cursor, Codex, VS Code, Antigravity, Windsurf. |
-| **Core-op latency** | **~60 ms**, **0 LLM tokens** (best-of-7) | Intent routing, state reads, and milestone-health are deterministic *local* compute — a few ms over Node's own cold-start floor. The orchestration layer doesn't burn API tokens on bookkeeping the way pure-LLM agent frameworks do. |
+| **Specialist agents / commands / workflows / skills** | **46 / 117 / 131 / 101** | An entire engineering org, phrase-activated, that travels with you across Claude Code, Cursor, Codex, VS Code, Antigravity, Windsurf. |
+| **Core-op latency** | **~50–60 ms**, **0 LLM tokens** (best-of-7) | Intent routing and version cold-start are deterministic *local* compute — a few ms over Node's own floor. The orchestration layer doesn't burn API tokens on bookkeeping the way pure-LLM agent frameworks do. |
 
-> Counts above are produced by `node benchmarks/facts.cjs` and may drift slightly between releases — run it for the exact current figures.
+> Counts above are produced by `node benchmarks/facts.cjs` and may drift slightly between releases — run it for the exact current figures. Do not hand-edit the inventory row; regenerate from the script.
 
-**The headline:** an entire software-delivery methodology — ~105k lines of it — guarded by a real test suite, riding on a single runtime dependency, with an orchestration brain that costs **zero tokens** to think. Not a viral prompt. A system you can verify line by line.
+**The headline:** an entire software-delivery methodology — ~108k lines of it — guarded by a real test suite, riding on a single runtime dependency, with an orchestration brain that costs **zero tokens** to think. Not a viral prompt. A system you can verify line by line.
 
 ---
 
