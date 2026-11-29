@@ -90,6 +90,33 @@ function checkCompliance(filePath) {
   return missing;
 }
 
+/** Prefer `python3`, fall back to `python`. Warn (never fail) if missing or < 3.10. */
+function probePython310() {
+  const { spawnSync } = require('child_process');
+  for (const bin of ['python3', 'python']) {
+    const r = spawnSync(bin, ['-c', 'import sys; print("%d.%d" % sys.version_info[:2])'], {
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    if (r.status !== 0 || !r.stdout) continue;
+    const ver = String(r.stdout).trim();
+    const [maj, min] = ver.split('.').map((n) => parseInt(n, 10));
+    if (!(maj >= 3) || (maj === 3 && min < 10)) {
+      return {
+        label: 'Python ≥ 3.10',
+        status: 'warn',
+        message: `${bin} ${ver} — workflows that call python3 / rcode_init.py need 3.10+`,
+      };
+    }
+    return { label: 'Python ≥ 3.10', status: 'ok', message: `${bin} ${ver}` };
+  }
+  return {
+    label: 'Python ≥ 3.10',
+    status: 'warn',
+    message: 'python3 not found — install 3.10+ for init scripts and python3 one-liners in workflows',
+  };
+}
+
 function isWritable(dir) {
   try {
     fs.accessSync(dir, fs.constants.W_OK);
@@ -180,6 +207,10 @@ function runPreflight(cwd, packageRoot) {
     status: major >= 18 ? 'ok' : 'fail',
     message: `v${nodeVersion}${major < 18 ? ' — upgrade to 18 LTS or newer' : ''}`,
   });
+
+  // 1b. Python 3.10+ — optional but required for python3 shells in workflows
+  // (do/health/dashboard) and skills that call rcode_init.py (FIXLIST #19).
+  checks.push(probePython310());
 
   // 2. .rcode/ state directory — only check if project is initialized
   const rcodeDir = path.join(cwd, '.rcode');

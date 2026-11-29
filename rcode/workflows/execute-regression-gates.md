@@ -32,10 +32,14 @@ if [ -f "package.json" ]; then
 elif [ -f "Cargo.toml" ]; then
   cargo test 2>&1
 elif [ -f "requirements.txt" ] || [ -f "pyproject.toml" ]; then
-  # Python prerequisites: ensure Python 3.10+ is active (python --version).
-  # Install dependencies (pip install -r requirements.txt or uv sync).
-  # Activate your venv if applicable before running tests.
-  python -m pytest ${REGRESSION_FILES} -q --tb=short 2>&1
+  # Python prerequisites (FIXLIST #19 / getting-started Runtimes):
+  #   1. Prefer `python3` (3.10+). `python` is OK if it is 3.10+.
+  #   2. Activate the project venv first when one exists.
+  #   3. Install deps: `pip install -r requirements.txt` or `uv sync`.
+  #   4. Confirm: `python3 -c 'import sys; assert sys.version_info >= (3,10)'`
+  if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
+  "$PY" -c 'import sys; assert sys.version_info >= (3,10), "need Python 3.10+"'
+  "$PY" -m pytest ${REGRESSION_FILES} -q --tb=short 2>&1
 fi
 ```
 

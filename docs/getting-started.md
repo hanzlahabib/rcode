@@ -16,6 +16,15 @@ Restart your IDE (Claude Code, Cursor, VS Code, or Windsurf). All `/rcode-*` com
 
 **Codex CLI:** install globally (`pnpm dlx @hanzlaa/rcode install --global --ide codex`), enable `hooks = true` in `~/.codex/config.toml`, then **type** `/rcode-<name>` — a UserPromptSubmit hook injects the command (Codex has no `/` menu, so they won't autocomplete). See the Codex section in [install.md](install.md). **Grok** reads global `~/.claude/`, so a global install surfaces `/rcode-*` directly. Gemini CLI install is not yet implemented.
 
+### Runtimes (Node + Python)
+
+| Runtime | Version | Needed for |
+|---------|---------|------------|
+| **Node.js** | **18+** (20+ recommended) | CLI, hooks, dashboard, almost every `/rcode-*` path |
+| **Python** | **3.10+** as `python3` (fallback `python`) | Optional for pure-Node use. Required when workflows shell `python3 -c …` (`/rcode-do`, health, dashboard path resolve) or skills run `rcode_init.py` / pytest regression gates on a Python project |
+
+Check both with `rcode doctor` (Python missing or `< 3.10` is a **warn**, not a hard fail). On mixed-language repos, activate the project venv before execute/regression gates so `python` resolves to 3.10+.
+
 ---
 
 ## Step 1: Initialize
