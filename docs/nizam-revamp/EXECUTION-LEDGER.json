@@ -287,17 +287,17 @@
     },
     {
       "id": "OPT-07",
-      "title": "Executor Task boilerplate → rcode-tools",
+      "title": "Executor Task boilerplate \u2192 rcode-tools",
       "status": "VERIFIED",
-      "evidence": "commit-lock / worktree check-base / executor prompt-boilerplate; execute-waves Task prompt region 6612→5088 B; test/executor-boilerplate.test.cjs",
+      "evidence": "commit-lock / worktree check-base / executor prompt-boilerplate; execute-waves Task prompt region 6612\u21925088 B; test/executor-boilerplate.test.cjs",
       "note": "Not live-wave validated; agents must call the CLI rather than reinflating inline bash."
     },
     {
       "id": "OPT-08",
       "title": "Split execute-sprint.md core vs on-demand",
       "status": "VERIFIED",
-      "evidence": "Core 41926→38098 B; on-demand/{tdd,checkpoint,deviation}.md; test/execute-sprint-split.test.cjs",
-      "note": "execute-waves no longer @-includes references/tdd.md unconditionally."
+      "evidence": "Thin orchestrator 2292 B + 8 steps + on-demand/{tdd,checkpoint,deviation}; Task @-include is orchestrator-only",
+      "note": "Continued past the first on-demand extract: full step-file split like execute.md."
     }
   ],
   "not_started": [
