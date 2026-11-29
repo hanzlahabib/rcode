@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { redactForPersist } = require('./memory-write.cjs');
 
 function dispatch(subArgs, deps) {
   const {
@@ -118,9 +119,12 @@ function dispatch(subArgs, deps) {
       for (let i = 1; i < subArgs.length; i++) if (subArgs[i].startsWith('--')) return i;
       return subArgs.length;
     })();
-    const summary = subArgs.slice(1, flagStart).join(' ');
+    let summary = subArgs.slice(1, flagStart).join(' ');
     const flags = parseFlags(flagStart);
     if (!summary) throw new Error('add-decision requires a summary argument');
+    // P4-06: decisions land in state.json and ~/.rcode/decisions.jsonl — redact first.
+    const scanned = redactForPersist(summary);
+    summary = scanned.text;
     const state = readState() || defaultState();
     if (!state.decisions) state.decisions = [];
     const record = {
@@ -149,6 +153,7 @@ function dispatch(subArgs, deps) {
       decision: record,
       decision_index: state.decisions.length - 1,
       total_decisions: state.decisions.length,
+      ...(scanned.redacted ? { redacted: scanned.redacted } : {}),
     };
   }
 
@@ -170,8 +175,11 @@ function dispatch(subArgs, deps) {
 
   // --- add-blocker ---
   if (sub === 'add-blocker') {
-    const description = subArgs.slice(1).join(' ');
+    let description = subArgs.slice(1).join(' ');
     if (!description) throw new Error('add-blocker requires a description argument');
+    // P4-06: blocker text is persisted in state.json — redact secrets first.
+    const scanned = redactForPersist(description);
+    description = scanned.text;
     const state = readState() || defaultState();
     if (!state.blockers) state.blockers = [];
     state.blockers.push({
@@ -181,7 +189,9 @@ function dispatch(subArgs, deps) {
       date: new Date().toISOString(),
       resolved: null,
     });
-    return writeState(state);
+    const result = writeState(state);
+    if (scanned.redacted) result.redacted = scanned.redacted;
+    return result;
   }
 
   // --- resolve-blocker ---

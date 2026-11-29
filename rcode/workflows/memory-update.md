@@ -51,18 +51,30 @@ Show:
 - Proposed entry, formatted to match the file's existing entry style
 - A "Apply / cancel / edit format" choice
 
-### Step 3 — Append
+### Step 3 — Append (must use secret-scanned write path)
+
+**Do not Write/Edit `.rcode/memory/**` directly.** Every persist goes through the P4-06 write path so secrets are redacted before disk:
+
+```bash
+# Append a prepared entry (include leading newlines / markers in --text as needed):
+node .rcode/bin/rcode-tools.cjs memory append --file <rel-under-memory> --text "<entry>"
+
+# Full-file replace (milestones field rewrite, change-record create):
+node .rcode/bin/rcode-tools.cjs memory write --file <rel-under-memory> --stdin <<'EOF'
+...full file contents...
+EOF
+```
 
 For appendable files (`decisions.md`, `known-issues.md`, `stakeholders.md`, `team.md`, `glossary.md`):
-- Insert above the `<!-- Append new entries above this line -->` marker if present
-- Otherwise append to end of file with a blank line separator
+- Build the entry text, then `memory append` (or read → splice above the `<!-- Append new entries above this line -->` marker → `memory write` of the full file)
+- Never bypass with a raw editor Write
 
 For `milestones/current.md`:
 - Allow only field-level updates (Goal, Active phase, Blockers, Recent decisions)
-- Replace the field's value, not the whole file
+- Read, replace the field's value, then `memory write` the full file
 
 For `change-records/`:
-- Create a new file `YYYYMMDD-NNN.md` where `NNN` is the next sequence number
+- Create a new file `YYYYMMDD-NNN.md` where `NNN` is the next sequence number via `memory write --file change-records/YYYYMMDD-NNN.md`
 - Use the change-record template format
 
 ### Step 4 — Stamp and verify
