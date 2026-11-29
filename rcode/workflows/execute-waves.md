@@ -161,72 +161,37 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
        -->
        ${response_language ? `Respond in ${response_language}. Write SUMMARY.md prose in ${response_language}; keep code, file paths, identifiers, and commit messages in English.` : ''}
 
-       <worktree_branch_check>
-       FIRST ACTION before any other work: verify this worktree's branch is based on the correct commit.
+      <!--
+        OPT-07: worktree base check + commit spinlock + done-field protocol used to be
+        ~7.7KB of inline bash/prose per Task spawn. They now live in rcode-tools
+        (`worktree check-base`, `commit-lock`, `executor prompt-boilerplate`). Embed the
+        short fragment below — or regenerate with:
+          node ".rcode/bin/rcode-tools.cjs" executor prompt-boilerplate --mode parallel --expected-base {EXPECTED_BASE}
+      -->
+      <executor_boilerplate>
+      FIRST ACTION before any other work — worktree base check:
+      ```bash
+      node ".rcode/bin/rcode-tools.cjs" worktree check-base --expected {EXPECTED_BASE}
+      ```
+      Obey the JSON: if `corrected` is true the base was repaired; if `ok` is false, STOP and report.
 
-       Run:
-       ```bash
-       ACTUAL_BASE=$(git merge-base HEAD {EXPECTED_BASE})
-       CURRENT_HEAD=$(git rev-parse HEAD)
-       ```
+      PARALLEL COMMITS — acquire the commit lock around every `git commit` (hooks run normally; never `--no-verify`):
+      ```bash
+      node ".rcode/bin/rcode-tools.cjs" commit-lock acquire   # exit 0 required; aborts after 60s
+      git commit -m "..."
+      node ".rcode/bin/rcode-tools.cjs" commit-lock release
+      ```
+      Always release on failure too. Do not invent a local spinlock — the tool owns stale-lock recovery.
+      The orchestrator still validates state once after all agents complete.
+      </executor_boilerplate>
 
-       If `ACTUAL_BASE` != `{EXPECTED_BASE}` (i.e. the worktree branch was created from an older
-       base such as `main` instead of the feature branch HEAD), rebase onto the correct base:
-       ```bash
-       git rebase --onto {EXPECTED_BASE} $(git rev-parse --abbrev-ref HEAD~1 2>/dev/null || git rev-parse HEAD^) HEAD 2>/dev/null || true
-       # If rebase fails or is a no-op, reset the branch to start from the correct base:
-       git reset --soft {EXPECTED_BASE}
-       ```
-
-       If `ACTUAL_BASE` == `{EXPECTED_BASE}`: the branch base is correct, proceed immediately.
-
-       This check fixes a known issue on Windows where `EnterWorktree` creates branches from
-       `main` instead of the current feature branch HEAD.
-       </worktree_branch_check>
-
-       <parallel_execution>
-       You are running as a PARALLEL executor agent. To avoid pre-commit hook
-       contention with other agents, acquire a file-based lock before each
-       commit and release it immediately after. The spinlock has a 60-second
-       timeout and a stale-lock recovery (older than 5 minutes is broken):
-
-         LOCK_DIR=".rcode/.commit-lock"
-         LOCK_WAIT=0
-         LOCK_MAX=60         # seconds — abort if we never acquire
-         LOCK_STALE=300      # seconds — assume holder is dead and break
-         while ! mkdir "$LOCK_DIR" 2>/dev/null; do
-           if [ -d "$LOCK_DIR" ]; then
-             AGE=$(( $(date +%s) - $(stat -c %Y "$LOCK_DIR" 2>/dev/null || stat -f %m "$LOCK_DIR" 2>/dev/null || echo 0) ))
-             if [ "$AGE" -gt "$LOCK_STALE" ]; then
-               echo "⚠ Breaking stale commit lock (age ${AGE}s > ${LOCK_STALE}s)"
-               rmdir "$LOCK_DIR" 2>/dev/null
-               continue
-             fi
-           fi
-           if [ "$LOCK_WAIT" -ge "$LOCK_MAX" ]; then
-             echo "✖ Failed to acquire commit lock within ${LOCK_MAX}s — aborting wave" >&2
-             exit 1
-           fi
-           sleep 0.5
-           LOCK_WAIT=$(( LOCK_WAIT + 1 ))
-         done
-         trap 'rmdir "$LOCK_DIR" 2>/dev/null' EXIT
-         git commit -m "..."           # hooks run normally
-         rmdir "$LOCK_DIR"
-         trap - EXIT
-
-       Hooks run as designed for every commit. AGENTS.md forbids --no-verify;
-       hook failures must be fixed at the source, not bypassed. The orchestrator
-       still validates state once after all agents complete.
-       </parallel_execution>
-
-       <execution_context>
-       @.rcode/workflows/execute-sprint.md
-       @.rcode/templates/summary.md
-       @.rcode/references/tdd.md
-       <!-- checkpoints.md (778 lines) loaded only when a task contains "checkpoint" or a prior wave failed -->
-       ${SPRINT_HAS_CHECKPOINT || PRIOR_WAVE_FAILED ? '@.rcode/references/checkpoints.md' : ''}
-       </execution_context>
+      <execution_context>
+      <!-- OPT-08 continue: execute-sprint.md is a thin orchestrator (~2KB). Steps + on-demand
+           are Read by the executor as the table says — never @-include those files here. -->
+      @.rcode/workflows/execute-sprint.md
+      @.rcode/templates/summary.md
+      ${SPRINT_HAS_CHECKPOINT || PRIOR_WAVE_FAILED ? '@.rcode/references/checkpoints.md' : ''}
+      </execution_context>
 
        <files_to_read>
        Read these files at execution start using the Read tool:
@@ -252,14 +217,12 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
        Check tool availability first — if MCP tools are not accessible, fall back to Grep/Glob.
        </mcp_tools>
 
-       <done_field_protocol>
-       For every task that contains a `<done>` field: treat it as the acceptance
-       criterion for that task. Before committing, verify every condition in `<done>`
-       is met (use grep, file reads, or CLI commands). If any condition fails, fix
-       the implementation before committing. Do NOT skip or defer `<done>` checks.
-       </done_field_protocol>
+      <done_field_protocol>
+      For every task with a `<done>` field: treat it as the acceptance criterion. Before committing,
+      verify every condition (grep, file reads, or CLI). If any fails, fix before committing. Never skip.
+      </done_field_protocol>
 
-       <success_criteria>
+      <success_criteria>
        - [ ] All tasks executed
        - [ ] Each task's <done> criteria verified before commit
        - [ ] Each task committed individually
@@ -271,13 +234,13 @@ Execute each selected wave in sequence. Within a wave: parallel if `PARALLELIZAT
 
    **Sequential mode** (`USE_WORKTREES` is `false`):
 
-   Omit `isolation="worktree"` from the Task call. Replace the `<parallel_execution>` block with:
+   Omit `isolation="worktree"` from the Task call. Replace the `<executor_boilerplate>` block with the sequential fragment (or run `executor prompt-boilerplate --mode sequential --expected-base {EXPECTED_BASE}`):
 
    ```
-       <sequential_execution>
-       You are running as a SEQUENTIAL executor agent on the main working tree.
-       Use normal git commits (with hooks). Do NOT use --no-verify.
-       </sequential_execution>
+       <executor_boilerplate>
+       FIRST ACTION — worktree base check (same `worktree check-base --expected {EXPECTED_BASE}` as parallel mode).
+       SEQUENTIAL mode — normal git commits with hooks. Do NOT use `--no-verify`. No commit-lock needed.
+       </executor_boilerplate>
    ```
 
    The sequential mode Task prompt uses the same structure as worktree mode but with these differences in success_criteria — since there is only one agent writing at a time, there are no shared-file conflicts:

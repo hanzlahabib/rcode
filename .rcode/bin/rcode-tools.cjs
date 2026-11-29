@@ -4200,6 +4200,43 @@ async function main() {
         result = verify.dispatch(PROJECT_ROOT, args);
         break;
       }
+      // OPT-07: Task-prompt boilerplate (commit spinlock, worktree base check, done-field) as CLI.
+      case 'commit-lock': {
+        const eb = require(path.join(__dirname, 'lib', 'executor-boilerplate.cjs'));
+        try {
+          result = eb.dispatch(PROJECT_ROOT, 'commit-lock', args);
+        } catch (e) {
+          if (e && e.result) {
+            console.log(JSON.stringify(e.result, null, 2));
+            process.exit(e.exitCode || 1);
+          }
+          throw e;
+        }
+        break;
+      }
+      case 'worktree': {
+        const eb = require(path.join(__dirname, 'lib', 'executor-boilerplate.cjs'));
+        try {
+          result = eb.dispatch(PROJECT_ROOT, 'worktree', args);
+        } catch (e) {
+          if (e && e.result) {
+            console.log(JSON.stringify(e.result, null, 2));
+            process.exit(e.exitCode || 1);
+          }
+          throw e;
+        }
+        break;
+      }
+      case 'executor': {
+        const eb = require(path.join(__dirname, 'lib', 'executor-boilerplate.cjs'));
+        const r = eb.dispatch(PROJECT_ROOT, 'executor', args);
+        if (r && typeof r === 'object' && '__raw' in r) {
+          console.log(r.__raw);
+          return;
+        }
+        result = r;
+        break;
+      }
       case 'brain': {
         const brain = require(path.join(__dirname, 'lib', 'brain.cjs'));
         result = brain.cmdBrain(args, { PROJECT_ROOT, RCODE_DIR });
@@ -4270,7 +4307,7 @@ async function main() {
       case '--help':
       case '-h':
       case undefined:
-        console.log('Usage: rcode-tools.cjs <init|select-panel|classify-question|agent-info|agent-skills|list-agents|state|module|plan|notes|config|config-get|config-set|roadmap|verify|notify|resolve-model|version|help> [args]');
+        console.log('Usage: rcode-tools.cjs <init|select-panel|classify-question|agent-info|agent-skills|list-agents|state|module|plan|notes|config|config-get|config-set|roadmap|verify|commit-lock|worktree|executor|notify|resolve-model|version|help> [args]');
         console.log('');
         console.log('Top-level subcommands:');
         console.log('  init                                         → initialize .rcode directory structure');
@@ -4327,6 +4364,10 @@ async function main() {
         console.log('    yolo_scope config keys: "global" | "phase:N" | "workflow:name"');
         console.log('    yolo_ttl config key: ISO timestamp — yolo auto-expires after this time');
         console.log('  verify schema-drift <phase> [--block]        → detect schema vs migration drift across phase commits');
+        console.log('  commit-lock <acquire|release|status>         → parallel-executor commit spinlock (OPT-07)');
+        console.log('  worktree check-base --expected <sha>         → repair EnterWorktree wrong-base branches (OPT-07)');
+        console.log('  executor prompt-boilerplate [--mode parallel|sequential] [--expected-base <sha>]');
+        console.log('                                               → short Task-prompt fragment (replaces ~7.7KB inline boilerplate)');
         console.log('  resolve-model <agent-id>                     → resolve model string for agent under current profile');
   console.log('  set-model <profile|model-id>                 → set model_profile or model_override in config.yaml');
   console.log('  get-model                                    → print current effective model (override or profile)');

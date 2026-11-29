@@ -8,7 +8,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { WORKFLOWS_DIR } = require('./helpers/workflow-text.cjs');
 
-const SPLIT = ['plan', 'execute', 'new-project', 'autonomous', 'discuss-phase'];
+// OPT-08 continue: execute-sprint joins the on-demand step-file split (core was still ~38KB @-included).
+const SPLIT = ['plan', 'execute', 'new-project', 'autonomous', 'discuss-phase', 'execute-sprint'];
 const MAX_ORCHESTRATOR_LINES = 150; // the point of the split: a small eager load
 const MAX_STEP_LINES = 300; // a step the model reads in one Read call
 

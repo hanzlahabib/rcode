@@ -125,7 +125,7 @@ Use rcode-tools for artifact verification against must_haves in each PLAN:
 
 ```bash
 for plan in "$PHASE_DIR"/*-SPRINT.md; do
-  ARTIFACT_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify artifacts "$plan" 2>/dev/null)
+  ARTIFACT_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify artifacts "$plan" 2>&1) || ARTIFACT_RESULT="[GATE ERROR] verify artifacts failed to run: do the manual checks below — this is NOT a pass"
   echo "=== $plan ===" && echo "$ARTIFACT_RESULT"
 done
 ```
@@ -170,7 +170,7 @@ Use rcode-tools for key link verification against must_haves in each PLAN:
 
 ```bash
 for plan in "$PHASE_DIR"/*-SPRINT.md; do
-  LINKS_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify key-links "$plan" 2>/dev/null)
+  LINKS_RESULT=$(node ".rcode/bin/rcode-tools.cjs" verify key-links "$plan" 2>&1) || LINKS_RESULT="[GATE ERROR] verify key-links failed to run: do the manual grep checks below — this is NOT a pass"
   echo "=== $plan ===" && echo "$LINKS_RESULT"
 done
 ```
@@ -390,6 +390,45 @@ Fill template sections: frontmatter (phase/timestamp/status/score), goal achieve
 See .rcode/templates/verification-report.md for complete template.
 </step>
 
+<step name="falsification_pass">
+**MANDATORY when `$STATUS` is `passed`.** Follow the falsifier Task (and merge
+table) in `@.rcode/workflows/execute-verify-phase-goal.md` (OPT-10). Prefer
+spawning the falsifier **concurrently** with the confirming verifier when this
+workflow is driving both; if this session already wrote VERIFICATION.md itself,
+spawn the falsifier alone afterward. Either way: falsifier gets the goal and
+codebase but NOT summaries or VERIFICATION.md (input isolation). Attack order:
+production reachability, guard shape, runtime truth, claim-without-evidence.
+
+- REFUTED → set `$STATUS=gaps_found`, append the finding to VERIFICATION.md's
+  gaps section, and skip the write-back below.
+- UPHELD → record `falsification: upheld` in VERIFICATION.md frontmatter.
+
+A `passed` VERIFICATION.md with no `falsification:` key is self-certified and
+must not be treated as verified by any downstream command.
+</step>
+
+<step name="write_back_state">
+**MANDATORY when status is `passed`. Verification is the terminal step of the
+plan → execute → verify loop, and a terminal step with no write-back leaves
+state.json permanently stale.** A phase can be verified green on disk while
+state.json still says `planned` — and because `state sync --from-disk` only
+advances status, nothing downstream ever corrects it. `/rcode-status` then
+reports 1/13 when the real number is 9/13.
+
+```bash
+if [ "$STATUS" = "passed" ]; then   # only reachable when falsification upheld
+  node ".rcode/bin/rcode-tools.cjs" phase complete "${PHASE_NUMBER}" 2>&1
+fi
+```
+
+Check the result. If it returns `ok: false` or a non-zero exit, say so in the
+report to the orchestrator — do NOT report the phase as verified-and-recorded
+when only the file was written. If the phase is not yet in `state.phases`, run
+`node ".rcode/bin/rcode-tools.cjs" state sync --from-disk` first, then retry.
+
+Do not run this for `gaps_found` or `human_needed` — those are not complete.
+</step>
+
 <step name="return_to_orchestrator">
 Return status (`passed` | `gaps_found` | `human_needed`), score (N/M must-haves), report path.
 
@@ -414,7 +453,10 @@ Orchestrator routes: `passed` → update_roadmap | `gaps_found` → create/execu
 - [ ] Overall status determined
 - [ ] Deferred items filtered against later milestone phases (if gaps found)
 - [ ] Fix plans generated (if gaps_found after filtering)
+- [ ] Falsification pass run and `falsification:` recorded whenever status is `passed`
+- [ ] Production reachability checked for every delivered non-UI module (importers classified production vs test; inline re-implementations named)
 - [ ] VERIFICATION.md created with complete report
+- [ ] Phase marked complete in state.json via `phase complete` when status is `passed` (write-back confirmed, not assumed)
 - [ ] Results returned to orchestrator
 </success_criteria>
 

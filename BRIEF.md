@@ -1,4 +1,3 @@
-SPEED. Branch fanout/nizam-fixlist-p1. Pane=rc-fixlist.
-FIXLIST.md open items: none (P0–P3 closed on this branch; #13 disclosure+opt-out only).
-Blocked elsewhere: P1-08 writer (owner), OPT-06 tokens, Gemini IDE, postinstall-default-off product call.
-Local commits. No push. No merge to main.
+SPEED. Branch fanout/nizam-opt-execute.
+COMPLETION-MATRIX: OPT-07 Executor Task boilerplate, OPT-08 split execute-sprint.md (core vs on-demand), OPT-10 concurrent verifier/falsifier if quick.
+Ship measurable size reduction + tests. Local commits. No push. No merge main.

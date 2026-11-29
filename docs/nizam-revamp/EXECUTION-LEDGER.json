@@ -284,6 +284,27 @@
       "status": "VERIFIED",
       "evidence": "`rcode-tools plan lint <phase>`: 11 tests; ran over this repo's 61 real plans without a crash (rule counts: 37 incomplete/no-task, 21 no id, 2 file collisions incl. a plausible real one in phase 29)",
       "note": "Now wired: plan workflow step 06 runs `plan lint` BEFORE spawning the sprint-checker and sends lint errors straight to the revision loop (no checker spawn until clean). Verified by a workflow-text test and the CLI tests; NOT exercised by a live /rcode-plan run, and the 3-8k token saving is an unmeasured estimate. Behaviour change for users: a plan that fails lint no longer reaches the checker."
+    },
+    {
+      "id": "OPT-07",
+      "title": "Executor Task boilerplate \u2192 rcode-tools",
+      "status": "VERIFIED",
+      "evidence": "commit-lock / worktree check-base / executor prompt-boilerplate; execute-waves Task prompt region 6612\u21925088 B; test/executor-boilerplate.test.cjs",
+      "note": "Not live-wave validated; agents must call the CLI rather than reinflating inline bash."
+    },
+    {
+      "id": "OPT-08",
+      "title": "Split execute-sprint.md core vs on-demand",
+      "status": "VERIFIED",
+      "evidence": "Thin orchestrator 2292 B + 8 steps + on-demand/{tdd,checkpoint,deviation}; Task @-include is orchestrator-only",
+      "note": "Continued past the first on-demand extract: full step-file split like execute.md."
+    },
+    {
+      "id": "OPT-10",
+      "title": "Concurrent verifier + falsifier with input isolation",
+      "status": "VERIFIED",
+      "evidence": "execute-verify-phase-goal.md dual Task spawn; test/opt10-concurrent-falsifier.test.cjs",
+      "note": "Not live-validated; host must actually dispatch both Task calls in one message."
     }
   ],
   "not_started": [
