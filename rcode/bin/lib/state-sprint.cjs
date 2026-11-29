@@ -34,11 +34,17 @@ function dispatch(subArgs, deps) {
     if (!flags.phase) throw new Error('sprint add requires --phase <NN>');
     if (!flags.goal) throw new Error('sprint add requires --goal "Sprint goal"');
 
-    const phaseIdx = state.phases.findIndex(p =>
-      String(p.number) === String(flags.phase) ||
-      String(p.id) === String(flags.phase) ||
-      p.name === flags.phase
-    );
+    // Accept unpadded ("1"), zero-padded ("01"/"001"), id, or phase name.
+    const want = String(flags.phase);
+    const wantNum = /^\d+(?:\.\d+)?$/.test(want) ? want.replace(/^0+(?=\d)/, '') : null;
+    const phaseIdx = state.phases.findIndex(p => {
+      if (p.name === flags.phase) return true;
+      if (String(p.number) === want || String(p.id) === want) return true;
+      if (wantNum == null) return false;
+      const n = p.number != null ? String(p.number).replace(/^0+(?=\d)/, '') : null;
+      const id = p.id != null ? String(p.id).replace(/^0+(?=\d)/, '') : null;
+      return n === wantNum || id === wantNum;
+    });
     if (phaseIdx === -1) throw new Error(`Phase "${flags.phase}" not found in state. If the phase exists in ROADMAP.md, run "rcode state sync" or "/rcode-update" to synchronize state first.`);
     const phase = state.phases[phaseIdx];
 

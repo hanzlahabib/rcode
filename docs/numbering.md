@@ -46,26 +46,32 @@ Additionally:
 
 ## Phases (NN notation)
 
-**Format:** `{NN}` or `{NN}.{N}` where NN is 01-99, optional decimal for urgent inserts.
+**Canonical format (current tooling):** unpadded `{N}` or `{N}.{N}` — directories like
+`1-setup`, `2-auth`, `2.1-fix-ssl`. `padded_phase` / sprint ids also use unpadded
+numbers (`1`, `1.1`). Zero-padded legacy dirs (`01-*`, `001-*`) are still **resolved**
+by phase helpers; new phases should not create padded names.
+
+**CLI refs:** `sprint add --phase 1`, `--phase 01`, and `--phase "Setup Auth"` are
+equivalent when state has `number: 1` / name match — leading zeros are normalized.
 
 **Standard phases:**
-- `01` — First phase of current milestone
-- `02` — Second phase
-- `03`, etc.
+- `1` — First phase of current milestone
+- `2` — Second phase
+- `3`, etc.
 
 **Decimal phases (urgent inserts):**
-- `02.1` — Inserted between `02` and `03` (urgent bug fix, blocked dependency)
-- `02.2` — Another insert after `02.1`
-- Then normal `03` resumes
+- `2.1` — Inserted between `2` and `3` (urgent bug fix, blocked dependency)
+- `2.2` — Another insert after `2.1`
+- Then normal `3` resumes
 
 **Examples:**
 ```
 M1
-├── 01 Setup & Scaffolding
-├── 02 Authentication
-├── 02.1 (urgent) Fix SSL cert issue     ← inserted mid-cycle
-├── 03 Payment integration
-└── 04 Launch
+├── 1 Setup & Scaffolding
+├── 2 Authentication
+├── 2.1 (urgent) Fix SSL cert issue     ← inserted mid-cycle
+├── 3 Payment integration
+└── 4 Launch
 ```
 
 **Scope:** 1-2 weeks of work. Contains multiple plans.
