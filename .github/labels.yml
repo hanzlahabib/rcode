@@ -1,4 +1,4 @@
-# GitHub Labels Configuration for rcode
+# GitHub Labels Configuration
 # Curated taxonomy applied via the github-label-sync tool or repo settings.
 # 5 groups: priority, type, area, status, lifecycle.
 
@@ -52,18 +52,18 @@
   color: "e1e4e8"
   description: "Housekeeping — deps, configs, build scripts"
 
-# === Area (which part of rcode) ===
+# === Area (which part of the project) ===
 - name: "area: cli"
   color: "c5def5"
   description: "cli/ — installer, update, uninstall, doctor"
 
 - name: "area: skills"
   color: "c5def5"
-  description: "rcode/skills/ — commands and their instructions"
+  description: "nzm/skills/ — commands and their instructions"
 
 - name: "area: agents"
   color: "c5def5"
-  description: "rcode/agents/ — planner, executor, reviewer, security"
+  description: "nzm/agents/ — planner, executor, reviewer, security"
 
 - name: "area: tests"
   color: "c5def5"
