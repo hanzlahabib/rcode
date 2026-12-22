@@ -1,54 +1,31 @@
 {
   "name": "nizamify",
-  "version": "4.19.1",
-  "description": "rcode — the AI team that never forgets. Persistent memory, specialist agents, and slash commands for AI IDEs. Works in Claude Code, Cursor, Gemini, VS Code, and Antigravity.",
-  "main": "cli/index.js",
+  "version": "5.0.0",
+  "description": "rcode: a small set of skills and agents that take a coding task from request to verified result in Claude Code and Codex.",
+  "type": "module",
   "bin": {
-    "rcode": "dist/rcode.js",
-    "nizamify": "dist/rcode.js"
-  },
-  "scripts": {
-    "dashboard": "node server/dashboard.js",
-    "test": "node --test",
-    "test:ci": "node --test --test-reporter=spec",
-    "postinstall": "node cli/postinstall.js",
-    "build:cli": "node scripts/build.cjs",
-    "build": "node scripts/build.cjs",
-    "prepack": "node scripts/prepack-strip.cjs && node scripts/build.cjs",
-    "postpack": "node scripts/postpack-restore.cjs",
-    "dogfood": "bash scripts/dogfood-check.sh",
-    "token-budget": "node scripts/token-budget.cjs",
-    "test:skills": "node test/skill-snapshot.test.cjs"
+    "rcode": "cli/index.js",
+    "nizamify": "cli/index.js"
   },
   "files": [
     "cli/",
     "rcode/",
-    "server/",
-    "dist/",
-    "README.md",
-    "AGENTS.md",
-    "CLAUDE.md",
-    "CONTRIBUTING.md",
-    "ATTRIBUTION.md",
-    "THIRD-PARTY-NOTICES.md"
+    "docs/migration-v5.md"
   ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.3"
+  },
   "keywords": [
     "rcode",
     "claude-code",
-    "claude",
-    "ai-agents",
-    "multi-agent",
-    "agentic-engineering",
+    "codex",
     "skills",
-    "oman",
-    "arabic",
-    "ai-methodology",
-    "team-simulation",
-    "orchestration",
-    "memory-bank",
-    "cursor",
-    "planning",
-    "subagents"
+    "subagents",
+    "ai-agents",
+    "planning"
   ],
   "author": {
     "name": "Hanzla Habib",
@@ -64,26 +41,7 @@
     "url": "https://github.com/hanzlahabib/rihal-code/issues"
   },
   "homepage": "https://github.com/hanzlahabib/rihal-code#readme",
-  "engines": {
-    "node": ">=18.0.0"
-  },
-  "devDependencies": {
-    "@clack/prompts": "^0.9.1",
-    "diff": "^8.0.4",
-    "esbuild": "^0.25.0",
-    "fast-glob": "^3.3.3",
-    "nanospinner": "^1.2.2",
-    "picocolors": "^1.1.1",
-    "semver": "^7.7.1",
-    "zod": "^3.24.0"
-  },
   "publishConfig": {
     "access": "public"
-  },
-  "dependencies": {
-    "ws": "^8.21.0"
-  },
-  "optionalDependencies": {
-    "@lydell/node-pty": "1.2.0-beta.12"
   }
 }
