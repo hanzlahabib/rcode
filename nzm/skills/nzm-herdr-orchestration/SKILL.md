@@ -1,5 +1,5 @@
 ---
-name: rcode-herdr-orchestration
+name: nzm-herdr-orchestration
 description: "Run parallel cld agents in herdr panes and merge their work. Use when: \"run agents in herdr\", \"orchestrate agents\", \"fan out\", \"fix campaign\". Not for: work one agent can do."
 triggers:
   - "run agents in herdr"
@@ -11,7 +11,7 @@ triggers:
   - "herdr mein chalao"
 ---
 
-# rcode-herdr-orchestration
+# nzm-herdr-orchestration
 
 ## Overview
 
@@ -31,7 +31,7 @@ read [campaign.md](campaign.md) as well.
    files it owns.
 3. Commit locally only. Agents never push, merge, deploy, or run a `gh` command that writes, such as creating a PR or
    comment. Do those yourself, and only after the user approves.
-4. Start each agent's first message with `/rcode-do <task>`.
+4. Start each agent's first message with `/nzm-do <task>`.
 5. Text left at an idle prompt is not a question from the agent. Do not submit it.
 6. Ask before deleting any branch, even a merged one.
 7. Do not promise to check back unless something will really wake you, such as `/loop` or a schedule. Otherwise tell
@@ -64,7 +64,7 @@ screen text, so a hung agent can show `working` forever.
 4. Send each agent a message that stands on its own:
 
    ```
-   /rcode-do <task>
+   /nzm-do <task>
    Worktree: <path>. Branch: <branch>. Stay inside both.
    You own: <files or area>. Other agents are working on: <areas>.
    Done when: <check>. Stop there.

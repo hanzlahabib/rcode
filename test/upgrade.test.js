@@ -65,7 +65,7 @@ test('install over v3/v4 replaces every old file and keeps every user file', (t)
   const { home, rcode } = sandbox(t);
   seed(home);
   assert.equal(rcode('install').code, 0);
-  const current = [...packageFiles(['claude']).keys(), '.rcode/install.json'];
+  const current = [...packageFiles(['claude']).keys(), '.nzm/install.json'];
   assert.deepEqual(files(home), [...userPaths, ...current].sort());
   for (const [rel, content] of Object.entries(USER_FILES)) assert.equal(read(home, rel), content, rel);
   assert.equal(backupOf(home, '.claude/commands/rcode-council.md'), 'old');
@@ -75,7 +75,7 @@ test('install over v3/v4 replaces every old file and keeps every user file', (t)
 test('uninstall removes v3/v4 without installing v5 first', (t) => {
   const { project, rcode } = sandbox(t);
   seed(project);
-  assert.match(rcode('doctor').out, /leftovers from an older version: run rcode uninstall --project/);
+  assert.match(rcode('doctor').out, /leftovers from an older version: run nzm uninstall --project/);
   assert.equal(rcode('uninstall', '--project').code, 0);
   assert.deepEqual(files(project), userPaths);
 });
@@ -111,7 +111,7 @@ test('sections old versions added to shared files are removed, the rest is kept'
     hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [userHook] }] },
   });
   assert.match(backupOf(project, 'CLAUDE.md'), /rcode-managed/);
-  assert.equal(read(project, '.rcode/backup/.gitignore'), '*\n');
+  assert.equal(read(project, '.nzm/backup/.gitignore'), '*\n');
 });
 
 test('shared files without rcode content, or that cannot be parsed, are untouched', (t) => {

@@ -39,13 +39,13 @@ export const exists = (base, rel) => fs.existsSync(path.join(base, rel));
 export function files(base) {
   return fs.readdirSync(base, { withFileTypes: true })
     .flatMap((entry) => (entry.isDirectory() ? walk(base, entry.name) : [entry.name]))
-    .filter((rel) => !rel.startsWith('.rcode/backup/'))
+    .filter((rel) => !rel.startsWith('.nzm/backup/'))
     .sort();
 }
 
 /** The backed-up copy of `rel`, or null. */
 export function backupOf(base, rel) {
-  const root = path.join(base, '.rcode/backup');
+  const root = path.join(base, '.nzm/backup');
   if (!fs.existsSync(root)) return null;
   const run = fs.readdirSync(root).find((name) => name !== '.gitignore' && exists(root, `${name}/${rel}`));
   return run ? read(root, `${run}/${rel}`) : null;

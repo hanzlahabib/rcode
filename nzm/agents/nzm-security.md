@@ -1,5 +1,5 @@
 ---
-name: rcode-security
+name: nzm-security
 description: "Reviews code as an attacker would and reports exploitable paths. For auth, payments, secrets and untrusted input."
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 ---

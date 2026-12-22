@@ -1,5 +1,5 @@
 ---
-name: rcode-reviewer
+name: nzm-reviewer
 description: "Reviews a diff or plan with fresh eyes and reports only defects it can prove."
 tools: Read, Grep, Glob, Bash
 ---

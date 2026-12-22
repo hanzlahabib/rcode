@@ -1,5 +1,5 @@
 ---
-name: rcode-status
+name: nzm-status
 description: "Show where the work stands and the next step. Use when: \"where am I\", \"what's left\". Not for: doing the work."
 allowed-tools: Read, Glob, Grep, Bash
 triggers:
@@ -10,7 +10,7 @@ triggers:
   - "kahan tak hua"
 ---
 
-# rcode-status
+# nzm-status
 
 ## Overview
 
@@ -32,6 +32,6 @@ A short, factual picture of the current work, read from the plans and git. Read-
 
 ## Examples
 
-- **Happy path:** "Plan: redis-sessions, 3/5, next is task 4. Git: feat/redis, clean, 3 unpushed. Next: /rcode-execute."
+- **Happy path:** "Plan: redis-sessions, 3/5, next is task 4. Git: feat/redis, clean, 3 unpushed. Next: /nzm-execute."
 - **Edge case:** no plans -> summarize the branch and recent commits, and suggest a next step only if one is evident.
 - **Negative:** do not start the next task. Suggest it.

@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import { walk } from '../cli/lib/files.js';
 import { read, ROOT } from './helpers.js';
 
-const skills = fs.readdirSync(path.join(ROOT, 'rcode/skills'));
-const agents = fs.readdirSync(path.join(ROOT, 'rcode/agents')).map((file) => file.replace(/\.md$/, ''));
+const skills = fs.readdirSync(path.join(ROOT, 'nzm/skills'));
+const agents = fs.readdirSync(path.join(ROOT, 'nzm/agents')).map((file) => file.replace(/\.md$/, ''));
 const names = new Set([...skills, ...agents]);
-const prompts = walk(ROOT, 'rcode');
+const prompts = walk(ROOT, 'nzm');
 
 // Name and description of every skill and agent are in context on every turn, in every project.
 const MAX_FIXED_TOKENS = 700;
@@ -21,8 +21,8 @@ function frontmatter(rel) {
 }
 
 const entries = [
-  ...skills.map((name) => ({ name, rel: `rcode/skills/${name}/SKILL.md` })),
-  ...agents.map((name) => ({ name, rel: `rcode/agents/${name}.md` })),
+  ...skills.map((name) => ({ name, rel: `nzm/skills/${name}/SKILL.md` })),
+  ...agents.map((name) => ({ name, rel: `nzm/agents/${name}.md` })),
 ];
 
 test('names match their files and are unique', () => {
@@ -38,7 +38,7 @@ test('fixed context cost stays small', () => {
 
 test('every skill has the five required parts', () => {
   for (const name of skills) {
-    const rel = `rcode/skills/${name}/SKILL.md`;
+    const rel = `nzm/skills/${name}/SKILL.md`;
     const { head, description } = frontmatter(rel);
     const triggers = head.split('\n').filter((line) => line.startsWith('  - ')).length;
     assert.ok(triggers >= 5 && triggers <= 12, `${rel}: ${triggers} triggers`);
@@ -49,9 +49,9 @@ test('every skill has the five required parts', () => {
   }
 });
 
-test('every rcode-* name mentioned in a prompt or the README exists', () => {
+test('every nzm-* name mentioned in a prompt or the README exists', () => {
   for (const rel of [...prompts, 'README.md']) {
-    for (const [found] of read(ROOT, rel).matchAll(/\brcode-[a-z][a-z-]*/g)) {
+    for (const [found] of read(ROOT, rel).matchAll(/\bnzm-[a-z][a-z-]*/g)) {
       assert.ok(names.has(found), `${rel} mentions ${found}`);
     }
   }

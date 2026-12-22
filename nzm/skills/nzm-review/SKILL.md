@@ -1,5 +1,5 @@
 ---
-name: rcode-review
+name: nzm-review
 description: "Review a diff, branch, PR or plan for real defects with fresh eyes. Use when: \"review this\", \"check my diff\", \"security review\". Not for: making the change."
 argument-hint: "[path | branch | PR number] [--fix] [--security]"
 triggers:
@@ -10,7 +10,7 @@ triggers:
   - "is this ready to merge"
 ---
 
-# rcode-review
+# nzm-review
 
 ## Overview
 
@@ -22,8 +22,8 @@ author's assumptions.
 Target: $ARGUMENTS
 
 1. Work out the target. Default: uncommitted changes, or the current branch against its base if the tree is clean.
-2. Run `rcode-reviewer` with the target and the goal of the change. Do not send your own opinion of the code.
-3. Also run `rcode-security` in parallel with `--security`, or when the diff touches auth, permissions, payments,
+2. Run `nzm-reviewer` with the target and the goal of the change. Do not send your own opinion of the code.
+3. Also run `nzm-security` in parallel with `--security`, or when the diff touches auth, permissions, payments,
    secrets, file paths, queries or untrusted input.
    If this tool has no subagents, do the review yourself from the diff alone.
 4. Check each finding against the code. Drop the ones you cannot confirm.

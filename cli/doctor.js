@@ -25,16 +25,16 @@ function inspect(label, base, { project, required }) {
   const flag = project ? ' --project' : '';
   const problems = [];
 
-  if (!manifest && required) problems.push(`not installed: run rcode install${flag}`);
+  if (!manifest && required) problems.push(`not installed: run nzm install${flag}`);
   if (manifest && manifest.version !== VERSION) {
-    problems.push(`installed version is ${manifest.version}, this CLI is ${VERSION}: run rcode install${flag}`);
+    problems.push(`installed version is ${manifest.version}, this CLI is ${VERSION}: run nzm install${flag}`);
   }
   const current = files.map(([rel, hash]) => ({ rel, hash, data: readIfFile(path.join(base, rel)) }));
   const missing = current.filter(({ data }) => !data);
-  if (missing.length) problems.push(`${missing.length} files missing: run rcode install${flag}`);
+  if (missing.length) problems.push(`${missing.length} files missing: run nzm install${flag}`);
   if (legacy.length) {
     const fix = manifest || required ? 'install' : 'uninstall';
-    problems.push(`${legacy.length} leftovers from an older version: run rcode ${fix}${flag}`);
+    problems.push(`${legacy.length} leftovers from an older version: run nzm ${fix}${flag}`);
   }
   for (const name of disabledSkills(base, files.map(([rel]) => rel))) {
     problems.push(`/${name} is turned off in .claude/settings.json (skillOverrides)`);

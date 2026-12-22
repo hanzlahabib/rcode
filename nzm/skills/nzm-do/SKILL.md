@@ -1,16 +1,16 @@
 ---
-name: rcode-do
-description: "Take any task from request to verified result with only as much process as it needs. Use when: \"rcode kar do\", \"let rcode handle this\", \"build/fix/change X\". Not for: plain questions."
+name: nzm-do
+description: "Take any task from request to verified result with only as much process as it needs. Use when: \"nizam kar do\", \"let nizam handle this\", \"build/fix/change X\". Not for: plain questions."
 argument-hint: "<task>"
 triggers:
-  - "rcode kar do"
-  - "let rcode handle this"
-  - "do this with rcode"
+  - "nizam kar do"
+  - "let nizam handle this"
+  - "do this with nizam"
   - "build this"
   - "fix this end to end"
 ---
 
-# rcode-do
+# nzm-do
 
 ## Overview
 
@@ -31,16 +31,16 @@ If the task is empty, continue the open plan in `.planning/plans/` if there is e
    | Small: the change is clear and touches a few files | Make the change now, in this session. |
    | A bug with an unknown cause | Reproduce it, find the cause, then fix the cause. Do not patch the symptom. |
    | Several steps or files, but the approach is clear | List the steps briefly, then do them in this session. |
-   | Large, risky, or longer than one session | Follow the `rcode-plan` skill, then `rcode-execute`. |
-   | Research with no code change | Follow the `rcode-research` skill. |
-   | A review of existing code or a diff | Follow the `rcode-review` skill. |
-   | Independent areas for several terminal agents | Follow the `rcode-herdr-orchestration` skill. |
+   | Large, risky, or longer than one session | Follow the `nzm-plan` skill, then `nzm-execute`. |
+   | Research with no code change | Follow the `nzm-research` skill. |
+   | A review of existing code or a diff | Follow the `nzm-review` skill. |
+   | Independent areas for several terminal agents | Follow the `nzm-herdr-orchestration` skill. |
 
 3. **Ask only when it matters.** Ask one question if two readings of the task lead to different work and the code
    does not settle it. Otherwise state the assumption and continue.
 4. **Verify.** Run the checks that prove the change works: the tests, the type check, or the program itself.
 5. **Audit your diff.** Remove anything the task did not need. For a change to auth, payments, data deletion or
-   user input, also run the `rcode-security` agent on it. If this tool has no subagents, do that check yourself.
+   user input, also run the `nzm-security` agent on it. If this tool has no subagents, do that check yourself.
 
 Commit only if the user or the project's instructions ask for commits. Never push, publish or deploy unless the
 user asked for that in this task.

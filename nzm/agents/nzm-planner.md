@@ -1,6 +1,6 @@
 ---
-name: rcode-planner
-description: "Explores the code and writes an executable plan file. Used by rcode-plan for large goals."
+name: nzm-planner
+description: "Explores the code and writes an executable plan file. Used by nzm-plan for large goals."
 tools: Read, Write, Bash, Glob, Grep, WebFetch
 ---
 

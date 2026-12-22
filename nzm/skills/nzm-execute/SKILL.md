@@ -1,6 +1,6 @@
 ---
-name: rcode-execute
-description: "Execute a plan file task by task, checking each one. Use when: \"execute the plan\", \"continue the plan\". Not for: work with no plan (use rcode-do)."
+name: nzm-execute
+description: "Execute a plan file task by task, checking each one. Use when: \"execute the plan\", \"continue the plan\". Not for: work with no plan (use nzm-do)."
 argument-hint: "[plan file]"
 triggers:
   - "execute the plan"
@@ -10,7 +10,7 @@ triggers:
   - "do the next task"
 ---
 
-# rcode-execute
+# nzm-execute
 
 ## Overview
 
@@ -26,13 +26,13 @@ Plan: $ARGUMENTS
 2. Compare it with the code and `git status`. If the code has moved on, correct the plan first.
 3. Do the unchecked tasks in order:
    - By default, do them in this session.
-   - Give a task to an `rcode-executor` agent when several unblocked tasks share no files, or when it is large enough
+   - Give a task to an `nzm-executor` agent when several unblocked tasks share no files, or when it is large enough
      to crowd out this session. Send the plan path, the task number and the files it owns. Start parallel agents in
      one message, at most four at a time. If this tool has no subagents, do every task here.
    - Run each task's `check` yourself before ticking its box. An agent saying it is done is not proof.
 4. If a task turns out to be wrong, fix the plan and continue. Stop and ask only if the goal or a recorded decision
    has to change.
-5. When every box is ticked, run the `Done when` check and give the whole diff to the `rcode-reviewer` agent. Fix
+5. When every box is ticked, run the `Done when` check and give the whole diff to the `nzm-reviewer` agent. Fix
    what it proves, then set `Status: done`.
 
 Commit per task if the project's instructions or the user ask for commits, staging only that task's files. Never push

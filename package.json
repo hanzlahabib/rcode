@@ -1,15 +1,15 @@
 {
   "name": "nizamify",
   "version": "5.0.0",
-  "description": "rcode: a small set of skills and agents that take a coding task from request to verified result in Claude Code and Codex.",
+  "description": "Nizam: a small set of skills and agents that take a coding task from request to verified result in Claude Code and Codex.",
   "type": "module",
   "bin": {
-    "rcode": "cli/index.js",
+    "nzm": "cli/index.js",
     "nizamify": "cli/index.js"
   },
   "files": [
     "cli/",
-    "rcode/",
+    "nzm/",
     "docs/migration-v5.md"
   ],
   "scripts": {
@@ -19,7 +19,7 @@
     "node": ">=18.3"
   },
   "keywords": [
-    "rcode",
+    "nizam",
     "claude-code",
     "codex",
     "skills",

@@ -6,13 +6,13 @@ import { applyChanges } from './lib/files.js';
 import { IDES, newBackupDir, PACKAGE_NAME, readManifest, scopeBase, VERSION } from './lib/layout.js';
 import { planInstall, planUninstall } from './lib/plan.js';
 
-const HELP = `rcode ${VERSION}
+const HELP = `nzm ${VERSION}
 
-Usage: rcode <command> [options]
+Usage: nzm <command> [options]
 
   install     Install the skills and agents, replacing any older version
   update      Fetch the latest release and install it
-  uninstall   Remove everything rcode installed, including older versions
+  uninstall   Remove everything nizamify installed, including older versions
   doctor      Check the installation
 
 Options:
@@ -49,7 +49,7 @@ const COMMANDS = {
     const ides = resolveIdes(options, base);
     run(planInstall(base, ides), base, options);
     if (options['dry-run']) return 0;
-    console.log(`rcode ${VERSION} installed in ${base} for ${ides.join(' + ')}. Restart your IDE session, then try /rcode-do.`);
+    console.log(`nzm ${VERSION} installed in ${base} for ${ides.join(' + ')}. Restart your IDE session, then try /nzm-do.`);
     return 0;
   },
   uninstall(options) {
@@ -60,7 +60,7 @@ const COMMANDS = {
       return 0;
     }
     run(changes, base, options);
-    if (!options['dry-run']) console.log(`rcode removed from ${base}. Your .planning/ and any project notes in .rcode/ were kept.`);
+    if (!options['dry-run']) console.log(`nzm removed from ${base}. Your .planning/ and any project notes in .rcode/ were kept.`);
     return 0;
   },
   update(options) {
@@ -96,14 +96,14 @@ function main() {
     console.log(HELP);
     return 0;
   }
-  if (!Object.hasOwn(COMMANDS, command)) throw new Error(`Unknown command: ${command}. Run rcode help.`);
-  if (extra.length) throw new Error(`Unexpected argument: ${extra[0]}. Run rcode help.`);
+  if (!Object.hasOwn(COMMANDS, command)) throw new Error(`Unknown command: ${command}. Run nzm help.`);
+  if (extra.length) throw new Error(`Unexpected argument: ${extra[0]}. Run nzm help.`);
   return COMMANDS[command](values);
 }
 
 try {
   process.exitCode = main();
 } catch (err) {
-  console.error(`rcode: ${err.message}`);
+  console.error(`nzm: ${err.message}`);
   process.exitCode = 1;
 }

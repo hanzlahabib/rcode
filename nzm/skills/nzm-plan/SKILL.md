@@ -1,5 +1,5 @@
 ---
-name: rcode-plan
+name: nzm-plan
 description: "Write an executable plan file for work too large to do in one go. Use when: \"plan this\", \"break this down\". Not for: small changes."
 argument-hint: "<what to build>"
 triggers:
@@ -10,7 +10,7 @@ triggers:
   - "how should we build this"
 ---
 
-# rcode-plan
+# nzm-plan
 
 ## Overview
 
@@ -21,7 +21,7 @@ code comes from reading it.
 
 Goal: $ARGUMENTS
 
-1. Read the relevant code. If that means reading many files, give the goal to the `rcode-planner` agent and use the
+1. Read the relevant code. If that means reading many files, give the goal to the `nzm-planner` agent and use the
    plan it writes. Otherwise, or if this tool has no subagents, write the plan here.
 2. Settle open decisions. Ask the user only about choices that change the result, all in one message, each with
    your recommendation.

@@ -34,7 +34,7 @@ export function walk(base, dir) {
 /** Remove the directories left empty above `rel`, but never a top-level one such as `.claude`. */
 function pruneEmptyParents(base, rel) {
   if (rel.startsWith('.git/')) return;
-  const keepDepth = /^\.(rcode|rihal)\//.test(rel) ? 1 : 2;
+  const keepDepth = /^\.(nzm|rcode|rihal)\//.test(rel) ? 1 : 2;
   let dir = path.posix.dirname(rel);
   while (dir !== '.' && dir.split('/').length >= keepDepth) {
     try {

@@ -12,7 +12,7 @@ npx nizamify uninstall --project  # or: remove an old project install and use th
 
 `npx nizamify doctor`, run inside a project, tells you whether that project still has old files.
 
-Old files are moved to `.rcode/backup/<time>/`; delete that directory when you no longer need it. Files you wrote
+Old files are moved to `.nzm/backup/<time>/`; delete that directory when you no longer need it. Files you wrote
 yourself stay where they are. So do `.planning/` and the project notes in `.rcode/` (`state.json`, `config.yaml`,
 `memory/` and similar). Version 5 does not use those `.rcode/` notes, so you can delete them.
 
@@ -27,7 +27,7 @@ your own. Delete those by hand.
 
 | Before | Now |
 |---|---|
-| `/rcode-do` as a picker that asked which command to run | `/rcode-do` does the work |
+| `/rcode-do` as a picker that asked which command to run | `/nzm-do` does the work |
 | quick, debug, dev-story, next, autonomous | `/rcode-do` |
 | add-phase, discuss-phase, sprint-planning, create-prd, create-story, new-project, roadmaps and milestones | `/rcode-plan` |
 | execute-sprint, execute-milestone, resume-work | `/rcode-execute` |
@@ -37,7 +37,7 @@ your own. Delete those by hand.
 | sprint-checker, code-reviewer and verifier agents | reviewer agent |
 | security-adversary and security-auditor agents | security agent |
 
-`/rcode-execute` can still work through an old `SPRINT.md` file.
+`/nzm-execute` can still work through an old `SPRINT.md` file.
 
 ## Removed with no replacement
 
@@ -48,7 +48,7 @@ your own. Delete those by hand.
 - The SEO, brand, PRFAQ, elicitation and other single-topic skills
 - Installing for Cursor, Windsurf, Gemini and Antigravity. Old files for them are still cleaned up. The Claude Code
   extension for VS Code uses the Claude install.
-- The automatic install after `npm install -g`. Run `rcode install` yourself.
+- The automatic install after `npm install -g`. Run `nzm install` yourself.
 - CLI commands other than `install`, `update`, `uninstall` and `doctor`
 
 To get something back, it is in git history before version 5.

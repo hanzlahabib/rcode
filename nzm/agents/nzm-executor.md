@@ -1,6 +1,6 @@
 ---
-name: rcode-executor
-description: "Implements one assigned task from a plan and verifies it. Used by rcode-execute."
+name: nzm-executor
+description: "Implements one assigned task from a plan and verifies it. Used by nzm-execute."
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
