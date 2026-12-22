@@ -1,29 +1,53 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { readIfFile, sha256 } from './files.js';
+import { lstat, readIfFile, sha256, staysInside } from './files.js';
 import { MANIFEST, packageFiles, readManifest, VERSION } from './layout.js';
 import { planLegacyCleanup } from './legacy.js';
 
-/** Writing through a symlinked skill or agent would change a file that lives somewhere else. */
-function assertNoSymlink(base, rel) {
+/** A skill directory or agent file that is a symlink is the user's own link to something kept elsewhere. */
+function linkInside(base, rel) {
   const parts = rel.split('/');
   // Depth 3 is the skill directory or agent file itself; a symlinked `.claude` or `.claude/skills` is fine.
   for (let depth = 3; depth <= parts.length; depth += 1) {
     const file = path.join(base, ...parts.slice(0, depth));
-    if (fs.lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) {
-      throw new Error(`${file} is a symlink. Remove or rename it, then run install again.`);
-    }
+    if (lstat(file)?.isSymbolicLink()) return file;
+  }
+  return null;
+}
+
+/** Checked for every file before the first change, so a problem never leaves half an install. */
+function assertWritable(base, rel) {
+  const link = linkInside(base, rel);
+  if (link) throw new Error(`${link} is a symlink. Remove or rename it, then run install again.`);
+  const file = path.join(base, rel);
+  if (!staysInside(base, rel)) throw new Error(`${file} is reached through a symlink that leaves ${base}. Remove the link first.`);
+  if (lstat(file)?.isDirectory()) throw new Error(`${file} is a directory. Remove or rename it, then run install again.`);
+  let parent = path.dirname(file);
+  while (!lstat(parent)) parent = path.dirname(parent);
+  if (!fs.statSync(parent).isDirectory()) throw new Error(`${parent} is a file. Remove or rename it, then run install again.`);
+  fs.accessSync(parent, fs.constants.W_OK);
+}
+
+/** In a project, a link here can only be a repository trying to make us write somewhere else. */
+function assertOwnDirIsReal(base) {
+  if (base === os.homedir()) return;
+  for (const rel of ['.nzm', MANIFEST, '.nzm/backup', '.nzm/backup/.gitignore']) {
+    const file = path.join(base, rel);
+    if (lstat(file)?.isSymbolicLink()) throw new Error(`${file} is a symlink. Remove it, then try again.`);
   }
 }
 
 function planRemoveInstalled(base, installed, keep) {
   return Object.entries(installed).flatMap(([rel, hash]) => {
-    const current = keep.has(rel) ? null : readIfFile(path.join(base, rel));
+    if (keep.has(rel) || linkInside(base, rel) || !staysInside(base, rel)) return [];
+    const current = readIfFile(path.join(base, rel));
     return current ? [{ kind: sha256(current) === hash ? 'remove' : 'retire', rel }] : [];
   });
 }
 
 export function planInstall(base, ides) {
+  assertOwnDirIsReal(base);
   const files = packageFiles(ides);
   const installed = readManifest(base)?.files ?? {};
   const changes = planLegacyCleanup(base, new Set([...files.keys(), ...Object.keys(installed)]));
@@ -31,7 +55,7 @@ export function planInstall(base, ides) {
 
   const hashes = {};
   for (const [rel, data] of files) {
-    assertNoSymlink(base, rel);
+    assertWritable(base, rel);
     hashes[rel] = sha256(data);
     const current = readIfFile(path.join(base, rel));
     if (current?.equals(data)) continue;
@@ -46,6 +70,7 @@ export function planInstall(base, ides) {
 }
 
 export function planUninstall(base) {
+  assertOwnDirIsReal(base);
   const manifest = readManifest(base);
   const installed = manifest?.files ?? {};
   const changes = planLegacyCleanup(base, new Set(Object.keys(installed)));

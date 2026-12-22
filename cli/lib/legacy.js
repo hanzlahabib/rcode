@@ -7,7 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { readIfFile, walk } from './files.js';
+import { lstat, readIfFile, staysInside, walk } from './files.js';
 
 const shipped = JSON.parse(fs.readFileSync(new URL('./legacy-files.json', import.meta.url), 'utf8'));
 const commands = new Set(shipped.commands);
@@ -61,32 +61,39 @@ function isUnprefixedCommand(base, rel) {
   return commands.has(name) && /^---\r?\nname: "?(rcode|rihal)[-:]/.test(readIfFile(path.join(base, rel)));
 }
 
+// A block never spans a second start marker, so text that only mentions the marker is not taken for one.
+const RULE_BLOCK = /\n*^<!-- ===== (rcode|rihal)-managed rule block(?:(?!^<!-- ===== \1-managed rule block)[\s\S])*?^<!-- ===== end \1-managed rule block ===== -->[ \t\r]*(?:\n+|$(?![\s\S]))/gm;
+// Every release ended the section with the same "State directory" line. Text after it is the user's.
+const AGENTS_SECTION = /(?:\n+---)?(?:^|\n+)## (?:rcode|rihal)(?: code| method)? Agents \(installed\)(?:(?!\n#)[\s\S])*?\nState directory: [^\n]*\n?/gi;
+
 function stripRuleBlocks(text) {
   return text
-    .replace(/\s*<!-- ===== (rcode|rihal)-managed rule block[\s\S]*?<!-- ===== end \1-managed rule block ===== -->\s*/g,
-      (found, _name, offset, whole) => {
-        if (offset === 0) return '';
-        return offset + found.length === whole.length ? '\n' : '\n\n';
-      })
-    .replace(/(?:\n+---)?(?:^|\n+)## (?:rcode|rihal)[^\n]* Agents \(installed\)[\s\S]*?(?=\n#{1,2} |$)/gi,
-      (_found, offset) => (offset === 0 ? '' : '\n'));
+    .replace(RULE_BLOCK, (found, _name, offset, whole) => {
+      if (offset === 0) return '';
+      return offset + found.length === whole.length ? '\n' : '\n\n';
+    })
+    .replace(AGENTS_SECTION, (_found, offset) => (offset === 0 ? '' : '\n'));
 }
 
-/** The old block also ignored paths that are not ours; keep those lines so nothing private becomes visible to git. */
+/** Drop the block but keep each pattern for files that stay, so nothing private becomes visible to git. */
 function stripGitignoreBlock(text) {
   const block = /\n?# (?:===== (rcode|rihal)-managed gitignore block[\s\S]*?# ===== end \1-managed gitignore block =====|>>> (rcode|rihal) >>>[\s\S]*?# <<< \2 <<<)\n?/g;
-  const outside = new Set(text.replace(block, '\n').split(/\r?\n/));
-  const keep = (found) => ['.claude/', 'node_modules/', '.planning/']
-    .filter((line) => !outside.has(line) && found.split(/\r?\n/).includes(line))
+  const installed = /^\.(rcode|rihal)\/((bin|data|workflows|references|commands|skills)\/|state\.json\.lock)$/;
+  const outside = new Set(text.replace(block, '\n').split('\n'));
+  const keep = (found) => found.split('\n')
+    .filter((line) => line.trim() && !line.startsWith('#') && !installed.test(line) && !outside.has(line))
     .map((line) => `${line}\n`).join('');
   return text.replace(block, (found) => `\n${keep(found)}`);
 }
 
 function stripGitHookBlock(text) {
-  if (text.includes('Installed by: rcode context --install-hook')) return '';
-  const rest = text.replace(/\n?# ===== (rcode|rihal)-managed (pre-\w+) block =====[\s\S]*?# ===== end \1 \2 block =====\n?/g, '');
-  return /^#!\S+\s*$/.test(rest) ? '' : rest;
+  const rest = text
+    .replace(/(?:(?<=\n)\n)?^# ===== (rcode|rihal)-managed (pre-\w+) block =====[\s\S]*?^# ===== end \1 \2 block =====[ \t]*(?:\n|$(?![\s\S]))/gm, '')
+    .replace(/(?:^# .*memory bank freshness.*\n)?^# Installed by: (?:rcode|rihal) context --install-hook\n[\s\S]*?^fi(?:\n|$(?![\s\S]))/gm, '');
+  return rest !== text && /^#!.*\s*$/.test(rest) ? '' : rest;
 }
+
+const OLD_HOOK = /(rcode|rihal)-(hooks|slash-router)\.cjs/;
 
 function stripJsonHooks(text) {
   let config;
@@ -95,7 +102,7 @@ function stripJsonHooks(text) {
   } catch {
     return text; // not valid JSON: leave the user's file as it is
   }
-  const ours = (hook) => /(rcode|rihal)-(hooks|slash-router)\.cjs/.test(hook?.command ?? '');
+  const ours = (hook) => OLD_HOOK.test(hook?.command ?? '');
   let removed = false;
   for (const [event, groups] of Object.entries(config?.hooks ?? {})) {
     if (!Array.isArray(groups)) continue;
@@ -127,20 +134,59 @@ const SHARED_FILES = {
   '.gemini/antigravity/settings.json': stripJsonHooks,
 };
 
+/** The file as text, or null if it is not UTF-8: rewriting it would damage the user's characters. */
+function readText(file) {
+  const raw = readIfFile(file);
+  const text = raw?.toString('utf8');
+  return raw && Buffer.from(text).equals(raw) ? text : null;
+}
+
+/** Runs `strip` on LF text without a byte order mark, then puts both back. */
+function stripKeepingFormat(strip, text) {
+  if (text.startsWith('\uFEFF')) {
+    const after = stripKeepingFormat(strip, text.slice(1));
+    return after.trim() ? `\uFEFF${after}` : after;
+  }
+  if (!text.includes('\r\n') || /(^|[^\r])\n/.test(text)) return strip(text);
+  const lf = text.replaceAll('\r\n', '\n');
+  const after = strip(lf);
+  return after === lf ? text : after.replaceAll('\n', '\r\n');
+}
+
+/** Shared files that still have old content which cannot be removed safely. */
+export function uncleanableFiles(base) {
+  return Object.entries(SHARED_FILES).filter(([rel, strip]) => {
+    if (!staysInside(base, rel)) return false;
+    const raw = readIfFile(path.join(base, rel))?.toString('latin1').replace(/^\u00EF\u00BB\u00BF/, '');
+    if (!raw || !(OLD_HOOK.test(raw) || /===== (rcode|rihal)-managed/.test(raw))) return false;
+    if (readText(path.join(base, rel)) === null) return true;
+    if (strip !== stripJsonHooks) return false;
+    try {
+      JSON.parse(raw);
+      return false;
+    } catch {
+      return true;
+    }
+  }).map(([rel]) => rel);
+}
+
 /** Changes that clear old releases out of `base`. `skip` holds paths the current version manages. */
 export function planLegacyCleanup(base, skip = new Set()) {
-  const files = [...GENERATED].filter((rel) => readIfFile(path.join(base, rel)))
-    .concat(ROOTS.flatMap((root) => walk(base, root)));
+  const files = [...GENERATED].filter((rel) => staysInside(base, rel) && readIfFile(path.join(base, rel)))
+    .concat(ROOTS.filter((root) => staysInside(base, root)).flatMap((root) => walk(base, root)));
   const changes = [...new Set(files)]
     .filter((rel) => !skip.has(rel) && (isLegacyFile(rel) || isUnprefixedCommand(base, rel)))
     .map((rel) => ({ kind: 'retire', rel }));
 
   for (const [rel, strip] of Object.entries(SHARED_FILES)) {
-    const before = readIfFile(path.join(base, rel))?.toString('utf8');
-    if (before === undefined) continue;
-    const after = strip(before);
+    const file = path.join(base, rel);
+    const before = staysInside(base, rel) ? readText(file) : null;
+    if (before === null) continue;
+    const after = stripKeepingFormat(strip, before);
     if (after === before) continue;
-    changes.push(after.trim() ? { kind: 'write', rel, data: after, backup: true } : { kind: 'retire', rel });
+    // A link is kept and its target emptied; removing the link would leave the old content behind it.
+    const removable = !after.trim() && !lstat(file).isSymbolicLink();
+    changes.push(removable ? { kind: 'retire', rel } : { kind: 'write', rel, data: after, backup: true });
   }
   return changes;
 }

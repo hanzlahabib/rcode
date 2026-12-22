@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
+import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { doctor } from './doctor.js';
 import { applyChanges } from './lib/files.js';
-import { IDES, newBackupDir, PACKAGE_NAME, readManifest, scopeBase, VERSION } from './lib/layout.js';
+import { IDES, newBackupDir, PACKAGE_NAME, PROJECT_DIR_ENV, readManifest, scopeBase, VERSION } from './lib/layout.js';
 import { planInstall, planUninstall } from './lib/plan.js';
 
 const HELP = `nzm ${VERSION}
@@ -69,7 +70,13 @@ const COMMANDS = {
     if (options.ide) args.push('--ide', resolveIdes(options, scopeBase(options)).join(','));
     if (options['dry-run']) args.push('--dry-run');
     // npx is a .cmd shim on Windows, which Node only starts through a shell.
-    const result = spawnSync('npx', args, { stdio: 'inherit', shell: process.platform === 'win32' });
+    // Not run in the current directory: its .npmrc or node_modules could supply a different package.
+    const result = spawnSync('npx', args, {
+      stdio: 'inherit',
+      shell: process.platform === 'win32',
+      cwd: os.homedir(),
+      env: { ...process.env, [PROJECT_DIR_ENV]: scopeBase({ project: true }) },
+    });
     if (result.error) throw new Error(`Could not run npx: ${result.error.message}`);
     return result.status ?? 1;
   },

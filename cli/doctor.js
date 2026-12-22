@@ -2,7 +2,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { readIfFile, sha256 } from './lib/files.js';
 import { readManifest, VERSION } from './lib/layout.js';
-import { planLegacyCleanup } from './lib/legacy.js';
+import { planLegacyCleanup, uncleanableFiles } from './lib/legacy.js';
 
 /** Claude Code hides a skill entirely when settings.json turns it off, which looks like a failed install. */
 function disabledSkills(base, files) {
@@ -35,6 +35,9 @@ function inspect(label, base, { project, required }) {
   if (legacy.length) {
     const fix = manifest || required ? 'install' : 'uninstall';
     problems.push(`${legacy.length} leftovers from an older version: run nzm ${fix}${flag}`);
+  }
+  for (const rel of uncleanableFiles(base)) {
+    problems.push(`${rel} still has content from an older version, but is not valid JSON or UTF-8: edit it by hand`);
   }
   for (const name of disabledSkills(base, files.map(([rel]) => rel))) {
     problems.push(`/${name} is turned off in .claude/settings.json (skillOverrides)`);

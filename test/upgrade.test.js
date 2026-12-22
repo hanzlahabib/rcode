@@ -87,7 +87,7 @@ const userHook = { type: 'command', command: 'mine.sh' };
 test('sections old versions added to shared files are removed, the rest is kept', (t) => {
   const { project, nzm } = sandbox(t);
   write(project, 'CLAUDE.md', `# Mine\n\nbefore\n\n${ruleBlock}\nafter\n`);
-  write(project, 'AGENTS.md', '# Team\n\n---\n\n## rcode Agents (installed)\n\n- x\n\n## Ours\n\nkeep\n');
+  write(project, 'AGENTS.md', '# Team\n\n---\n\n## rcode Agents (installed)\n\n- x\n\nState directory: `.rihal/`\n\n## Ours\n\nkeep\n');
   write(project, '.gitignore',
     'dist/\n\n# ===== rcode-managed gitignore block (npx nizamify install) =====\n.claude/\n.rcode/bin/\nnode_modules/\n.planning/\n# ===== end rcode-managed gitignore block =====\n*.log\n');
   write(project, '.git/hooks/pre-commit',

@@ -1,16 +1,59 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 export function sha256(data) {
   return createHash('sha256').update(data).digest('hex');
 }
 
+/** The content of a regular file, else null. Anything else, such as a device, could block or never end. */
 export function readIfFile(file) {
   try {
-    return fs.readFileSync(file);
+    return fs.statSync(file).isFile() ? fs.readFileSync(file) : null;
   } catch (err) {
-    if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes(err.code)) return null;
+    if (['ENOENT', 'ENOTDIR', 'ELOOP'].includes(err.code)) return null;
+    throw err;
+  }
+}
+
+export function lstat(file) {
+  try {
+    return fs.lstatSync(file);
+  } catch (err) {
+    if (['ENOENT', 'ENOTDIR'].includes(err.code)) return undefined;
+    throw err;
+  }
+}
+
+/**
+ * Whether `rel` really is inside `base` once symlinks are resolved. A cloned repository can contain links to anywhere,
+ * so nothing is changed through one that leaves the project. The home directory's links are the user's own.
+ */
+export function staysInside(base, rel) {
+  if (base === os.homedir()) return true;
+  let existing = path.join(base, rel);
+  while (!lstat(existing)) existing = path.dirname(existing);
+  try {
+    const inside = path.relative(fs.realpathSync(base), fs.realpathSync(existing));
+    return inside !== '..' && !inside.startsWith(`..${path.sep}`) && !path.isAbsolute(inside);
+  } catch (err) {
+    if (['ENOENT', 'ELOOP'].includes(err.code)) return false; // dangling or circular link
+    throw err;
+  }
+}
+
+/** Replace a file in one step, so an interruption leaves the old content or the new, never half of it. */
+function writeAtomic(file, data) {
+  const target = lstat(file)?.isSymbolicLink() ? fs.realpathSync(file) : file;
+  const mode = lstat(target)?.mode;
+  const temp = `${target}.${randomUUID()}.nzm-tmp`;
+  try {
+    fs.writeFileSync(temp, data, { flag: 'wx' });
+    if (mode !== undefined) fs.chmodSync(temp, mode);
+    fs.renameSync(temp, target);
+  } catch (err) {
+    fs.rmSync(temp, { force: true });
     throw err;
   }
 }
@@ -55,16 +98,18 @@ function pruneEmptyParents(base, rel) {
 export function applyChanges(base, changes, backupDir) {
   for (const { kind, rel, data, backup } of changes) {
     const file = path.join(base, rel);
+    // Already gone when two paths lead to one file, such as an AGENTS.md that links to CLAUDE.md.
+    if ((kind !== 'write' || backup) && !fs.existsSync(file)) continue;
     if (kind === 'retire' || backup) {
       const saved = path.join(backupDir, rel);
       fs.mkdirSync(path.dirname(saved), { recursive: true });
       fs.copyFileSync(file, saved);
       // Keeps a project's backup out of its next commit. `backupDir` itself may hold a saved .gitignore.
-      fs.writeFileSync(path.join(path.dirname(backupDir), '.gitignore'), '*\n');
+      writeAtomic(path.join(path.dirname(backupDir), '.gitignore'), '*\n');
     }
     if (kind === 'write') {
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, data);
+      writeAtomic(file, data);
     } else {
       fs.rmSync(file);
       pruneEmptyParents(base, rel);

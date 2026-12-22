@@ -47,8 +47,11 @@ export function readManifest(base) {
   }
 }
 
+/** `nzm update` runs the new version from the home directory and names the project here. */
+export const PROJECT_DIR_ENV = 'NZM_PROJECT_DIR';
+
 export function scopeBase({ project }) {
-  return project ? process.cwd() : os.homedir();
+  return project ? (process.env[PROJECT_DIR_ENV] ?? process.cwd()) : os.homedir();
 }
 
 export function newBackupDir(base) {
