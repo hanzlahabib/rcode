@@ -8,12 +8,9 @@ temp/
 __pycache__/
 *.pyc
 
-# Checked-in Claude Code project config only
+# Only the project's Claude Code settings are checked in
 .claude/*
 !.claude/settings.json
-!.claude/hooks/
-.claude/hooks/*
-!.claude/hooks/*.sh
 
 # Installer backups and local leftovers of the pre-5.0 install
 .rcode/backup/
