@@ -62,21 +62,21 @@ function seed(base) {
 const userPaths = Object.keys(USER_FILES).sort();
 
 test('install over v3/v4 replaces every old file and keeps every user file', (t) => {
-  const { home, rcode } = sandbox(t);
+  const { home, nzm } = sandbox(t);
   seed(home);
-  assert.equal(rcode('install').code, 0);
+  assert.equal(nzm('install').code, 0);
   const current = [...packageFiles(['claude']).keys(), '.nzm/install.json'];
   assert.deepEqual(files(home), [...userPaths, ...current].sort());
   for (const [rel, content] of Object.entries(USER_FILES)) assert.equal(read(home, rel), content, rel);
   assert.equal(backupOf(home, '.claude/commands/rcode-council.md'), 'old');
-  assert.equal(rcode('doctor').code, 0);
+  assert.equal(nzm('doctor').code, 0);
 });
 
 test('uninstall removes v3/v4 without installing v5 first', (t) => {
-  const { project, rcode } = sandbox(t);
+  const { project, nzm } = sandbox(t);
   seed(project);
-  assert.match(rcode('doctor').out, /leftovers from an older version: run nzm uninstall --project/);
-  assert.equal(rcode('uninstall', '--project').code, 0);
+  assert.match(nzm('doctor').out, /leftovers from an older version: run nzm uninstall --project/);
+  assert.equal(nzm('uninstall', '--project').code, 0);
   assert.deepEqual(files(project), userPaths);
 });
 
@@ -85,7 +85,7 @@ const ourHook = { type: 'command', command: 'sh -c \'exec node ".rcode/bin/rcode
 const userHook = { type: 'command', command: 'mine.sh' };
 
 test('sections old versions added to shared files are removed, the rest is kept', (t) => {
-  const { project, rcode } = sandbox(t);
+  const { project, nzm } = sandbox(t);
   write(project, 'CLAUDE.md', `# Mine\n\nbefore\n\n${ruleBlock}\nafter\n`);
   write(project, 'AGENTS.md', '# Team\n\n---\n\n## rcode Agents (installed)\n\n- x\n\n## Ours\n\nkeep\n');
   write(project, '.gitignore',
@@ -98,7 +98,7 @@ test('sections old versions added to shared files are removed, the rest is kept'
     permissions: { allow: ['Bash(ls)'] },
     hooks: { Stop: [{ matcher: '', hooks: [ourHook] }], PreToolUse: [{ matcher: 'Bash', hooks: [userHook, ourHook] }] },
   }));
-  assert.equal(rcode('uninstall', '--project').code, 0);
+  assert.equal(nzm('uninstall', '--project').code, 0);
 
   assert.equal(read(project, 'CLAUDE.md'), '# Mine\n\nbefore\n\nafter\n');
   assert.equal(read(project, 'AGENTS.md'), '# Team\n\n## Ours\n\nkeep\n');
@@ -115,7 +115,7 @@ test('sections old versions added to shared files are removed, the rest is kept'
 });
 
 test('shared files without rcode content, or that cannot be parsed, are untouched', (t) => {
-  const { home, rcode } = sandbox(t);
+  const { home, nzm } = sandbox(t);
   const same = {
     'CLAUDE.md': '# rcode notes\n\n## rcode\n\nmine\n',
     '.gitignore': '# rcode\n.rcode/\n',
@@ -123,17 +123,17 @@ test('shared files without rcode content, or that cannot be parsed, are untouche
     '.codex/hooks.json': '{ not json rcode-slash-router.cjs',
   };
   for (const [rel, content] of Object.entries(same)) write(home, rel, content);
-  rcode('install');
-  rcode('uninstall');
+  nzm('install');
+  nzm('uninstall');
   for (const [rel, content] of Object.entries(same)) assert.equal(read(home, rel), content, rel);
 });
 
 test('a file that held only rcode content is removed', (t) => {
-  const { home, rcode } = sandbox(t);
+  const { home, nzm } = sandbox(t);
   write(home, '.codex/hooks.json', JSON.stringify({
     hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'node "/h/.rcode/bin/rcode-slash-router.cjs"' }] }] },
   }));
   write(home, 'CLAUDE.md', ruleBlock);
-  rcode('uninstall');
+  nzm('uninstall');
   assert.deepEqual(files(home), []);
 });

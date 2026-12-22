@@ -28,12 +28,12 @@ your own. Delete those by hand.
 | Before | Now |
 |---|---|
 | `/rcode-do` as a picker that asked which command to run | `/nzm-do` does the work |
-| quick, debug, dev-story, next, autonomous | `/rcode-do` |
-| add-phase, discuss-phase, sprint-planning, create-prd, create-story, new-project, roadmaps and milestones | `/rcode-plan` |
-| execute-sprint, execute-milestone, resume-work | `/rcode-execute` |
-| code-review, verify-phase, verify-work, audit, karpathy-audit, secure-phase | `/rcode-review` |
-| market-research, domain-research, technical-research, research-phase | `/rcode-research` |
-| progress, sprint-status, stats, list-plans | `/rcode-status` |
+| quick, debug, dev-story, next, autonomous | `/nzm-do` |
+| add-phase, discuss-phase, sprint-planning, create-prd, create-story, new-project, roadmaps and milestones | `/nzm-plan` |
+| execute-sprint, execute-milestone, resume-work | `/nzm-execute` |
+| code-review, verify-phase, verify-work, audit, karpathy-audit, secure-phase | `/nzm-review` |
+| market-research, domain-research, technical-research, research-phase | `/nzm-research` |
+| progress, sprint-status, stats, list-plans | `/nzm-status` |
 | sprint-checker, code-reviewer and verifier agents | reviewer agent |
 | security-adversary and security-auditor agents | security agent |
 

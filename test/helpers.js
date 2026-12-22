@@ -9,13 +9,13 @@ export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** A throwaway home and project directory, removed when the test ends. */
 export function sandbox(t) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-test-')));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nzm-test-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const home = path.join(dir, 'home');
   const project = path.join(dir, 'project');
   fs.mkdirSync(home);
   fs.mkdirSync(project);
-  const rcode = (...args) => {
+  const nzm = (...args) => {
     const result = spawnSync(process.execPath, [path.join(ROOT, 'cli/index.js'), ...args], {
       cwd: project,
       env: { ...process.env, HOME: home, USERPROFILE: home },
@@ -23,7 +23,7 @@ export function sandbox(t) {
     });
     return { code: result.status, out: result.stdout + result.stderr };
   };
-  return { home, project, rcode };
+  return { home, project, nzm };
 }
 
 export function write(base, rel, content) {
@@ -35,7 +35,7 @@ export function write(base, rel, content) {
 export const read = (base, rel) => fs.readFileSync(path.join(base, rel), 'utf8');
 export const exists = (base, rel) => fs.existsSync(path.join(base, rel));
 
-/** All files under `base`, without the backups rcode makes. */
+/** All files under `base`, without the backups nzm makes. */
 export function files(base) {
   return fs.readdirSync(base, { withFileTypes: true })
     .flatMap((entry) => (entry.isDirectory() ? walk(base, entry.name) : [entry.name]))
