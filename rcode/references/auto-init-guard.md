@@ -46,7 +46,7 @@ TOOLS_SRC="$GLOBAL_RCODE/bin/rcode-tools.cjs"
 
 if [ ! -f "$TOOLS_SRC" ]; then
   echo "ERROR: Global rcode tools not found at $TOOLS_SRC"
-  echo "Run: npm install -g @hanzlaa/rcode"
+  echo "Run: npm install -g nizamify"
   echo "Then retry this command."
   # STOP — do not continue without tools; writing config.yaml alone is not enough
   exit 1

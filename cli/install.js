@@ -128,11 +128,15 @@ const {
  * Resolve the stable on-disk location of this package so config.yaml
  * rcode_source_path doesn't point to a temp npm install directory.
  * Issue #831 — process.argv[1] may be /tmp/... when installed via npx.
- * Resolution order: package.json location of @hanzlaa/rcode in global
+ * Resolution order: package.json location of nizamify in global
  * node_modules, then local node_modules, then argv fallback.
  */
 function resolveStableSourcePath() {
   const candidateDirs = [
+    path.join(process.env.HOME || '', '.pnpm-global', 'node_modules', 'nizamify'),
+    path.join(process.env.HOME || '', '.npm-global', 'lib', 'node_modules', 'nizamify'),
+    path.join(process.cwd(), 'node_modules', 'nizamify'),
+    // installs made under the previous package name
     // pnpm/npm global store
     path.join(process.env.HOME || '', '.pnpm-global', 'node_modules', '@hanzlaa', 'rcode'),
     path.join(process.env.HOME || '', '.npm-global', 'lib', 'node_modules', '@hanzlaa', 'rcode'),
@@ -279,7 +283,7 @@ function parseArgs(argv) {
     opts.target = homedir();
   }
   // Issue #821/#832: pnpm workspace anchor.
-  // When `pnpm add -D @hanzlaa/rcode` runs inside a workspace member,
+  // When `pnpm add -D nizamify` runs inside a workspace member,
   // pnpm may change process.cwd() to the workspace root (the directory that
   // contains pnpm-workspace.yaml). npm sets INIT_CWD to the original member
   // directory where the user ran the command.
@@ -697,7 +701,7 @@ function dedupeAgainstGlobalCommands(plan, opts) {
     console.log('    ' + dim('They are gitignored by default. If you force-track them for collaborators/CI,'));
     console.log('    ' + dim('every rcode update becomes a diff of tens of thousands of lines, and any local'));
     console.log('    ' + dim('edit to them is silently overwritten by the next install.'));
-    console.log('    ' + dim('The alternative is one setup step: npx @hanzlaa/rcode install (CI + new clones).'));
+    console.log('    ' + dim('The alternative is one setup step: npx nizamify install (CI + new clones).'));
   }
 
   const isProjectInstall = opts.target !== homedir() && !opts.localOnly;
@@ -1128,7 +1132,7 @@ function printInstallSummary(opts, report) {
 
   const version = readPackageVersion();
   console.log('');
-  console.log(`  ${bold('Version:')}   ${pc.cyan('@hanzlaa/rcode@' + version)}`);
+  console.log(`  ${bold('Version:')}   ${pc.cyan('nizamify@' + version)}`);
   console.log(`  ${bold('IDE:')}       ${opts.ides.join(', ')}`);
   console.log(`  ${bold('Language:')}  ${opts.language}  ${dim('(change in .rcode/config.yaml)')}`);
   console.log(`  ${bold('Mode:')}      ${opts.mode}  ${dim('(guided=confirm at gates, yolo=autonomous)')}`);
@@ -1167,12 +1171,12 @@ function printInstallSummary(opts, report) {
     console.log('');
   }
   console.log(dim('  Refresh anytime:'));
-  console.log(dim('    pnpm dlx @hanzlaa/rcode@latest install   # recommended (avoids npm 11.x npx issues)'));
-  console.log(dim('    npx @hanzlaa/rcode@latest install        # npm / yarn'));
+  console.log(dim('    pnpm dlx nizamify@latest install   # recommended (avoids npm 11.x npx issues)'));
+  console.log(dim('    npx nizamify@latest install        # npm / yarn'));
   console.log(dim(`    /rcode-update v${version}              # pin rcode to a specific version`));
   console.log('');
   console.log(dim('  Want the rcode CLI on your PATH? (optional — needed for rcode version / rcode update):'));
-  console.log(dim('    npm install -g @hanzlaa/rcode       # installs rcode, rcode, rcode commands'));
+  console.log(dim('    npm install -g nizamify       # installs rcode, rcode, rcode commands'));
   console.log(dim('    rcode version                       # verify'));
   console.log('');
   console.log(dim('  Customize without losing changes on update:'));
@@ -1187,7 +1191,7 @@ function printInstallSummary(opts, report) {
   // Suppressed in non-TTY / CI or when --no-update-check is passed.
   if (!opts.noUpdateCheck && process.stdout.isTTY && !process.env.CI && !process.env.RCODE_NO_UPDATE_NOTIFIER) {
     const { execFile } = require('child_process');
-    execFile('npm', ['view', '@hanzlaa/rcode', 'version', '--json'], { timeout: 4000 }, (err, stdout) => {
+    execFile('npm', ['view', 'nizamify', 'version', '--json'], { timeout: 4000 }, (err, stdout) => {
       if (err) return;
       try {
         const latest = JSON.parse(stdout.trim());
@@ -1195,7 +1199,7 @@ function printInstallSummary(opts, report) {
           console.log('');
           console.log('  ╭──────────────────────────────────────────────────────╮');
           console.log(`  │  ${pc.yellow('Update available:')} ${pc.dim(version)} → ${pc.green(latest)}${' '.repeat(Math.max(0, 20 - version.length - latest.length))}    │`);
-          console.log('  │  Run: npx @hanzlaa/rcode@latest install .            │');
+          console.log('  │  Run: npx nizamify@latest install .            │');
           console.log('  ╰──────────────────────────────────────────────────────╯');
           console.log('');
         }

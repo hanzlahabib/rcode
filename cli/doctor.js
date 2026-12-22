@@ -379,7 +379,7 @@ checks.push({
       status: fs.existsSync(intentTablePath) ? 'ok' : 'warn',
       message: fs.existsSync(intentTablePath)
         ? path.relative(cwd, intentTablePath)
-        : 'missing — run `npx @hanzlaa/rcode update` to sync .rcode/data/',
+        : 'missing — run `npx nizamify update` to sync .rcode/data/',
     });
 
     // 9. Stale phase state — a phase stuck 'executing' while a numerically
@@ -626,6 +626,11 @@ function checkDuplicateInstalls() {
   }
 
   for (const { manager, dir } of dirs) {
+    const unscoped = path.join(dir, 'nizamify');
+    if (fs.existsSync(path.join(unscoped, 'package.json'))) {
+      const { version } = JSON.parse(fs.readFileSync(path.join(unscoped, 'package.json'), 'utf8'));
+      installs.push({ manager, scope: '', pkg: 'nizamify', version, dir: unscoped });
+    }
     for (const scope of ['@hanzlaa', '@hanzlahabib']) {
       const scopeDir = path.join(dir, scope);
       if (!fs.existsSync(scopeDir)) continue;
@@ -661,7 +666,7 @@ function printDuplicateChecks(result) {
     console.log(`     [${i.manager}] ${i.scope}/${i.pkg}@${i.version}`);
     console.log(`       ${i.dir}`);
   }
-  console.log(`\n     Fix: rcode nuke --yes && npm install -g @hanzlaa/rcode`);
+  console.log(`\n     Fix: rcode nuke --yes && npm install -g nizamify`);
   return 1;
 }
 

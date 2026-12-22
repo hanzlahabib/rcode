@@ -212,7 +212,7 @@ function ensureRcodeSettingsHooks(target, options = {}) {
  */
 function ensureRcodeGitignore(target, options = {}) {
   const commitPlanning = options.commitPlanning !== false; // default true
-  const BEGIN = '# ===== rcode-managed gitignore block (npx @hanzlaa/rcode install) =====';
+  const BEGIN = '# ===== rcode-managed gitignore block (npx nizamify install) =====';
   const END   = '# ===== end rcode-managed gitignore block =====';
 
   const lines = [
@@ -221,7 +221,7 @@ function ensureRcodeGitignore(target, options = {}) {
     '# Added automatically on first rcode install. Idempotent — safe to re-run.',
     '# Edit `commit_planning` in .rcode/config.yaml to flip planning-artifact tracking.',
     '',
-    '# Installed methodology files (regenerate with: npx @hanzlaa/rcode install)',
+    '# Installed methodology files (regenerate with: npx nizamify install)',
     '.claude/',
     '.rcode/bin/',
     '.rcode/data/',
@@ -395,14 +395,14 @@ function ensureRcodePreferredCommandRule(target, ides) {
   ].join('\n');
 
   if (idSet.has('claude') || idSet.has('vscode')) {
-    const BEGIN = '<!-- ===== rcode-managed rule block (npx @hanzlaa/rcode install) ===== -->';
+    const BEGIN = '<!-- ===== rcode-managed rule block (npx nizamify install) ===== -->';
     const END = '<!-- ===== end rcode-managed rule block ===== -->';
     const block = `${BEGIN}\n\n${md('rcode')}\n\n${END}\n`;
     results.claude = spliceMarkedBlockIntoFile(path.join(target, 'CLAUDE.md'), BEGIN, END, block);
   }
 
   if (idSet.has('codex')) {
-    const BEGIN = '<!-- ===== rcode-managed rule block (npx @hanzlaa/rcode install) ===== -->';
+    const BEGIN = '<!-- ===== rcode-managed rule block (npx nizamify install) ===== -->';
     const END = '<!-- ===== end rcode-managed rule block ===== -->';
     const block = `${BEGIN}\n\n${md('rcode')}\n\n${END}\n`;
     results.codex = spliceMarkedBlockIntoFile(path.join(target, 'AGENTS.md'), BEGIN, END, block);

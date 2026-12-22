@@ -671,7 +671,7 @@ If the council reached no real consensus (pure disagreement, or panelists only a
 
 - **Empty arguments or --help:** print usage block (Step 0), stop.
 - **Single-agent question detected:** redirect to `/rcode-discuss` (Step 0.5).
-- **`rcode-tools.cjs` not found:** user has v1 installed or package broken. Tell user to run `npx @hanzlaa/rcode install` (or `rcode install` if installed globally).
+- **`rcode-tools.cjs` not found:** user has v1 installed or package broken. Tell user to run `npx nizamify install` (or `rcode install` if installed globally).
 - **Panel contains unknown agent:** print the installed-agent list and exit.
 - **state.json missing or corrupted:** continue without error — session artifact is mandatory, state tracking is optional.
 - **All panelists return empty responses:** likely subagents were spawned without proper prompts. Re-check Step 4 prompt construction.

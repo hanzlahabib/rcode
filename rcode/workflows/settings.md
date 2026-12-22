@@ -181,7 +181,7 @@ to verify, or /rcode-resume-work to reload context.
 - **`.rcode/config.yaml` missing:** print "No config found. Run /rcode-init first." and STOP.
 - **Invalid key:** print the allowed keys from Step 1.5 and STOP.
 - **Invalid value:** print the allowed values for that key and STOP.
-- **`rcode-tools.cjs` missing:** print "Run: npx @hanzlaa/rcode install ." and STOP.
+- **`rcode-tools.cjs` missing:** print "Run: npx nizamify install ." and STOP.
 
 ## Next Up
 

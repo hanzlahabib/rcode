@@ -88,20 +88,20 @@ test('dry-run is the default: no --yes flag prints [DRY RUN] banner', () => {
   });
 });
 
-test('source-repo guard: @hanzlaa/rcode package.json triggers warning and early return', () => {
+test('source-repo guard: nizamify package.json triggers warning and early return', () => {
   // No fakeHome needed — the guard fires before buildPlan() is called.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nuke-src-guard-'));
   const origCwd = process.cwd();
   try {
     fs.writeFileSync(
       path.join(tmp, 'package.json'),
-      JSON.stringify({ name: '@hanzlaa/rcode', version: '1.0.0' }),
+      JSON.stringify({ name: 'nizamify', version: '1.0.0' }),
     );
     process.chdir(tmp);
     const out = captureOutput(() => nuke([]));
     assert.ok(
       out.includes('rcode source repo') || out.includes('inside the rcode'),
-      `expected source-repo warning for @hanzlaa/rcode, got:\n${out.slice(0, 400)}`,
+      `expected source-repo warning for nizamify, got:\n${out.slice(0, 400)}`,
     );
   } finally {
     process.chdir(origCwd);

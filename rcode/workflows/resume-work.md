@@ -26,7 +26,7 @@ if [[ "$INIT" == @file:* ]]; then INIT=$(cat "${INIT#@file:}"); fi
 
 If `INIT` is empty or `INIT.ok` is false, print error and exit:
 ```
-Error: rcode-tools init failed. Is .rcode/ installed? Run: npx @hanzlaa/rcode install
+Error: rcode-tools init failed. Is .rcode/ installed? Run: npx nizamify install
 ```
 
 Parse JSON for: `state_exists`, `roadmap_exists`, `project_exists`, `planning_exists`, `commit_docs`.

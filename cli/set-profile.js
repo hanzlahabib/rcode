@@ -2,11 +2,11 @@
  * rcode set-profile — change the model profile for the current project
  *
  * Usage:
- *   npx @hanzlaa/rcode set-profile balanced
- *   npx @hanzlaa/rcode set-profile quality
- *   npx @hanzlaa/rcode set-profile budget
- *   npx @hanzlaa/rcode set-profile inherit
- *   npx @hanzlaa/rcode set-profile                  # show current
+ *   npx nizamify set-profile balanced
+ *   npx nizamify set-profile quality
+ *   npx nizamify set-profile budget
+ *   npx nizamify set-profile inherit
+ *   npx nizamify set-profile                  # show current
  *
  * This is a thin wrapper over `rcode config model_profile <name>`.
  * All config read/write goes through cli/lib/config.cjs, which handles

@@ -47,7 +47,7 @@ And stop.
 The installer needs to be called with the `--module` flag. Detect the rcode package location:
 
 ```bash
-npx @hanzlaa/rcode install --module {name} --force --yes
+npx nizamify install --module {name} --force --yes
 ```
 
 ## Step 4 — Print summary

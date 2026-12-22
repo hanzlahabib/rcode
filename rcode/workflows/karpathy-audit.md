@@ -402,7 +402,7 @@ Auto-fix some issues: /rcode-review-fix {phase}
 
 - **Phase not found:** suggest `/rcode-review --karpathy HEAD~5..HEAD` as the git-ref fallback.
 - **No source files in diff:** report "no auditable changes in range" and STOP — do not invent findings.
-- **karpathy-guidelines.md missing:** print "Reference doc missing. Run: npx @hanzlaa/rcode install ." and STOP.
+- **karpathy-guidelines.md missing:** print "Reference doc missing. Run: npx nizamify install ." and STOP.
 - **Empty diff:** STOP gracefully, do not run principle checks against an empty input.
 
 

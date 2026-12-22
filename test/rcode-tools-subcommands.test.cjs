@@ -631,7 +631,7 @@ test('gitignore refresh rewrites an existing rcode-managed block without throwin
     [
       'node_modules/',
       '',
-      '# ===== rcode-managed gitignore block (npx @hanzlaa/rcode install) =====',
+      '# ===== rcode-managed gitignore block (npx nizamify install) =====',
       'stale-content',
       '# ===== end rcode-managed gitignore block =====',
       '',

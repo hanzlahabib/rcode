@@ -30,7 +30,7 @@ cat .rcode/templates/settings-hooks.json
 Parse the JSON. If file does not exist, print error and stop:
 
 ```
-Error: .rcode/templates/settings-hooks.json not found. Run 'npx @hanzlaa/rcode install' to reinstall.
+Error: .rcode/templates/settings-hooks.json not found. Run 'npx nizamify install' to reinstall.
 ```
 
 ## Step 2 — Load or create settings.json
@@ -62,7 +62,7 @@ Verify that the hook binary exists and is executable:
 ```bash
 if [ ! -f .rcode/bin/rcode-hooks.cjs ]; then
   echo "⚠ Hook binary missing at .rcode/bin/rcode-hooks.cjs"
-  echo "  Run: npx @hanzlaa/rcode install --force --yes"
+  echo "  Run: npx nizamify install --force --yes"
   exit 1
 fi
 node .rcode/bin/rcode-hooks.cjs --help 2>&1 || true

@@ -106,7 +106,7 @@ function createInstallBackup(target, plan, extraRels = []) {
  *
  * Returns { ok: false, message } when:
  *   - package.json exists in a pnpm project (pnpm-lock.yaml present) but
- *     @hanzlaa/rcode is absent from both dep sections — strongly suggests
+ *     nizamify is absent from both dep sections — strongly suggests
  *     a silent pnpm add failure due to a broken lockfile.
  */
 function verifyPnpmAddDevDep(target) {
@@ -116,15 +116,15 @@ function verifyPnpmAddDevDep(target) {
   if (!fs.existsSync(pkgPath) || !fs.existsSync(lockPath)) return { ok: true };
   try {
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-    const inDeps = Object.prototype.hasOwnProperty.call(pkg.dependencies || {}, '@hanzlaa/rcode');
-    const inDevDeps = Object.prototype.hasOwnProperty.call(pkg.devDependencies || {}, '@hanzlaa/rcode');
+    const inDeps = ['nizamify', '@hanzlaa/rcode'].some((n) => Object.hasOwn(pkg.dependencies || {}, n));
+    const inDevDeps = ['nizamify', '@hanzlaa/rcode'].some((n) => Object.hasOwn(pkg.devDependencies || {}, n));
     if (!inDeps && !inDevDeps) {
       return {
         ok: false,
         message:
-          '@hanzlaa/rcode not found in package.json — if you ran `pnpm add -D @hanzlaa/rcode` ' +
+          'nizamify not found in package.json — if you ran `pnpm add -D nizamify` ' +
           'and it reported success, your lockfile may be corrupted.\n' +
-          '  Fix: pnpm install --fix-lockfile && pnpm add -D @hanzlaa/rcode',
+          '  Fix: pnpm install --fix-lockfile && pnpm add -D nizamify',
       };
     }
     return { ok: true };

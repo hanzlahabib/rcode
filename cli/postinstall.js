@@ -26,7 +26,7 @@ function isPathInside(child, parent) {
 
 /**
  * Decide whether the current postinstall invocation represents a GLOBAL
- * `npm install -g @hanzlaa/rcode` (true) or a transitive devDep install
+ * `npm install -g nizamify` (true) or a transitive devDep install
  * inside someone's project (false).
  *
  * Pure function — takes its inputs explicitly so tests can drive every
@@ -41,7 +41,7 @@ function isGlobalInstall(env, dirname, cwd) {
     if (env.npm_config_global === 'true') return true;
     if (env.PNPM_HOME && isPathInside(dirname, env.PNPM_HOME)) return true;
     const globalPatterns = [
-      /[/\\]node_modules[/\\]@hanzlaa[/\\]rcode/,
+      /[/\\]node_modules[/\\](?:nizamify|@hanzlaa[/\\]rcode)/,
       /[/\\]lib[/\\]node_modules[/\\]/,
       /\.nvm[/\\]versions[/\\]/,
       /\.pnpm[/\\]/,
@@ -61,7 +61,7 @@ function isGlobalInstall(env, dirname, cwd) {
 // #924 — opt-out for users who install the package globally but do NOT want
 // their ~/.claude mutated (e.g. inspecting the package, or managing the global
 // install themselves). Setting RCODE_NO_POSTINSTALL=1 (or the npm-config
-// equivalent `npm install -g @hanzlaa/rcode --rcode-no-postinstall`) skips the
+// equivalent `npm install -g nizamify --rcode-no-postinstall`) skips the
 // auto-install entirely; the user can run `rcode install --global` later. Note:
 // `npm install --ignore-scripts` already prevents this script from running at all.
 if (require.main === module) {
@@ -98,7 +98,7 @@ if (isGlobalInstall(process.env, __dirname, process.cwd())) {
       const receiptLine = `✓ rcode installed → ${globalTarget}  (run 'rcode install' in a project to configure)`;
       process.stderr.write('\n' + receiptLine + '\n');
       process.stderr.write('  Wrote global IDE assets under ~/.claude (and ~/.rcode). This is intentional for npm -g.\n');
-      process.stderr.write('  Skip next time: RCODE_NO_POSTINSTALL=1  or  npm i -g @hanzlaa/rcode --rcode-no-postinstall\n');
+      process.stderr.write('  Skip next time: RCODE_NO_POSTINSTALL=1  or  npm i -g nizamify --rcode-no-postinstall\n');
       process.stderr.write('  Cleanup: rcode uninstall --purge   or   rcode nuke (dry-run default).\n');
       process.stderr.write('  All /rcode-* commands are now available in every project.\n\n');
       try {

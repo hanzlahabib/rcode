@@ -54,7 +54,7 @@ before(() => {
   write(path.join(g, 'skills', 'user-skill', 'SKILL.md'), '---\nname: user-skill\ndescription: Not rcode-owned\n---\n');
   write(path.join(g, 'commands', 'rcode-plan.md'), '---\ndescription: Plan a phase\n---\nbody\n');
   write(path.join(g, 'agents', 'rcode-executor.md'), '---\nname: rcode-executor\ndescription: Executes sprints\ntools: Read\n---\nbody\n');
-  write(path.join(g, 'CLAUDE.md'), 'user text\n<!-- ===== rcode-managed rule block (npx @hanzlaa/rcode install) ===== -->\n\nrcode rules\n\n<!-- ===== end rcode-managed rule block ===== -->\n');
+  write(path.join(g, 'CLAUDE.md'), 'user text\n<!-- ===== rcode-managed rule block (npx nizamify install) ===== -->\n\nrcode rules\n\n<!-- ===== end rcode-managed rule block ===== -->\n');
   write(path.join(home, '.rcode', '_config', 'manifest.yaml'), 'profile: full\n');
   write(path.join(project, '.claude', 'commands', 'rcode-status.md'), '---\ndescription: Show state\n---\n');
 });

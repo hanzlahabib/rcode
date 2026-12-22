@@ -46,11 +46,11 @@ test/eval/*.raw.json
 temp/agent-skills/
 temp/
 
-# ===== rcode-managed gitignore block (npx @hanzlaa/rcode install) =====
+# ===== rcode-managed gitignore block (npx nizamify install) =====
 # Added automatically on first rcode install. Idempotent — safe to re-run.
 # Edit `commit_planning` in .rcode/config.yaml to flip planning-artifact tracking.
 
-# Installed methodology files (regenerate with: npx @hanzlaa/rcode install)
+# Installed methodology files (regenerate with: npx nizamify install)
 .claude/
 .rcode/bin/
 .rcode/workflows/

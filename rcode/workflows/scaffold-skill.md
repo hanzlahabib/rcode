@@ -149,7 +149,7 @@ Print:
 ▶ Next Up
   $EDITOR rcode/skills/actions/<group>/rcode-<NAME>/SKILL.md
                                                   # fill in placeholders
-  npx @hanzlaa/rcode install --force              # install to .claude/skills/
+  npx nizamify install --force              # install to .claude/skills/
   node --test test/compliance.test.cjs            # verify compliance
                                                   # then: control vs. treatment
                                                   # subagent run (Step 3.5)

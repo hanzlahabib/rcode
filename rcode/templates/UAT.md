@@ -35,7 +35,7 @@ If the verifier needs to seed data, set env vars, or start services:
 
 ```bash
 # 1. install
-npx @hanzlaa/rcode install
+npx nizamify install
 # 2. seed
 node .rcode/bin/rcode-tools.cjs ...
 # 3. ready

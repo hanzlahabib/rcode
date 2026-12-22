@@ -8,7 +8,7 @@
 | 3.x     | End-of-life as of v4.0.0 release (2026-05-23). No further updates. |
 | < 3.x   | End-of-life. |
 
-The v4 release was a hard break from v3 (full `rihal` → `rcode` rename across paths, identifiers, and slash commands). v3 installations cannot be auto-migrated. If you are on v3 and need a security fix, the upgrade path is a fresh `pnpm dlx @hanzlaa/rcode install` in your project.
+The v4 release was a hard break from v3 (full `rihal` → `rcode` rename across paths, identifiers, and slash commands). v3 installations cannot be auto-migrated. If you are on v3 and need a security fix, the upgrade path is a fresh `pnpm dlx nizamify install` in your project.
 
 ## Reporting a Vulnerability
 
@@ -27,7 +27,7 @@ You will receive an acknowledgement within 72 hours. I aim to ship a fix or miti
 
 The following components are in scope:
 
-- The `@hanzlaa/rcode` npm CLI (`cli/`, `dist/`)
+- The `nizamify` npm CLI (`cli/`, `dist/`)
 - Shipped agent, skill, workflow, and template files (`rcode/`)
 - The `rcode-tools` and `rcode-hooks` binaries
 - The Diwan dashboard server (`server/dashboard.js`)

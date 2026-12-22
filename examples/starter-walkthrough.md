@@ -11,7 +11,7 @@ This walkthrough takes you from an empty directory to a planned sprint in ~10 mi
 ## 1. Install rcode
 
 ```bash
-npx @hanzlaa/rcode install
+npx nizamify install
 ```
 
 ## 2. Initialize the project

@@ -15,15 +15,15 @@
 > **A curated composition of the best AI-development practices — shipped as files.** Surgical-change discipline, parallel-agent orchestration, persistent Memory Bank patterns, phase-driven planning — packaged as one workflow for Claude Code power users. No multi-agent harness. No vector DB. Your IDE keeps the methodology; the project keeps the memory.
 
 ```bash
-pnpm dlx @hanzlaa/rcode install
+pnpm dlx nizamify install
 ```
 
-[![npm version](https://img.shields.io/npm/v/@hanzlaa/rcode)](https://www.npmjs.com/package/@hanzlaa/rcode)
-[![downloads](https://img.shields.io/npm/dw/@hanzlaa/rcode)](https://www.npmjs.com/package/@hanzlaa/rcode)
+[![npm version](https://img.shields.io/npm/v/nizamify)](https://www.npmjs.com/package/nizamify)
+[![downloads](https://img.shields.io/npm/dw/nizamify)](https://www.npmjs.com/package/nizamify)
 [![CI](https://github.com/hanzlahabib/rcode/actions/workflows/test.yml/badge.svg)](https://github.com/hanzlahabib/rcode/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Status: `@hanzlaa/rcode` on npm (see badge). Inventory from `node benchmarks/facts.cjs`: **46 agents · 117 commands · 131 workflows · 101 skills · 1 runtime dependency**. Test status tracked by CI badge above. Actively dogfooded on real projects every week.
+Status: `nizamify` on npm (see badge). Inventory from `node benchmarks/facts.cjs`: **46 agents · 117 commands · 131 workflows · 101 skills · 1 runtime dependency**. Test status tracked by CI badge above. Actively dogfooded on real projects every week.
 
 ---
 
@@ -170,7 +170,7 @@ The point isn't "I beat LangChain." The point is **you don't need LangChain for 
 
 ```bash
 # 1. Install into any project (existing codebase or empty folder)
-pnpm dlx @hanzlaa/rcode install
+pnpm dlx nizamify install
 
 # 2. Restart Claude Code, then:
 /rcode-init
@@ -181,7 +181,7 @@ pnpm dlx @hanzlaa/rcode install
 
 `/rcode-init` detects your project state (fresh / existing / returning) and routes to the right first action. For a greenfield project it auto-routes to `/rcode-new-project`.
 
-> **Install profiles.** New project installs use the `minimal` profile (40 commands, 8 skills, 19 agents, about 2.1k tokens of fixed context per turn instead of about 19k). Want the council, persona agents and SEO/frontend skills too? `pnpm dlx @hanzlaa/rcode install --profile full` adds them (about 8.0k tokens); `--profile minimal --force` on a full install shrinks it again, after listing what will be removed. Existing installs are treated as `full` and are never trimmed by `update`. Only need one area? `--purpose seo`, `frontend`, `strategy` or `audits` (comma-separated) adds just that bundle to the core loop, and an interactive install asks you which. Details: [`docs/install.md`](docs/install.md).
+> **Install profiles.** New project installs use the `minimal` profile (40 commands, 8 skills, 19 agents, about 2.1k tokens of fixed context per turn instead of about 19k). Want the council, persona agents and SEO/frontend skills too? `pnpm dlx nizamify install --profile full` adds them (about 8.0k tokens); `--profile minimal --force` on a full install shrinks it again, after listing what will be removed. Existing installs are treated as `full` and are never trimmed by `update`. Only need one area? `--purpose seo`, `frontend`, `strategy` or `audits` (comma-separated) adds just that bundle to the core loop, and an interactive install asks you which. Details: [`docs/install.md`](docs/install.md).
 
 > **Want a status primer at the start of every session?** Run `/rcode-enable-hooks` to turn on a one-line project status readout (phase, plan progress, blockers) each time Claude Code starts in this project, plus 9 other opt-in guardrails (read-before-edit checks, dangerous-command blocking, auto-formatting). All off by default — a fresh install never surprises you.
 

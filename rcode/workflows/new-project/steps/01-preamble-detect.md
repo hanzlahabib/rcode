@@ -125,7 +125,7 @@ Quick actions:
 
 To start over (overwrites .planning/* and .rcode/state.json):
   /rcode-new-project --force <description>
-  npx @hanzlaa/rcode install --reset           nuclear option — wipes config + state
+  npx nizamify install --reset           nuclear option — wipes config + state
 ```
 
 STOP — do not proceed.

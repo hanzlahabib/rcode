@@ -143,7 +143,7 @@ test('health.md runs 9 checks (not 6)', () => {
 test('dashboard.md resolves local npm package installs', () => {
   const text = wf('dashboard.md');
   assert.ok(
-    /node_modules\/@hanzlaa\/rcode\/server\/dashboard\.js/.test(text),
+    /node_modules\/nizamify\/server\/dashboard\.js/.test(text),
     'dashboard.md must check local node_modules before global install fallbacks',
   );
 });

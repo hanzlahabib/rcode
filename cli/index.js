@@ -3,15 +3,15 @@
  * rcode CLI
  *
  * Usage:
- *   npx @hanzlaa/rcode init          → scaffold .rcode/ in current project
- *   npx @hanzlaa/rcode dashboard     → start the Diwan view-only dashboard
- *   npx @hanzlaa/rcode serve         → alias for dashboard
- *   npx @hanzlaa/rcode digest        → print compact agent digests
- *   npx @hanzlaa/rcode team          → list the team roster
- *   npx @hanzlaa/rcode agent <name>    → launch a specialist agent directly
- *   npx @hanzlaa/rcode doctor        → compliance check
- *   npx @hanzlaa/rcode version       → print version
- *   npx @hanzlaa/rcode help          → this message
+ *   npx nizamify init          → scaffold .rcode/ in current project
+ *   npx nizamify dashboard     → start the Diwan view-only dashboard
+ *   npx nizamify serve         → alias for dashboard
+ *   npx nizamify digest        → print compact agent digests
+ *   npx nizamify team          → list the team roster
+ *   npx nizamify agent <name>    → launch a specialist agent directly
+ *   npx nizamify doctor        → compliance check
+ *   npx nizamify version       → print version
+ *   npx nizamify help          → this message
  */
 
 const path = require('path');
@@ -151,7 +151,7 @@ function lifecycleAlias(workflowName, args, ctx) {
 
 /**
  * npm 10+ suppresses postinstall script output during global installs, so users
- * who run `npm install -g @hanzlaa/rcode` see only "added 1 package" with no
+ * who run `npm install -g nizamify` see only "added 1 package" with no
  * confirmation that 100+ commands and skills were installed. We detect a fresh
  * install on the first `rcode <anything>` invocation by checking for a marker
  * file under ~/.rcode/, print a one-time welcome banner, then drop the marker.

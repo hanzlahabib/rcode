@@ -40,7 +40,7 @@ Output the matching `<tier-N>` block below verbatim. For `all`, output all three
 ## Not installed yet?
 
 ```bash
-npx @hanzlaa/rcode install    # install into current project
+npx nizamify install    # install into current project
 ```
 
 Run this once from your project root. Then open a new Claude Code session and use the commands below.

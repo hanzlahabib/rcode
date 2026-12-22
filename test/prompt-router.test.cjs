@@ -336,7 +336,7 @@ test('missing intent-table.json warns once, then goes silent', () => {
     const out = JSON.parse(first.stdout);
     assert.match(
       out.hookSpecificOutput.additionalContext,
-      /npx @hanzlaa\/rcode update/,
+      /npx nizamify update/,
       'warning must tell the user how to fix the missing install'
     );
 

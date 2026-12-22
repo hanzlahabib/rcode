@@ -7,7 +7,7 @@ User-modified files are preserved and reported. Closes #232.
 
 Default invocation:
 ```
-npx @hanzlaa/rcode@latest install . --non-destructive --yes
+npx nizamify@latest install . --non-destructive --yes
 ```
 
 The `--non-destructive` flag (set by default in this workflow) makes the
@@ -46,9 +46,9 @@ If `$ARGUMENTS` contains `--help` or `-h`:
 Find the local rcode installer (used as the network-fallback path in
 Step 7). Try in order:
 
-1. `$(npm root -g)/@hanzlaa/rcode/cli/install.js` (global install)
+1. `$(npm root -g)/nizamify/cli/install.js` (global install)
 2. `./cli/install.js` (local clone)
-3. If neither exists, skip — Step 7's primary path uses `npx @hanzlaa/rcode@latest` and works without a local installer.
+3. If neither exists, skip — Step 7's primary path uses `npx nizamify@latest` and works without a local installer.
 
 Store the resolved path (or empty) in `$INSTALLER_PATH`.
 
@@ -63,7 +63,7 @@ cat .rcode/_config/files-manifest.csv
 If the file doesn't exist:
 ```
 ℹ️ No rcode installation detected in this project.
-Run: npx @hanzlaa/rcode@latest install . --yes
+Run: npx nizamify@latest install . --yes
 ```
 Exit.
 
@@ -144,21 +144,21 @@ Pull from npm AND install non-destructively. User-modified files are
 preserved automatically; the installer reports each one in the summary.
 
 ```bash
-npx @hanzlaa/rcode@latest install . --non-destructive --yes
+npx nizamify@latest install . --non-destructive --yes
 ```
 
 **If the user explicitly wants destructive overwrite** (rare — only
 when they intentionally want to discard their customizations):
 
 ```bash
-npx @hanzlaa/rcode@latest install . --force-overwrite --yes
+npx nizamify@latest install . --force-overwrite --yes
 ```
 
 **Version pinning** — if the user passed `/rcode-update v2.4.0`, pass
 the version through:
 
 ```bash
-npx @hanzlaa/rcode@2.4.0 install . --non-destructive --yes
+npx nizamify@2.4.0 install . --non-destructive --yes
 ```
 
 **Local fallback** — if the user's network can't reach npm, fall back
@@ -232,7 +232,7 @@ Run /rcode-status to verify installation.
 - [ ] `.rcode/_config/files-manifest.csv` read to identify pristine vs. user-modified files (hash comparison)
 - [ ] User-customized files (hash mismatch) preserved and listed in the update report — not silently overwritten
 - [ ] Protected files (`.rcode/config.yaml`, `.rcode/state.json`, `.rcode/brain/`) never overwritten regardless of `--force-overwrite`
-- [ ] Updated files installed via `npx @hanzlaa/rcode@latest install . --non-destructive --yes`
+- [ ] Updated files installed via `npx nizamify@latest install . --non-destructive --yes`
 - [ ] Update report shown listing: overwritten files, preserved files, and any conflicts requiring manual resolution
 
 ## On Error

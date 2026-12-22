@@ -81,7 +81,7 @@ fi
 
 If INIT is empty or INIT.ok is false, print error and exit:
 ```
-rcode-tools not found. Run: npx @hanzlaa/rcode install .
+rcode-tools not found. Run: npx nizamify install .
 ```
 
 Parse `$ARGUMENTS`:
@@ -729,7 +729,7 @@ Next: file the GH issues above, then run /rcode-audit fix to address them.
 
 ## On Error
 
-- **rcode-tools not found**: print `Run: npx @hanzlaa/rcode install .` and STOP.
+- **rcode-tools not found**: print `Run: npx nizamify install .` and STOP.
 - **Lens N out of range (not 1–16)**: print valid range and STOP.
 - **Subagent skill not installed**: note `(skill not available — skipping)`, continue.
 - **Scope dirs empty**: note `(no source files in scope)` per lens, still run dispatch.

@@ -787,7 +787,7 @@ async function costTrack() {
 // zero output, no way for the user to know auto-detection is broken). It now
 // still fails open — prompt-router still exits 0 and never blocks — but
 // promptRouter() emits a one-time additionalContext warning pointing at the
-// fix (`npx @hanzlaa/rcode update`) instead of no-op-ing forever.
+// fix (`npx nizamify update`) instead of no-op-ing forever.
 let INTENT_TABLE = [];
 let INTENT_TABLE_LOAD_ERROR = null;
 try {
@@ -1014,7 +1014,7 @@ function promptRouter() {
             hookEventName,
             additionalContext:
               'rcode/data/intent-table.json is missing — skill auto-detection from prompts is disabled. ' +
-              'Run `npx @hanzlaa/rcode update` to reinstall the missing data files.',
+              'Run `npx nizamify update` to reinstall the missing data files.',
           },
         };
         process.stdout.write(JSON.stringify(payload));

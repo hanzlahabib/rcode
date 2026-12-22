@@ -2,9 +2,9 @@
  * rcode show-model — print the resolved model for an agent (or all agents)
  *
  * Usage:
- *   npx @hanzlaa/rcode show-model              # all agents in current profile
- *   npx @hanzlaa/rcode show-model waleed       # single agent
- *   npx @hanzlaa/rcode show-model --profile=quality   # different profile
+ *   npx nizamify show-model              # all agents in current profile
+ *   npx nizamify show-model waleed       # single agent
+ *   npx nizamify show-model --profile=quality   # different profile
  */
 
 const {

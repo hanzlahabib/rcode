@@ -30,7 +30,7 @@ function cmdGitignore(args, { PROJECT_ROOT, RCODE_DIR }) {
     if (m) commitPlanning = (m[1] === 'true');
   }
 
-  const BEGIN = '# ===== rcode-managed gitignore block (npx @hanzlaa/rcode install) =====';
+  const BEGIN = '# ===== rcode-managed gitignore block (npx nizamify install) =====';
   const END   = '# ===== end rcode-managed gitignore block =====';
 
   if (sub === 'status') {
@@ -54,7 +54,7 @@ function cmdGitignore(args, { PROJECT_ROOT, RCODE_DIR }) {
     '# Added automatically on rcode install. Idempotent — safe to re-run.',
     '# Edit `commit_planning` in .rcode/config.yaml, then: rcode-tools gitignore refresh',
     '',
-    '# Installed methodology files (regenerate with: npx @hanzlaa/rcode install)',
+    '# Installed methodology files (regenerate with: npx nizamify install)',
     '.claude/',
     '.rcode/bin/',
     '.rcode/workflows/',

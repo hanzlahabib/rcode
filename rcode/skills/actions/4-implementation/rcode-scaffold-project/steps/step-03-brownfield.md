@@ -35,10 +35,10 @@ Prefer the package that ships this skill:
 INSTALL_JS="$(git -C "$(pwd)" rev-parse --show-toplevel 2>/dev/null)/cli/install.js"
 if [ ! -f "$INSTALL_JS" ]; then
   # Installed package fallback
-  INSTALL_JS="$(node -e "console.log(require.resolve('@hanzlaa/rcode/cli/install.js'))" 2>/dev/null || true)"
+  INSTALL_JS="$(node -e "console.log(require.resolve('nizamify/cli/install.js'))" 2>/dev/null || true)"
 fi
 if [ -z "$INSTALL_JS" ] || [ ! -f "$INSTALL_JS" ]; then
-  echo "Error: could not locate cli/install.js — run: npx @hanzlaa/rcode install --yes"
+  echo "Error: could not locate cli/install.js — run: npx nizamify install --yes"
   exit 1
 fi
 ```
@@ -79,7 +79,7 @@ Narrate each step:
 ### Installer exits non-zero
 - Surface stdout/stderr.
 - Do NOT invent a partial `.rcode/` tree by hand.
-- Suggest: `npx @hanzlaa/rcode install --yes` from `{target_path}`.
+- Suggest: `npx nizamify install --yes` from `{target_path}`.
 
 ### Permissions
 - Report: "Couldn't write `.rcode/` — check directory permissions."

@@ -19,7 +19,7 @@ test('isGlobalInstall: npm_config_global=true returns true regardless of dirname
   assert.strictEqual(
     isGlobalInstall(
       { npm_config_global: 'true' },
-      '/anywhere/node_modules/@hanzlaa/rcode/cli',
+      '/anywhere/node_modules/nizamify/cli',
       '/cwd',
     ),
     true,
@@ -31,7 +31,7 @@ test('isGlobalInstall: npm_config_global="false" or missing falls through', () =
   assert.strictEqual(
     isGlobalInstall(
       { npm_config_global: 'false' },
-      '/home/user/myproj/node_modules/@hanzlaa/rcode/cli',
+      '/home/user/myproj/node_modules/nizamify/cli',
       '/home/user/myproj',
     ),
     // Matches /\/node_modules\/@hanzlaa\/rcode/ pattern → returns true.
@@ -46,7 +46,7 @@ test('isGlobalInstall: PNPM_HOME ancestor of dirname returns true', () => {
   assert.strictEqual(
     isGlobalInstall(
       { PNPM_HOME: '/home/user/.pnpm-global' },
-      '/home/user/.pnpm-global/5/node_modules/@hanzlaa/rcode/cli',
+      '/home/user/.pnpm-global/5/node_modules/nizamify/cli',
       '/cwd',
     ),
     true,
@@ -72,7 +72,7 @@ test('isGlobalInstall: nvm global path returns true', () => {
   assert.strictEqual(
     isGlobalInstall(
       {},
-      '/home/user/.nvm/versions/node/v20.0.0/lib/node_modules/@hanzlaa/rcode/cli',
+      '/home/user/.nvm/versions/node/v20.0.0/lib/node_modules/nizamify/cli',
       '/cwd',
     ),
     true,
@@ -83,7 +83,7 @@ test('isGlobalInstall: /usr/local/lib/node_modules path returns true', () => {
   assert.strictEqual(
     isGlobalInstall(
       {},
-      '/usr/local/lib/node_modules/@hanzlaa/rcode/cli',
+      '/usr/local/lib/node_modules/nizamify/cli',
       '/cwd',
     ),
     true,
@@ -94,7 +94,7 @@ test('isGlobalInstall: yarn global path returns true', () => {
   assert.strictEqual(
     isGlobalInstall(
       {},
-      '/home/user/.yarn/global/node_modules/@hanzlaa/rcode/cli',
+      '/home/user/.yarn/global/node_modules/nizamify/cli',
       '/cwd',
     ),
     true,
@@ -114,9 +114,9 @@ test('isGlobalInstall: dirname outside cwd node_modules returns true', () => {
   );
 });
 
-// ---- Branch 5: inside cwd's node_modules but path doesn't match @hanzlaa/rcode ----
+// ---- Branch 5: inside cwd's node_modules but path doesn't match nizamify ----
 
-test('isGlobalInstall: path inside cwd/node_modules without @hanzlaa/rcode marker returns false', () => {
+test('isGlobalInstall: path inside cwd/node_modules without nizamify marker returns false', () => {
   assert.strictEqual(
     isGlobalInstall(
       {},
@@ -145,15 +145,15 @@ test('isGlobalInstall: never throws on malformed env values', () => {
 
 // ---- Behavior documentation: known false-positive ----
 
-test('DOCUMENTED behavior: local devDep with @hanzlaa/rcode in path is treated as global', () => {
+test('DOCUMENTED behavior: local devDep with nizamify in path is treated as global', () => {
   // The /\/node_modules\/@hanzlaa\/rcode/ pattern catches both global AND
-  // a project that happens to depend on @hanzlaa/rcode as a (dev)Dependency.
-  // Real-world impact is small because @hanzlaa/rcode is rarely a transitive
+  // a project that happens to depend on nizamify as a (dev)Dependency.
+  // Real-world impact is small because nizamify is rarely a transitive
   // dep; documented here so the next reader knows it's intentional.
   assert.strictEqual(
     isGlobalInstall(
       {},
-      '/home/user/myproj/node_modules/@hanzlaa/rcode/cli',
+      '/home/user/myproj/node_modules/nizamify/cli',
       '/home/user/myproj',
     ),
     true,

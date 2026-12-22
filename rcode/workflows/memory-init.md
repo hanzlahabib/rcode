@@ -20,7 +20,7 @@ Bootstraps the rcode Memory Bank in the current project. Idempotent — re-runni
 
 ## Halt conditions
 
-- `.rcode/` missing → ask user to run `npx @hanzlaa/rcode install` first, then halt.
+- `.rcode/` missing → ask user to run `npx nizamify install` first, then halt.
 - `.rcode/templates/memory/` missing → report bug, halt.
 - User cancels at any question → leave `.rcode/memory/` partially populated (whatever was seeded) and exit cleanly.
 

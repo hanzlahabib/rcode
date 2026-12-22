@@ -15,7 +15,7 @@ find .rcode/skills/actions -path "*rcode-edit-prd/workflow.md" 2>/dev/null | hea
 Read and follow the workflow at that path. If the path is empty:
 
 ```
-Skill not installed — run: npx @hanzlaa/rcode install
+Skill not installed — run: npx nizamify install
 ```
 
 ## On Completion

@@ -34,14 +34,14 @@ if [ -f ./server/dashboard.js ]; then
 elif [ -f ./.rcode/lib/server/dashboard.js ]; then
   DASHBOARD="./.rcode/lib/server/dashboard.js"
 # 3. Local npm dependency install
-elif [ -f ./node_modules/@hanzlaa/rcode/server/dashboard.js ]; then
-  DASHBOARD="./node_modules/@hanzlaa/rcode/server/dashboard.js"
+elif [ -f ./node_modules/nizamify/server/dashboard.js ]; then
+  DASHBOARD="./node_modules/nizamify/server/dashboard.js"
 else
   # 4. Global installs — check npm, pnpm, and yarn roots
   for ROOT in "$(npm root -g 2>/dev/null)" "$(pnpm root -g 2>/dev/null)" "$(yarn global dir 2>/dev/null)/node_modules"; do
     [ -z "$ROOT" ] && continue
-    if [ -f "$ROOT/@hanzlaa/rcode/server/dashboard.js" ]; then
-      DASHBOARD="$ROOT/@hanzlaa/rcode/server/dashboard.js"
+    if [ -f "$ROOT/nizamify/server/dashboard.js" ]; then
+      DASHBOARD="$ROOT/nizamify/server/dashboard.js"
       break
     fi
   done
@@ -68,7 +68,7 @@ Store the resolved path as `$DASHBOARD`.
 If none found, print:
 ```
 ❌ Dashboard script not found.
-Run `npx @hanzlaa/rcode install` (or `pnpm add -g @hanzlaa/rcode`) to install the package, or check you're inside a project with .rcode/.
+Run `npx nizamify install` (or `pnpm add -g nizamify`) to install the package, or check you're inside a project with .rcode/.
 ```
 Exit.
 

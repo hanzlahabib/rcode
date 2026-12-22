@@ -133,7 +133,7 @@ sub-workflow.
 | external | `$REPORT_PATH` set AND file exists | `No report file given/found at "{path}". Provide a path to an existing audit report file.` |
 | fix | a prior audit report exists OR a prior `--report` artefact | `No audit findings yet. Run /rcode-audit first.` |
 | work | inside a git worktree | `Not in a git repo.` |
-| lens | `rcode/` or `.rcode/` directory exists | `No rcode source found. Run: npx @hanzlaa/rcode install .` |
+| lens | `rcode/` or `.rcode/` directory exists | `No rcode source found. Run: npx nizamify install .` |
 | worktrees | git repo exists | `Not in a git repo.` |
 
 For `milestone` specifically, check the **graceful-degrade** condition
@@ -211,7 +211,7 @@ Next:
 
 ## On Error
 
-- **Sub-workflow not installed** (slash file missing): `Audit subroute '/rcode-{target}' not found. Run: npx @hanzlaa/rcode install .`
+- **Sub-workflow not installed** (slash file missing): `Audit subroute '/rcode-{target}' not found. Run: npx nizamify install .`
 - **Precondition failed**: print the message from Step 4's table, suggest the unblocking command, STOP.
 - **`.rcode/config.yaml` missing**: treat as `mode: guided`, continue.
 

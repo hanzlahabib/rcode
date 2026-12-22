@@ -2,7 +2,7 @@
  * rcode nuke — one-shot full cleanup
  *
  * Removes EVERY trace of rcode/rcode from the system:
- *   - Global npm/pnpm/yarn/bun installs (both @hanzlaa/rcode and legacy @hanzlahabib/rihal-code)
+ *   - Global npm/pnpm/yarn/bun installs (both nizamify and legacy @hanzlahabib/rihal-code)
  *   - Global binaries (rcode, rcode, rcode) in all known PATH dirs
  *   - Global Claude Code artifacts (~/.claude/commands/rcode*, ~/.claude/agents/rcode-*, ~/.claude/skills/rcode-*)
  *   - Global state (~/.rcode/)
@@ -88,10 +88,12 @@ function getGlobalNodeModulesDirs() {
 
 /**
  * For a given global node_modules dir, return a list of rcode/rcode package paths.
- * Looks for both @hanzlaa/rcode (current) and @hanzlahabib/rihal-code (legacy).
+ * Looks for both nizamify (current) and @hanzlahabib/rihal-code (legacy).
  */
 function findRcodePackages(globalNodeModules) {
   const found = [];
+  const unscoped = path.join(globalNodeModules, 'nizamify');
+  if (exists(unscoped)) found.push({ scope: '', pkg: 'nizamify', dir: unscoped });
   for (const scope of ['@hanzlaa', '@hanzlahabib']) {
     const scopeDir = path.join(globalNodeModules, scope);
     if (!exists(scopeDir)) continue;
@@ -163,7 +165,7 @@ function findRcodeBins(binDir) {
       try { target = fs.readlinkSync(p); } catch {}
       // Only flag if it's clearly ours (target points at rcode/rcode package).
       // If it's not a symlink, include it anyway — bare scripts in pnpm bin etc.
-      if (!target || /rcode|rcode|@hanzlaa|@hanzlahabib/.test(target)) {
+      if (!target || /rcode|nizamify|@hanzlaa|@hanzlahabib/.test(target)) {
         found.push({ name, path: p, target });
       }
     }
@@ -382,7 +384,7 @@ module.exports = function nuke(args = []) {
   if (exists(cwdPkgJson)) {
     try {
       const pkg = JSON.parse(fs.readFileSync(cwdPkgJson, 'utf8'));
-      if (pkg.name === '@hanzlaa/rcode' || pkg.name === '@hanzlahabib/rihal-code') {
+      if (pkg.name === 'nizamify' || pkg.name === '@hanzlahabib/rihal-code') {
         console.log('\n⚠  You are inside the rcode source repo.');
         console.log('   Nuke would remove this repo\'s .claude/, .rcode/, and possibly .planning/.');
         console.log('   That is your source code — almost certainly not what you want.');
@@ -405,5 +407,5 @@ module.exports = function nuke(args = []) {
 
   console.log('Executing...\n');
   const removed = executePlan(plan);
-  console.log(`\n✅ Done. Removed ${removed} item(s). Reinstall:  npm install -g @hanzlaa/rcode\n`);
+  console.log(`\n✅ Done. Removed ${removed} item(s). Reinstall:  npm install -g nizamify\n`);
 };
