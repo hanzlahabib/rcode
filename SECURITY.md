@@ -4,11 +4,8 @@
 
 | Version | Status |
 |---------|--------|
-| 4.x     | Active — bug fixes + security patches |
-| 3.x     | End-of-life as of v4.0.0 release (2026-05-23). No further updates. |
-| < 3.x   | End-of-life. |
-
-The v4 release was a hard break from v3 (full `rihal` → `rcode` rename across paths, identifiers, and slash commands). v3 installations cannot be auto-migrated. If you are on v3 and need a security fix, the upgrade path is a fresh `pnpm dlx nizamify install` in your project.
+| 5.x     | Active: bug fixes and security patches |
+| < 5     | End-of-life. Upgrade with `npx nizamify install`. |
 
 ## Reporting a Vulnerability
 
@@ -18,7 +15,7 @@ Email reports to **hanzla.dev@gmail.com** with:
 
 - A clear description of the issue and the affected component
 - Steps to reproduce or a proof-of-concept
-- The rcode version (`rcode-tools version`)
+- The rcode version (`rcode version`)
 - Any suggested remediation if you have one
 
 You will receive an acknowledgement within 72 hours. I aim to ship a fix or mitigation within 14 days for high-severity issues, and within 30 days for medium-severity issues. The 90-day public disclosure window starts from the date of your initial report.
@@ -27,18 +24,14 @@ You will receive an acknowledgement within 72 hours. I aim to ship a fix or miti
 
 The following components are in scope:
 
-- The `nizamify` npm CLI (`cli/`, `dist/`)
-- Shipped agent, skill, workflow, and template files (`rcode/`)
-- The `rcode-tools` and `rcode-hooks` binaries
-- The Diwan dashboard server (`server/dashboard.js`)
-- The post-commit Git hook installed by `rcode install`
+- The `nizamify` CLI (`cli/`)
+- The shipped skills and agents (`rcode/`)
 
 The following are explicitly out of scope:
 
 - Third-party LLM APIs (Anthropic, OpenAI, Google, etc.)
-- IDE extensions that rcode plugs into (Claude Code, Cursor, Gemini, VS Code, Antigravity, Windsurf)
-- User-installed dependencies in projects that use rcode
-- Vulnerabilities in user-authored content under `.rcode/memory/`, `.planning/`, or `rcode/brain/<dest>/` (pulled from external repos via `brain pull`)
+- IDE extensions that rcode plugs into (Claude Code, Codex)
+- Content you write yourself, such as plans in `.planning/`
 - Issues that require local filesystem write access to a user's project (the threat model assumes the user trusts their own working tree)
 
 ## Acknowledgements

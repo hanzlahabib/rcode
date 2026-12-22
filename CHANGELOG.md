@@ -3,6 +3,20 @@
 All notable changes to rcode are documented here.
 
 ---
+## v5.0.0 (2026-12-23): rewritten around what is actually used
+
+A small tool replaces the old one: 7 commands and 4 agents instead of 117 commands, 101 skills and 46 agents. See
+[docs/migration-v5.md](docs/migration-v5.md).
+
+- **`/rcode-do` does the work** instead of asking which command to run.
+- **One format.** Every command is a skill. Prompts are short, with no banners, state files or guard blocks.
+- **No hooks, dashboard, dependencies, build step or automatic install.** The CLI is `install`, `update`,
+  `uninstall` and `doctor`.
+- **Clean upgrades.** Install and uninstall move the files of every earlier version to a backup, identified by exact
+  path, and leave your own files alone.
+- **IDEs:** Claude Code and Codex. Cursor, Windsurf, Gemini and Antigravity are no longer supported.
+
+---
 ## v4.19.1 (2026-10-16) — the minimal profile now holds for global installs
 
 v4.19.0 advertised ~2.1k tokens of fixed context, but the first `rcode install` on a machine ran the npm postinstall global install, which defaulted to `full` (117 commands, ~101 skills, ~47 agents, about 8.3k tokens) and removed the project-level copies. Default users therefore never saw the minimal numbers (#1114).

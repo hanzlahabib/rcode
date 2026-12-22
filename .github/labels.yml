@@ -57,33 +57,17 @@
   color: "c5def5"
   description: "cli/ — installer, update, uninstall, doctor"
 
-- name: "area: workflows"
-  color: "c5def5"
-  description: "rcode/workflows/ — slash-command flows"
-
 - name: "area: skills"
   color: "c5def5"
-  description: "rcode/skills/ — phrase-activated playbooks"
+  description: "rcode/skills/ — commands and their instructions"
 
 - name: "area: agents"
   color: "c5def5"
-  description: "rcode/agents/ — personas and workflow specialists"
-
-- name: "area: memory"
-  color: "c5def5"
-  description: "Memory Bank, distillates, .rcode/memory/"
-
-- name: "area: brain"
-  color: "c5def5"
-  description: "rcode/brain/ — external docs pull"
-
-- name: "area: dashboard"
-  color: "c5def5"
-  description: "Diwan dashboard at port 7717"
+  description: "rcode/agents/ — planner, executor, reviewer, security"
 
 - name: "area: tests"
   color: "c5def5"
-  description: "test/ — compliance, schema, behavioural"
+  description: "test/ — install, upgrade, content"
 
 # === Status (lifecycle within the issue tracker) ===
 - name: "status: needs-triage"
