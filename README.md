@@ -45,16 +45,19 @@ npx nizamify install                     # for every project, in your home direc
 npx nizamify install --project           # for the current project only
 npx nizamify install --ide claude,codex  # Codex as well
 npx nizamify update                      # fetch and install the latest release
-npx nizamify doctor                      # check the installation
-npx nizamify uninstall                   # remove it
+npx nizamify doctor                      # check home and the current directory
+npx nizamify doctor --project            # check the current project only
+npx nizamify uninstall                   # remove it, for every IDE
 ```
 
-Add `--dry-run` to `install`, `update` or `uninstall` to see the changes first. With a global package install, the
-command is also available as `nzm`.
+Add `--dry-run` to `install`, `update` or `uninstall` to see the changes first. Only `install` and `update` take
+`--ide`, and Codex cannot be combined with `--project`. With a global package install, the command is also available as
+`nzm`.
 
-Install writes to `.claude/skills/nzm-*`, `.claude/agents/nzm-*.md` and `.nzm/install.json`, nothing else.
-Files you edited, and files left by older versions, are moved to `.nzm/backup/` and never deleted. Your own files are
-not touched, even if their names start with `nzm-`.
+Install adds `.claude/skills/nzm-*`, `.claude/agents/nzm-*.md` (`.codex/skills/nzm-*` for Codex) and
+`.nzm/install.json`. It also removes what older versions left, including the sections they added to files such as
+`CLAUDE.md`. Old and edited files are saved in `.nzm/backup/` first. Your other files are not touched, even if their
+names start with `nzm-`.
 
 Coming from version 4 or older? Read the [migration note](docs/migration-v5.md).
 

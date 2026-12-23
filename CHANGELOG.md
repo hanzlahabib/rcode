@@ -13,8 +13,8 @@ A small tool replaces the old one: 7 commands and 4 agents instead of 117 comman
 - **One format.** Every command is a skill. Prompts are short, with no banners, state files or guard blocks.
 - **No hooks, dashboard, dependencies, build step or automatic install.** The CLI is `install`, `update`,
   `uninstall` and `doctor`.
-- **Clean upgrades.** Install and uninstall move the files of every earlier version to a backup, identified by exact
-  path, and leave your own files alone.
+- **Clean upgrades.** Install and uninstall move files left by earlier versions, `rihal` ones included, to a backup,
+  and remove the sections they added to `CLAUDE.md`, git hooks and settings. Your own files are left alone.
 - **IDEs:** Claude Code and Codex. Cursor, Windsurf, Gemini and Antigravity are no longer supported.
 
 ---
