@@ -245,3 +245,65 @@ test('a directory without write access stops the install before any change', {
   assert.equal(code, 1);
   assert.ok(exists(home, '.rcode/.welcome-shown'));
 });
+
+const HOOK_SETTINGS = JSON.stringify({ env: { KEY: 's' }, hooks: { Stop: [{ hooks: [{ type: 'command', command: 'rcode-hooks.cjs' }] }] } });
+
+/** Runs a project install that is killed just before or after its first call to `fs[name]`. */
+function killedInstall({ home, project }, name, when) {
+  const kill = "process.kill(process.pid, 'SIGKILL');";
+  const patched = when === 'before' ? `() => { ${kill} }` : `(...args) => { real(...args); ${kill} }`;
+  const preload = `import fs from 'node:fs'; const real = fs.${name}; fs.${name} = ${patched};`;
+  const result = spawnSync(process.execPath, [
+    `--import=data:text/javascript,${encodeURIComponent(preload)}`, path.join(ROOT, 'cli/index.js'), 'install', '--project',
+  ], { cwd: project, env: { ...process.env, HOME: home } });
+  assert.equal(result.signal, 'SIGKILL');
+}
+
+test('an interrupted write leaves no copy that more users can read', posixOnly, (t) => {
+  const box = sandbox(t);
+  write(box.project, 'CLAUDE.md', `secret\n\n${BLOCK}`);
+  fs.chmodSync(path.join(box.project, 'CLAUDE.md'), 0o600);
+  killedInstall(box, 'chmodSync', 'before');
+  const temps = files(box.project).filter((rel) => rel.endsWith('.nzm-tmp'));
+  assert.equal(temps.length, 1);
+  assert.equal(fs.statSync(path.join(box.project, temps[0])).mode & 0o077, 0);
+});
+
+test('a backup is ignored by git even when the run is interrupted', posixOnly, (t) => {
+  const box = sandbox(t);
+  write(box.project, '.claude/settings.local.json', HOOK_SETTINGS);
+  killedInstall(box, 'copyFileSync', 'after');
+  assert.equal(read(box.project, '.nzm/backup/.gitignore'), '*\n');
+});
+
+test('backups are private to their owner', posixOnly, (t) => {
+  const { home, nzm } = sandbox(t);
+  write(home, '.claude/settings.json', HOOK_SETTINGS);
+  assert.equal(nzm('install').code, 0);
+  const backups = path.join(home, '.nzm/backup');
+  const run = fs.readdirSync(backups).find((name) => name !== '.gitignore');
+  assert.equal(fs.statSync(path.join(backups, run)).mode & 0o077, 0);
+});
+
+test('a blocked manifest or backup directory stops the install before any change', (t) => {
+  for (const blocker of ['.nzm', '.nzm/backup', '.nzm/install.json/mine']) {
+    const { home, nzm } = sandbox(t);
+    write(home, blocker, 'mine');
+    write(home, '.claude/commands/rcode-council.md', 'old');
+    const before = files(home);
+    const { code, out } = nzm('install');
+    assert.equal(code, 1, blocker);
+    assert.match(out, /Remove or rename it/);
+    assert.deepEqual(files(home), before, blocker);
+  }
+});
+
+test('dropping an IDE keeps the files its skills directory shares with another', posixOnly, (t) => {
+  const { home, nzm } = sandbox(t);
+  fs.mkdirSync(path.join(home, '.claude/skills'), { recursive: true });
+  link(home, '.codex/skills', path.join(home, '.claude/skills'));
+  assert.equal(nzm('install', '--ide', 'claude,codex').code, 0);
+  assert.equal(nzm('install', '--ide', 'claude').code, 0);
+  assert.ok(exists(home, SKILL));
+  assert.equal(nzm('doctor').code, 0);
+});

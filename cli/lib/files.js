@@ -49,7 +49,8 @@ function writeAtomic(file, data) {
   const mode = lstat(target)?.mode;
   const temp = `${target}.${randomUUID()}.nzm-tmp`;
   try {
-    fs.writeFileSync(temp, data, { flag: 'wx' });
+    // Created with the old mode, so a private file is never readable by others, even if this is interrupted.
+    fs.writeFileSync(temp, data, { flag: 'wx', mode: mode === undefined ? 0o666 : mode & 0o777 });
     if (mode !== undefined) fs.chmodSync(temp, mode);
     fs.renameSync(temp, target);
   } catch (err) {
@@ -102,10 +103,14 @@ export function applyChanges(base, changes, backupDir) {
     if ((kind !== 'write' || backup) && !fs.existsSync(file)) continue;
     if (kind === 'retire' || backup) {
       const saved = path.join(backupDir, rel);
+      fs.mkdirSync(path.dirname(backupDir), { recursive: true });
+      // Keeps a project's backup out of its next commit, so it comes before the first copy.
+      // Not inside `backupDir`, which may hold a saved .gitignore.
+      writeAtomic(path.join(path.dirname(backupDir), '.gitignore'), '*\n');
+      // Private: the saved file may have been protected only by the directory it came from.
+      fs.mkdirSync(backupDir, { recursive: true, mode: 0o700 });
       fs.mkdirSync(path.dirname(saved), { recursive: true });
       fs.copyFileSync(file, saved);
-      // Keeps a project's backup out of its next commit. `backupDir` itself may hold a saved .gitignore.
-      writeAtomic(path.join(path.dirname(backupDir), '.gitignore'), '*\n');
     }
     if (kind === 'write') {
       fs.mkdirSync(path.dirname(file), { recursive: true });

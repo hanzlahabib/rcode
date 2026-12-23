@@ -38,9 +38,18 @@ function assertOwnDirIsReal(base) {
   }
 }
 
+/** Backups are made while changes are applied, so their place is checked beforehand too. */
+function assertCanBackUp(base, changes) {
+  if (changes.some(({ kind, backup }) => kind === 'retire' || backup)) assertWritable(base, '.nzm/backup/.gitignore');
+}
+
 function planRemoveInstalled(base, installed, keep) {
+  const realPath = (file) => (fs.existsSync(file) ? fs.realpathSync(file) : file);
+  // With one skills directory linked to another, an old path can be the same file as one being kept.
+  const kept = new Set([...keep.keys()].map((rel) => realPath(path.join(base, rel))));
   return Object.entries(installed).flatMap(([rel, hash]) => {
     if (keep.has(rel) || linkInside(base, rel) || !staysInside(base, rel)) return [];
+    if (kept.has(realPath(path.join(base, rel)))) return [];
     const current = readIfFile(path.join(base, rel));
     return current ? [{ kind: sha256(current) === hash ? 'remove' : 'retire', rel }] : [];
   });
@@ -64,8 +73,10 @@ export function planInstall(base, ides) {
   // Last, so an interrupted install is finished by simply running it again.
   const manifest = `${JSON.stringify({ version: VERSION, ides, files: hashes }, null, 2)}\n`;
   if (readIfFile(path.join(base, MANIFEST))?.toString() !== manifest) {
+    assertWritable(base, MANIFEST);
     changes.push({ kind: 'write', rel: MANIFEST, data: manifest });
   }
+  assertCanBackUp(base, changes);
   return changes;
 }
 
@@ -76,5 +87,6 @@ export function planUninstall(base) {
   const changes = planLegacyCleanup(base, new Set(Object.keys(installed)));
   changes.push(...planRemoveInstalled(base, installed, new Map()));
   if (manifest) changes.push({ kind: 'remove', rel: MANIFEST });
+  assertCanBackUp(base, changes);
   return changes;
 }
