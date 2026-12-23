@@ -10,6 +10,7 @@ import { planInstall, planUninstall } from './lib/plan.js';
 const HELP = `nzm ${VERSION}
 
 Usage: nzm <command> [options]
+       npx ${PACKAGE_NAME} <command> [options]   (without a global install)
 
   install     Install the skills and agents, replacing any older version
   update      Fetch the latest release and install it
@@ -103,11 +104,11 @@ function main() {
     console.log(HELP);
     return 0;
   }
-  if (!Object.hasOwn(COMMANDS, command)) throw new Error(`Unknown command: ${command}. Run nzm help.`);
-  if (extra.length) throw new Error(`Unexpected argument "${extra[0]}". Run nzm help.`);
+  if (!Object.hasOwn(COMMANDS, command)) throw new Error(`Unknown command: ${command}. Run npx ${PACKAGE_NAME} help.`);
+  if (extra.length) throw new Error(`Unexpected argument "${extra[0]}". Run npx ${PACKAGE_NAME} help.`);
   // Ignoring it would let "uninstall --ide codex" remove every IDE.
   if (values.ide !== undefined && command !== 'install' && command !== 'update') {
-    throw new Error(`${command} covers every IDE and takes no --ide. To drop one, run nzm install --ide <the ones to keep>.`);
+    throw new Error(`${command} covers every IDE and takes no --ide. To drop one, run npx ${PACKAGE_NAME} install --ide <the ones to keep>.`);
   }
   return COMMANDS[command](values);
 }

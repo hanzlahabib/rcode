@@ -132,7 +132,7 @@ test('doctor --project checks the project, even when the home install is fine', 
   nzm('install');
   const missing = nzm('doctor', '--project');
   assert.equal(missing.code, 1);
-  assert.match(missing.out, /not installed: run nzm install --project/);
+  assert.match(missing.out, /not installed: run npx nizamify install --project/);
   nzm('install', '--project');
   const found = nzm('doctor', '--project');
   assert.equal(found.code, 0);

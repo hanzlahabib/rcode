@@ -76,7 +76,7 @@ test('install over v3/v4 replaces every old file and keeps every user file', (t)
 test('uninstall removes v3/v4 without installing v5 first', (t) => {
   const { project, nzm } = sandbox(t);
   seed(project);
-  assert.match(nzm('doctor').out, /leftovers from an older version: run nzm uninstall --project/);
+  assert.match(nzm('doctor').out, /leftovers from an older version: run npx nizamify uninstall --project/);
   assert.equal(nzm('uninstall', '--project').code, 0);
   assert.deepEqual(files(project), userPaths);
 });

@@ -1,7 +1,7 @@
 import os from 'node:os';
 import path from 'node:path';
 import { readIfFile, sha256 } from './lib/files.js';
-import { readManifest, VERSION } from './lib/layout.js';
+import { PACKAGE_NAME, readManifest, VERSION } from './lib/layout.js';
 import { planLegacyCleanup, uncleanableFiles } from './lib/legacy.js';
 
 /** Claude Code hides a skill entirely when settings.json turns it off, which looks like a failed install. */
@@ -25,16 +25,16 @@ function inspect(label, base, { project, required }) {
   const flag = project ? ' --project' : '';
   const problems = [];
 
-  if (!manifest && required) problems.push(`not installed: run nzm install${flag}`);
+  if (!manifest && required) problems.push(`not installed: run npx ${PACKAGE_NAME} install${flag}`);
   if (manifest && manifest.version !== VERSION) {
-    problems.push(`installed version is ${manifest.version}, this CLI is ${VERSION}: run nzm install${flag}`);
+    problems.push(`installed version is ${manifest.version}, this CLI is ${VERSION}: run npx ${PACKAGE_NAME} install${flag}`);
   }
   const current = files.map(([rel, hash]) => ({ rel, hash, data: readIfFile(path.join(base, rel)) }));
   const missing = current.filter(({ data }) => !data);
-  if (missing.length) problems.push(`${missing.length} files missing: run nzm install${flag}`);
+  if (missing.length) problems.push(`${missing.length} files missing: run npx ${PACKAGE_NAME} install${flag}`);
   if (legacy.length) {
     const fix = manifest || required ? 'install' : 'uninstall';
-    problems.push(`${legacy.length} leftovers from an older version: run nzm ${fix}${flag}`);
+    problems.push(`${legacy.length} leftovers from an older version: run npx ${PACKAGE_NAME} ${fix}${flag}`);
   }
   for (const rel of uncleanableFiles(base)) {
     problems.push(`${rel} still has content from an older version, but is not valid JSON or UTF-8: edit it by hand`);
