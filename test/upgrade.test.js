@@ -9,6 +9,7 @@ const shipped = JSON.parse(fs.readFileSync(new URL('../cli/lib/legacy-files.json
 /** Every place v3 and v4 put their files, for every editor they supported. */
 function legacyFiles() {
   const out = ['.claude/.rcode-install-receipt', '.rcode/.welcome-shown', '.rcode/_config/files-manifest.csv',
+    '.rihal/_config/agent-manifest.csv', '.rihal/_config/files-manifest.csv', '.rihal/_config/manifest.yaml',
     '.rcode/bin/rcode-slash-router.cjs', '.cursor/rules/rcode-prefer-do.mdc', '.windsurf/rules/rcode-prefer-do.mdc'];
   for (const brand of ['rcode', 'rihal']) {
     for (const name of shipped.commands) {
@@ -136,4 +137,12 @@ test('a file that held only rcode content is removed', (t) => {
   write(home, 'CLAUDE.md', ruleBlock);
   nzm('uninstall');
   assert.deepEqual(files(home), []);
+});
+
+test('the git hook of version 2.1, signed rihal-code, is removed', (t) => {
+  const { project, nzm } = sandbox(t);
+  write(project, '.git/hooks/post-commit',
+    '#!/bin/sh\n# Installed by: rihal-code context --install-hook\nif x; then\n  y\nfi\n./deploy.sh\n');
+  assert.equal(nzm('uninstall', '--project').code, 0);
+  assert.equal(read(project, '.git/hooks/post-commit'), '#!/bin/sh\n./deploy.sh\n');
 });

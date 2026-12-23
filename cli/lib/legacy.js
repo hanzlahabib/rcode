@@ -23,7 +23,8 @@ const ROOTS = [
 const GENERATED = new Set([
   '.claude/.rcode-install-receipt', '.claude/.rihal-install-receipt', '.rcode/.welcome-shown',
   '.rcode/state.json.lock', '.rcode/bin/rcode-slash-router.cjs',
-  ...['agent-manifest.csv', 'files-manifest.csv', 'manifest.yaml'].map((f) => `.rcode/_config/${f}`),
+  ...['agent-manifest.csv', 'files-manifest.csv', 'manifest.yaml']
+    .flatMap((f) => [`.rcode/_config/${f}`, `.rihal/_config/${f}`]),
 ]);
 
 const isAgentFile = (rest) =>
@@ -89,7 +90,7 @@ function stripGitignoreBlock(text) {
 function stripGitHookBlock(text) {
   const rest = text
     .replace(/(?:(?<=\n)\n)?^# ===== (rcode|rihal)-managed (pre-\w+) block =====[\s\S]*?^# ===== end \1 \2 block =====[ \t]*(?:\n|$(?![\s\S]))/gm, '')
-    .replace(/(?:^# .*memory bank freshness.*\n)?^# Installed by: (?:rcode|rihal) context --install-hook\n[\s\S]*?^fi(?:\n|$(?![\s\S]))/gm, '');
+    .replace(/(?:^# .*memory bank freshness.*\n)?^# Installed by: (?:rcode|rihal(?:-code)?) context --install-hook\n[\s\S]*?^fi(?:\n|$(?![\s\S]))/gm, '');
   return rest !== text && /^#!.*\s*$/.test(rest) ? '' : rest;
 }
 
