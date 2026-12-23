@@ -1,5 +1,5 @@
 ---
-name: nzm-plan
+name: orva-plan
 description: "Write an executable plan file for work too large to do in one go. Use when: \"plan this\", \"break this down\". Not for: small changes."
 argument-hint: "<what to build>"
 triggers:
@@ -10,7 +10,7 @@ triggers:
   - "how should we build this"
 ---
 
-# nzm-plan
+# orva-plan
 
 ## Overview
 
@@ -21,7 +21,7 @@ code comes from reading it.
 
 Goal: $ARGUMENTS
 
-1. Read the relevant code. If that means reading many files, give the `nzm-planner` agent the goal and the Output
+1. Read the relevant code. If that means reading many files, give the `orva-planner` agent the goal and the Output
    Format below, and use the plan it writes. Otherwise, or if that agent is not available, plan here.
 2. Settle open decisions. Ask the user only about choices that change the result, all in one message, each with
    your recommendation. Include the planner's open questions, and record the answers under Decisions.

@@ -47,7 +47,7 @@ export function staysInside(base, rel) {
 function writeAtomic(file, data) {
   const target = lstat(file)?.isSymbolicLink() ? fs.realpathSync(file) : file;
   const mode = lstat(target)?.mode;
-  const temp = `${target}.${randomUUID()}.nzm-tmp`;
+  const temp = `${target}.${randomUUID()}.orva-tmp`;
   try {
     // Created with the old mode, so a private file is never readable by others, even if this is interrupted.
     fs.writeFileSync(temp, data, { flag: 'wx', mode: mode === undefined ? 0o666 : mode & 0o777 });
@@ -78,7 +78,7 @@ export function walk(base, dir) {
 /** Remove the directories left empty above `rel`, but never a top-level one such as `.claude`. */
 function pruneEmptyParents(base, rel) {
   if (rel.startsWith('.git/')) return;
-  const keepDepth = /^\.(nzm|rcode|rihal)\//.test(rel) ? 1 : 2;
+  const keepDepth = /^\.(orva|rcode|rihal)\//.test(rel) ? 1 : 2;
   let dir = path.posix.dirname(rel);
   while (dir !== '.' && dir.split('/').length >= keepDepth) {
     try {

@@ -1,6 +1,6 @@
 ---
-name: nzm-execute
-description: "Execute a plan file task by task, checking each one. Use when: \"execute the plan\", \"continue the plan\". Not for: work with no plan (use nzm-do)."
+name: orva-execute
+description: "Execute a plan file task by task, checking each one. Use when: \"execute the plan\", \"continue the plan\". Not for: work with no plan (use orva-do)."
 argument-hint: "[plan file]"
 triggers:
   - "execute the plan"
@@ -10,7 +10,7 @@ triggers:
   - "do the next task"
 ---
 
-# nzm-execute
+# orva-execute
 
 ## Overview
 
@@ -27,13 +27,13 @@ Plan: $ARGUMENTS
 2. Compare it with the code and `git status`. If the code has moved on, correct the plan first.
 3. Do the unchecked tasks in order:
    - By default, do them in this session.
-   - Give a task to an `nzm-executor` agent when several unblocked tasks share no files, or when it is large enough
+   - Give a task to an `orva-executor` agent when several unblocked tasks share no files, or when it is large enough
      to crowd out this session. Send the plan path, the task number and the files it owns. Start parallel agents in
      one message, at most four at a time. If that agent is not available, do every task here.
    - Run each task's `check` yourself before ticking its box. An agent saying it is done is not proof.
 4. If a task turns out to be wrong, fix the plan and continue. Stop and ask only if the goal or a recorded decision
    has to change.
-5. When every box is ticked, run the `Done when` check and give the `nzm-reviewer` agent the plan path, its goal and every
+5. When every box is ticked, run the `Done when` check and give the `orva-reviewer` agent the plan path, its goal and every
    change made for it, including new untracked files and commits from this and earlier sessions. If that agent is
    not available, review those changes yourself. Fix what is proven, then set `Status: done`.
 

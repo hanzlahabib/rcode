@@ -32,7 +32,7 @@ function assertWritable(base, rel) {
 /** In a project, a link here can only be a repository trying to make us write somewhere else. */
 function assertOwnDirIsReal(base) {
   if (base === os.homedir()) return;
-  for (const rel of ['.nzm', MANIFEST, '.nzm/backup', '.nzm/backup/.gitignore']) {
+  for (const rel of ['.orva', MANIFEST, '.orva/backup', '.orva/backup/.gitignore']) {
     const file = path.join(base, rel);
     if (lstat(file)?.isSymbolicLink()) throw new Error(`${file} is a symlink. Remove it, then try again.`);
   }
@@ -40,7 +40,7 @@ function assertOwnDirIsReal(base) {
 
 /** Backups are made while changes are applied, so their place is checked beforehand too. */
 function assertCanBackUp(base, changes) {
-  if (changes.some(({ kind, backup }) => kind === 'retire' || backup)) assertWritable(base, '.nzm/backup/.gitignore');
+  if (changes.some(({ kind, backup }) => kind === 'retire' || backup)) assertWritable(base, '.orva/backup/.gitignore');
 }
 
 function planRemoveInstalled(base, installed, keep) {

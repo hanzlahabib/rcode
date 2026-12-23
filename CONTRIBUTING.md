@@ -1,13 +1,13 @@
-# Contributing to Nizam
+# Contributing to Orva
 
 Read [AGENTS.md](AGENTS.md) as well. Its rules apply to people and to AI agents.
 
 ## How it fits together
 
-- A **skill** (`nzm/skills/<name>/SKILL.md`) is a command such as `/nzm-do`. The model reads it as instructions, either
+- A **skill** (`orva/skills/<name>/SKILL.md`) is a command such as `/orva-do`. The model reads it as instructions, either
   because the user typed the command or because the request matches the skill's description.
-- An **agent** (`nzm/agents/<name>.md`) is a subagent that a skill starts when a fresh context helps.
-- The **installer** (`cli/`) copies both into `.claude/` or `.codex/`, records them in `.nzm/install.json`, and cleans
+- An **agent** (`orva/agents/<name>.md`) is a subagent that a skill starts when a fresh context helps.
+- The **installer** (`cli/`) copies both into `.claude/` or `.codex/`, records them in `.orva/install.json`, and cleans
   up after older versions.
 
 The source files are not what your editor runs. To try a change, install it into a scratch project:
@@ -65,14 +65,14 @@ a pull request.
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`. CI checks the PR title.
 
 - **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, `revert`
-- **Scopes:** `nzm`, `skills`, `agents`, `cli`, `install`, `uninstall`, `update`, `doctor`, `docs`, `readme`,
+- **Scopes:** `orva`, `skills`, `agents`, `cli`, `install`, `uninstall`, `update`, `doctor`, `docs`, `readme`,
   `changelog`, `planning`, `test`, `ci`, `github`, `release`, `package`, `security`, `meta`, `deps`
 - **Subject:** lowercase first letter, imperative mood, no trailing period, under 72 characters
 - No AI attribution, and no `--no-verify`
 - Stage files by name, never `git add -A`
 
 ```
-feat(skills): let nzm-review take a commit range
+feat(skills): let orva-review take a commit range
 fix(install): keep an edited agent when an IDE is dropped
 ```
 

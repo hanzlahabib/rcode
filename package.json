@@ -1,15 +1,14 @@
 {
-  "name": "nizamify",
+  "name": "orva",
   "version": "5.0.0",
-  "description": "Nizam: a small set of skills and agents that take a coding task from request to verified result in Claude Code and Codex.",
+  "description": "Orva: a small set of skills and agents that take a coding task from request to verified result in Claude Code and Codex.",
   "type": "module",
   "bin": {
-    "nzm": "cli/index.js",
-    "nizamify": "cli/index.js"
+    "orva": "cli/index.js"
   },
   "files": [
     "cli/",
-    "nzm/",
+    "orva/",
     "docs/migration-v5.md"
   ],
   "scripts": {
@@ -19,7 +18,7 @@
     "node": ">=18.3"
   },
   "keywords": [
-    "nizam",
+    "orva",
     "claude-code",
     "codex",
     "skills",

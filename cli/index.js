@@ -7,14 +7,14 @@ import { applyChanges } from './lib/files.js';
 import { IDES, newBackupDir, PACKAGE_NAME, PROJECT_DIR_ENV, readManifest, scopeBase, VERSION } from './lib/layout.js';
 import { planInstall, planUninstall } from './lib/plan.js';
 
-const HELP = `nzm ${VERSION}
+const HELP = `orva ${VERSION}
 
-Usage: nzm <command> [options]
+Usage: orva <command> [options]
        npx ${PACKAGE_NAME} <command> [options]   (without a global install)
 
   install     Install the skills and agents, replacing any older version
   update      Fetch the latest release and install it
-  uninstall   Remove everything nizamify installed, including older versions
+  uninstall   Remove everything orva installed, including older versions
   doctor      Check the installation
 
 Options:
@@ -50,8 +50,8 @@ const COMMANDS = {
     const ides = resolveIdes(options, base);
     run(planInstall(base, ides), base, options);
     if (options['dry-run']) return 0;
-    const start = ides.map((ide) => (ide === 'codex' ? '$nzm-do in Codex' : '/nzm-do')).join(' or ');
-    console.log(`nzm ${VERSION} installed in ${base} for ${ides.join(' + ')}. Restart your IDE session, then try ${start}.`);
+    const start = ides.map((ide) => (ide === 'codex' ? '$orva-do in Codex' : '/orva-do')).join(' or ');
+    console.log(`orva ${VERSION} installed in ${base} for ${ides.join(' + ')}. Restart your IDE session, then try ${start}.`);
     return 0;
   },
   uninstall(options) {
@@ -62,7 +62,7 @@ const COMMANDS = {
       return 0;
     }
     run(changes, base, options);
-    if (!options['dry-run']) console.log(`nzm removed from ${base}. Your .planning/ and any project notes in .rcode/ were kept.`);
+    if (!options['dry-run']) console.log(`orva removed from ${base}. Your .planning/ and any project notes in .rcode/ were kept.`);
     return 0;
   },
   update(options) {
@@ -116,6 +116,6 @@ function main() {
 try {
   process.exitCode = main();
 } catch (err) {
-  console.error(`nzm: ${err.message}`);
+  console.error(`orva: ${err.message}`);
   process.exitCode = 1;
 }

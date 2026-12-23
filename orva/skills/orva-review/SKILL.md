@@ -1,5 +1,5 @@
 ---
-name: nzm-review
+name: orva-review
 description: "Review a diff, branch, PR or plan for real defects with fresh eyes. Use when: \"review this\", \"check my diff\", \"security review\". Not for: making the change."
 argument-hint: "[path | branch | PR number] [--fix] [--security]"
 triggers:
@@ -10,7 +10,7 @@ triggers:
   - "is this ready to merge"
 ---
 
-# nzm-review
+# orva-review
 
 ## Overview
 
@@ -24,8 +24,8 @@ Target: $ARGUMENTS
 1. Work out the target. Default: everything on the current branch since it left its base, including uncommitted and
    untracked files. A plan is reviewed as a plan and needs no diff. If there is nothing to review, say so and stop;
    do not call that ready.
-2. Run `nzm-reviewer` with the target and the goal of the change. Do not send your own opinion of the code.
-3. Also run `nzm-security` in parallel with `--security`, or when the diff touches auth, permissions, payments,
+2. Run `orva-reviewer` with the target and the goal of the change. Do not send your own opinion of the code.
+3. Also run `orva-security` in parallel with `--security`, or when the diff touches auth, permissions, payments,
    secrets, file paths, queries or untrusted input.
    If those agents are not available, do the review yourself from the diff alone.
 4. Merge duplicates, then check each finding against the code. Drop the ones you cannot confirm.

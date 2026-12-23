@@ -1,6 +1,6 @@
 ---
-name: nzm-executor
-description: "Implements one assigned task from a plan and verifies it. Used by nzm-execute."
+name: orva-executor
+description: "Implements one assigned task from a plan and verifies it. Used by orva-execute."
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 

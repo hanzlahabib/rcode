@@ -10,7 +10,7 @@ export const { name: PACKAGE_NAME, version: VERSION } = JSON.parse(
 );
 
 /** Records what was installed, so updates and uninstall touch only those files. */
-export const MANIFEST = '.nzm/install.json';
+export const MANIFEST = '.orva/install.json';
 
 const IDE_DIRS = {
   claude: { skills: '.claude/skills', agents: '.claude/agents' },
@@ -25,7 +25,7 @@ export function packageFiles(ides) {
   const files = new Map();
   for (const ide of ides) {
     for (const [kind, target] of Object.entries(IDE_DIRS[ide])) {
-      const source = `nzm/${kind}`;
+      const source = `orva/${kind}`;
       for (const rel of walk(PACKAGE_ROOT, source)) {
         files.set(target + rel.slice(source.length), fs.readFileSync(path.join(PACKAGE_ROOT, rel)));
       }
@@ -35,7 +35,7 @@ export function packageFiles(ides) {
 }
 
 /** Only these paths may be removed on the word of a manifest: a cloned repository can contain a forged one. */
-const MANAGED_PATH = /^\.(claude|codex|agents)\/(skills|agents)\/nzm-[\w-]+(\/[\w-]+)*\.md$/;
+const MANAGED_PATH = /^\.(claude|codex|agents)\/(skills|agents)\/orva-[\w-]+(\/[\w-]+)*\.md$/;
 
 export function readManifest(base) {
   const raw = readIfFile(path.join(base, MANIFEST));
@@ -48,13 +48,13 @@ export function readManifest(base) {
   }
 }
 
-/** `nzm update` runs the new version from the home directory and names the project here. */
-export const PROJECT_DIR_ENV = 'NZM_PROJECT_DIR';
+/** `orva update` runs the new version from the home directory and names the project here. */
+export const PROJECT_DIR_ENV = 'ORVA_PROJECT_DIR';
 
 export function scopeBase({ project }) {
   return project ? (process.env[PROJECT_DIR_ENV] ?? process.cwd()) : os.homedir();
 }
 
 export function newBackupDir(base) {
-  return path.join(base, '.nzm/backup', new Date().toISOString().replace(/[:.]/g, '-'));
+  return path.join(base, '.orva/backup', new Date().toISOString().replace(/[:.]/g, '-'));
 }

@@ -31,7 +31,7 @@ jobs:
             perf
             revert
           scopes: |
-            nzm
+            orva
             skills
             agents
             cli

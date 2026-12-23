@@ -9,13 +9,13 @@ export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** A throwaway home and project directory, removed when the test ends. */
 export function sandbox(t) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nzm-test-')));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'orva-test-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const home = path.join(dir, 'home');
   const project = path.join(dir, 'project');
   fs.mkdirSync(home);
   fs.mkdirSync(project);
-  const nzm = (...args) => {
+  const orva = (...args) => {
     const result = spawnSync(process.execPath, [path.join(ROOT, 'cli/index.js'), ...args], {
       cwd: project,
       env: { ...process.env, HOME: home, USERPROFILE: home },
@@ -23,7 +23,7 @@ export function sandbox(t) {
     });
     return { code: result.status, out: result.stdout + result.stderr };
   };
-  return { home, project, nzm };
+  return { home, project, orva };
 }
 
 export function write(base, rel, content) {
@@ -35,17 +35,17 @@ export function write(base, rel, content) {
 export const read = (base, rel) => fs.readFileSync(path.join(base, rel), 'utf8');
 export const exists = (base, rel) => fs.existsSync(path.join(base, rel));
 
-/** All files under `base`, without the backups nzm makes. */
+/** All files under `base`, without the backups orva makes. */
 export function files(base) {
   return fs.readdirSync(base, { withFileTypes: true })
     .flatMap((entry) => (entry.isDirectory() ? walk(base, entry.name) : [entry.name]))
-    .filter((rel) => !rel.startsWith('.nzm/backup/'))
+    .filter((rel) => !rel.startsWith('.orva/backup/'))
     .sort();
 }
 
 /** The backed-up copy of `rel`, or null. */
 export function backupOf(base, rel) {
-  const root = path.join(base, '.nzm/backup');
+  const root = path.join(base, '.orva/backup');
   if (!fs.existsSync(root)) return null;
   const run = fs.readdirSync(root).find((name) => name !== '.gitignore' && exists(root, `${name}/${rel}`));
   return run ? read(root, `${run}/${rel}`) : null;

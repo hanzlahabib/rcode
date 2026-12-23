@@ -67,11 +67,11 @@
 
 - name: "area: skills"
   color: "c5def5"
-  description: "nzm/skills/ — commands and their instructions"
+  description: "orva/skills/ — commands and their instructions"
 
 - name: "area: agents"
   color: "c5def5"
-  description: "nzm/agents/ — planner, executor, reviewer, security"
+  description: "orva/agents/ — planner, executor, reviewer, security"
 
 - name: "area: tests"
   color: "c5def5"

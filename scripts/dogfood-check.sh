@@ -11,9 +11,9 @@ tar -xzf "$work"/*.tgz -C "$work"
 mkdir "$work/home" "$work/project"
 cd "$work/project"
 
-nzm() { HOME="$work/home" node "$work/package/cli/index.js" "$@"; }
-nzm install --ide claude,codex
-nzm doctor
-nzm uninstall
+orva() { HOME="$work/home" node "$work/package/cli/index.js" "$@"; }
+orva install --ide claude,codex
+orva doctor
+orva uninstall
 [ -z "$(find "$work/home" -type f)" ] || { echo "uninstall left files behind" >&2; exit 1; }
 echo "packed install, doctor and uninstall: ok"

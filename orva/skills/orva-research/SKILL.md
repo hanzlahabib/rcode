@@ -1,5 +1,5 @@
 ---
-name: nzm-research
+name: orva-research
 description: "Sourced research on a market, an industry or a technical choice. Use when: \"market research\", \"competitive analysis\", \"research this domain\", \"X or Y?\". Not for: questions the codebase answers."
 argument-hint: "<question>"
 triggers:
@@ -11,7 +11,7 @@ triggers:
   - "which library should we use"
 ---
 
-# nzm-research
+# orva-research
 
 ## Overview
 

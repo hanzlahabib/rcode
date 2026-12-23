@@ -65,10 +65,10 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Where did this occur? Add the output of `nzm version` to the description.
+      description: Where did this occur? Add the output of `orva version` to the description.
       options:
         - Claude Code
         - Codex
-        - Terminal (nzm CLI)
+        - Terminal (orva CLI)
     validations:
       required: true

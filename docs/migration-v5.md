@@ -13,14 +13,14 @@ npm uninstall -g @hanzlaa/rcode   # or: pnpm remove -g @hanzlaa/rcode
 Then install version 5:
 
 ```bash
-npx nizamify install            # home directory
-npx nizamify install --project  # in each project that had its own install and should keep one
-npx nizamify uninstall --project  # or: remove an old project install and use the home one
+npx orva install            # home directory
+npx orva install --project  # in each project that had its own install and should keep one
+npx orva uninstall --project  # or: remove an old project install and use the home one
 ```
 
-`npx nizamify doctor`, run inside a project, tells you whether that project still has old files.
+`npx orva doctor`, run inside a project, tells you whether that project still has old files.
 
-Old files are moved to `.nzm/backup/<time>/`; delete that directory when you no longer need it. Files you wrote
+Old files are moved to `.orva/backup/<time>/`; delete that directory when you no longer need it. Files you wrote
 yourself stay where they are. So do `.planning/` and the project notes in `.rcode/` (`state.json`, `config.yaml`,
 `memory/` and similar). Version 5 does not use those `.rcode/` notes, so you can delete them.
 
@@ -41,17 +41,17 @@ If an old release left any, delete them by hand.
 
 | Before | Now |
 |---|---|
-| `/rcode-do` as a picker that asked which command to run | `/nzm-do` does the work |
-| quick, debug, dev-story, next, autonomous | `/nzm-do` |
-| add-phase, discuss-phase, sprint-planning, create-prd, create-story, new-project, roadmaps and milestones | `/nzm-plan` |
-| execute-sprint, execute-milestone, resume-work | `/nzm-execute` |
-| code-review, verify-phase, verify-work, audit, karpathy-audit, secure-phase | `/nzm-review` |
-| market-research, domain-research, technical-research, research-phase | `/nzm-research` |
-| progress, sprint-status, stats, list-plans | `/nzm-status` |
+| `/rcode-do` as a picker that asked which command to run | `/orva-do` does the work |
+| quick, debug, dev-story, next, autonomous | `/orva-do` |
+| add-phase, discuss-phase, sprint-planning, create-prd, create-story, new-project, roadmaps and milestones | `/orva-plan` |
+| execute-sprint, execute-milestone, resume-work | `/orva-execute` |
+| code-review, verify-phase, verify-work, audit, karpathy-audit, secure-phase | `/orva-review` |
+| market-research, domain-research, technical-research, research-phase | `/orva-research` |
+| progress, sprint-status, stats, list-plans | `/orva-status` |
 | sprint-checker, code-reviewer and verifier agents | reviewer agent |
 | security-adversary and security-auditor agents | security agent |
 
-`/nzm-execute` can still work through an old `SPRINT.md` file.
+`/orva-execute` can still work through an old `SPRINT.md` file.
 
 ## Removed with no replacement
 
@@ -62,7 +62,7 @@ If an old release left any, delete them by hand.
 - The SEO, brand, PRFAQ, elicitation and other single-topic skills
 - Installing for Cursor, Windsurf, Gemini and Antigravity. Old files for them are still cleaned up. The Claude Code
   extension for VS Code uses the Claude install.
-- The automatic install after `npm install -g`. Run `npx nizamify install` yourself.
+- The automatic install after `npm install -g`. Run `npx orva install` yourself.
 - CLI commands other than `install`, `update`, `uninstall` and `doctor`
 
 To get something back, it is in git history before version 5.

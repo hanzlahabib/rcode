@@ -31,8 +31,8 @@ The same goes for `npm publish`, and for creating or pushing release tags.
 
 | Path | What it is |
 |---|---|
-| `nzm/skills/<name>/SKILL.md` | The commands |
-| `nzm/agents/<name>.md` | The subagents |
+| `orva/skills/<name>/SKILL.md` | The commands |
+| `orva/agents/<name>.md` | The subagents |
 | `cli/` | The installer: `index.js`, `doctor.js`, `lib/` |
 | `cli/lib/legacy-files.json` | Frozen list of files that old releases shipped. Upgrades depend on it; do not edit it. |
 | `test/` | `node:test` suite, no dependencies |

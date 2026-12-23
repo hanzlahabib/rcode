@@ -63,34 +63,34 @@ function seed(base) {
 const userPaths = Object.keys(USER_FILES).sort();
 
 test('install over v3/v4 replaces every old file and keeps every user file', (t) => {
-  const { home, nzm } = sandbox(t);
+  const { home, orva } = sandbox(t);
   seed(home);
-  assert.equal(nzm('install').code, 0);
-  const current = [...packageFiles(['claude']).keys(), '.nzm/install.json'];
+  assert.equal(orva('install').code, 0);
+  const current = [...packageFiles(['claude']).keys(), '.orva/install.json'];
   assert.deepEqual(files(home), [...userPaths, ...current].sort());
   for (const [rel, content] of Object.entries(USER_FILES)) assert.equal(read(home, rel), content, rel);
   assert.equal(backupOf(home, '.claude/commands/rcode-council.md'), 'old');
-  assert.equal(nzm('doctor').code, 0);
+  assert.equal(orva('doctor').code, 0);
 });
 
 test('uninstall removes v3/v4 without installing v5 first', (t) => {
-  const { project, nzm } = sandbox(t);
+  const { project, orva } = sandbox(t);
   seed(project);
-  assert.match(nzm('doctor').out, /leftovers from an older version: run npx nizamify uninstall --project/);
-  assert.equal(nzm('uninstall', '--project').code, 0);
+  assert.match(orva('doctor').out, /leftovers from an older version: run npx orva uninstall --project/);
+  assert.equal(orva('uninstall', '--project').code, 0);
   assert.deepEqual(files(project), userPaths);
 });
 
-const ruleBlock = '<!-- ===== rcode-managed rule block (npx nizamify install) ===== -->\n\n## rcode\n\ntext\n\n<!-- ===== end rcode-managed rule block ===== -->\n';
+const ruleBlock = '<!-- ===== rcode-managed rule block (npx orva install) ===== -->\n\n## rcode\n\ntext\n\n<!-- ===== end rcode-managed rule block ===== -->\n';
 const ourHook = { type: 'command', command: 'sh -c \'exec node ".rcode/bin/rcode-hooks.cjs" stop\'' };
 const userHook = { type: 'command', command: 'mine.sh' };
 
 test('sections old versions added to shared files are removed, the rest is kept', (t) => {
-  const { project, nzm } = sandbox(t);
+  const { project, orva } = sandbox(t);
   write(project, 'CLAUDE.md', `# Mine\n\nbefore\n\n${ruleBlock}\nafter\n`);
   write(project, 'AGENTS.md', '# Team\n\n---\n\n## rcode Agents (installed)\n\n- x\n\nState directory: `.rihal/`\n\n## Ours\n\nkeep\n');
   write(project, '.gitignore',
-    'dist/\n\n# ===== rcode-managed gitignore block (npx nizamify install) =====\n.claude/\n.rcode/bin/\nnode_modules/\n.planning/\n# ===== end rcode-managed gitignore block =====\n*.log\n');
+    'dist/\n\n# ===== rcode-managed gitignore block (npx orva install) =====\n.claude/\n.rcode/bin/\nnode_modules/\n.planning/\n# ===== end rcode-managed gitignore block =====\n*.log\n');
   write(project, '.git/hooks/pre-commit',
     '#!/bin/sh\nnpm test\n\n# ===== rcode-managed pre-commit block =====\nx\n# ===== end rcode pre-commit block =====\n');
   write(project, '.git/hooks/pre-push',
@@ -99,7 +99,7 @@ test('sections old versions added to shared files are removed, the rest is kept'
     permissions: { allow: ['Bash(ls)'] },
     hooks: { Stop: [{ matcher: '', hooks: [ourHook] }], PreToolUse: [{ matcher: 'Bash', hooks: [userHook, ourHook] }] },
   }));
-  assert.equal(nzm('uninstall', '--project').code, 0);
+  assert.equal(orva('uninstall', '--project').code, 0);
 
   assert.equal(read(project, 'CLAUDE.md'), '# Mine\n\nbefore\n\nafter\n');
   assert.equal(read(project, 'AGENTS.md'), '# Team\n\n## Ours\n\nkeep\n');
@@ -112,11 +112,11 @@ test('sections old versions added to shared files are removed, the rest is kept'
     hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [userHook] }] },
   });
   assert.match(backupOf(project, 'CLAUDE.md'), /rcode-managed/);
-  assert.equal(read(project, '.nzm/backup/.gitignore'), '*\n');
+  assert.equal(read(project, '.orva/backup/.gitignore'), '*\n');
 });
 
 test('shared files without rcode content, or that cannot be parsed, are untouched', (t) => {
-  const { home, nzm } = sandbox(t);
+  const { home, orva } = sandbox(t);
   const same = {
     'CLAUDE.md': '# rcode notes\n\n## rcode\n\nmine\n',
     '.gitignore': '# rcode\n.rcode/\n',
@@ -124,25 +124,25 @@ test('shared files without rcode content, or that cannot be parsed, are untouche
     '.codex/hooks.json': '{ not json rcode-slash-router.cjs',
   };
   for (const [rel, content] of Object.entries(same)) write(home, rel, content);
-  nzm('install');
-  nzm('uninstall');
+  orva('install');
+  orva('uninstall');
   for (const [rel, content] of Object.entries(same)) assert.equal(read(home, rel), content, rel);
 });
 
 test('a file that held only rcode content is removed', (t) => {
-  const { home, nzm } = sandbox(t);
+  const { home, orva } = sandbox(t);
   write(home, '.codex/hooks.json', JSON.stringify({
     hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'node "/h/.rcode/bin/rcode-slash-router.cjs"' }] }] },
   }));
   write(home, 'CLAUDE.md', ruleBlock);
-  nzm('uninstall');
+  orva('uninstall');
   assert.deepEqual(files(home), []);
 });
 
 test('the git hook of version 2.1, signed rihal-code, is removed', (t) => {
-  const { project, nzm } = sandbox(t);
+  const { project, orva } = sandbox(t);
   write(project, '.git/hooks/post-commit',
     '#!/bin/sh\n# Installed by: rihal-code context --install-hook\nif x; then\n  y\nfi\n./deploy.sh\n');
-  assert.equal(nzm('uninstall', '--project').code, 0);
+  assert.equal(orva('uninstall', '--project').code, 0);
   assert.equal(read(project, '.git/hooks/post-commit'), '#!/bin/sh\n./deploy.sh\n');
 });

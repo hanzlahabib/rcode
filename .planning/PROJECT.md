@@ -1,4 +1,4 @@
-# Nizam
+# Orva
 
 **One-line:** skills and agents that take a coding task from request to verified result, with only as much process as
 the task needs. For Claude Code and Codex.
@@ -7,19 +7,19 @@ Up to version 4 it was called rcode. Version 5.0.0 is a rewrite: see `CHANGELOG.
 
 ## What it is
 
-- 7 commands: `/nzm-do`, `/nzm-plan`, `/nzm-execute`, `/nzm-review`, `/nzm-research`, `/nzm-status`,
-  `/nzm-herdr-orchestration`
-- 4 agents: `nzm-planner`, `nzm-executor`, `nzm-reviewer`, `nzm-security`
+- 7 commands: `/orva-do`, `/orva-plan`, `/orva-execute`, `/orva-review`, `/orva-research`, `/orva-status`,
+  `/orva-herdr-orchestration`
+- 4 agents: `orva-planner`, `orva-executor`, `orva-reviewer`, `orva-security`
 - Plain files: no dependencies, background processes, hooks, dashboard or build step
-- CLI `nzm`: `install`, `update`, `uninstall`, `doctor`
-- Package `nizamify` (was `@hanzlaa/rcode`)
+- CLI `orva`: `install`, `update`, `uninstall`, `doctor`
+- Package `orva` (was `@hanzlaa/rcode`)
 
 ## Layout
 
-- `nzm/skills/`, `nzm/agents/` — the commands and subagents
+- `orva/skills/`, `orva/agents/` — the commands and subagents
 - `cli/` — the installer
 - `test/` — `node:test` suite
-- `docs/` — migration note and the version 5 plan (`docs/nizam-v5-plan.md`, current work status)
+- `docs/` — migration note and the version 5 plan (`docs/orva-v5-plan.md`, current work status)
 
 ## Links
 
@@ -53,4 +53,4 @@ M1 — Ship v2 + Tier Docs shipped 2026-05-16 (phases 01–19). See `MILESTONES.
 M2 — Hardening & Polish (phases 20–33) in progress — see `ROADMAP.md`.
 
 ---
-*Last updated: 2026-12-23 — describes Nizam v5*
+*Last updated: 2026-12-23 — describes Orva v5*

@@ -1,8 +1,8 @@
-# Nizam — Roadmap
+# Orva — Roadmap
 
 ## Current state
 
-Version 5.0.0 rewrote rcode as Nizam and removed the dashboard. Current work is tracked in `docs/nizam-v5-plan.md`.
+Version 5.0.0 rewrote rcode as Orva and removed the dashboard. Current work is tracked in `docs/orva-v5-plan.md`.
 **M3 — Archon Dashboard Port (v5) is superseded** by that rewrite. Everything below is history from rcode; its
 statuses (including M2 "in progress") predate version 5.
 
