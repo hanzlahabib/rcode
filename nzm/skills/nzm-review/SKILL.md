@@ -21,13 +21,16 @@ author's assumptions.
 
 Target: $ARGUMENTS
 
-1. Work out the target. Default: uncommitted changes, or the current branch against its base if the tree is clean.
+1. Work out the target. Default: everything on the current branch since it left its base, including uncommitted and
+   untracked files. A plan is reviewed as a plan and needs no diff. If there is nothing to review, say so and stop;
+   do not call that ready.
 2. Run `nzm-reviewer` with the target and the goal of the change. Do not send your own opinion of the code.
 3. Also run `nzm-security` in parallel with `--security`, or when the diff touches auth, permissions, payments,
    secrets, file paths, queries or untrusted input.
    If this tool has no subagents, do the review yourself from the diff alone.
-4. Check each finding against the code. Drop the ones you cannot confirm.
-5. With `--fix`, fix the confirmed findings and re-run the checks. Without it, change nothing.
+4. Merge duplicates, then check each finding against the code. Drop the ones you cannot confirm.
+5. With `--fix`, fix the confirmed findings, then re-run each failing case and the project's checks. If the target is
+   not checked out here, do not edit: say so. Without `--fix`, change nothing.
 
 Do not post to GitHub unless the user asks.
 

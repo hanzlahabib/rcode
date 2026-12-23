@@ -34,8 +34,8 @@ in SKILL.md still apply.
    depend on each other, order the waves: schema, then backend, then UI.
 2. Move them to "In flight" and start the agents in new worktrees. Ask for 3 to 5 fixes each and then a stop.
 3. Aim for 10 to 15 minutes. With `/loop`, wake every 10 to 12 minutes; more often only adds cost.
-4. Merge finished branches into the integration branch, smallest first, comparing with the baseline after every merge.
-   Revert any merge that makes it worse.
+4. Merge finished branches into the integration branch with `--no-ff`, smallest first, comparing with the
+   baseline after every merge. Revert any merge that makes it worse.
 5. Update the backlog with commits and new findings. Merge the whole wave before starting the next one.
 
 If the conversation was compacted, read the backlog, list the panes, and look for unmerged branches before starting

@@ -21,11 +21,11 @@ code comes from reading it.
 
 Goal: $ARGUMENTS
 
-1. Read the relevant code. If that means reading many files, give the goal to the `nzm-planner` agent and use the
-   plan it writes. Otherwise, or if this tool has no subagents, write the plan here.
+1. Read the relevant code. If that means reading many files, give the `nzm-planner` agent the goal and the Output
+   Format below, and use the plan it writes. Otherwise, or if this tool has no subagents, plan here.
 2. Settle open decisions. Ask the user only about choices that change the result, all in one message, each with
-   your recommendation.
-3. Write `.planning/plans/<slug>.md` in the format below.
+   your recommendation. Include the planner's open questions, and record the answers under Decisions.
+3. Write `.planning/plans/<slug>.md` in the format below, or update the file the planner wrote.
 4. Check it: does finishing every task really reach the goal? Does each named file and function exist, or is it
    marked new? Remove tasks the goal does not need.
 5. Show the user the goal, the task list and the risks. Start executing only if they asked for the work itself.

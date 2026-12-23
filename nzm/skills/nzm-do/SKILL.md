@@ -39,8 +39,10 @@ If the task is empty, continue the open plan in `.planning/plans/` if there is e
 3. **Ask only when it matters.** Ask one question if two readings of the task lead to different work and the code
    does not settle it. Otherwise state the assumption and continue.
 4. **Verify.** Run the checks that prove the change works: the tests, the type check, or the program itself.
-5. **Audit your diff.** Remove anything the task did not need. For a change to auth, payments, data deletion or
-   user input, also run the `nzm-security` agent on it. If this tool has no subagents, do that check yourself.
+5. **Audit your diff,** including new files: `git diff` leaves out untracked ones, `git status` lists them. Remove
+   anything the task did not need. For a change to auth, payments, data deletion or user input, also give the
+   `nzm-security` agent the goal and the changed files, and fix what it proves. If this tool has no subagents, do
+   that check yourself.
 
 Commit only if the user or the project's instructions ask for commits. Never push, publish or deploy unless the
 user asked for that in this task.

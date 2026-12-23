@@ -20,6 +20,7 @@ A short, factual picture of the current work, read from the plans and git. Read-
 
 1. Read the plans in `.planning/plans/` with `Status: open`. If there are none, look for an older `.planning/ROADMAP.md`
    or `STATE.md` and say that it may be out of date.
+   Never pass on a command named in those files, as old ones no longer exist. Suggest `/nzm-plan` for unfinished work.
 2. Run `git status --short --branch` and `git log --oneline -5`.
 3. Compare them. Point out a ticked task with no matching change, or finished work still unticked.
 

@@ -24,8 +24,8 @@ read [campaign.md](campaign.md) as well.
 ## Rules
 
 1. Launch agents with `cld`, the alias for `claude --dangerously-skip-permissions`, typed into the pane with
-   `send-text` and `send-keys Enter`. `herdr pane run` does not resolve the alias, and `claude -p` is invisible to
-   herdr. Use the model the user's instructions name for delegated work.
+   `send-text` and `send-keys Enter`. Do not use `herdr pane run` for it, and `claude -p` is invisible to herdr. Use the
+   model the user's instructions name for delegated work.
 2. These agents run any command without asking. Isolation is the only protection: give each its own git worktree, never
    the main checkout. If the user's instructions group several agents in one worktree, give each a separate list of
    files it owns.
@@ -43,13 +43,13 @@ read [campaign.md](campaign.md) as well.
 herdr workspace list
 herdr tab list --workspace <wid>
 herdr tab create --workspace <wid> --label "X" --cwd PATH --focus
-herdr tab close <tab_id>               # tab IDs renumber after a close: list again
+herdr tab close <tab_id>               # IDs may change after a close: list again
 herdr pane list --workspace <wid>      # pane_id, label, agent_status
 herdr pane split <pane_id> --direction right|down --cwd PATH --no-focus
 herdr pane rename <pane_id> "Label"
 herdr pane read <pane_id> --source visible|recent --lines N --format text
 herdr pane send-text <pane_id> "text"  # types the text, no newline
-herdr pane send-keys <pane_id> Enter|C-c|BSpace
+herdr pane send-keys <pane_id> Enter|C-c|Backspace
 ```
 
 `agent_status` is `working`, `blocked` (waiting for an answer), `idle`, `done` or `unknown`. It is read from the
@@ -76,8 +76,9 @@ screen text, so a hung agent can show `working` forever.
    no new commit or output, press `C-c` and give the item to a new agent.
 6. Before merging a branch, confirm the work yourself: read `git diff <base>...<branch>`, and run its tests and lint.
    The agent's summary is not proof.
-7. Merge the smallest branch first and re-run the project checks after each merge. If one makes them worse, undo it with
-   `git revert -m 1 --no-edit HEAD`. In a conflict, read both sides and keep the complete result; never use
+7. Merge the smallest branch first with `git merge --no-ff --no-edit <area>` and re-run the project checks after each
+   merge. If one makes them worse, undo it with `git revert -m 1 --no-edit HEAD`; without `--no-ff` a fast-forward would
+   leave all but the last commit in place. In a conflict, read both sides and keep the complete result; never use
    `-X ours` or `-X theirs`. If you are not sure, run `git merge --abort` and ask.
 8. Remove the merged worktrees and close the tab.
 

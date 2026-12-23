@@ -22,7 +22,8 @@ session can stop and another can continue.
 Plan: $ARGUMENTS
 
 1. Open the plan. With no argument, use the open one in `.planning/plans/`; if there are several, ask which. An older
-   plan or `SPRINT.md` file works too.
+   plan or `SPRINT.md` file works too. If it has no checkboxes, add one for each of its tasks first and tick only
+   those whose check passes now.
 2. Compare it with the code and `git status`. If the code has moved on, correct the plan first.
 3. Do the unchecked tasks in order:
    - By default, do them in this session.
@@ -32,11 +33,12 @@ Plan: $ARGUMENTS
    - Run each task's `check` yourself before ticking its box. An agent saying it is done is not proof.
 4. If a task turns out to be wrong, fix the plan and continue. Stop and ask only if the goal or a recorded decision
    has to change.
-5. When every box is ticked, run the `Done when` check and give the whole diff to the `nzm-reviewer` agent. Fix
-   what it proves, then set `Status: done`.
+5. When every box is ticked, run the `Done when` check and give the `nzm-reviewer` agent the plan path, its goal and every
+   change made for it, including new untracked files and commits from this and earlier sessions. If this tool has no
+   subagents, review those changes yourself. Fix what is proven, then set `Status: done`.
 
-Commit per task if the project's instructions or the user ask for commits, staging only that task's files. Never push
-unless asked.
+Commit per task if the project's instructions or the user ask for commits, staging only that task's files. You
+commit, after the check passes; tell agents not to. Never push unless asked.
 
 ## Output Format
 
