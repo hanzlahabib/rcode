@@ -29,13 +29,13 @@ Plan: $ARGUMENTS
    - By default, do them in this session.
    - Give a task to an `nzm-executor` agent when several unblocked tasks share no files, or when it is large enough
      to crowd out this session. Send the plan path, the task number and the files it owns. Start parallel agents in
-     one message, at most four at a time. If this tool has no subagents, do every task here.
+     one message, at most four at a time. If that agent is not available, do every task here.
    - Run each task's `check` yourself before ticking its box. An agent saying it is done is not proof.
 4. If a task turns out to be wrong, fix the plan and continue. Stop and ask only if the goal or a recorded decision
    has to change.
 5. When every box is ticked, run the `Done when` check and give the `nzm-reviewer` agent the plan path, its goal and every
-   change made for it, including new untracked files and commits from this and earlier sessions. If this tool has no
-   subagents, review those changes yourself. Fix what is proven, then set `Status: done`.
+   change made for it, including new untracked files and commits from this and earlier sessions. If that agent is
+   not available, review those changes yourself. Fix what is proven, then set `Status: done`.
 
 Commit per task if the project's instructions or the user ask for commits, staging only that task's files. You
 commit, after the check passes; tell agents not to. Never push unless asked.

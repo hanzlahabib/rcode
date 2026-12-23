@@ -27,7 +27,7 @@ Target: $ARGUMENTS
 2. Run `nzm-reviewer` with the target and the goal of the change. Do not send your own opinion of the code.
 3. Also run `nzm-security` in parallel with `--security`, or when the diff touches auth, permissions, payments,
    secrets, file paths, queries or untrusted input.
-   If this tool has no subagents, do the review yourself from the diff alone.
+   If those agents are not available, do the review yourself from the diff alone.
 4. Merge duplicates, then check each finding against the code. Drop the ones you cannot confirm.
 5. With `--fix`, fix the confirmed findings, then re-run each failing case and the project's checks. If the target is
    not checked out here, do not edit: say so. Without `--fix`, change nothing.

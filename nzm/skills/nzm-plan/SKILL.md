@@ -22,7 +22,7 @@ code comes from reading it.
 Goal: $ARGUMENTS
 
 1. Read the relevant code. If that means reading many files, give the `nzm-planner` agent the goal and the Output
-   Format below, and use the plan it writes. Otherwise, or if this tool has no subagents, plan here.
+   Format below, and use the plan it writes. Otherwise, or if that agent is not available, plan here.
 2. Settle open decisions. Ask the user only about choices that change the result, all in one message, each with
    your recommendation. Include the planner's open questions, and record the answers under Decisions.
 3. Write `.planning/plans/<slug>.md` in the format below, or update the file the planner wrote.

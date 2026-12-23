@@ -27,7 +27,8 @@ Question: $ARGUMENTS
    - **Domain:** how the industry works, key players, terms, typical workflows, regulation, where technology is changing it.
    - **Technical:** the real options, fit with this codebase, maintenance and licence, cost, known failure reports.
 3. Search the web. Prefer primary sources: official docs, filings, regulators, pricing pages. Check dates. For a wide
-   topic, run one subagent per independent area and have each return findings with URLs. Cite only pages you opened; if
+   topic, run one subagent per independent area and have each return findings with URLs;
+   without subagents, take the areas one at a time. Cite only pages you opened; if
    a source cannot be opened or read in full, say so.
 4. Confirm important numbers with a second independent source. If sources disagree, show both.
 5. Write the answer. For a full report, save it to `.planning/research/<slug>.md`. For a quick question, reply here.
