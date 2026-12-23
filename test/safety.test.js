@@ -301,7 +301,7 @@ test('a blocked manifest or backup directory stops the install before any change
 test('dropping an IDE keeps the files its skills directory shares with another', posixOnly, (t) => {
   const { home, nzm } = sandbox(t);
   fs.mkdirSync(path.join(home, '.claude/skills'), { recursive: true });
-  link(home, '.codex/skills', path.join(home, '.claude/skills'));
+  link(home, '.agents/skills', path.join(home, '.claude/skills'));
   assert.equal(nzm('install', '--ide', 'claude,codex').code, 0);
   assert.equal(nzm('install', '--ide', 'claude').code, 0);
   assert.ok(exists(home, SKILL));

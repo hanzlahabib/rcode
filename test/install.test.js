@@ -161,7 +161,6 @@ test('bad input fails with a clear message', (t) => {
   for (const [args, message] of [
     [['council'], /Unknown command: council/],
     [['install', '--ide', 'vim'], /Unknown IDE: vim/],
-    [['install', '--project', '--ide', 'codex'], /home directory only/],
     [['install', 'extra'], /Unexpected argument "extra"/],
     [['doctor', '--project', '.'], /Unexpected argument "\."\. Run/],
     [['install', '--purge'], /--purge/],
@@ -171,4 +170,17 @@ test('bad input fails with a clear message', (t) => {
     assert.match(result.out, message);
   }
   assert.deepEqual(files(home), []);
+});
+
+test('Codex skills go to .agents/skills, in a project too, beside the skills already there', (t) => {
+  const { project, nzm } = sandbox(t);
+  write(project, '.agents/skills/mine/SKILL.md', 'own');
+  const result = nzm('install', '--project', '--ide', 'codex');
+  assert.equal(result.code, 0, result.out);
+  assert.match(result.out, /\$nzm-do in Codex/);
+  assert.equal(exists(project, '.agents/skills/nzm-do/SKILL.md'), true);
+  assert.equal(exists(project, '.codex'), false);
+  assert.equal(nzm('doctor', '--project').code, 0);
+  assert.equal(nzm('uninstall', '--project').code, 0);
+  assert.deepEqual(files(project), ['.agents/skills/mine/SKILL.md']);
 });

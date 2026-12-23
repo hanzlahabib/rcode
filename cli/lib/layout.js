@@ -14,8 +14,9 @@ export const MANIFEST = '.nzm/install.json';
 
 const IDE_DIRS = {
   claude: { skills: '.claude/skills', agents: '.claude/agents' },
-  // Codex has no subagent files; the skills tell the model to do the work itself there.
-  codex: { skills: '.codex/skills' },
+  // `.agents/skills` is Codex's documented location; `.codex/skills` is its deprecated one. Codex custom agents are
+  // TOML files, so the Markdown agents are not installed for it.
+  codex: { skills: '.agents/skills' },
 };
 export const IDES = Object.keys(IDE_DIRS);
 
@@ -34,7 +35,7 @@ export function packageFiles(ides) {
 }
 
 /** Only these paths may be removed on the word of a manifest: a cloned repository can contain a forged one. */
-const MANAGED_PATH = /^\.(claude|codex)\/(skills|agents)\/nzm-[\w-]+(\/[\w-]+)*\.md$/;
+const MANAGED_PATH = /^\.(claude|codex|agents)\/(skills|agents)\/nzm-[\w-]+(\/[\w-]+)*\.md$/;
 
 export function readManifest(base) {
   const raw = readIfFile(path.join(base, MANIFEST));

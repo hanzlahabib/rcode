@@ -25,11 +25,11 @@ Restart your IDE session, then:
 | `/nzm-status` | Where the work stands and the next step. |
 | `/nzm-herdr-orchestration` | Runs parallel agents in herdr panes and merges their work. |
 
-You can also describe what you want; the matching skill loads by itself.
+In Codex, type `$nzm-do` instead of `/nzm-do`. You can also describe what you want; the matching skill loads by itself.
 
 ## Agents
 
-The skills start these when a fresh context helps. In Codex, which has no agent files, the skills do the work themselves.
+The skills start these when a fresh context helps. They are not installed for Codex, where the skills do the work themselves.
 
 | Agent | Role |
 |---|---|
@@ -51,10 +51,10 @@ npx nizamify uninstall                   # remove it, for every IDE
 ```
 
 Add `--dry-run` to `install`, `update` or `uninstall` to see the changes first. Only `install` and `update` take
-`--ide`, and Codex cannot be combined with `--project`. With a global package install, the command is also available as
+`--ide`. With a global package install, the command is also available as
 `nzm`.
 
-Install adds `.claude/skills/nzm-*`, `.claude/agents/nzm-*.md` (`.codex/skills/nzm-*` for Codex) and
+Install adds `.claude/skills/nzm-*`, `.claude/agents/nzm-*.md` (`.agents/skills/nzm-*` for Codex) and
 `.nzm/install.json`. It also removes what older versions left, including the sections they added to files such as
 `CLAUDE.md`. Old and edited files are saved in `.nzm/backup/` first. Your other files are not touched, even if their
 names start with `nzm-`.

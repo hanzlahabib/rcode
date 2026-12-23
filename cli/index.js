@@ -41,7 +41,6 @@ function resolveIdes(options, base) {
   const ides = [...new Set(options.ide?.split(',') ?? readManifest(base)?.ides ?? ['claude'])];
   const unknown = ides.filter((ide) => !IDES.includes(ide));
   if (unknown.length) throw new Error(`Unknown IDE: ${unknown.join(', ')}. Supported: ${IDES.join(', ')}.`);
-  if (options.project && ides.includes('codex')) throw new Error('Codex reads skills from your home directory only. Drop --project.');
   return ides;
 }
 
@@ -51,7 +50,8 @@ const COMMANDS = {
     const ides = resolveIdes(options, base);
     run(planInstall(base, ides), base, options);
     if (options['dry-run']) return 0;
-    console.log(`nzm ${VERSION} installed in ${base} for ${ides.join(' + ')}. Restart your IDE session, then try /nzm-do.`);
+    const start = ides.map((ide) => (ide === 'codex' ? '$nzm-do in Codex' : '/nzm-do')).join(' or ');
+    console.log(`nzm ${VERSION} installed in ${base} for ${ides.join(' + ')}. Restart your IDE session, then try ${start}.`);
     return 0;
   },
   uninstall(options) {
