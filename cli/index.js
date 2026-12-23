@@ -18,7 +18,7 @@ Usage: nzm <command> [options]
 
 Options:
   --project      Use the current directory instead of your home directory
-  --ide <list>   ${IDES.join(', ')} (comma separated; default: what is installed, else claude)
+  --ide <list>   install and update: ${IDES.join(', ')} (comma separated; default: what is installed, else claude)
   --dry-run      Show what would change without changing it
 `;
 
@@ -37,7 +37,7 @@ function run(changes, base, { 'dry-run': dryRun }) {
 }
 
 function resolveIdes(options, base) {
-  const ides = options.ide?.split(',') ?? readManifest(base)?.ides ?? ['claude'];
+  const ides = [...new Set(options.ide?.split(',') ?? readManifest(base)?.ides ?? ['claude'])];
   const unknown = ides.filter((ide) => !IDES.includes(ide));
   if (unknown.length) throw new Error(`Unknown IDE: ${unknown.join(', ')}. Supported: ${IDES.join(', ')}.`);
   if (options.project && ides.includes('codex')) throw new Error('Codex reads skills from your home directory only. Drop --project.');
@@ -104,7 +104,11 @@ function main() {
     return 0;
   }
   if (!Object.hasOwn(COMMANDS, command)) throw new Error(`Unknown command: ${command}. Run nzm help.`);
-  if (extra.length) throw new Error(`Unexpected argument: ${extra[0]}. Run nzm help.`);
+  if (extra.length) throw new Error(`Unexpected argument "${extra[0]}". Run nzm help.`);
+  // Ignoring it would let "uninstall --ide codex" remove every IDE.
+  if (values.ide !== undefined && command !== 'install' && command !== 'update') {
+    throw new Error(`${command} covers every IDE and takes no --ide. To drop one, run nzm install --ide <the ones to keep>.`);
+  }
   return COMMANDS[command](values);
 }
 

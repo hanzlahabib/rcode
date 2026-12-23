@@ -127,13 +127,43 @@ test('a forged manifest cannot reach files outside the managed paths', (t) => {
   assert.match(out, /is damaged/);
 });
 
+test('doctor --project checks the project, even when the home install is fine', (t) => {
+  const { nzm } = sandbox(t);
+  nzm('install');
+  const missing = nzm('doctor', '--project');
+  assert.equal(missing.code, 1);
+  assert.match(missing.out, /not installed: run nzm install --project/);
+  nzm('install', '--project');
+  const found = nzm('doctor', '--project');
+  assert.equal(found.code, 0);
+  assert.doesNotMatch(found.out, /Home:/);
+});
+
+test('uninstall and doctor refuse --ide instead of ignoring it', (t) => {
+  const { home, nzm } = sandbox(t);
+  nzm('install', '--ide', 'claude,codex');
+  for (const command of ['uninstall', 'doctor']) {
+    const result = nzm(command, '--ide', 'codex');
+    assert.equal(result.code, 1, command);
+    assert.match(result.out, /takes no --ide/);
+  }
+  assert.deepEqual(files(home), expected('claude', 'codex'));
+});
+
+test('an IDE named twice is recorded once', (t) => {
+  const { home, nzm } = sandbox(t);
+  nzm('install', '--ide', 'claude,claude');
+  assert.deepEqual(JSON.parse(read(home, '.nzm/install.json')).ides, ['claude']);
+});
+
 test('bad input fails with a clear message', (t) => {
   const { home, nzm } = sandbox(t);
   for (const [args, message] of [
     [['council'], /Unknown command: council/],
     [['install', '--ide', 'vim'], /Unknown IDE: vim/],
     [['install', '--project', '--ide', 'codex'], /home directory only/],
-    [['install', 'extra'], /Unexpected argument/],
+    [['install', 'extra'], /Unexpected argument "extra"/],
+    [['doctor', '--project', '.'], /Unexpected argument "\."\. Run/],
     [['install', '--purge'], /--purge/],
   ]) {
     const result = nzm(...args);

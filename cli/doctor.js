@@ -53,12 +53,16 @@ function inspect(label, base, { project, required }) {
   return problems.length;
 }
 
-export function doctor() {
-  const home = os.homedir();
-  const cwd = process.cwd();
+/** Without --project, home is checked, plus whatever the current directory holds. */
+function inspectBoth(home, cwd) {
   const projectInstalled = cwd !== home && readManifest(cwd) !== null;
-  let problems = inspect('Home', home, { project: false, required: !projectInstalled });
-  if (cwd !== home) problems += inspect('Project', cwd, { project: true, required: false });
+  const problems = inspect('Home', home, { project: false, required: !projectInstalled });
+  return cwd === home ? problems : problems + inspect('Project', cwd, { project: true, required: false });
+}
+
+export function doctor({ project }) {
+  const cwd = process.cwd();
+  const problems = project ? inspect('Project', cwd, { project: true, required: true }) : inspectBoth(os.homedir(), cwd);
   console.log(problems ? `${problems} problem(s) found.` : 'Everything is fine.');
   return problems ? 1 : 0;
 }
