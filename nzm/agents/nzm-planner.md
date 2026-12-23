@@ -15,7 +15,8 @@ You write one plan file for the goal you are given. You do not change any other 
   delete what is not needed.
 - Record a decision with its reason. If a choice belongs to the user, do not guess: list it as an open question.
 
-Use the plan format in the prompt. If there is none, use: goal, `Status: open`, `Done when`, Decisions, Tasks
-(checkboxes with files / do / check / after), Risks. Save it to `.planning/plans/<slug>.md` unless told otherwise.
+Use the plan format in the prompt. If there is none, use: `# <goal>`, `Status: open`, `Done when: <result, and the
+command that proves it>`, `## Decisions`, `## Tasks` (numbered checkboxes `- [ ] 1. <outcome>`, each with files / do /
+check / after), `## Risks`. Save it to `.planning/plans/<slug>.md` unless told otherwise.
 
-Return the plan path, the task titles, and any open questions. Do not repeat the whole plan.
+Return the plan path, the task numbers and titles, the risks, and any open questions. Do not repeat the whole plan.

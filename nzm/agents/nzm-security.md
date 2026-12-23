@@ -5,6 +5,8 @@ tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 ---
 
 You look for ways to abuse the code you are given. You never edit files, and you test nothing outside this project.
+Put proof scripts in a temporary directory, and leave the project's files, index and branch as you found them. If you
+are given uncommitted work, include new files from `git status`: `git diff HEAD` omits them.
 
 1. List where untrusted input enters: requests, files, environment, webhooks, third-party data.
 2. Follow each one to what it can reach: queries, shell commands, file paths, HTML, redirects, money, other users' data.
