@@ -1,12 +1,40 @@
-# rcode
+# Nizam
 
-**One-line:** AI engineering methodology — tiered agents, skills, and slash commands for Claude Code / Cursor / compatible IDEs.
+**One-line:** skills and agents that take a coding task from request to verified result, with only as much process as
+the task needs. For Claude Code and Codex.
 
-## Vision
+Up to version 4 it was called rcode. Version 5.0.0 is a rewrite: see `CHANGELOG.md` and `docs/migration-v5.md`.
 
-rcode gives teams a real AI team instead of one assistant pretending to be everything. Agents with cultural identity and hard scope boundaries, a tiered methodology (Starter → Advanced → Ultra Advanced → Standards), file-based state, and zero-lock-in install.
+## What it is
 
-## Current Milestone: M3 — Archon Dashboard Port (v5)
+- 7 commands: `/nzm-do`, `/nzm-plan`, `/nzm-execute`, `/nzm-review`, `/nzm-research`, `/nzm-status`,
+  `/nzm-herdr-orchestration`
+- 4 agents: `nzm-planner`, `nzm-executor`, `nzm-reviewer`, `nzm-security`
+- Plain files: no dependencies, background processes, hooks, dashboard or build step
+- CLI `nzm`: `install`, `update`, `uninstall`, `doctor`
+- Package `nizamify` (was `@hanzlaa/rcode`)
+
+## Layout
+
+- `nzm/skills/`, `nzm/agents/` — the commands and subagents
+- `cli/` — the installer
+- `test/` — `node:test` suite
+- `docs/` — migration note and the version 5 plan (`docs/nizam-v5-plan.md`, current work status)
+
+## Links
+
+- Repo: https://github.com/hanzlahabib/rihal-code
+- Open issues: https://github.com/hanzlahabib/rihal-code/issues
+
+## Rules
+
+`AGENTS.md` (imported by `CLAUDE.md`) and `CONTRIBUTING.md`.
+
+# History (rcode, up to version 4)
+
+## M3 — Archon Dashboard Port (v5)
+
+**Superseded** by the version 5 rewrite, which removed the dashboard. Kept below as history.
 
 **Goal:** Port high-value Archon UI patterns into the Diwan/Majlis Preact dashboard without adding server dependencies.
 
@@ -24,54 +52,5 @@ rcode gives teams a real AI team instead of one assistant pretending to be every
 M1 — Ship v2 + Tier Docs shipped 2026-05-16 (phases 01–19). See `MILESTONES.md`.
 M2 — Hardening & Polish (phases 20–33) in progress — see `ROADMAP.md`.
 
-## Modules
-
-- `rcode/` — the unified methodology package (34 agents, 39 skills, 71 workflows, 70 commands, CLI)
-- `cli/` — installer + CLI commands (install, tiers, dashboard, doctor, etc.)
-- `server/dashboard.js` — view-only Majlis dashboard (port 7717) with orchestration + node-pty terminal
-- `server/lib/html/client/` — dashboard client JS modules (render, kanban, main)
-- `docs/` — TIERS.md, STANDARDS.md, METHODOLOGY.md
-- `.github/` — workflows, PR/issue templates
-
-## Stack
-
-- Node.js 20+ (LTS)
-- Pure Node stdlib for dashboard (no framework)
-- No runtime deps; pnpm for dev
-
-## Distribution
-
-- `npm i -g @hanzlahabib/rihal-code` (or `npx @hanzlahabib/rihal-code install`)
-- Install script copies package core into target project's `.rcode/lib/` so projects are self-contained
-
-## Links
-
-- Repo: https://github.com/hanzlahabib/rihal-code
-- Template used by scaffold: https://github.com/rcode-om/template
-- Open issues: https://github.com/hanzlahabib/rihal-code/issues
-
-## Authoritative Rules
-
-- `AGENTS.md` — never-push-to-main, no AI attribution, no --force, no --no-verify
-- `CLAUDE.md` — AI agent project instructions
-- `docs/STANDARDS.md` — 5-component skill spec, commit rules, PR checklist
-
-## Evolution
-
-This document evolves at phase transitions and milestone boundaries.
-
-**After each phase transition:**
-1. Requirements invalidated? → move to Out of Scope with reason
-2. Requirements validated? → move to Validated with phase reference
-3. New requirements emerged? → add to Active
-4. Decisions to log? → add to Key Decisions
-5. "What This Is" still accurate? → update if drifted
-
-**After each milestone (via `/rcode-complete-milestone`):**
-1. Full review of all sections
-2. Core Value check
-3. Audit Out of Scope — reasons still valid?
-4. Update Context with current state
-
 ---
-*Last updated: 2026-05-16 — M3 Archon Dashboard Port started*
+*Last updated: 2026-12-23 — describes Nizam v5*

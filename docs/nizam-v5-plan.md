@@ -9,18 +9,18 @@ A small tool for daily work: give `/nzm-do` a task and get a verified result, wi
 ## Done
 
 - 7 skills and 4 agents under `nzm/`, installer in `cli/`, commands renamed to `nzm-*`.
-- Package `nizamify`, CLI `nzm`, version 5.0.0. 23 tests pass.
+- Package `nizamify`, CLI `nzm`, version 5.0.0. 40 tests pass.
 
-## Remaining
+## Work items
 
-| # | Work | Files | Done when |
-|---|------|-------|-----------|
-| 1 | Rewrite project rules for the new layout, keeping the push-approval, commit and safety rules | `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` | No mention of the dashboard, old folders or removed checks |
-| 2 | Fix release and CI workflows | `.github/` | Every step refers to a file or script that exists |
-| 3 | Remove the old v4 install and leftovers from this repo | `.rcode/`, `.claude/`, root docs and folders | `nzm doctor` reports no leftovers here; user-authored files and `.planning/` kept |
-| 4 | Remaining old branding | README, `package.json` URLs excluded | "rcode" appears only in upgrade detection and migration history. Repository URLs stay until the GitHub repo is renamed |
-| 5 | Live trial of the prompts | temporary project, `install --project` | `/nzm-plan`, `/nzm-do` and `/nzm-review` each run and do what they say |
-| 6 | Independent review of the installer and upgrade path, since it moves and deletes files | `cli/`, `test/` | No proven way to lose a user's file; findings fixed with a test |
+| # | Work | Files | Done when | Status |
+|---|------|-------|-----------|--------|
+| 1 | Rewrite project rules for the new layout, keeping the push-approval, commit and safety rules | `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` | No mention of the dashboard, old folders or removed checks | Done (`1829f736`) |
+| 2 | Fix release and CI workflows | `.github/` | Every step refers to a file or script that exists | Done (`98cad26f`) |
+| 3 | Remove the old v4 install and leftovers from this repo | `.rcode/`, `.claude/`, root docs and folders | `nzm doctor` reports no leftovers here; user-authored files and `.planning/` kept | Done (`c115438e`) |
+| 4 | Remaining old branding | README, `package.json` URLs excluded | "rcode" appears only in upgrade detection and migration history. Repository URLs stay until the GitHub repo is renamed | Done (`bb5a2c8e`) |
+| 5 | Live trial of the prompts | temporary project, `install --project` | `/nzm-plan`, `/nzm-do` and `/nzm-review` each run and do what they say | In progress |
+| 6 | Independent review of the installer and upgrade path, since it moves and deletes files | `cli/`, `test/` | No proven way to lose a user's file; findings fixed with a test | In progress |
 
 Order: 1 to 4, then 5 and 6, then the full test suite and a packed-tarball install in a temporary HOME.
 

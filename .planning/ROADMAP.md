@@ -1,4 +1,10 @@
-# rcode — Roadmap
+# Nizam — Roadmap
+
+## Current state
+
+Version 5.0.0 rewrote rcode as Nizam and removed the dashboard. Current work is tracked in `docs/nizam-v5-plan.md`.
+**M3 — Archon Dashboard Port (v5) is superseded** by that rewrite. Everything below is history from rcode; its
+statuses (including M2 "in progress") predate version 5.
 
 ## Milestones
 
@@ -360,6 +366,8 @@ bash-guard / auth hardening — no raw exec surface.
 ---
 
 # M3 — Archon Dashboard Port (v5)
+
+**Superseded** by the version 5 rewrite, which removed the dashboard.
 
 **Goal:** Port high-value Archon UI patterns into the Diwan/Majlis Preact dashboard,
 reimplemented in Preact — aggregate status chips with filtering, persisted session
