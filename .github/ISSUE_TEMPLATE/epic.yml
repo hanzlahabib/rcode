@@ -1,6 +1,6 @@
 name: "🎯 Epic"
 description: Create a large-scale initiative that contains multiple features and tasks
-labels: ["type: epic", "status: triage"]
+labels: ["type: epic", "status: needs-triage"]
 assignees: []
 body:
   - type: markdown
@@ -16,7 +16,7 @@ body:
       options:
         - label: I have searched existing issues to avoid duplicates
           required: true
-        - label: This epic aligns with project goals and roadmap
+        - label: This epic aligns with project goals
           required: true
         - label: This epic is large enough to warrant breaking into features/tasks
           required: true

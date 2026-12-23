@@ -82,12 +82,9 @@ body:
       label: Component
       description: Which part of the system?
       options:
-        - FE
-        - BE
-        - ML
-        - Design
-        - Documentation
-        - Testing
-        - DevOps
-        - Security
-        - Chores
+        - Skills
+        - Agents
+        - CLI / installer
+        - Tests
+        - Docs
+        - CI

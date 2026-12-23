@@ -1,6 +1,6 @@
 name: "📝 Task"
 description: Create a task for work that needs to be done
-labels: ["type: task", "status: triage"]
+labels: ["type: task", "status: needs-triage"]
 assignees: []
 body:
   - type: markdown
@@ -15,8 +15,6 @@ body:
       description: By submitting this issue, you agree we have no duplications
       options:
         - label: I have searched existing issues to avoid duplicates
-          required: true
-        - label: I have checked the project roadmap
           required: true
         - label: This task is well-defined and actionable
           required: true
@@ -39,15 +37,12 @@ body:
       label: Development Area
       description: Which development area does this task belong to?
       options:
-        - FE
-        - BE
-        - ML
-        - Design
-        - Documentation
-        - Testing
-        - DevOps
-        - Security
-        - Chores
+        - Skills
+        - Agents
+        - CLI / installer
+        - Tests
+        - Docs
+        - CI
     validations:
       required: true
 

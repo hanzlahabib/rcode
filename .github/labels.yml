@@ -52,6 +52,14 @@
   color: "e1e4e8"
   description: "Housekeeping — deps, configs, build scripts"
 
+- name: "type: epic"
+  color: "3e4b9e"
+  description: "Large initiative spanning several issues"
+
+- name: "type: task"
+  color: "c2e0c6"
+  description: "A defined piece of work"
+
 # === Area (which part of the project) ===
 - name: "area: cli"
   color: "c5def5"
