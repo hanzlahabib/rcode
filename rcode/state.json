@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "project": "__PROJECT_NAME__",
+  "_seeded_stub": true,
+  "created": "__INSTALL_DATE__",
+  "updated": "__INSTALL_DATE__",
+  "current_phase": null,
+  "current_plan": 0,
+  "current_sprint": null,
+  "milestone": null,
+  "phases": [],
+  "executions": [],
+  "decisions": [],
+  "blockers": [],
+  "council_sessions": [],
+  "chains": [],
+  "workstreams": [],
+  "active_workstream": null,
+  "last_session": null,
+  "velocity_history": []
+}

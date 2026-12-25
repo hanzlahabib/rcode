@@ -1,1 +1,65 @@
-* @hanzlahabib
+# rcode — Code Owners
+#
+# Routes PR reviews to the right person automatically. Each rule matches
+# a path pattern; only listed owners can approve changes to those paths.
+#
+# When rcode GitHub teams are created, replace @hanzlahabib with
+# @rcode-org/<team> (e.g. @rcode-org/pm-team for rcode-hussain-pm).
+#
+# Catch-all fallback (last rule) points to the repo maintainer.
+
+# -------- Role-specific agent skills --------
+
+/rcode/skills/agents/hussain-pm/         @hanzlahabib
+/rcode/skills/agents/hussain-sm/         @hanzlahabib
+/rcode/skills/agents/raees-orchestrator/ @hanzlahabib
+
+/rcode/skills/agents/waleed-architect/   @hanzlahabib
+/rcode/skills/agents/ahmed-hassani-director/ @hanzlahabib
+/rcode/skills/agents/nasser-eng-manager/ @hanzlahabib
+
+/rcode/skills/agents/layla-designer/     @hanzlahabib
+/rcode/skills/agents/zahra-branding/     @hanzlahabib
+
+/rcode/skills/agents/yousef-backend/     @hanzlahabib
+/rcode/skills/agents/haitham-frontend/   @hanzlahabib
+/rcode/skills/agents/hanzla-engineer/    @hanzlahabib
+/rcode/skills/agents/zayd-ml/            @hanzlahabib
+
+/rcode/skills/agents/fatima-qa/          @hanzlahabib
+/rcode/skills/agents/noor-writer/        @hanzlahabib
+
+/rcode/skills/agents/sadiq-analyst/      @hanzlahabib
+/rcode/skills/agents/mariam-marketing/   @hanzlahabib
+/rcode/skills/agents/majlis-council/     @hanzlahabib
+
+# -------- Action skills by stage (PRDs, architecture, sprint, dev) --------
+
+# 1-analysis — discovery, research, market, PRFAQ, product-brief
+/rcode/skills/actions/1-analysis/        @hanzlahabib
+
+# 2-plan — PRD, epics/stories, milestone, UX design, architecture
+/rcode/skills/actions/2-plan/            @hanzlahabib
+
+# 3-solutioning — architecture decisions, research phase, solution design
+/rcode/skills/actions/3-solutioning/     @hanzlahabib
+
+# 4-implementation — dev-story, sprint-planning, code review, QA
+/rcode/skills/actions/4-implementation/  @hanzlahabib
+
+# -------- Shared rules (cross-cutting) --------
+# Changes here affect ALL skills; require extra scrutiny.
+/rcode/skills/_shared/                   @hanzlahabib
+
+# -------- Core infrastructure --------
+/rcode/bin/                              @hanzlahabib
+/cli/                                    @hanzlahabib
+/.github/                                @hanzlahabib
+/rcode/workflows/                        @hanzlahabib
+/rcode/commands/                         @hanzlahabib
+
+# -------- Brain content layer (v2.0) --------
+/rcode/brain/                            @hanzlahabib
+
+# -------- Catch-all --------
+*                                         @hanzlahabib

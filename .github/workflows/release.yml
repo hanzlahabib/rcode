@@ -1,7 +1,16 @@
 name: release
 
-# Runs when a human pushes a v* tag: checks the package and attaches it to a GitHub release.
-# It does not publish to npm, push commits or create tags, and needs no token beyond GITHUB_TOKEN.
+# Semver release pipeline (issue #161, M4 of v2.0 milestone).
+#
+# Triggers on annotated tag pushes matching v*. Runs the compliance
+# check, verifies the CLI syntax, builds the install bundle, and
+# attaches it to a GitHub Release along with the changelog section for
+# this version.
+#
+# Auth: NO tokens beyond GITHUB_TOKEN are required. The workflow does
+# not push, does not modify main, and does not create tags — tags are
+# created by a human via `git tag -a vX.Y.Z -m "..."` and `git push
+# origin vX.Y.Z`.
 
 on:
   push:
@@ -15,40 +24,115 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      TAG: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout at tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: pnpm
 
-      - name: Tag matches the package version
-        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+      # This repo uses pnpm (pnpm-lock.yaml, lockfileVersion 9.0); `npm ci`
+      # fails with EUSAGE because there is no package-lock.json.
+      - name: Install build dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Run tests
-        run: node --test
+      # Gate the release on a green suite. Without this a tag could publish with
+      # failing tests — exactly how v4.4.0 shipped with 8 red tests while the
+      # README claimed "0 failing" (dogfood finding #941).
+      - name: Run test suite (release gate)
+        run: pnpm test
 
-      - name: Check the packed install
-        run: bash scripts/dogfood-check.sh
+      - name: Build CLI bundle (dist/rcode.js)
+        run: pnpm run build:cli
 
-      - name: Extract the changelog section
+      - name: Verify bundle is self-contained
         run: |
-          awk -v tag="$TAG" '
-            /^## / { if (found) exit; heading = $2; sub(/:$/, "", heading); found = (heading == tag) }
-            found && !/^---$/
-          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          test -s "$RUNNER_TEMP/notes.md" || { echo "CHANGELOG.md has no section for $TAG"; exit 1; }
+          node -c dist/rcode.js
+          node dist/rcode.js version
+          echo "✓ dist/rcode.js parses and runs"
 
-      - name: Pack
-        run: mkdir dist && npm pack --pack-destination dist
+      - name: CLI syntax check
+        run: node -c rcode/bin/rcode-tools.cjs
 
-      - name: Create the GitHub release
+      - name: 5-component skill compliance
+        run: |
+          missing=0
+          for f in rcode/skills/agents/*/SKILL.md rcode/skills/actions/*/*/SKILL.md; do
+            [ -f "$f" ] || continue
+            grep -q "^## Output Format" "$f" || { echo "MISSING Output Format: $f"; missing=$((missing+1)); }
+            grep -q "^## Examples" "$f"      || { echo "MISSING Examples: $f";      missing=$((missing+1)); }
+          done
+          if [ "$missing" -gt 0 ]; then
+            echo "Compliance check failed — $missing missing section(s)"
+            exit 1
+          fi
+          echo "Compliance OK."
+
+      - name: Brain sources dry-run
+        run: |
+          # brain list must return valid JSON with ok:true; don't crash on placeholder URLs
+          node rcode/bin/rcode-tools.cjs brain list > /tmp/brain-list.json
+          grep -q '"ok": true' /tmp/brain-list.json || {
+            echo "brain list did not return ok:true"
+            cat /tmp/brain-list.json
+            exit 1
+          }
+          echo "Brain sources configuration OK."
+
+      - name: Extract version from tag
+        id: version
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          VERSION="${TAG#v}"
+          echo "tag=$TAG"         >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Extract changelog section for this version
+        id: changelog
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          # Slice CHANGELOG.md from `## ${TAG}` or `## v${VERSION}` down to
+          # the next `## ` heading — whichever matches first.
+          VERSION="${{ steps.version.outputs.version }}"
+          awk -v tag="$TAG" -v ver="v$VERSION" '
+            /^## / {
+              if (in_section) { exit }
+              if ($0 ~ tag || $0 ~ ver) { in_section = 1; print; next }
+            }
+            in_section { print }
+          ' CHANGELOG.md > /tmp/release-notes.md
+          if [ ! -s /tmp/release-notes.md ]; then
+            echo "No CHANGELOG section found for $TAG — using fallback notes."
+            echo "# $TAG" > /tmp/release-notes.md
+            echo "" >> /tmp/release-notes.md
+            echo "See CHANGELOG.md for details." >> /tmp/release-notes.md
+          fi
+
+      - name: Build install bundle (tar.gz of the rcode/ + cli/ + docs/ tree)
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          mkdir -p dist
+          tar czf "dist/rcode-${TAG}.tar.gz" \
+            rcode/ cli/ docs/ \
+            README.md CHANGELOG.md CONTRIBUTING.md AGENTS.md package.json
+          ls -lh dist/
+
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          body_path: ${{ runner.temp }}/notes.md
-          files: dist/*.tgz
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          body_path: /tmp/release-notes.md
+          files: dist/rcode-*.tar.gz
+          draft: false
+          prerelease: ${{ contains(steps.version.outputs.tag, '-') }}

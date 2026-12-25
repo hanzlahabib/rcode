@@ -1,0 +1,48 @@
+---
+name: rcode-check-implementation-readiness
+internal: true
+description: "Check PRD, UX, architecture and stories are aligned before build. Use when: \"readiness check\", \"can we start building\". Not during implementation."
+disable-model-invocation: true
+triggers:
+  - "check implementation readiness"
+  - "is this ready for dev"
+  - "verify alignment"
+  - "readiness check"
+  - "IR check"
+  - "can we start building"
+user-invocable: true
+---
+
+@.rcode/references/karpathy-guidelines.md
+
+
+## Overview
+
+Verify that PRD, UX designs, architecture decisions, and epics/stories are all aligned and ready for implementation.
+
+## Workflow
+
+Follow the instructions in ./workflow.md.
+
+## When NOT to use this skill
+
+Do NOT use during active implementation — if work is already in progress, use
+`rcode-correct-course` instead. Do NOT invoke for a single-artifact review (e.g. "check
+this PRD"); scope this skill to cross-artifact alignment checks before a phase starts.
+
+## Output Format
+
+- Produces an alignment report with checklist format
+- Each artifact checked: PRD exists? | UX exists? | ADR exists? | Stories exist? | Cross-references match?
+- Final verdict: READY / BLOCKED (with explicit blockers)
+- Do NOT declare ready if any artifact is missing or references are stale
+
+## Examples
+
+### Happy Path
+**Input:** "Check if phase-03 is ready for implementation"
+**Expected behavior:** Read all artifacts in .rcode/phases/phase-03/. Cross-check references. Produce table with READY/MISSING per artifact. Final verdict with any blockers.
+
+### Edge Case: Stale Cross-References
+**Input:** (PRD mentions a feature that has no corresponding story)
+**Expected behavior:** Report as BLOCKED: "PRD section 3.2 references 'admin panel' but no story exists. Either create the story or remove from PRD scope."

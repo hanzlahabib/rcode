@@ -1,6 +1,17 @@
 name: dogfood
 
-# Installs and uninstalls the packed release in a temporary home directory.
+# Runs the dogfood smoke checks on every push + pull request.
+# Fails the build if any of the closed Phase 9 audit issues regress:
+#   #455 — sync silent no-op on heading-style ROADMAP
+#   #460 — phase add CLI missing
+#   #462 — phase add wrote to wrong state file
+#   #464 — roadmap parser only handled pipe-table format
+#   #465 — workflows reference non-existent CLI subcommands (15 known, gate
+#          fails on any NEW drift beyond the tracked baseline)
+#
+# Designed to run in <30s. The artifact-schema check shells out to
+# `node --test test/artifact-schema.test.cjs`, which requires devDependencies
+# (zod) — hence the install step (same rationale as test.yml, see #887).
 
 on:
   push:
@@ -8,17 +19,29 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: read
-
 jobs:
   dogfood:
-    name: packed install
+    name: dogfood smoke checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: setup pnpm
+        uses: pnpm/action-setup@v4
         with:
-          node-version: 20
-      - run: bash scripts/dogfood-check.sh
+          version: 10
+
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: pnpm
+
+      - name: install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: run dogfood checks
+        run: bash scripts/dogfood-check.sh

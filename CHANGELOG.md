@@ -1,21 +1,6 @@
 # CHANGELOG
 
-All notable changes to Nizam are documented here. Up to version 4 it was called rcode.
-
----
-## v5.0.0 (2026-12-23): rewritten around what is actually used
-
-A small tool replaces the old one: 7 commands and 4 agents instead of 117 commands, 101 skills and 46 agents. See
-[docs/migration-v5.md](docs/migration-v5.md).
-
-- **Renamed.** The package is `nizamify` (was `@hanzlaa/rcode`), the CLI is `nzm`, and commands start with `nzm-`.
-- **`/nzm-do` does the work** instead of asking which command to run.
-- **One format.** Every command is a skill. Prompts are short, with no banners, state files or guard blocks.
-- **No hooks, dashboard, dependencies, build step or automatic install.** The CLI is `install`, `update`,
-  `uninstall` and `doctor`.
-- **Clean upgrades.** Install and uninstall move the files of every earlier version to a backup, identified by exact
-  path, and leave your own files alone.
-- **IDEs:** Claude Code and Codex. Cursor, Windsurf, Gemini and Antigravity are no longer supported.
+All notable changes to rcode are documented here.
 
 ---
 ## v4.19.1 (2026-10-16) — the minimal profile now holds for global installs
