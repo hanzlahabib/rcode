@@ -1,18 +1,18 @@
 # Full Command Reference
 
-All 96 rcode commands, grouped by purpose. Each entry includes syntax, examples, and related commands.
+All 96 orva commands, grouped by purpose. Each entry includes syntax, examples, and related commands.
 
 ---
 
 ## Router + Lifecycle (8 commands)
 
-### `/rcode-init`
-**Purpose:** Initialize rcode in a new or existing project.
+### `/orva-init`
+**Purpose:** Initialize orva in a new or existing project.
 
-Initialize rcode and set project baseline.
+Initialize orva and set project baseline.
 
 ```
-/rcode-init
+/orva-init
 ```
 
 Detects project state (new / existing / returning), asks for:
@@ -20,17 +20,17 @@ Detects project state (new / existing / returning), asks for:
 - Model profile (quality, balanced, budget)
 - Branching strategy preference
 
-Creates `.rcode/config.yaml` and `.rcode/JOURNEY.md` (project journey baseline).
+Creates `.orva/config.yaml` and `.orva/JOURNEY.md` (project journey baseline).
 
-**Related:** `/rcode-settings`, `/rcode-status`
+**Related:** `/orva-settings`, `/orva-status`
 
 ---
 
-### `/rcode-do`
+### `/orva-do`
 **Purpose:** Interactive router — guided discovery of next action.
 
 ```
-/rcode-do
+/orva-do
 ```
 
 Routes you based on current project state:
@@ -39,30 +39,30 @@ Routes you based on current project state:
 - Have a plan → suggest execute
 - Mid-execution → suggest continue, pause, or review
 
-**Related:** `/rcode-council`, `/rcode-chain`, `/rcode-plan`, `/rcode-execute`
+**Related:** `/orva-council`, `/orva-chain`, `/orva-plan`, `/orva-execute`
 
 ---
 
-### `/rcode-help`
+### `/orva-help`
 **Purpose:** List all available commands.
 
 ```
-/rcode-help
-/rcode-help council
+/orva-help
+/orva-help council
 ```
 
 Shows available commands by category. Optionally filter by keyword.
 
-**Related:** `/rcode-do`
+**Related:** `/orva-do`
 
 ---
 
-### `/rcode-status`
+### `/orva-status`
 **Purpose:** View project state formatted (phases, decisions, sessions, blockers).
 
 ```
-/rcode-status
-/rcode-status --json
+/orva-status
+/orva-status --json
 ```
 
 Displays:
@@ -74,15 +74,15 @@ Displays:
 
 Add `--json` for machine-readable output.
 
-**Related:** `/rcode-stats`, `/rcode-health`
+**Related:** `/orva-stats`, `/orva-health`
 
 ---
 
-### `/rcode-stats`
+### `/orva-stats`
 **Purpose:** Project statistics (commands run, artifacts created, tokens used).
 
 ```
-/rcode-stats
+/orva-stats
 ```
 
 Shows:
@@ -92,16 +92,16 @@ Shows:
 - Phases completed
 - Total tokens consumed (by model)
 
-**Related:** `/rcode-status`, `/rcode-health`
+**Related:** `/orva-status`, `/orva-health`
 
 ---
 
-### `/rcode-health`
+### `/orva-health`
 **Purpose:** Diagnostic check — detect broken state, orphaned files, stale locks.
 
 ```
-/rcode-health
-/rcode-health --fix
+/orva-health
+/orva-health --fix
 ```
 
 Checks:
@@ -112,16 +112,16 @@ Checks:
 
 Add `--fix` to auto-correct safe issues.
 
-**Related:** `/rcode-status`, `/rcode-forensics`
+**Related:** `/orva-status`, `/orva-forensics`
 
 ---
 
-### `/rcode-forensics`
+### `/orva-forensics`
 **Purpose:** Post-mortem investigation for failed commands.
 
 ```
-/rcode-forensics --last
-/rcode-forensics 2026-04-12
+/orva-forensics --last
+/orva-forensics 2026-04-12
 ```
 
 Analyzes:
@@ -130,31 +130,31 @@ Analyzes:
 - State corruption or conflicts
 - Orphaned artifacts
 
-**Related:** `/rcode-health`, `/rcode-correct-course`
+**Related:** `/orva-health`, `/orva-correct-course`
 
 ---
 
-### `/rcode-update`
-**Purpose:** Update rcode to latest version.
+### `/orva-update`
+**Purpose:** Update orva to latest version.
 
 ```
-/rcode-update
-/rcode-update --dry-run
+/orva-update
+/orva-update --dry-run
 ```
 
 Downloads latest from v2-prototype branch. Add `--dry-run` to preview changes.
 
-**Related:** `/rcode-install`
+**Related:** `/orva-install`
 
 ---
 
 ## Discovery + Research (7 commands)
 
-### `/rcode-new-project`
+### `/orva-new-project`
 **Purpose:** Deep discovery for greenfield projects.
 
 ```
-/rcode-new-project build a saas rental platform
+/orva-new-project build a saas rental platform
 ```
 
 Spawns a parallel chain:
@@ -164,16 +164,16 @@ Spawns a parallel chain:
 
 Outputs: MARKET.md, FEASIBILITY.md, SCOPE.md (in `.planning/chains/`).
 
-**Related:** `/rcode-chain`, `/rcode-plan`
+**Related:** `/orva-chain`, `/orva-plan`
 
 ---
 
-### `/rcode-map-codebase`
+### `/orva-map-codebase`
 **Purpose:** Analyze and map project structure, dependencies, modules.
 
 ```
-/rcode-map-codebase
-/rcode-map-codebase --depth 2
+/orva-map-codebase
+/orva-map-codebase --depth 2
 ```
 
 Outputs codebase topology:
@@ -182,16 +182,16 @@ Outputs codebase topology:
 - Dependency graph
 - Technology stack detected
 
-**Related:** `/rcode-scan`, `/rcode-explore`, `/rcode-document-project`
+**Related:** `/orva-scan`, `/orva-explore`, `/orva-document-project`
 
 ---
 
-### `/rcode-scan`
+### `/orva-scan`
 **Purpose:** Lightweight codebase assessment (faster than map-codebase).
 
 ```
-/rcode-scan
-/rcode-scan --focus=src/auth
+/orva-scan
+/orva-scan --focus=src/auth
 ```
 
 Quick snapshot of:
@@ -200,16 +200,16 @@ Quick snapshot of:
 - Languages and frameworks
 - Obvious gaps or red flags
 
-**Related:** `/rcode-map-codebase`, `/rcode-explore`
+**Related:** `/orva-map-codebase`, `/orva-explore`
 
 ---
 
-### `/rcode-explore`
+### `/orva-explore`
 **Purpose:** Guided codebase exploration by topic.
 
 ```
-/rcode-explore authentication
-/rcode-explore how is state managed?
+/orva-explore authentication
+/orva-explore how is state managed?
 ```
 
 Searches codebase for a topic and produces:
@@ -217,16 +217,16 @@ Searches codebase for a topic and produces:
 - Architecture summary for that area
 - Implementation patterns found
 
-**Related:** `/rcode-map-codebase`, `/rcode-scan`
+**Related:** `/orva-map-codebase`, `/orva-scan`
 
 ---
 
-### `/rcode-document-project`
+### `/orva-document-project`
 **Purpose:** Auto-generate project documentation.
 
 ```
-/rcode-document-project
-/rcode-document-project --sections=arch,api,install
+/orva-document-project
+/orva-document-project --sections=arch,api,install
 ```
 
 Creates or updates:
@@ -237,16 +237,16 @@ Creates or updates:
 
 Outputs to `docs/` or specified directory.
 
-**Related:** `/rcode-docs-update`, `/rcode-map-codebase`
+**Related:** `/orva-docs-update`, `/orva-map-codebase`
 
 ---
 
-### `/rcode-analyze-dependencies`
+### `/orva-analyze-dependencies`
 **Purpose:** Audit and suggest dependency updates.
 
 ```
-/rcode-analyze-dependencies
-/rcode-analyze-dependencies --security
+/orva-analyze-dependencies
+/orva-analyze-dependencies --security
 ```
 
 Analyzes:
@@ -257,38 +257,38 @@ Analyzes:
 
 Add `--security` for security-only scan.
 
-**Related:** `/rcode-map-codebase`, `/rcode-scan`
+**Related:** `/orva-map-codebase`, `/orva-scan`
 
 ---
 
 ## Planning (7 commands)
 
-### `/rcode-plan`
+### `/orva-plan`
 **Purpose:** Write a detailed SPRINT.md with verification.
 
 ```
-/rcode-plan build user authentication module
-/rcode-plan 02 implement payments
+/orva-plan build user authentication module
+/orva-plan 02 implement payments
 ```
 
 Flow:
-1. `rcode-planner` writes SPRINT.md (tasks, subtasks, success criteria)
-2. `rcode-sprint-checker` validates plan quality before execution
+1. `orva-planner` writes SPRINT.md (tasks, subtasks, success criteria)
+2. `orva-sprint-checker` validates plan quality before execution
 3. On failure, loops back to the planner with feedback — capped at 1 iteration in yolo/autonomous mode, 3 in guided mode
 
 Outputs: `.planning/phases/{phase-slug}/{phase}-{plan}-SPRINT.md`.
 
-**Related:** `/rcode-chain`, `/rcode-execute`
+**Related:** `/orva-chain`, `/orva-execute`
 
 ---
 
-### `/rcode-chain`
+### `/orva-chain`
 **Purpose:** Sequential pipeline — each agent reads previous output.
 
 ```
-/rcode-chain research-plan build rental app in dubai
-/rcode-chain feasibility migrate to serverless
-/rcode-chain custom researcher,architect,planner "your topic"
+/orva-chain research-plan build rental app in dubai
+/orva-chain feasibility migrate to serverless
+/orva-chain custom researcher,architect,planner "your topic"
 ```
 
 Presets:
@@ -301,29 +301,29 @@ Or custom: comma-separated agent names + topic.
 
 Outputs: typed artifacts per stage (RESEARCH.md, SCOPE.md, PLAN.md) in `.planning/chains/`.
 
-**Related:** `/rcode-council`, `/rcode-plan`, `/rcode-discuss`
+**Related:** `/orva-council`, `/orva-plan`, `/orva-discuss`
 
 ---
 
-### `/rcode-create-epics-and-stories`
+### `/orva-create-epics-and-stories`
 **Purpose:** Break a phase into epics and user stories.
 
 ```
-/rcode-create-epics-and-stories 02
-/rcode-create-epics-and-stories "build payment processing"
+/orva-create-epics-and-stories 02
+/orva-create-epics-and-stories "build payment processing"
 ```
 
 Outputs: structured epics with acceptance criteria and story points.
 
-**Related:** `/rcode-create-story`, `/rcode-dev-story`, `/rcode-sprint-planning`
+**Related:** `/orva-create-story`, `/orva-dev-story`, `/orva-sprint-planning`
 
 ---
 
-### `/rcode-create-story`
+### `/orva-create-story`
 **Purpose:** Write a single user story.
 
 ```
-/rcode-create-story .planning/epics/EPIC-01.md [--story <id>]
+/orva-create-story .planning/epics/EPIC-01.md [--story <id>]
 ```
 
 Requires an `<EPIC-file.md>` path argument — errors with "File not found" if the file doesn't exist. If `--story` is omitted, lists the epic's stories and asks which one to extract.
@@ -334,15 +334,15 @@ Outputs:
 - Definition of done checklist
 - Related tasks
 
-**Related:** `/rcode-create-epics-and-stories`, `/rcode-dev-story`
+**Related:** `/orva-create-epics-and-stories`, `/orva-dev-story`
 
 ---
 
-### `/rcode-dev-story`
+### `/orva-dev-story`
 **Purpose:** Convert a user story into a dev task.
 
 ```
-/rcode-dev-story "As a user, I want to reset my password"
+/orva-dev-story "As a user, I want to reset my password"
 ```
 
 Outputs:
@@ -351,15 +351,15 @@ Outputs:
 - File/function/method names needed
 - Test cases
 
-**Related:** `/rcode-create-story`, `/rcode-plan`
+**Related:** `/orva-create-story`, `/orva-plan`
 
 ---
 
-### `/rcode-sprint-planning`
+### `/orva-sprint-planning`
 **Purpose:** Plan a sprint from a backlog.
 
 ```
-/rcode-sprint-planning [--phase <NN>] [--velocity <points>] [--goal "Sprint goal"]
+/orva-sprint-planning [--phase <NN>] [--velocity <points>] [--goal "Sprint goal"]
 ```
 
 Produces:
@@ -368,31 +368,31 @@ Produces:
 - Capacity check
 - Risk assessment
 
-**Related:** `/rcode-plan`, `/rcode-create-epics-and-stories`
+**Related:** `/orva-plan`, `/orva-create-epics-and-stories`
 
 ---
 
-### `/rcode-brainstorm`
+### `/orva-brainstorm`
 **Purpose:** Open-ended idea generation with the council.
 
 ```
-/rcode-brainstorm features for a social commerce platform
+/orva-brainstorm features for a social commerce platform
 ```
 
 All 5 council agents contribute ideas. Outputs: session artifact with ideas grouped by theme.
 
-**Related:** `/rcode-council`, `/rcode-discuss`
+**Related:** `/orva-council`, `/orva-discuss`
 
 ---
 
 ## Execution (6 commands)
 
-### `/rcode-execute`
+### `/orva-execute`
 **Purpose:** Execute a plan with atomic commits + post-gates.
 
 ```
-/rcode-execute .planning/phases/01/PLAN.md
-/rcode-execute 02
+/orva-execute .planning/phases/01/PLAN.md
+/orva-execute 02
 ```
 
 Flow:
@@ -404,30 +404,30 @@ Flow:
    - nyquist-auditor (test coverage)
 5. Output: SUMMARY.md + commits
 
-**Related:** `/rcode-quick`, `/rcode-autonomous`, `/rcode-undo`
+**Related:** `/orva-quick`, `/orva-autonomous`, `/orva-undo`
 
 ---
 
-### `/rcode-quick`
+### `/orva-quick`
 **Purpose:** Execute a trivial task inline (no ceremony).
 
 ```
-/rcode-quick fix the typo in README
-/rcode-quick add eslint rule for no-console
+/orva-quick fix the typo in README
+/orva-quick add eslint rule for no-console
 ```
 
 Shortcut for small changes that don't need a full plan. Single commit, no gates.
 
-**Related:** `/rcode-execute`, `/rcode-autonomous`
+**Related:** `/orva-execute`, `/orva-autonomous`
 
 ---
 
-### `/rcode-autonomous`
+### `/orva-autonomous`
 **Purpose:** Execute all remaining phases without human input.
 
 ```
-/rcode-autonomous --until=phase-5
-/rcode-autonomous --token-budget=1M
+/orva-autonomous --until=phase-5
+/orva-autonomous --token-budget=1M
 ```
 
 Runs all phases sequentially. Options:
@@ -437,16 +437,16 @@ Runs all phases sequentially. Options:
 
 Requires explicit approval.
 
-**Related:** `/rcode-execute`, `/rcode-audit-fix`
+**Related:** `/orva-execute`, `/orva-audit-fix`
 
 ---
 
-### `/rcode-audit-fix`
+### `/orva-audit-fix`
 **Purpose:** Autonomous audit-to-fix pipeline.
 
 ```
-/rcode-audit-fix --focus=src/auth
-/rcode-audit-fix --issue-type=security
+/orva-audit-fix --focus=src/auth
+/orva-audit-fix --issue-type=security
 ```
 
 Flow:
@@ -454,32 +454,32 @@ Flow:
 2. Edge-case-hunter finds gaps
 3. Fixer commits fixes with explanations
 
-**Related:** `/rcode-execute`, `/rcode-review-fix`
+**Related:** `/orva-execute`, `/orva-review-fix`
 
 ---
 
-### `/rcode-undo`
+### `/orva-undo`
 **Purpose:** Safely revert last completed phase.
 
 ```
-/rcode-undo
-/rcode-undo --keep-artifacts
+/orva-undo
+/orva-undo --keep-artifacts
 ```
 
 Reverts commits from the phase and marks phase incomplete. Keeps artifacts by default; add `--keep-artifacts` to preserve.
 
-**Related:** `/rcode-correct-course`, `/rcode-pause-work`
+**Related:** `/orva-correct-course`, `/orva-pause-work`
 
 ---
 
 ## Observability + Review (11 commands)
 
-### `/rcode-review`
+### `/orva-review`
 **Purpose:** Review recent code changes.
 
 ```
-/rcode-review HEAD~3..HEAD
-/rcode-review --branch=feature/auth
+/orva-review HEAD~3..HEAD
+/orva-review --branch=feature/auth
 ```
 
 Produces:
@@ -488,42 +488,42 @@ Produces:
 - Suggestions for improvement
 - Compliance check
 
-**Related:** `/rcode-review-fix`, `/rcode-review --karpathy`
+**Related:** `/orva-review-fix`, `/orva-review --karpathy`
 
 ---
 
-### `/rcode-review-fix`
+### `/orva-review-fix`
 **Purpose:** Auto-fix issues found by code-review.
 
 ```
-/rcode-review-fix HEAD~3..HEAD
+/orva-review-fix HEAD~3..HEAD
 ```
 
-Runs `/rcode-review`, then automatically fixes all flagged issues.
+Runs `/orva-review`, then automatically fixes all flagged issues.
 
-**Related:** `/rcode-review`, `/rcode-audit-fix`
+**Related:** `/orva-review`, `/orva-audit-fix`
 
 ---
 
-### `/rcode-review --attack`
-**Purpose:** Stress-test a design or implementation. Folded into `/rcode-review` as a flag.
+### `/orva-review --attack`
+**Purpose:** Stress-test a design or implementation. Folded into `/orva-review` as a flag.
 
 ```
-/rcode-review .planning/phases/01/PLAN.md --attack
-/rcode-review "our payment flow" --attack
+/orva-review .planning/phases/01/PLAN.md --attack
+/orva-review "our payment flow" --attack
 ```
 
 Fatima (QA) and Waleed (CTO) pick apart the design, find worst-case scenarios.
 
-**Related:** `/rcode-review`, `/rcode-review --edge-cases`
+**Related:** `/orva-review`, `/orva-review --edge-cases`
 
 ---
 
-### `/rcode-review --edge-cases`
+### `/orva-review --edge-cases`
 **Purpose:** Find edge cases and error paths.
 
 ```
-/rcode-review --edge-cases src/payment/process.js
+/orva-review --edge-cases src/payment/process.js
 ```
 
 Audits code for:
@@ -532,16 +532,16 @@ Audits code for:
 - Race conditions
 - Input validation gaps
 
-**Related:** `/rcode-review`, `/rcode-review --attack`
+**Related:** `/orva-review`, `/orva-review --attack`
 
 ---
 
-### `/rcode-review --karpathy`
-**Purpose:** Audit code vs Karpathy's 4 coding principles. Folded into `/rcode-review` as a flag.
+### `/orva-review --karpathy`
+**Purpose:** Audit code vs Karpathy's 4 coding principles. Folded into `/orva-review` as a flag.
 
 ```
-/rcode-review HEAD~5..HEAD --karpathy
-/rcode-review 03 --files=src/auth/ --karpathy
+/orva-review HEAD~5..HEAD --karpathy
+/orva-review 03 --files=src/auth/ --karpathy
 ```
 
 Checks:
@@ -550,16 +550,16 @@ Checks:
 3. Surgical changes (minimal, focused edits)
 4. Goal-driven execution (verifiable success criteria)
 
-**Related:** `/rcode-review`, `/rcode-execute`
+**Related:** `/orva-review`, `/orva-execute`
 
 ---
 
-### `/rcode-secure-phase`
+### `/orva-secure-phase`
 **Purpose:** Security-focused verification of a phase.
 
 ```
-/rcode-secure-phase 02
-/rcode-secure-phase .planning/phases/02/PLAN.md
+/orva-secure-phase 02
+/orva-secure-phase .planning/phases/02/PLAN.md
 ```
 
 Audits:
@@ -568,17 +568,17 @@ Audits:
 - Data sensitivity handling
 - Third-party integrations
 
-**Related:** `/rcode-review`, `/rcode-review --attack`
+**Related:** `/orva-review`, `/orva-review --attack`
 
 ---
 
-### `/rcode-show`
+### `/orva-show`
 **Purpose:** Display artifact by ID (phase, plan, task, session).
 
 ```
-/rcode-show M1
-/rcode-show 02.01
-/rcode-show council-2026-04-12-auth
+/orva-show M1
+/orva-show 02.01
+/orva-show council-2026-04-12-auth
 ```
 
 Outputs full content of:
@@ -589,16 +589,16 @@ Outputs full content of:
 - Council session
 - Chain output
 
-**Related:** `/rcode-why`, `/rcode-status`
+**Related:** `/orva-why`, `/orva-status`
 
 ---
 
-### `/rcode-why`
+### `/orva-why`
 **Purpose:** Explain why a specific agent was chosen.
 
 ```
-/rcode-why 02
-/rcode-why council-2026-04-12
+/orva-why 02
+/orva-why council-2026-04-12
 ```
 
 Shows:
@@ -607,16 +607,16 @@ Shows:
 - Classifier decision (if multilingual)
 - Keyword matches
 
-**Related:** `/rcode-show`, `/rcode-council --explain`
+**Related:** `/orva-show`, `/orva-council --explain`
 
 ---
 
-### `/rcode-rerun`
+### `/orva-rerun`
 **Purpose:** Re-execute a previous command/session.
 
 ```
-/rcode-rerun M1
-/rcode-rerun council-2026-04-12-auth
+/orva-rerun M1
+/orva-rerun council-2026-04-12-auth
 ```
 
 Re-spawns the same agents with the same context. Useful for:
@@ -624,17 +624,17 @@ Re-spawns the same agents with the same context. Useful for:
 - Re-verifying decisions
 - Updating outputs after code changes
 
-**Related:** `/rcode-show`, `/rcode-correct-course`
+**Related:** `/orva-show`, `/orva-correct-course`
 
 ---
 
-### `/rcode-diff`
+### `/orva-diff`
 **Purpose:** Compare two artifacts or phases.
 
 ```
-/rcode-diff 01 02
-/rcode-diff PLAN.md PLAN.md.old
-/rcode-diff council-session-1 council-session-2
+/orva-diff 01 02
+/orva-diff PLAN.md PLAN.md.old
+/orva-diff council-session-1 council-session-2
 ```
 
 Shows:
@@ -643,21 +643,21 @@ Shows:
 - Scope creep detection
 - Decision evolution
 
-**Related:** `/rcode-show`, `/rcode-status`
+**Related:** `/orva-show`, `/orva-status`
 
 ---
 
 ## Recovery + Correction (4 commands)
 
-### `/rcode-pause-work`
+### `/orva-pause-work`
 **Purpose:** Save session context and pause.
 
 ```
-/rcode-pause-work
+/orva-pause-work
 ```
 
 Writes:
-- `.rcode/HANDOFF.json` — machine-readable context
+- `.orva/HANDOFF.json` — machine-readable context
 - `.planning/.continue-here.md` — human-readable summary
 
 Captures:
@@ -666,16 +666,16 @@ Captures:
 - Last command output
 - Unfinished tasks
 
-**Related:** `/rcode-resume-work`, `/rcode-correct-course`
+**Related:** `/orva-resume-work`, `/orva-correct-course`
 
 ---
 
-### `/rcode-resume-work`
+### `/orva-resume-work`
 **Purpose:** Resume from a pause.
 
 ```
-/rcode-resume-work
-/rcode-resume-work --handoff=.rcode/HANDOFF.json
+/orva-resume-work
+/orva-resume-work --handoff=.orva/HANDOFF.json
 ```
 
 Loads HANDOFF.json and surfaces:
@@ -684,16 +684,16 @@ Loads HANDOFF.json and surfaces:
 - Last artifacts
 - Suggested next action
 
-**Related:** `/rcode-pause-work`, `/rcode-do`
+**Related:** `/orva-pause-work`, `/orva-do`
 
 ---
 
-### `/rcode-correct-course`
+### `/orva-correct-course`
 **Purpose:** Recover from a failed or derailed phase.
 
 ```
-/rcode-correct-course
-/rcode-correct-course 02 --reason="stack incompatibility"
+/orva-correct-course
+/orva-correct-course 02 --reason="stack incompatibility"
 ```
 
 Analyzes failure and suggests:
@@ -702,16 +702,16 @@ Analyzes failure and suggests:
 - Pivot to different approach
 - Re-plan with new constraints
 
-**Related:** `/rcode-undo`, `/rcode-pause-work`
+**Related:** `/orva-undo`, `/orva-pause-work`
 
 ---
 
-### `/rcode-next`
+### `/orva-next`
 **Purpose:** Move to the next phase.
 
 ```
-/rcode-next
-/rcode-next --phase=03
+/orva-next
+/orva-next --phase=03
 ```
 
 Marks current phase complete and advances. Shows:
@@ -719,19 +719,19 @@ Marks current phase complete and advances. Shows:
 - Next phase goals
 - Suggested first command
 
-**Related:** `/rcode-status`, `/rcode-do`
+**Related:** `/orva-status`, `/orva-do`
 
 ---
 
 ## Multi-Agent Modes (3 commands)
 
-### `/rcode-council`
+### `/orva-council`
 **Purpose:** Parallel debate — all agents respond simultaneously.
 
 ```
-/rcode-council should we rewrite the auth system?
-/rcode-council --agents=waleed,fatima,sadiq "our tech debt"
-/rcode-council --explain "should we migrate to microservices?"
+/orva-council should we rewrite the auth system?
+/orva-council --agents=waleed,fatima,sadiq "our tech debt"
+/orva-council --explain "should we migrate to microservices?"
 ```
 
 Flow:
@@ -746,37 +746,37 @@ Options:
 
 Outputs: `.planning/council-sessions/council-{date}-{slug}.md`.
 
-**Related:** `/rcode-chain`, `/rcode-discuss`, `/rcode-brainstorm`
+**Related:** `/orva-chain`, `/orva-discuss`, `/orva-brainstorm`
 
 ---
 
-### `/rcode-chain`
+### `/orva-chain`
 (See Planning section)
 
 ---
 
-### `/rcode-discuss`
+### `/orva-discuss`
 **Purpose:** Single agent, conversational tone.
 
 ```
-/rcode-discuss waleed can we use redis for caching?
-/rcode-discuss what's our biggest technical risk?
-/rcode-discuss fatima is the test coverage adequate?
+/orva-discuss waleed can we use redis for caching?
+/orva-discuss what's our biggest technical risk?
+/orva-discuss fatima is the test coverage adequate?
 ```
 
 If no agent named, scorer picks top match based on question keywords.
 
-**Related:** `/rcode-council`, `/rcode-chain`
+**Related:** `/orva-council`, `/orva-chain`
 
 ---
 
 ## Configuration + Setup (4 commands)
 
-### `/rcode-settings`
+### `/orva-settings`
 **Purpose:** Interactive configuration.
 
 ```
-/rcode-settings
+/orva-settings
 ```
 
 Edit:
@@ -787,17 +787,17 @@ Edit:
 - Branching strategy
 - Workflow toggles (plan-checker, post-gates)
 
-**Related:** `/rcode-init`, `/rcode-profile-user`, `/rcode-config`
+**Related:** `/orva-init`, `/orva-profile-user`, `/orva-config`
 
 ---
 
-### `/rcode-install`
+### `/orva-install`
 **Purpose:** Install specific modules or update installation.
 
 ```
-/rcode-install --module=core
-/rcode-install --module=execution --force
-/rcode-install --ide=cursor
+/orva-install --module=core
+/orva-install --module=execution --force
+/orva-install --ide=cursor
 ```
 
 Modules:
@@ -805,16 +805,16 @@ Modules:
 - `execution` — executor, planner, verifier + gates
 - `discovery` — codebase-mapper, researcher, code-review
 
-**Related:** `/rcode-update`, `/rcode-init`
+**Related:** `/orva-update`, `/orva-init`
 
 ---
 
-### `/rcode-enable-hooks`
+### `/orva-enable-hooks`
 **Purpose:** Install opt-in pre/post-workflow hooks.
 
 ```
-/rcode-enable-hooks
-/rcode-enable-hooks --hook=pre-edit
+/orva-enable-hooks
+/orva-enable-hooks --hook=pre-edit
 ```
 
 Installs into `.claude/settings.json`:
@@ -822,15 +822,15 @@ Installs into `.claude/settings.json`:
 2. **pre-workflow** — soft intent warnings
 3. **post-commit** — blocks AI attribution, validates format
 
-**Related:** `/rcode-settings`
+**Related:** `/orva-settings`
 
 ---
 
-### `/rcode-profile-user`
+### `/orva-profile-user`
 **Purpose:** Generate your behavioral profile for agent personalization.
 
 ```
-/rcode-profile-user
+/orva-profile-user
 ```
 
 Asks about:
@@ -841,31 +841,31 @@ Asks about:
 
 Profile guides agent response styles.
 
-**Related:** `/rcode-settings`, `/rcode-init`
+**Related:** `/orva-settings`, `/orva-init`
 
 ---
 
-### `/rcode-config`
+### `/orva-config`
 **Purpose:** View or edit config directly.
 
 ```
-/rcode-config
-/rcode-config --set=model_profile=quality
+/orva-config
+/orva-config --set=model_profile=quality
 ```
 
-Shows current `.rcode/config.yaml`. Add `--set=KEY=VALUE` to update single field.
+Shows current `.orva/config.yaml`. Add `--set=KEY=VALUE` to update single field.
 
-**Related:** `/rcode-settings`
+**Related:** `/orva-settings`
 
 ---
 
 ## Lifecycle + Phases (9 commands)
 
-### `/rcode-insert-phase`
+### `/orva-insert-phase`
 **Purpose:** Insert urgent work as a decimal phase mid-cycle.
 
 ```
-/rcode-insert-phase 02 "fix critical bug in auth"
+/orva-insert-phase 02 "fix critical bug in auth"
 ```
 
 Creates phase `02.1` (inserted between 02 and 03). Useful for:
@@ -873,15 +873,15 @@ Creates phase `02.1` (inserted between 02 and 03). Useful for:
 - Discovered blockers
 - Regulatory/security requirements
 
-**Related:** `/rcode-new-milestone`, `/rcode-next`
+**Related:** `/orva-new-milestone`, `/orva-next`
 
 ---
 
-### `/rcode-new-milestone`
+### `/orva-new-milestone`
 **Purpose:** Start a new milestone cycle.
 
 ```
-/rcode-new-milestone "M2: Scaling Phase"
+/orva-new-milestone "M2: Scaling Phase"
 ```
 
 Marks:
@@ -891,15 +891,15 @@ Marks:
 
 Outputs: summary of previous milestone.
 
-**Related:** `/rcode-complete-milestone`, `/rcode-audit-milestone`
+**Related:** `/orva-complete-milestone`, `/orva-audit-milestone`
 
 ---
 
-### `/rcode-audit-milestone`
+### `/orva-audit-milestone`
 **Purpose:** Audit a milestone's completion.
 
 ```
-/rcode-audit-milestone M1
+/orva-audit-milestone M1
 ```
 
 Verifies:
@@ -908,16 +908,16 @@ Verifies:
 - Deliverables match scope
 - No orphaned tasks
 
-**Related:** `/rcode-complete-milestone`, `/rcode-milestone-summary`
+**Related:** `/orva-complete-milestone`, `/orva-milestone-summary`
 
 ---
 
-### `/rcode-complete-milestone`
+### `/orva-complete-milestone`
 **Purpose:** Mark a milestone complete and generate summary.
 
 ```
-/rcode-complete-milestone
-/rcode-complete-milestone M1
+/orva-complete-milestone
+/orva-complete-milestone M1
 ```
 
 Produces:
@@ -926,15 +926,15 @@ Produces:
 - Metrics (phases, hours, tokens)
 - Retrospective notes
 
-**Related:** `/rcode-new-milestone`, `/rcode-milestone-summary`
+**Related:** `/orva-new-milestone`, `/orva-milestone-summary`
 
 ---
 
-### `/rcode-milestone-summary`
+### `/orva-milestone-summary`
 **Purpose:** Generate comprehensive milestone report.
 
 ```
-/rcode-milestone-summary M1
+/orva-milestone-summary M1
 ```
 
 Outputs:
@@ -944,15 +944,15 @@ Outputs:
 - Blockers encountered
 - Lessons learned
 
-**Related:** `/rcode-complete-milestone`, `/rcode-session-report`
+**Related:** `/orva-complete-milestone`, `/orva-session-report`
 
 ---
 
-### `/rcode-new-workspace`
+### `/orva-new-workspace`
 **Purpose:** Create an isolated workspace for parallel tracks.
 
 ```
-/rcode-new-workspace "experimental-auth"
+/orva-new-workspace "experimental-auth"
 ```
 
 Isolates:
@@ -963,15 +963,15 @@ Isolates:
 
 Useful for A/B testing approaches or parallel R&D.
 
-**Related:** `/rcode-list-workspaces`, `/rcode-remove-workspace`
+**Related:** `/orva-list-workspaces`, `/orva-remove-workspace`
 
 ---
 
-### `/rcode-list-workspaces`
+### `/orva-list-workspaces`
 **Purpose:** Show all workspaces and which is active.
 
 ```
-/rcode-list-workspaces
+/orva-list-workspaces
 ```
 
 Displays:
@@ -979,30 +979,30 @@ Displays:
 - Active workspace
 - Phase progress in each
 
-**Related:** `/rcode-new-workspace`, `/rcode-remove-workspace`
+**Related:** `/orva-new-workspace`, `/orva-remove-workspace`
 
 ---
 
-### `/rcode-remove-workspace`
+### `/orva-remove-workspace`
 **Purpose:** Delete a workspace.
 
 ```
-/rcode-remove-workspace experimental-auth
+/orva-remove-workspace experimental-auth
 ```
 
 Removes workspace and all its artifacts. Requires confirmation.
 
-**Related:** `/rcode-new-workspace`, `/rcode-list-workspaces`
+**Related:** `/orva-new-workspace`, `/orva-list-workspaces`
 
 ---
 
-### `/rcode-workstream`
+### `/orva-workstream`
 **Purpose:** Manage work that spans multiple phases.
 
 ```
-/rcode-workstream add --name="Refactor Auth" --phases=02,03,04
-/rcode-workstream list
-/rcode-workstream status auth-refactor
+/orva-workstream add --name="Refactor Auth" --phases=02,03,04
+/orva-workstream list
+/orva-workstream status auth-refactor
 ```
 
 Tracks work across phases:
@@ -1010,19 +1010,19 @@ Tracks work across phases:
 - Consolidated progress
 - Risk rollup
 
-**Related:** `/rcode-plan`, `/rcode-status`
+**Related:** `/orva-plan`, `/orva-status`
 
 ---
 
 ## Docs + Notes + Reporting (8 commands)
 
-### `/rcode-docs-update`
+### `/orva-docs-update`
 **Purpose:** Auto-update project documentation.
 
 ```
-/rcode-docs-update
-/rcode-docs-update --section=API
-/rcode-docs-update --files=src/payment/
+/orva-docs-update
+/orva-docs-update --section=API
+/orva-docs-update --files=src/payment/
 ```
 
 Updates:
@@ -1031,29 +1031,29 @@ Updates:
 - API documentation
 - Deployment guide
 
-**Related:** `/rcode-document-project`, `/rcode-note`
+**Related:** `/orva-document-project`, `/orva-note`
 
 ---
 
-### `/rcode-note`
+### `/orva-note`
 **Purpose:** Quick zero-friction idea capture.
 
 ```
-/rcode-note discovered edge case in payment retry logic
+/orva-note discovered edge case in payment retry logic
 ```
 
 Appends to `.planning/notes/[phase].md`. No ceremony.
 
-**Related:** `/rcode-add-todo`, `/rcode-docs-update`
+**Related:** `/orva-add-todo`, `/orva-docs-update`
 
 ---
 
-### `/rcode-session-report`
+### `/orva-session-report`
 **Purpose:** Generate comprehensive session summary.
 
 ```
-/rcode-session-report
-/rcode-session-report --since=2026-04-01
+/orva-session-report
+/orva-session-report --since=2026-04-01
 ```
 
 Includes:
@@ -1063,43 +1063,43 @@ Includes:
 - Token usage
 - Time breakdown
 
-**Related:** `/rcode-status`, `/rcode-stats`
+**Related:** `/orva-status`, `/orva-stats`
 
 ---
 
-### `/rcode-add-todo`
+### `/orva-add-todo`
 **Purpose:** Add task to phase backlog.
 
 ```
-/rcode-add-todo "write database migration tests"
-/rcode-add-todo --phase=02 "implement payment webhooks"
+/orva-add-todo "write database migration tests"
+/orva-add-todo --phase=02 "implement payment webhooks"
 ```
 
 Appends to phase's task list.
 
-**Related:** `/rcode-note`, `/rcode-plan`
+**Related:** `/orva-note`, `/orva-plan`
 
 ---
 
-### `/rcode-import`
+### `/orva-import`
 **Purpose:** Import external plans or documents.
 
 ```
-/rcode-import ./external-plan.md --as=phase-01
-/rcode-import --from-confluence --doc-id=123
+/orva-import ./external-plan.md --as=phase-01
+/orva-import --from-confluence --doc-id=123
 ```
 
-Converts external plan to rcode format and integrates with state.
+Converts external plan to orva format and integrates with state.
 
-**Related:** `/rcode-document-project`, `/rcode-plan`
+**Related:** `/orva-document-project`, `/orva-plan`
 
 ---
 
-### `/rcode-inbox`
+### `/orva-inbox`
 **Purpose:** Review and process captured notes/todos.
 
 ```
-/rcode-inbox
+/orva-inbox
 ```
 
 Shows:
@@ -1109,18 +1109,18 @@ Shows:
 
 Lets you organize into phases/plans.
 
-**Related:** `/rcode-note`, `/rcode-add-todo`
+**Related:** `/orva-note`, `/orva-add-todo`
 
 ---
 
 ## UI Design (2 commands)
 
-### `/rcode-ui-phase`
+### `/orva-ui-phase`
 **Purpose:** Generate UI design contract for a phase.
 
 ```
-/rcode-ui-phase 02
-/rcode-ui-phase --component=auth-flow
+/orva-ui-phase 02
+/orva-ui-phase --component=auth-flow
 ```
 
 Produces:
@@ -1131,15 +1131,15 @@ Produces:
 
 Outputs: `UI-SPEC.md` and `WIREFRAMES.md` in phase directory.
 
-**Related:** `/rcode-ui-review`, `/rcode-plan`
+**Related:** `/orva-ui-review`, `/orva-plan`
 
 ---
 
-### `/rcode-ui-review`
+### `/orva-ui-review`
 **Purpose:** Retroactive UI/UX 6-pillar audit.
 
 ```
-/rcode-ui-review src/components/
+/orva-ui-review src/components/
 ```
 
 Audits:
@@ -1150,15 +1150,15 @@ Audits:
 5. Brand consistency
 6. Performance
 
-**Related:** `/rcode-ui-phase`, `/rcode-review`
+**Related:** `/orva-ui-phase`, `/orva-review`
 
 ---
 
 ## Tips
 
-- **Stuck?** Run `/rcode-do` — it routes you based on state.
+- **Stuck?** Run `/orva-do` — it routes you based on state.
 - **Wrong command?** Workflows have **intent guards** (Step 0.5) that redirect with a copy-paste fix.
-- **More info?** Run `/rcode-help` or see `docs/` directory.
+- **More info?** Run `/orva-help` or see `docs/` directory.
 - **Debug mode?** Add `--explain` or `--verbose` to most commands.
 
 See the main README.md for quick examples and 3-mode mental model.

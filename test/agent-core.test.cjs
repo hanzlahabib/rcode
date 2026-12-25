@@ -11,7 +11,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const REFS = path.resolve(__dirname, '..', 'rcode', 'references');
+const REFS = path.resolve(__dirname, '..', 'orva', 'references');
 const CHARS_PER_TOKEN = 4;
 const AGENT_CORE_MAX_TOKENS = 1500;
 const SHARED_RULES_MAX_CHARS = 3072;
@@ -33,5 +33,5 @@ test('agent-shared-rules.md is the slim floor; detail lives in the extended file
 });
 
 test('planner-playbook does not @-include its example execution_context', () => {
-  assert.ok(!/^@\.rcode\//m.test(read('planner-playbook.md')));
+  assert.ok(!/^@\.orva\//m.test(read('planner-playbook.md')));
 });

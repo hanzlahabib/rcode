@@ -1,25 +1,25 @@
 /**
- * rcode uninstall — remove rcode from the current project.
+ * orva uninstall — remove orva from the current project.
  *
  * Cleanly removes:
- *   - .claude/skills/rcode-*             (phrase-activated skills)
- *   - .claude/commands/rcode/             (slash commands)
- *   - .claude/agents/rcode-*.md           (v2 subagents: sadiq, waleed, yousef, zayd, etc.)
- *   - .cursor/rules/rcode-*.mdc           (cursor rules)
- *   - .windsurf/rules/rcode-*.mdc         (windsurf rules)
- *   - .antigravity/agents/rcode-*         (antigravity agents)
- *   - rcode section in AGENTS.md     (appended section only — file preserved)
- *   - .rcode/                             (ONLY if user explicitly confirms — contains project state)
+ *   - .claude/skills/orva-*             (phrase-activated skills)
+ *   - .claude/commands/orva/             (slash commands)
+ *   - .claude/agents/orva-*.md           (v2 subagents: sadiq, waleed, yousef, zayd, etc.)
+ *   - .cursor/rules/orva-*.mdc           (cursor rules)
+ *   - .windsurf/rules/orva-*.mdc         (windsurf rules)
+ *   - .antigravity/agents/orva-*         (antigravity agents)
+ *   - orva section in AGENTS.md     (appended section only — file preserved)
+ *   - .orva/                             (ONLY if user explicitly confirms — contains project state)
  *
  * Default: interactive preview → confirmation → delete.
  *
  * Flags:
  *   --editor=claude|cursor|windsurf|antigravity|all   Limit scope
- *   --keep-state                                      Never touch .rcode/
- *   --delete-state                                    Also delete .rcode/ (skip prompt)
+ *   --keep-state                                      Never touch .orva/
+ *   --delete-state                                    Also delete .orva/ (skip prompt)
  *   --purge / --all                                   Wipe everything — editor files,
- *                                                       .rcode/, .planning/, gitignore block.
- *                                                       Use when you want /rcode-init to
+ *                                                       .orva/, .planning/, gitignore block.
+ *                                                       Use when you want /orva-init to
  *                                                       report "fresh" on next install.
  *   --yes / -y                                        Skip the main confirmation
  */
@@ -30,15 +30,15 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { askConfirm, PromptAbortError } = require('./lib/prompts.cjs');
 const { writeFileAtomic, safeRmSync } = require('./lib/fsutil.cjs');
-const { removeRcodeSettingsHooks, removeManagedRuleBlock, removeRcodePrePushHook } = require('./lib/install-hooks.cjs');
+const { removeOrvaSettingsHooks, removeManagedRuleBlock, removeOrvaPrePushHook } = require('./lib/install-hooks.cjs');
 
 function parseArgs(args) {
   const opts = {
     editor: null,           // null = all
-    keepState: false,       // if true, never delete .rcode/
-    deleteState: false,     // if true, delete .rcode/ without prompting
+    keepState: false,       // if true, never delete .orva/
+    deleteState: false,     // if true, delete .orva/ without prompting
     yes: false,             // skip the main confirmation
-    purge: false,           // wipe everything: editor files + .rcode/ + .planning/ + gitignore block
+    purge: false,           // wipe everything: editor files + .orva/ + .planning/ + gitignore block
   };
   for (const arg of args) {
     if (arg.startsWith('--editor=')) {
@@ -51,7 +51,7 @@ function parseArgs(args) {
       opts.yes = true;
     } else if (arg === '--purge' || arg === '--all') {
       // --purge implies --delete-state and removes .planning/ + gitignore block.
-      // Use this when you want a clean slate so /rcode-init reports "fresh" next time.
+      // Use this when you want a clean slate so /orva-init reports "fresh" next time.
       opts.purge = true;
       opts.deleteState = true;
     }
@@ -71,35 +71,35 @@ function isLocalOverride(name) {
 }
 
 /**
- * Strip the rcode-managed block from a .gitignore string.
+ * Strip the orva-managed block from a .gitignore string.
  *
  * Pure function (no fs) so it can be unit-tested independently. Issue #684
  * fixed the over-broad legacy regex; this helper centralises the logic so
  * any future shape change has exactly one site to update.
  *
  * Both supported shapes require BOTH the opener AND the closer to match —
- * user comments starting with "# rcode" are safe.
+ * user comments starting with "# orva" are safe.
  */
-function stripRcodeGitignoreBlock(text) {
+function stripOrvaGitignoreBlock(text) {
   return text
     // Current shape (install.js BEGIN/END markers — exact match).
-    .replace(/\n?# ===== rcode-managed gitignore block[\s\S]*?# ===== end rcode-managed gitignore block =====\n?/g, '\n')
+    .replace(/\n?# ===== orva-managed gitignore block[\s\S]*?# ===== end orva-managed gitignore block =====\n?/g, '\n')
     // Legacy >>> / <<< fenced shape.
-    .replace(/\n?# >>> rcode >>>[\s\S]*?# <<< rcode <<<\n?/g, '\n')
+    .replace(/\n?# >>> orva >>>[\s\S]*?# <<< orva <<<\n?/g, '\n')
     .replace(/\n{3,}/g, '\n\n');
 }
 
 /**
- * Strip the rcode-managed block from .git/hooks/pre-commit.
- * Removes the file entirely when only the shebang + rcode block remain.
+ * Strip the orva-managed block from .git/hooks/pre-commit.
+ * Removes the file entirely when only the shebang + orva block remain.
  * Returns 'removed' | 'stripped' | 'unchanged' | 'skipped'.
  */
-function cleanRcodePreCommitHook(cwd) {
+function cleanOrvaPreCommitHook(cwd) {
   const hookPath = path.join(cwd, '.git', 'hooks', 'pre-commit');
   if (!fs.existsSync(hookPath)) return 'skipped';
 
-  const BEGIN = '# ===== rcode-managed pre-commit block =====';
-  const END   = '# ===== end rcode pre-commit block =====';
+  const BEGIN = '# ===== orva-managed pre-commit block =====';
+  const END   = '# ===== end orva pre-commit block =====';
 
   let content;
   try { content = fs.readFileSync(hookPath, 'utf8'); } catch { return 'skipped'; }
@@ -131,7 +131,7 @@ function cleanRcodePreCommitHook(cwd) {
 }
 
 /**
- * Remove the rcode slash-router hook entry from a CLI hooks JSON file
+ * Remove the orva slash-router hook entry from a CLI hooks JSON file
  * (codex: ~/.codex/hooks.json UserPromptSubmit, antigravity:
  * ~/.gemini/antigravity/settings.json UserPrompt) while preserving every
  * other entry (herdr's, the user's). Matches the router by command substring.
@@ -148,7 +148,7 @@ function removeSlashRouterHook(jsonPath, eventKey) {
   const before = root.hooks[eventKey].length;
   root.hooks[eventKey] = root.hooks[eventKey].filter(group =>
     !(Array.isArray(group?.hooks) &&
-      group.hooks.some(h => typeof h?.command === 'string' && h.command.includes('rcode-slash-router.cjs'))),
+      group.hooks.some(h => typeof h?.command === 'string' && h.command.includes('orva-slash-router.cjs'))),
   );
   if (root.hooks[eventKey].length === before) return 'unchanged';
   // Drop the event key entirely if it is now empty, to leave a tidy file.
@@ -205,7 +205,7 @@ function rmdirIfEmpty(dir) {
  * Order matters: pass innermost first so each parent has a chance to
  * become empty after its child is removed.
  *
- * Never touches `.rcode/` — that's managed separately by the state
+ * Never touches `.orva/` — that's managed separately by the state
  * preservation flow.
  */
 function cleanupEmptyDirs(cwd, relPaths) {
@@ -233,11 +233,11 @@ function buildPlan(cwd, editors) {
 
   // Issue #706: vscode and gemini are in SUPPORTED_IDES but uninstall.js had
   // no branches for them. vscode shares .claude/ for commands+agents+skills
-  // — fold into the claude branch. gemini has its own .gemini/rcode/ tree.
+  // — fold into the claude branch. gemini has its own .gemini/orva/ tree.
   if (editors.includes('vscode')) {
     if (!editors.includes('claude')) editors.push('claude'); // share scan
-    const markerDir = path.join(cwd, '.vscode/rcode');
-    if (fs.existsSync(markerDir)) plan.vscode.push('.vscode/rcode');
+    const markerDir = path.join(cwd, '.vscode/orva');
+    if (fs.existsSync(markerDir)) plan.vscode.push('.vscode/orva');
   }
 
   if (editors.includes('claude')) {
@@ -245,33 +245,33 @@ function buildPlan(cwd, editors) {
     if (fs.existsSync(skillsDir)) {
       plan.claude.skills = fs
         .readdirSync(skillsDir)
-        .filter((name) => name.startsWith('rcode-') || isKnownSkillName(name));
+        .filter((name) => name.startsWith('orva-') || isKnownSkillName(name));
     }
-    // Collect commands from vscode-style subdir (.claude/commands/rcode/) and
-    // claude-style root-level files (.claude/commands/rcode-*.md).
-    const commandsSubdir = path.join(cwd, '.claude/commands/rcode');
+    // Collect commands from vscode-style subdir (.claude/commands/orva/) and
+    // claude-style root-level files (.claude/commands/orva-*.md).
+    const commandsSubdir = path.join(cwd, '.claude/commands/orva');
     if (fs.existsSync(commandsSubdir)) {
       plan.claude.commands = fs.readdirSync(commandsSubdir);
     }
     const commandsRoot = path.join(cwd, '.claude/commands');
     if (fs.existsSync(commandsRoot)) {
       const rootFiles = fs.readdirSync(commandsRoot)
-        .filter(f => f.startsWith('rcode-') && (f.endsWith('.md') || f.endsWith('.mdc')));
+        .filter(f => f.startsWith('orva-') && (f.endsWith('.md') || f.endsWith('.mdc')));
       plan.claude.commands = [...plan.claude.commands, ...rootFiles];
     }
-    // v2 installs agents to .claude/agents/rcode-*.md — scan for them
+    // v2 installs agents to .claude/agents/orva-*.md — scan for them
     const agentsDir = path.join(cwd, '.claude/agents');
     if (fs.existsSync(agentsDir)) {
       const agentFiles = fs.readdirSync(agentsDir);
       plan.claude.agents = agentFiles
-        .filter((name) => name.startsWith('rcode-') && name.endsWith('.md'));
+        .filter((name) => name.startsWith('orva-') && name.endsWith('.md'));
       // Stale pre-rebrand rihal-*.md twins never get removed otherwise (#991)
       plan.claude.agents = [
         ...plan.claude.agents,
         ...agentFiles.filter((name) => name.startsWith('rihal-') && name.endsWith('.md')),
       ];
     }
-    // Installer copies rcode/agents/rules/ tree → .claude/agents/rules/ (#876)
+    // Installer copies orva/agents/rules/ tree → .claude/agents/rules/ (#876)
     if (fs.existsSync(path.join(cwd, '.claude/agents/rules'))) {
       plan.claude.agentsRulesDir = true;
     }
@@ -282,8 +282,8 @@ function buildPlan(cwd, editors) {
     if (fs.existsSync(cursorDir)) {
       plan.cursor = fs
         .readdirSync(cursorDir)
-        // 'rcode' matches the .cursor/rules/rcode/ subdir installed by the cursor IDE path (#876)
-        .filter((name) => name.startsWith('rcode-') || name === 'rcode.mdc' || name === 'rcode-method.mdc' || name === 'rcode');
+        // 'orva' matches the .cursor/rules/orva/ subdir installed by the cursor IDE path (#876)
+        .filter((name) => name.startsWith('orva-') || name === 'orva.mdc' || name === 'orva-method.mdc' || name === 'orva');
     }
   }
 
@@ -292,7 +292,7 @@ function buildPlan(cwd, editors) {
     if (fs.existsSync(windsurfDir)) {
       plan.windsurf = fs
         .readdirSync(windsurfDir)
-        .filter((name) => name.startsWith('rcode-') || name === 'rcode.mdc' || name === 'rcode-method.mdc');
+        .filter((name) => name.startsWith('orva-') || name === 'orva.mdc' || name === 'orva-method.mdc');
     }
   }
 
@@ -301,36 +301,36 @@ function buildPlan(cwd, editors) {
     if (fs.existsSync(agDir)) {
       plan.antigravity = fs
         .readdirSync(agDir)
-        .filter((name) => name.startsWith('rcode-'));
+        .filter((name) => name.startsWith('orva-'));
     }
   }
 
   if (editors.includes('gemini')) {
-    // #706 — gemini installs to .gemini/rcode/{agents,commands}
+    // #706 — gemini installs to .gemini/orva/{agents,commands}
     for (const sub of ['agents', 'commands']) {
-      const dir = path.join(cwd, '.gemini', 'rcode', sub);
+      const dir = path.join(cwd, '.gemini', 'orva', sub);
       if (fs.existsSync(dir)) {
         for (const name of fs.readdirSync(dir)) {
-          if (name.startsWith('rcode-') || name.endsWith('.md')) {
-            plan.gemini.push(path.join('.gemini/rcode', sub, name));
+          if (name.startsWith('orva-') || name.endsWith('.md')) {
+            plan.gemini.push(path.join('.gemini/orva', sub, name));
           }
         }
       }
     }
   }
 
-  // Check AGENTS.md for rcode section
+  // Check AGENTS.md for orva section
   const agentsMdPath = path.join(cwd, 'AGENTS.md');
   if (fs.existsSync(agentsMdPath)) {
     const content = fs.readFileSync(agentsMdPath, 'utf8');
-    if (content.includes('## rcode Agents (installed)') || content.includes('## rcode Method Agents (installed)')) {
+    if (content.includes('## orva Agents (installed)') || content.includes('## orva Method Agents (installed)')) {
       plan.agentsMd = 'present';
     }
   }
 
-  // Check .rcode/ state directory
-  const rcodeDir = path.join(cwd, '.rcode');
-  if (fs.existsSync(rcodeDir)) {
+  // Check .orva/ state directory
+  const orvaDir = path.join(cwd, '.orva');
+  if (fs.existsSync(orvaDir)) {
     let fileCount = 0;
     function countFiles(dir) {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -338,7 +338,7 @@ function buildPlan(cwd, editors) {
         else fileCount++;
       }
     }
-    try { countFiles(rcodeDir); } catch {}
+    try { countFiles(orvaDir); } catch {}
     plan.stateDir = { files: fileCount };
   }
 
@@ -349,7 +349,7 @@ function buildPlan(cwd, editors) {
  * Names of action-skill directories the installer places under .claude/skills/.
  *
  * Issue #693: this used to be a hardcoded array of 23 names that drifted from
- * the source the moment anyone added or removed a skill in `rcode/skills/`.
+ * the source the moment anyone added or removed a skill in `orva/skills/`.
  * We now derive it from the package's own manifest (cli/lib/manifest.cjs)
  * with a static fallback for the rare case where the manifest module isn't
  * resolvable from the uninstall context.
@@ -364,8 +364,8 @@ function discoverKnownActionSkills() {
     }
   } catch { /* fall through to static list */ }
   // Static fallback — kept minimal, only the names that don't start with
-  // 'rcode-' would actually need this list since we already match
-  // 'rcode-*' via prefix. This is defensive only.
+  // 'orva-' would actually need this list since we already match
+  // 'orva-*' via prefix. This is defensive only.
   return [];
 }
 const KNOWN_ACTION_SKILLS = discoverKnownActionSkills();
@@ -381,7 +381,7 @@ function isKnownSkillName(name) {
  * @param {object} plan — uninstall plan
  * @param {string} cwd — project root
  * @param {object} [options]
- * @param {boolean} [options.purge=false] — when true, also include .rcode/
+ * @param {boolean} [options.purge=false] — when true, also include .orva/
  *   and .planning/ in the backup so --purge users can recover state.json,
  *   decisions, and planning artifacts. Issue #683.
  */
@@ -392,23 +392,23 @@ function planToPathList(plan, cwd, options = {}) {
     paths.push(path.join('.claude/skills', name));
   }
   // Issue #704: claude IDE installs slash commands as flat
-  // .claude/commands/rcode-*.md files (post-#697 layout). The previous
-  // backup only added the legacy '.claude/commands/rcode' subdir, so on
+  // .claude/commands/orva-*.md files (post-#697 layout). The previous
+  // backup only added the legacy '.claude/commands/orva' subdir, so on
   // any modern claude install the tarball was missing every slash command.
   // Add each flat file individually if present, plus the legacy subdir.
   for (const name of plan.claude.commands) {
     // plan.claude.commands holds entries from BOTH layouts:
-    //   - 'rcode-foo.md' (claude flat)
+    //   - 'orva-foo.md' (claude flat)
     //   - 'foo.md' (vscode subdir)
-    // Disambiguate by the rcode- prefix.
-    if (name.startsWith('rcode-') && name.endsWith('.md')) {
+    // Disambiguate by the orva- prefix.
+    if (name.startsWith('orva-') && name.endsWith('.md')) {
       paths.push(path.join('.claude/commands', name));
     }
   }
   // Legacy vscode-style subdir is added once if any subdir entries exist.
-  const hasSubdirCommand = plan.claude.commands.some(n => !n.startsWith('rcode-'));
+  const hasSubdirCommand = plan.claude.commands.some(n => !n.startsWith('orva-'));
   if (hasSubdirCommand) {
-    paths.push('.claude/commands/rcode');
+    paths.push('.claude/commands/orva');
   }
   for (const name of plan.claude.agents) {
     paths.push(path.join('.claude/agents', name));
@@ -438,18 +438,18 @@ function planToPathList(plan, cwd, options = {}) {
     paths.push('AGENTS.md');
   }
 
-  // Issue #683: --purge wipes .rcode/ AND .planning/ but the backup never
+  // Issue #683: --purge wipes .orva/ AND .planning/ but the backup never
   // included them. User loses state.json, decisions, planning artifacts with
-  // no recovery. Add them when purging — but EXCLUDE .rcode/backups/ itself
+  // no recovery. Add them when purging — but EXCLUDE .orva/backups/ itself
   // (we'd be writing into the dir we're tar-ing).
   if (options.purge) {
-    const rcodeDir = path.join(cwd, '.rcode');
-    if (fs.existsSync(rcodeDir)) {
+    const orvaDir = path.join(cwd, '.orva');
+    if (fs.existsSync(orvaDir)) {
       // Walk one level deep and add everything except backups/
       try {
-        for (const entry of fs.readdirSync(rcodeDir)) {
+        for (const entry of fs.readdirSync(orvaDir)) {
           if (entry === 'backups') continue;
-          paths.push(path.join('.rcode', entry));
+          paths.push(path.join('.orva', entry));
         }
       } catch { /* fall through; ok=false from tar will warn */ }
     }
@@ -485,13 +485,13 @@ function createBackup(cwd, plan, options = {}) {
     return { ok: false, warning: 'tar not available on this system' };
   }
 
-  // Issue #683: when --purge wipes .rcode/, a backup written into
-  // .rcode/backups/ would be deleted moments later. Write to a sibling
-  // .rcode-backups/ at the project root instead so the backup survives.
-  // For non-purge runs, keep the historical .rcode/backups/ location.
+  // Issue #683: when --purge wipes .orva/, a backup written into
+  // .orva/backups/ would be deleted moments later. Write to a sibling
+  // .orva-backups/ at the project root instead so the backup survives.
+  // For non-purge runs, keep the historical .orva/backups/ location.
   const backupsDir = options.purge
-    ? path.join(cwd, '.rcode-backups')
-    : path.join(cwd, '.rcode/backups');
+    ? path.join(cwd, '.orva-backups')
+    : path.join(cwd, '.orva/backups');
   try {
     fs.mkdirSync(backupsDir, { recursive: true });
   } catch (err) {
@@ -525,22 +525,22 @@ function createBackup(cwd, plan, options = {}) {
 }
 
 /**
- * Remove the rcode section from AGENTS.md without deleting the whole file.
- * The section starts with `## rcode Agents (installed)` or the older
- * `## rcode Method Agents (installed)` header and ends at either EOF or the
+ * Remove the orva section from AGENTS.md without deleting the whole file.
+ * The section starts with `## orva Agents (installed)` or the older
+ * `## orva Method Agents (installed)` header and ends at either EOF or the
  * next `## ` top-level heading.
  */
-function stripRcodeFromAgentsMd(agentsMdPath) {
+function stripOrvaFromAgentsMd(agentsMdPath) {
   if (!fs.existsSync(agentsMdPath)) return false;
   let content = fs.readFileSync(agentsMdPath, 'utf8');
   let changed = false;
 
-  // Match the rcode section and everything until the next `## ` or EOF
+  // Match the orva section and everything until the next `## ` or EOF
   const patterns = [
-    /\n*---\n+## rcode Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
-    /\n*---\n+## rcode Method Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
-    /\n*## rcode Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
-    /\n*## rcode Method Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
+    /\n*---\n+## orva Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
+    /\n*---\n+## orva Method Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
+    /\n*## orva Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
+    /\n*## orva Method Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
   ];
 
   for (const pattern of patterns) {
@@ -583,30 +583,30 @@ async function runUninstall(args) {
     ? (opts.editor === 'all' ? Array.from(SUPPORTED_IDES) : [opts.editor])
     : Array.from(SUPPORTED_IDES);
 
-  console.log(`\n🕌 rcode — Uninstall\n`);
+  console.log(`\n🕌 orva — Uninstall\n`);
   console.log(`   Project: ${cwd}`);
   console.log(`   Scope:   ${editors.join(', ')}`);
   console.log();
 
-  // Fast path: is rcode installed here at all? Check our own marker
-  // (.rcode/config.yaml) + any editor install trace. If nothing, exit cleanly
+  // Fast path: is orva installed here at all? Check our own marker
+  // (.orva/config.yaml) + any editor install trace. If nothing, exit cleanly
   // with a clear message so users don't wonder "did it work?"
   // (Was checking config.json — a long-standing typo since the installer
   // writes config.yaml. The check still worked thanks to the editor-files
-  // fallback, but a project with .rcode/ and no editor files would falsely
+  // fallback, but a project with .orva/ and no editor files would falsely
   // report "not installed".)
-  const hasConfig = fs.existsSync(path.join(cwd, '.rcode/config.yaml'))
-    || fs.existsSync(path.join(cwd, '.rcode/config.json'));
+  const hasConfig = fs.existsSync(path.join(cwd, '.orva/config.yaml'))
+    || fs.existsSync(path.join(cwd, '.orva/config.json'));
   const hasAnyEditorFiles =
     fs.existsSync(path.join(cwd, '.claude/skills')) ||
     fs.existsSync(path.join(cwd, '.cursor/rules')) ||
     fs.existsSync(path.join(cwd, '.windsurf/rules')) ||
     fs.existsSync(path.join(cwd, '.antigravity/agents'));
   if (!hasConfig && !hasAnyEditorFiles) {
-    console.log(`\n❌ rcode is not installed in this directory.`);
+    console.log(`\n❌ orva is not installed in this directory.`);
     console.log(`   Nothing to uninstall.`);
     console.log();
-    console.log(`   To install: rcode install`);
+    console.log(`   To install: orva install`);
     console.log();
     return;
   }
@@ -623,9 +623,9 @@ async function runUninstall(args) {
   const totalItems = totalSkills + totalCommands + totalAgents + totalCursor + totalWindsurf + totalAG;
 
   // Edge case: install traces exist but no actual files match our patterns
-  // (e.g. user manually deleted rcode files but left dirs). Exit clean.
+  // (e.g. user manually deleted orva files but left dirs). Exit clean.
   if (totalItems === 0 && !plan.agentsMd && !plan.stateDir) {
-    console.log(`\n❌ No rcode files found to remove.`);
+    console.log(`\n❌ No orva files found to remove.`);
     console.log(`   The install markers are present but all files have already been deleted.`);
     console.log();
     return;
@@ -634,29 +634,29 @@ async function runUninstall(args) {
   console.log(`What will be removed:\n`);
   if (editors.includes('claude')) {
     console.log(`   Claude Code`);
-    console.log(`     .claude/skills/ (rcode-*):    ${totalSkills} skills`);
-    console.log(`     .claude/commands/rcode/:      ${totalCommands} slash commands`);
-    console.log(`     .claude/agents/rcode-*.md:    ${totalAgents} agents`);
+    console.log(`     .claude/skills/ (orva-*):    ${totalSkills} skills`);
+    console.log(`     .claude/commands/orva/:      ${totalCommands} slash commands`);
+    console.log(`     .claude/agents/orva-*.md:    ${totalAgents} agents`);
   }
   if (editors.includes('cursor')) {
     console.log(`   Cursor`);
-    console.log(`     .cursor/rules/rcode-*.mdc:    ${totalCursor} rules`);
+    console.log(`     .cursor/rules/orva-*.mdc:    ${totalCursor} rules`);
   }
   if (editors.includes('windsurf')) {
     console.log(`   Windsurf`);
-    console.log(`     .windsurf/rules/rcode-*.mdc:  ${totalWindsurf} rules`);
+    console.log(`     .windsurf/rules/orva-*.mdc:  ${totalWindsurf} rules`);
   }
   if (editors.includes('antigravity')) {
     console.log(`   Antigravity`);
-    console.log(`     .antigravity/agents/rcode-*:  ${totalAG} agents`);
+    console.log(`     .antigravity/agents/orva-*:  ${totalAG} agents`);
   }
   if (plan.agentsMd) {
     console.log(`   AGENTS.md`);
-    console.log(`     rcode section will be stripped (file preserved)`);
+    console.log(`     orva section will be stripped (file preserved)`);
   }
   if (plan.stateDir) {
     console.log();
-    console.log(`⚠️  .rcode/ state directory detected`);
+    console.log(`⚠️  .orva/ state directory detected`);
     console.log(`   Contains ${plan.stateDir.files} files (phases, decisions, progress, artifacts)`);
     console.log(`   This is YOUR PROJECT DATA — not the skill files.`);
     if (opts.deleteState) {
@@ -683,14 +683,14 @@ async function runUninstall(args) {
 
   // Create a timestamped backup before doing anything destructive.
   // Non-fatal on failure — the user already confirmed, we just warn.
-  // Issue #683: --purge backs up .rcode/ and .planning/ too so users can
+  // Issue #683: --purge backs up .orva/ and .planning/ too so users can
   // recover state.json, decisions log, and planning artifacts.
   console.log();
   const backup = createBackup(cwd, plan, { purge: opts.purge === true });
   if (backup.ok) {
     console.log(`   💾 backup created: ${backup.path}`);
     if (opts.purge) {
-      console.log('      includes .rcode/ and .planning/ (state, decisions, planning artifacts)');
+      console.log('      includes .orva/ and .planning/ (state, decisions, planning artifacts)');
     }
   } else {
     console.log(`   ⚠ no backup created (${backup.warning}) — continuing anyway`);
@@ -702,24 +702,24 @@ async function runUninstall(args) {
 
   if (editors.includes('claude')) {
     const skillsDir = path.join(cwd, '.claude/skills');
-    const n = removeMatching(skillsDir, (name) => name.startsWith('rcode-') || isKnownSkillName(name));
+    const n = removeMatching(skillsDir, (name) => name.startsWith('orva-') || isKnownSkillName(name));
     removed += n;
     if (n > 0) console.log(`   ✓ removed ${n} Claude skills`);
 
-    // Remove vscode-style subdir .claude/commands/rcode/
-    const commandsDir = path.join(cwd, '.claude/commands/rcode');
+    // Remove vscode-style subdir .claude/commands/orva/
+    const commandsDir = path.join(cwd, '.claude/commands/orva');
     if (fs.existsSync(commandsDir)) {
       const r = safeRmSync(commandsDir, path.resolve(cwd));
       if (!r.ok && r.reason === 'outside-root') {
         console.log(`   ⚠ refused to remove ${commandsDir} — symlink resolves outside project root`);
       }
     }
-    // Remove claude-style root-level rcode-*.md files
+    // Remove claude-style root-level orva-*.md files
     const commandsRoot = path.join(cwd, '.claude/commands');
     let commandsRemoved = 0;
     if (fs.existsSync(commandsRoot)) {
       for (const f of fs.readdirSync(commandsRoot)) {
-        if (f.startsWith('rcode-') && (f.endsWith('.md') || f.endsWith('.mdc'))) {
+        if (f.startsWith('orva-') && (f.endsWith('.md') || f.endsWith('.mdc'))) {
           fs.unlinkSync(path.join(commandsRoot, f));
           commandsRemoved++;
         }
@@ -731,20 +731,20 @@ async function runUninstall(args) {
       console.log(`   ✓ removed ${totalCommandsRemoved} slash commands from .claude/commands/`);
     }
 
-    // P0-06: reverse the install's edits to files the user also owns. Only rcode's own hook entries and
+    // P0-06: reverse the install's edits to files the user also owns. Only orva's own hook entries and
     // its marked rule block are removed; a backup of each edited file is left beside it.
-    const hooksResult = removeRcodeSettingsHooks(cwd);
-    if (hooksResult.action === 'removed') console.log(`   ✓ removed ${hooksResult.removed} rcode hook entries from .claude/settings.json (backup: ${hooksResult.backup})`);
-    else if (hooksResult.action === 'skipped-unparseable') console.log('   ⚠ .claude/settings.json is not valid JSON; rcode hook entries were NOT removed — remove them by hand');
+    const hooksResult = removeOrvaSettingsHooks(cwd);
+    if (hooksResult.action === 'removed') console.log(`   ✓ removed ${hooksResult.removed} orva hook entries from .claude/settings.json (backup: ${hooksResult.backup})`);
+    else if (hooksResult.action === 'skipped-unparseable') console.log('   ⚠ .claude/settings.json is not valid JSON; orva hook entries were NOT removed — remove them by hand');
     const claudeMd = removeManagedRuleBlock(path.join(cwd, 'CLAUDE.md'));
-    if (claudeMd.action === 'removed') console.log(`   ✓ removed the rcode rule block from CLAUDE.md (backup: ${claudeMd.backup})`);
-    else if (claudeMd.action === 'deleted-empty') console.log('   ✓ removed CLAUDE.md (it contained only the rcode rule block)');
-    else if (claudeMd.action === 'skipped-unterminated') console.log('   ⚠ CLAUDE.md has an unterminated rcode block; left untouched — remove it by hand');
+    if (claudeMd.action === 'removed') console.log(`   ✓ removed the orva rule block from CLAUDE.md (backup: ${claudeMd.backup})`);
+    else if (claudeMd.action === 'deleted-empty') console.log('   ✓ removed CLAUDE.md (it contained only the orva rule block)');
+    else if (claudeMd.action === 'skipped-unterminated') console.log('   ⚠ CLAUDE.md has an unterminated orva block; left untouched — remove it by hand');
 
-    // v2: .claude/agents/rcode-*.md
+    // v2: .claude/agents/orva-*.md
     const agentsDir = path.join(cwd, '.claude/agents');
     const nAgents = removeMatching(agentsDir, (name) =>
-      name.startsWith('rcode-') && name.endsWith('.md'),
+      name.startsWith('orva-') && name.endsWith('.md'),
     );
     removed += nAgents;
     if (nAgents > 0) console.log(`   ✓ removed ${nAgents} Claude agents`);
@@ -774,7 +774,7 @@ async function runUninstall(args) {
   if (editors.includes('cursor')) {
     const cursorDir = path.join(cwd, '.cursor/rules');
     const n = removeMatching(cursorDir, (name) =>
-      name.startsWith('rcode-') || name === 'rcode.mdc' || name === 'rcode-method.mdc' || name === 'rcode',
+      name.startsWith('orva-') || name === 'orva.mdc' || name === 'orva-method.mdc' || name === 'orva',
     );
     removed += n;
     if (n > 0) console.log(`   ✓ removed ${n} Cursor rules`);
@@ -783,7 +783,7 @@ async function runUninstall(args) {
   if (editors.includes('windsurf')) {
     const windsurfDir = path.join(cwd, '.windsurf/rules');
     const n = removeMatching(windsurfDir, (name) =>
-      name.startsWith('rcode-') || name === 'rcode.mdc' || name === 'rcode-method.mdc',
+      name.startsWith('orva-') || name === 'orva.mdc' || name === 'orva-method.mdc',
     );
     removed += n;
     if (n > 0) console.log(`   ✓ removed ${n} Windsurf rules`);
@@ -791,40 +791,40 @@ async function runUninstall(args) {
 
   if (editors.includes('antigravity')) {
     const agDir = path.join(cwd, '.antigravity/agents');
-    const n = removeMatching(agDir, (name) => name.startsWith('rcode-'));
+    const n = removeMatching(agDir, (name) => name.startsWith('orva-'));
     removed += n;
     if (n > 0) console.log(`   ✓ removed ${n} Antigravity agents`);
   }
 
   // Slash-router hooks (home-dir, CLI-native). Installed only via `--global`
-  // for codex/antigravity; remove the rcode UserPromptSubmit/UserPrompt entry
+  // for codex/antigravity; remove the orva UserPromptSubmit/UserPrompt entry
   // from each CLI's hooks JSON, leaving herdr + other hooks intact.
   if (editors.includes('codex')) {
     const r = removeSlashRouterHook(path.join(os.homedir(), '.codex', 'hooks.json'), 'UserPromptSubmit');
-    if (r === 'removed') console.log(`   ✓ removed rcode slash-router hook from ~/.codex/hooks.json`);
-    // Skills installed to ~/.codex/skills/rcode-*/ by installCodexSkills().
-    // Only rcode-prefixed entries — the user's own skills and their symlinks
+    if (r === 'removed') console.log(`   ✓ removed orva slash-router hook from ~/.codex/hooks.json`);
+    // Skills installed to ~/.codex/skills/orva-*/ by installCodexSkills().
+    // Only orva-prefixed entries — the user's own skills and their symlinks
     // into ~/.agents/skills live in the same directory and are not ours.
     const codexSkills = path.join(os.homedir(), '.codex', 'skills');
     let removedSkills = 0;
     try {
       for (const entry of fs.readdirSync(codexSkills)) {
-        if (!entry.startsWith('rcode-')) continue;
+        if (!entry.startsWith('orva-')) continue;
         fs.rmSync(path.join(codexSkills, entry), { recursive: true, force: true });
         removedSkills++;
       }
     } catch { /* directory absent — nothing installed */ }
-    if (removedSkills > 0) console.log(`   ✓ removed ${removedSkills} rcode skill(s) from ~/.codex/skills/`);
+    if (removedSkills > 0) console.log(`   ✓ removed ${removedSkills} orva skill(s) from ~/.codex/skills/`);
   }
   if (editors.includes('antigravity')) {
     const r = removeSlashRouterHook(path.join(os.homedir(), '.gemini', 'antigravity', 'settings.json'), 'UserPrompt');
-    if (r === 'removed') console.log(`   ✓ removed rcode slash-router hook from ~/.gemini/antigravity/settings.json`);
+    if (r === 'removed') console.log(`   ✓ removed orva slash-router hook from ~/.gemini/antigravity/settings.json`);
   }
   // The router script + command-body copies are shared by both CLIs; remove
   // them once if either is in scope.
   if (editors.includes('codex') || editors.includes('antigravity')) {
     const home = os.homedir();
-    for (const dir of [path.join(home, '.rcode', 'slash-commands'), path.join(home, '.rcode', 'bin')]) {
+    for (const dir of [path.join(home, '.orva', 'slash-commands'), path.join(home, '.orva', 'bin')]) {
       if (fs.existsSync(dir)) {
         const rr = safeRmSync(dir, home);
         if (rr.ok) console.log(`   ✓ removed ${dir}`);
@@ -832,12 +832,12 @@ async function runUninstall(args) {
     }
   }
 
-  // #706 — gemini removal (.gemini/rcode/{agents,commands})
+  // #706 — gemini removal (.gemini/orva/{agents,commands})
   if (editors.includes('gemini')) {
     let n = 0;
     for (const sub of ['agents', 'commands']) {
-      const dir = path.join(cwd, '.gemini', 'rcode', sub);
-      n += removeMatching(dir, (name) => name.startsWith('rcode-') || name.endsWith('.md'));
+      const dir = path.join(cwd, '.gemini', 'orva', sub);
+      n += removeMatching(dir, (name) => name.startsWith('orva-') || name.endsWith('.md'));
     }
     removed += n;
     if (n > 0) console.log(`   ✓ removed ${n} Gemini files`);
@@ -846,12 +846,12 @@ async function runUninstall(args) {
   // #706 — vscode marker dir cleanup. Commands+skills+agents share .claude/
   // and were already removed under the claude branch.
   if (editors.includes('vscode')) {
-    const markerDir = path.join(cwd, '.vscode/rcode');
+    const markerDir = path.join(cwd, '.vscode/orva');
     if (fs.existsSync(markerDir)) {
       const r = safeRmSync(markerDir, path.resolve(cwd));
       if (r.ok) {
         removed += 1;
-        console.log(`   ✓ removed .vscode/rcode/ marker`);
+        console.log(`   ✓ removed .vscode/orva/ marker`);
       }
     }
   }
@@ -859,44 +859,44 @@ async function runUninstall(args) {
   // Strip AGENTS.md section
   if (plan.agentsMd) {
     const agentsMdPath = path.join(cwd, 'AGENTS.md');
-    const stripped = stripRcodeFromAgentsMd(agentsMdPath);
+    const stripped = stripOrvaFromAgentsMd(agentsMdPath);
     if (stripped) {
-      console.log(`   ✓ stripped rcode section from AGENTS.md`);
+      console.log(`   ✓ stripped orva section from AGENTS.md`);
     }
   }
 
-  // Strip the rcode block from .gitignore — always, not just on --purge (#876)
+  // Strip the orva block from .gitignore — always, not just on --purge (#876)
   const gitignorePath = path.join(cwd, '.gitignore');
   if (fs.existsSync(gitignorePath)) {
     try {
       const before = fs.readFileSync(gitignorePath, 'utf8');
-      const after = stripRcodeGitignoreBlock(before);
+      const after = stripOrvaGitignoreBlock(before);
       if (after !== before) {
         fs.writeFileSync(gitignorePath, after);
-        console.log(`   ✓ stripped rcode block from .gitignore`);
+        console.log(`   ✓ stripped orva block from .gitignore`);
       }
     } catch (err) {
       console.log(`   ⚠ could not strip .gitignore block: ${err.message}`);
     }
   }
 
-  // Remove .git/hooks/pre-commit rcode block (or the whole file if rcode-only) (#876)
-  const hookResult = cleanRcodePreCommitHook(cwd);
+  // Remove .git/hooks/pre-commit orva block (or the whole file if orva-only) (#876)
+  const hookResult = cleanOrvaPreCommitHook(cwd);
   if (hookResult === 'removed') {
-    console.log(`   ✓ removed .git/hooks/pre-commit (was rcode-only)`);
+    console.log(`   ✓ removed .git/hooks/pre-commit (was orva-only)`);
   } else if (hookResult === 'stripped') {
-    console.log(`   ✓ stripped rcode block from .git/hooks/pre-commit`);
+    console.log(`   ✓ stripped orva block from .git/hooks/pre-commit`);
   }
 
-  const prePush = removeRcodePrePushHook(cwd);
-  if (prePush === 'removed') console.log('   ✓ removed .git/hooks/pre-push (was rcode-only)');
-  else if (prePush === 'stripped') console.log('   ✓ stripped rcode block from .git/hooks/pre-push');
+  const prePush = removeOrvaPrePushHook(cwd);
+  if (prePush === 'removed') console.log('   ✓ removed .git/hooks/pre-push (was orva-only)');
+  else if (prePush === 'stripped') console.log('   ✓ stripped orva block from .git/hooks/pre-push');
 
-  // Cleanup empty editor directories left behind after removing rcode-*
+  // Cleanup empty editor directories left behind after removing orva-*
   // entries. Only removes dirs that are COMPLETELY empty — never touches
   // user content. Order matters: innermost first so each parent gets a
   // chance to become empty after its child is removed.
-  // Not touching .rcode/ — that's handled by the state preservation flow.
+  // Not touching .orva/ — that's handled by the state preservation flow.
   cleanupEmptyDirs(cwd, [
     '.claude/skills',
     '.claude/commands',
@@ -909,57 +909,57 @@ async function runUninstall(args) {
     '.antigravity',
   ]);
 
-  // Always remove .rcode/brain/ — it's pulled rcode content (issue #202),
+  // Always remove .orva/brain/ — it's pulled orva content (issue #202),
   // not user data. Refreshed by `brain pull` on next install.
-  const brainDir = path.join(cwd, '.rcode', 'brain');
+  const brainDir = path.join(cwd, '.orva', 'brain');
   if (fs.existsSync(brainDir)) {
     const r = safeRmSync(brainDir, path.resolve(cwd));
     if (r.ok) {
-      console.log(`   ✓ removed .rcode/brain/ (pulled content, will refresh on reinstall)`);
+      console.log(`   ✓ removed .orva/brain/ (pulled content, will refresh on reinstall)`);
     } else if (r.reason === 'outside-root') {
-      console.log(`   ⚠ refused to remove .rcode/brain/ — symlink resolves outside project root`);
+      console.log(`   ⚠ refused to remove .orva/brain/ — symlink resolves outside project root`);
     }
   }
 
-  // Handle .rcode/ state directory
+  // Handle .orva/ state directory
   if (plan.stateDir) {
-    const rcodeDir = path.join(cwd, '.rcode');
+    const orvaDir = path.join(cwd, '.orva');
     let shouldDeleteState = opts.deleteState;
 
     if (!opts.deleteState && !opts.keepState && !opts.yes) {
       console.log();
-      console.log(`⚠️  The .rcode/ state directory contains your project data:`);
+      console.log(`⚠️  The .orva/ state directory contains your project data:`);
       console.log(`   - config.yaml, state.json, JOURNEY.md`);
       console.log(`   - phases, decisions, progress, artifacts, context`);
       console.log(`   - ${plan.stateDir.files} files total`);
       console.log();
-      console.log(`   If you keep it: /rcode-init will report "already configured"`);
+      console.log(`   If you keep it: /orva-init will report "already configured"`);
       console.log(`     and reuse your existing config + history on next install.`);
       console.log(`   If you delete it: next install starts fresh — no carry-over.`);
       console.log();
       shouldDeleteState = await askConfirm(
-        `Also delete .rcode/ state? This is destructive and cannot be undone. [y/N] `,
+        `Also delete .orva/ state? This is destructive and cannot be undone. [y/N] `,
         { default: 'n' },
       );
     }
 
     if (shouldDeleteState) {
-      const r = safeRmSync(rcodeDir, path.resolve(cwd));
+      const r = safeRmSync(orvaDir, path.resolve(cwd));
       if (r.ok) {
-        console.log(`   ✓ removed .rcode/ state directory`);
+        console.log(`   ✓ removed .orva/ state directory`);
       } else if (r.reason === 'outside-root') {
-        console.log(`   ⚠ refused to remove .rcode/ — symlink resolves outside project root`);
+        console.log(`   ⚠ refused to remove .orva/ — symlink resolves outside project root`);
       } else {
-        console.log(`   ⚠ could not remove .rcode/: ${r.reason}`);
+        console.log(`   ⚠ could not remove .orva/: ${r.reason}`);
       }
     } else {
-      console.log(`   ℹ kept .rcode/ state directory (your project data is preserved)`);
+      console.log(`   ℹ kept .orva/ state directory (your project data is preserved)`);
     }
   }
 
-  // --purge: also wipe .planning/ artifacts (user project data beyond .rcode/).
+  // --purge: also wipe .planning/ artifacts (user project data beyond .orva/).
   // Without this, "uninstall + reinstall" carries forward stale phases /
-  // sprints / SUMMARY files even after .rcode/ is gone.
+  // sprints / SUMMARY files even after .orva/ is gone.
   if (opts.purge) {
     const planningDir = path.join(cwd, '.planning');
     if (fs.existsSync(planningDir)) {
@@ -980,17 +980,17 @@ async function runUninstall(args) {
   }
 
   // Notice about what was intentionally preserved (#876 — never delete user data silently)
-  const rcodeStillExists = plan.stateDir && fs.existsSync(path.join(cwd, '.rcode'));
+  const orvaStillExists = plan.stateDir && fs.existsSync(path.join(cwd, '.orva'));
   const planningStillExists = !opts.purge && fs.existsSync(path.join(cwd, '.planning'));
   const agentsRulesStillExists = !opts.purge && fs.existsSync(path.join(cwd, '.claude/agents/rules'));
-  // Only flag .cursor/ as residue if rcode files are still inside it — the dir
-  // may exist for unrelated Cursor user config that was never touched by rcode.
+  // Only flag .cursor/ as residue if orva files are still inside it — the dir
+  // may exist for unrelated Cursor user config that was never touched by orva.
   const cursorStillExists = !opts.purge && (() => {
     const rulesDir = path.join(cwd, '.cursor/rules');
     if (!fs.existsSync(rulesDir)) return false;
     try {
       return fs.readdirSync(rulesDir).some(
-        (f) => f.startsWith('rcode-') || f === 'rcode.mdc' || f === 'rcode-method.mdc' || f === 'rcode',
+        (f) => f.startsWith('orva-') || f === 'orva.mdc' || f === 'orva-method.mdc' || f === 'orva',
       );
     } catch { return false; }
   })();
@@ -999,24 +999,24 @@ async function runUninstall(args) {
       const gi = path.join(cwd, '.gitignore');
       if (!fs.existsSync(gi)) return false;
       const txt = fs.readFileSync(gi, 'utf8');
-      return txt.includes('# ===== rcode-managed gitignore block') || txt.includes('# >>> rcode >>>');
+      return txt.includes('# ===== orva-managed gitignore block') || txt.includes('# >>> orva >>>');
     } catch { return false; }
   })();
-  // Only flag pre-commit as residue if the rcode block is still present inside
-  // it — the hook file may exist for user-written scripts unrelated to rcode.
+  // Only flag pre-commit as residue if the orva block is still present inside
+  // it — the hook file may exist for user-written scripts unrelated to orva.
   const preCommitStillExists = !opts.purge && (() => {
     const hookPath = path.join(cwd, '.git/hooks/pre-commit');
     if (!fs.existsSync(hookPath)) return false;
     try {
-      return fs.readFileSync(hookPath, 'utf8').includes('# ===== rcode-managed pre-commit block =====');
+      return fs.readFileSync(hookPath, 'utf8').includes('# ===== orva-managed pre-commit block =====');
     } catch { return false; }
   })();
 
-  if (rcodeStillExists || planningStillExists || agentsRulesStillExists || cursorStillExists || gitignoreBlockStillExists || preCommitStillExists) {
+  if (orvaStillExists || planningStillExists || agentsRulesStillExists || cursorStillExists || gitignoreBlockStillExists || preCommitStillExists) {
     console.log();
     console.log(`ℹ  Preserved (use --purge to remove all of these):`);
-    if (rcodeStillExists) {
-      console.log(`      .rcode/                    project state, config, decisions`);
+    if (orvaStillExists) {
+      console.log(`      .orva/                    project state, config, decisions`);
     }
     if (planningStillExists) {
       console.log(`      .planning/                 ROADMAP, STATE, PROJECT scaffolds`);
@@ -1028,13 +1028,13 @@ async function runUninstall(args) {
       console.log(`      .cursor/                   Cursor IDE integration`);
     }
     if (gitignoreBlockStillExists) {
-      console.log(`      .gitignore                 rcode-managed block still present`);
+      console.log(`      .gitignore                 orva-managed block still present`);
     }
     if (preCommitStillExists) {
       console.log(`      .git/hooks/                pre-commit hook still present`);
     }
     console.log();
-    console.log(`   Full cleanup: rcode uninstall --purge`);
+    console.log(`   Full cleanup: orva uninstall --purge`);
   }
 
   // IDE cache reload hint — Claude Code caches the slash-command list in memory.
@@ -1043,11 +1043,11 @@ async function runUninstall(args) {
   console.log(`💡 IDE reload required:`);
   console.log(`   VS Code / Cursor: Cmd+Shift+P → "Developer: Reload Window"`);
   console.log(`   If commands still appear after reload, check ~/.claude/commands/ for`);
-  console.log(`   any globally-installed rcode-* items (rcode does not touch global installs).`);
+  console.log(`   any globally-installed orva-* items (orva does not touch global installs).`);
 
   // Hint about reinstalling
   console.log(`\nTo reinstall later:`);
-  console.log(`   rcode install`);
+  console.log(`   orva install`);
 }
 
 // Re-exports for unit tests (W3.2 — issue #694 follow-up). The default
@@ -1056,7 +1056,7 @@ async function runUninstall(args) {
 module.exports.isLocalOverride = isLocalOverride;
 module.exports.planToPathList = planToPathList;
 module.exports.discoverKnownActionSkills = discoverKnownActionSkills;
-module.exports.stripRcodeGitignoreBlock = stripRcodeGitignoreBlock;
+module.exports.stripOrvaGitignoreBlock = stripOrvaGitignoreBlock;
 module.exports.removeSlashRouterHook = removeSlashRouterHook;
 
 // Direct invocation — allow `node cli/uninstall.js [flags]` to run end-to-end.

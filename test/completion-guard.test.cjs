@@ -7,22 +7,22 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 
 function project(status = 'executed') {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-guard-'));
-  fs.mkdirSync(path.join(root, '.rcode'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.orva'), { recursive: true });
   fs.mkdirSync(path.join(root, '.planning', 'phases', '1-demo'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.rcode', 'state.json'), JSON.stringify({
+  fs.writeFileSync(path.join(root, '.orva', 'state.json'), JSON.stringify({
     schema_version: 2, project: 'fx', phases: [{ number: '1', name: 'demo', status }, { number: '2', name: 'next', status: 'planned' }],
   }));
   return root;
 }
 function tools(root, args) {
-  const r = spawnSync(process.execPath, [TOOLS, ...args], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [TOOLS, ...args], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
-const stateOf = (root) => JSON.parse(fs.readFileSync(path.join(root, '.rcode', 'state.json'), 'utf8'));
+const stateOf = (root) => JSON.parse(fs.readFileSync(path.join(root, '.orva', 'state.json'), 'utf8'));
 const verification = (root, fm) => fs.writeFileSync(
   path.join(root, '.planning', 'phases', '1-demo', '1-VERIFICATION.md'), `---\n${fm}\n---\nbody\n`);
 
@@ -85,6 +85,6 @@ test('complete -> planned is rejected without --force', () => {
 
 test('config workflow.completion_guard: off disables the guard', () => {
   const root = project();
-  fs.writeFileSync(path.join(root, '.rcode', 'config.yaml'), 'workflow:\n  completion_guard: off\n');
+  fs.writeFileSync(path.join(root, '.orva', 'config.yaml'), 'workflow:\n  completion_guard: off\n');
   assert.strictEqual(tools(root, ['phase', 'complete', '1']).code, 0);
 });

@@ -17,15 +17,15 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-const TOOLS = path.resolve(__dirname, '../rcode/bin/rcode-tools.cjs');
+const TOOLS = path.resolve(__dirname, '../orva/bin/orva-tools.cjs');
 
 function makeProject(phases, roadmapExtra = '') {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-num-'));
-  fs.mkdirSync(path.join(root, '.rcode'), { recursive: true });
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-num-'));
+  fs.mkdirSync(path.join(root, '.orva'), { recursive: true });
   fs.mkdirSync(path.join(root, '.planning', 'phases'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.rcode', 'config.yaml'), 'project_name: "num-test"\n');
+  fs.writeFileSync(path.join(root, '.orva', 'config.yaml'), 'project_name: "num-test"\n');
   fs.writeFileSync(
-    path.join(root, '.rcode', 'state.json'),
+    path.join(root, '.orva', 'state.json'),
     JSON.stringify({ version: '1', schema_version: 2, project: 'num-test', current_phase: null, phases, milestones: [] }, null, 2),
   );
   fs.writeFileSync(path.join(root, '.planning', 'ROADMAP.md'), '# num-test — Roadmap\n\n**Milestone: M1**\n' + roadmapExtra);
@@ -34,7 +34,7 @@ function makeProject(phases, roadmapExtra = '') {
 
 function run(root, args) {
   const out = execFileSync(process.execPath, [TOOLS, ...args], {
-    env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8',
+    env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8',
   });
   return JSON.parse(out);
 }

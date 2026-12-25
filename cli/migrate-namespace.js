@@ -1,12 +1,12 @@
 /**
- * rcode migrate-namespace — clean up legacy rihal-* skills/commands whose
- * rcode-* twin already exists (#954), plus unprefixed/cross-scope command
- * duplicates. Backs everything up under ~/.claude/.rcode-backup/<ts>/
+ * orva migrate-namespace — clean up legacy rihal-* skills/commands whose
+ * orva-* twin already exists (#954), plus unprefixed/cross-scope command
+ * duplicates. Backs everything up under ~/.claude/.orva-backup/<ts>/
  * before removing. Idempotent — running twice removes nothing the second
  * time.
  *
  * Default is dry-run (prints what WOULD be removed). Pass --yes to execute.
- * `rcode update` also runs this automatically after refreshing files.
+ * `orva update` also runs this automatically after refreshing files.
  */
 
 const path = require('path');
@@ -18,7 +18,7 @@ function parseArgs(args) {
 }
 
 function printScanSummary(scan) {
-  console.log(`\n🕌 rcode — Namespace Migration\n`);
+  console.log(`\n🕌 orva — Namespace Migration\n`);
   if (scan.totalCount === 0) {
     console.log(`   ✓ No legacy rihal-* or duplicate command registrations found.\n`);
     return;
@@ -29,7 +29,7 @@ function printScanSummary(scan) {
   console.log(`     legacy rihal-* agents:   ${scan.legacyAgentCount}`);
   console.log(`     unprefixed dupes:        ${scan.unprefixedCount}`);
   console.log(`     cross-scope dupes:       ${scan.crossScopeCount}  (global copy shadowed by project)`);
-  console.log(`     legacy Codex commands:   ${scan.legacyCodexCommandCount}  (~/.rcode/slash-commands/)`);
+  console.log(`     legacy Codex commands:   ${scan.legacyCodexCommandCount}  (~/.orva/slash-commands/)`);
   console.log();
 }
 
@@ -57,7 +57,7 @@ module.exports = function migrateNamespaceCommand(args = []) {
   console.log(`     cross-scope:     ${summary.removed.crossScopeDupes}`);
   console.log(`     codex commands:  ${summary.removed.legacyCodexCommands}`);
   if (summary.backupDir) {
-    console.log(`   💾 backup: ${path.relative(home, summary.backupDir)} (under ~/.claude/.rcode-backup/)`);
+    console.log(`   💾 backup: ${path.relative(home, summary.backupDir)} (under ~/.claude/.orva-backup/)`);
   }
   console.log();
 };

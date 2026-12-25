@@ -1,5 +1,5 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-gsc-striking-distance.cjs.
+ * Tests for orva/skills/seo/seo-os/scripts/seo-gsc-striking-distance.cjs.
  *
  * Covers threshold edges (position band boundaries, minImpressions boundary,
  * ctrGapRatio), sort-by-impressions + topN truncation (token efficiency),
@@ -18,7 +18,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-gsc-striking-distance.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-gsc-striking-distance.cjs');
 const { analyzeStrikingDistance, expectedCtrForPosition, DEFAULT_CONFIG } = require(SCRIPT);
 
 function makeTempFile(name, obj) {

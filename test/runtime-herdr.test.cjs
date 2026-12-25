@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
+const lib = path.join(__dirname, '..', 'orva', 'bin', 'lib');
 const L = require(path.join(lib, 'run-ledger.cjs'));
 const Lease = require(path.join(lib, 'run-lease.cjs'));
 const R = require(path.join(lib, 'runtime-contract.cjs'));
@@ -26,7 +26,7 @@ function fake({ worker, state = 'done', failPrompt = false, title = 'task pane' 
     if (argv[1] === '--help') return { stdout: HELP };
     if (argv[1] === 'prompt') {
       if (failPrompt) throw new Error('timeout');
-      const m = argv[3].match(/write JSON .*? to (\S+)\./) || argv[3].match(/to (\.rcode\/runs\/\S+?\.json)/);
+      const m = argv[3].match(/write JSON .*? to (\S+)\./) || argv[3].match(/to (\.orva\/runs\/\S+?\.json)/);
       if (worker && m) worker(m[1]);
       return { stdout: '' };
     }
@@ -86,7 +86,7 @@ test('task text never reaches the herdr prompt', async () => {
 
 test('a stale result file from before dispatch is deleted, not trusted', async () => {
   const { root, dir } = setup();
-  const resDir = path.join(root, '.rcode', 'runs', 'r1', 'results'); fs.mkdirSync(resDir, { recursive: true });
+  const resDir = path.join(root, '.orva', 'runs', 'r1', 'results'); fs.mkdirSync(resDir, { recursive: true });
   fs.writeFileSync(path.join(resDir, 'T1.1.json'), JSON.stringify({ task_id: 'T1', status: 'reported', commit_sha: 'deadbee' })); // looks valid, predates this dispatch
   const out = await R.runTask(createHerdrAdapter({ root, target: 'pane-1', exec: fake({ state: 'done' }).exec }), dir, job);
   assert.strictEqual(out.ok, false);

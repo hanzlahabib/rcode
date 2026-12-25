@@ -1,10 +1,10 @@
 /**
  * Unit tests for cli/doctor.js checks added for #954:
- *   a) missing .rcode/data/intent-table.json
+ *   a) missing .orva/data/intent-table.json
  *   b) namespace duplication (covered end-to-end in namespace-migrate.test.cjs;
  *      here we only check runPreflight wires it in)
  *   c) stale state: phase stuck 'executing' while a later phase is complete
- *   d) .rcode/memory/INDEX.md staleness (> 30 days)
+ *   d) .orva/memory/INDEX.md staleness (> 30 days)
  */
 
 const { test } = require('node:test');
@@ -56,14 +56,14 @@ test('findStuckExecutingPhases: no complete phases at all returns [] (nothing to
 
 // ---- runPreflight integration: intent-table.json + Phase state + Memory INDEX.md ----
 
-function setupRcodeProject(dir) {
-  fs.mkdirSync(path.join(dir, '.rcode'), { recursive: true });
+function setupOrvaProject(dir) {
+  fs.mkdirSync(path.join(dir, '.orva'), { recursive: true });
 }
 
-test('runPreflight: warns when .rcode/data/intent-table.json is missing', (t) => {
+test('runPreflight: warns when .orva/data/intent-table.json is missing', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  setupRcodeProject(dir);
+  setupOrvaProject(dir);
 
   const checks = doctor.runPreflight(dir, REPO_ROOT);
   const check = checks.find((c) => c.label === 'intent-table.json');
@@ -72,12 +72,12 @@ test('runPreflight: warns when .rcode/data/intent-table.json is missing', (t) =>
   assert.match(check.message, /missing/);
 });
 
-test('runPreflight: ok when .rcode/data/intent-table.json is present', (t) => {
+test('runPreflight: ok when .orva/data/intent-table.json is present', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  setupRcodeProject(dir);
-  fs.mkdirSync(path.join(dir, '.rcode', 'data'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.rcode', 'data', 'intent-table.json'), '[]');
+  setupOrvaProject(dir);
+  fs.mkdirSync(path.join(dir, '.orva', 'data'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.orva', 'data', 'intent-table.json'), '[]');
 
   const checks = doctor.runPreflight(dir, REPO_ROOT);
   const check = checks.find((c) => c.label === 'intent-table.json');
@@ -87,9 +87,9 @@ test('runPreflight: ok when .rcode/data/intent-table.json is present', (t) => {
 test('runPreflight: flags stuck-executing phase state via state.json', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  setupRcodeProject(dir);
+  setupOrvaProject(dir);
   fs.writeFileSync(
-    path.join(dir, '.rcode', 'state.json'),
+    path.join(dir, '.orva', 'state.json'),
     JSON.stringify({
       phases: [
         { number: '3', status: 'executing' },
@@ -108,9 +108,9 @@ test('runPreflight: flags stuck-executing phase state via state.json', (t) => {
 test('runPreflight: Phase state ok when nothing stuck', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  setupRcodeProject(dir);
+  setupOrvaProject(dir);
   fs.writeFileSync(
-    path.join(dir, '.rcode', 'state.json'),
+    path.join(dir, '.orva', 'state.json'),
     JSON.stringify({ phases: [{ number: '1', status: 'complete' }] }),
   );
 
@@ -119,12 +119,12 @@ test('runPreflight: Phase state ok when nothing stuck', (t) => {
   assert.strictEqual(check.status, 'ok');
 });
 
-test('runPreflight: warns when .rcode/memory/INDEX.md is older than 30 days', (t) => {
+test('runPreflight: warns when .orva/memory/INDEX.md is older than 30 days', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  setupRcodeProject(dir);
-  fs.mkdirSync(path.join(dir, '.rcode', 'memory'), { recursive: true });
-  const indexPath = path.join(dir, '.rcode', 'memory', 'INDEX.md');
+  setupOrvaProject(dir);
+  fs.mkdirSync(path.join(dir, '.orva', 'memory'), { recursive: true });
+  const indexPath = path.join(dir, '.orva', 'memory', 'INDEX.md');
   fs.writeFileSync(indexPath, '# index\n');
   const old = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000);
   fs.utimesSync(indexPath, old, old);
@@ -139,9 +139,9 @@ test('runPreflight: warns when .rcode/memory/INDEX.md is older than 30 days', (t
 test('runPreflight: Memory INDEX.md ok when fresh', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  setupRcodeProject(dir);
-  fs.mkdirSync(path.join(dir, '.rcode', 'memory'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.rcode', 'memory', 'INDEX.md'), '# index\n');
+  setupOrvaProject(dir);
+  fs.mkdirSync(path.join(dir, '.orva', 'memory'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.orva', 'memory', 'INDEX.md'), '# index\n');
 
   const checks = doctor.runPreflight(dir, REPO_ROOT);
   const check = checks.find((c) => c.label === 'Memory INDEX.md');
@@ -154,5 +154,5 @@ test('runPreflight: Namespace duplication check is present and ok on a clean pro
 
   const checks = doctor.runPreflight(dir, REPO_ROOT);
   const check = checks.find((c) => c.label === 'Namespace duplication');
-  assert.ok(check, 'expected a Namespace duplication check even without .rcode/ initialized');
+  assert.ok(check, 'expected a Namespace duplication check even without .orva/ initialized');
 });

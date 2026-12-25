@@ -5,8 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const { scanState, scanMemoryBank } = require('./scanner');
 
-function handleApiState(req, res, rcodeDir) {
-  const state = scanState(rcodeDir);
+function handleApiState(req, res, orvaDir) {
+  const state = scanState(orvaDir);
   res.writeHead(200, { 'Content-Type': 'application/json' });
   // Compact JSON — pretty-printing roughly doubled the polled payload.
   res.end(JSON.stringify(state));
@@ -144,9 +144,9 @@ function handleApiFile(req, res, projectRoot, packageRoot) {
     try { return fs.readFileSync(resolved, 'utf8'); } catch { return null; }
   }
 
-  // For rcode/agents/ paths fall back to the package install dir when the file
-  // doesn't exist under the project root (rcode installed as a dependency).
-  const isAgentPath = decoded.startsWith('rcode/agents/');
+  // For orva/agents/ paths fall back to the package install dir when the file
+  // doesn't exist under the project root (orva installed as a dependency).
+  const isAgentPath = decoded.startsWith('orva/agents/');
   let content = tryRead(projectRoot);
   if (content === null && isAgentPath && packageRoot && packageRoot !== projectRoot) {
     content = tryRead(packageRoot);
@@ -160,14 +160,14 @@ function handleApiFile(req, res, projectRoot, packageRoot) {
 }
 
 // Fix #265: hierarchy endpoint
-function handleApiHierarchy(req, res, rcodeDir) {
-  const state = scanState(rcodeDir);
+function handleApiHierarchy(req, res, orvaDir) {
+  const state = scanState(orvaDir);
   let phases = state.raw?.phases || [];
 
   // When state.json has no registered phases, fall back to disk scan so the
   // hierarchy view is not blank on a fresh install that hasn't run state-sync.
   if (phases.length === 0) {
-    const phasesDir = path.join(path.dirname(rcodeDir), '.planning', 'phases');
+    const phasesDir = path.join(path.dirname(orvaDir), '.planning', 'phases');
     try {
       const dirs = fs.readdirSync(phasesDir, { withFileTypes: true })
         .filter(d => d.isDirectory() && !d.name.startsWith('.'))
@@ -205,8 +205,8 @@ function handleApiHierarchy(req, res, rcodeDir) {
   res.end(JSON.stringify(hierarchy));
 }
 
-function handleApiMemory(req, res, rcodeDir) {
-  const memory = scanMemoryBank(rcodeDir);
+function handleApiMemory(req, res, orvaDir) {
+  const memory = scanMemoryBank(orvaDir);
   res.writeHead(200, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify(memory));
 }
@@ -216,7 +216,7 @@ function handleApiMemory(req, res, rcodeDir) {
 function handleApiRuns(req, res, projectRoot, packageRoot, runId) {
   const send = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
   let ledger;
-  try { ledger = require(path.join(packageRoot, 'rcode', 'bin', 'lib', 'run-ledger.cjs')); } catch { return send(200, { runs: [], note: 'run ledger not available in this install' }); }
+  try { ledger = require(path.join(packageRoot, 'orva', 'bin', 'lib', 'run-ledger.cjs')); } catch { return send(200, { runs: [], note: 'run ledger not available in this install' }); }
   const summarize = (id) => {
     const f = ledger.foldRun(ledger.runDir(projectRoot, id));
     const counts = {};
@@ -249,12 +249,12 @@ function handleApiExecPolicy(req, res, projectRoot, packageRoot) {
   try { out.view_only = require('./view-only').isViewOnly(projectRoot); } catch { /* fail closed: view-only */ }
   try { out.permission_mode = require('./permission-mode').permissionMode(projectRoot); out.bypass_permissions = out.permission_mode === 'bypassPermissions'; } catch { /* default */ }
   try {
-    const D = require(path.join(packageRoot, 'rcode', 'bin', 'lib', 'dispatch.cjs'));
+    const D = require(path.join(packageRoot, 'orva', 'bin', 'lib', 'dispatch.cjs'));
     const st = D.load(projectRoot);
     if (st) out.dispatch = { active: true, level: st.level, spawn_count: st.spawn_count, max_spawns: st.decision.agents.max_spawns, steps: st.decision.steps, required_gates: st.decision.required_gates, reasons: st.reasons.slice(0, 3), history: st.history.slice(-5) };
   } catch { /* no dispatch module in this install */ }
   out.policy = { host: 'loopback only (Host header allowlist)', token: 'same-origin proof required', writes: 'this server is GET/HEAD only', completion: 'a process exiting 0 is `reported`, never `done`' };
-  if (out.view_only) out.how_to_enable = 'Set dashboard.view_only: false in .rcode/config.yaml (or VIEW_ONLY=0), then restart the dashboard.';
+  if (out.view_only) out.how_to_enable = 'Set dashboard.view_only: false in .orva/config.yaml (or VIEW_ONLY=0), then restart the dashboard.';
   send(200, out);
 }
 
@@ -294,19 +294,19 @@ function parseAgentFrontmatter(raw) {
 }
 
 // Read-only roster metadata for the Agents view. Scans the fixed
-// rcode/agents/ directory (no user-supplied paths — nothing to contain) and
+// orva/agents/ directory (no user-supplied paths — nothing to contain) and
 // returns one small frontmatter summary per agent .md file. Full prompt
 // bodies are NOT included; the client fetches those lazily per agent via the
 // existing /api/file handler when a card is opened.
 function handleApiAgents(req, res, projectRoot, packageRoot) {
-  // Prefer the project's own rcode/agents/ dir; fall back to the package install
-  // dir so the drawer works in any project where rcode is an npm dependency.
-  let agentsDir = path.join(projectRoot, 'rcode', 'agents');
+  // Prefer the project's own orva/agents/ dir; fall back to the package install
+  // dir so the drawer works in any project where orva is an npm dependency.
+  let agentsDir = path.join(projectRoot, 'orva', 'agents');
   let entries = [];
   try { entries = fs.readdirSync(agentsDir, { withFileTypes: true }); } catch { /* ignore */ }
   const mdEntries = entries.filter(e => e.isFile() && e.name.endsWith('.md'));
   if (mdEntries.length === 0 && packageRoot && packageRoot !== projectRoot) {
-    agentsDir = path.join(packageRoot, 'rcode', 'agents');
+    agentsDir = path.join(packageRoot, 'orva', 'agents');
     try { entries = fs.readdirSync(agentsDir, { withFileTypes: true }); } catch { entries = []; }
   }
   const agents = [];

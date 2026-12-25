@@ -6,7 +6,7 @@
  * distillate freshness — for a product whose moat is the Memory Bank, the
  * dashboard had zero health signal. This locks:
  *   1. Per-file age banding (fresh <=30d, aging 30-90d, stale >90d).
- *   2. Drift surfaced via the same heuristics as `rcode-hooks drift`.
+ *   2. Drift surfaced via the same heuristics as `orva-hooks drift`.
  *   3. Distillate staleness vs its source files' git commit history.
  *
  * Run: node --test test/scanner-memory-bank.test.cjs
@@ -26,7 +26,7 @@ function git(cwd, args) {
 }
 
 function makeTempRepo() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-scanner-memory-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-scanner-memory-'));
   git(dir, 'init -q');
   git(dir, 'config user.email test@example.com');
   git(dir, 'config user.name Test');
@@ -53,7 +53,7 @@ function touchDaysAgo(file, days) {
 test('scanMemoryBank reports { exists: false } for a project with no memory dir', () => {
   const dir = makeTempRepo();
   try {
-    const result = scanMemoryBank(path.join(dir, '.rcode'));
+    const result = scanMemoryBank(path.join(dir, '.orva'));
     assert.strictEqual(result.exists, false);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -63,9 +63,9 @@ test('scanMemoryBank reports { exists: false } for a project with no memory dir'
 test('section files are age-banded fresh / aging / stale by mtime', () => {
   const dir = makeTempRepo();
   try {
-    const projDir = path.join(dir, '.rcode', 'memory', 'project');
+    const projDir = path.join(dir, '.orva', 'memory', 'project');
     fs.mkdirSync(projDir, { recursive: true });
-    fs.writeFileSync(path.join(dir, '.rcode', 'memory', 'INDEX.md'), '# Memory Bank\n\n**Last updated:** ' + isoDaysAgo(1).slice(0, 10) + '\n');
+    fs.writeFileSync(path.join(dir, '.orva', 'memory', 'INDEX.md'), '# Memory Bank\n\n**Last updated:** ' + isoDaysAgo(1).slice(0, 10) + '\n');
     fs.writeFileSync(path.join(projDir, 'stack.md'), 'fresh content');
     fs.writeFileSync(path.join(projDir, 'decisions.md'), 'aging content');
     fs.writeFileSync(path.join(projDir, 'glossary.md'), 'stale content');
@@ -74,7 +74,7 @@ test('section files are age-banded fresh / aging / stale by mtime', () => {
     touchDaysAgo(path.join(projDir, 'glossary.md'), 120);
     commitAt(dir, 'chore: init memory', isoDaysAgo(1));
 
-    const result = scanMemoryBank(path.join(dir, '.rcode'));
+    const result = scanMemoryBank(path.join(dir, '.orva'));
     const byName = Object.fromEntries(result.sections.project.map(f => [f.name, f]));
     assert.strictEqual(byName['stack.md'].ageBand, 'fresh');
     assert.strictEqual(byName['decisions.md'].ageBand, 'aging');
@@ -85,17 +85,17 @@ test('section files are age-banded fresh / aging / stale by mtime', () => {
   }
 });
 
-test('drift is surfaced from the same heuristics as rcode-hooks drift', () => {
+test('drift is surfaced from the same heuristics as orva-hooks drift', () => {
   const dir = makeTempRepo();
   try {
-    const projDir = path.join(dir, '.rcode', 'memory', 'project');
+    const projDir = path.join(dir, '.orva', 'memory', 'project');
     fs.mkdirSync(projDir, { recursive: true });
-    fs.writeFileSync(path.join(dir, '.rcode', 'memory', 'INDEX.md'), '# Memory Bank\n\n**Last updated:** ' + isoDaysAgo(1).slice(0, 10) + '\n');
+    fs.writeFileSync(path.join(dir, '.orva', 'memory', 'INDEX.md'), '# Memory Bank\n\n**Last updated:** ' + isoDaysAgo(1).slice(0, 10) + '\n');
     fs.writeFileSync(path.join(projDir, 'stack.md'), 'Zero runtime dependencies by design.');
     fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'x', dependencies: { ws: '^8.0.0' } }));
     commitAt(dir, 'chore: init', isoDaysAgo(1));
 
-    const result = scanMemoryBank(path.join(dir, '.rcode'));
+    const result = scanMemoryBank(path.join(dir, '.orva'));
     assert.ok(Array.isArray(result.drift.drifts), 'expected result.drift.drifts to be an array');
     const contradiction = result.drift.drifts.find(d => d.kind === 'dep-contradiction');
     assert.ok(contradiction, 'expected a dep-contradiction drift surfaced from memory-drift.cjs');
@@ -108,7 +108,7 @@ test('drift is surfaced from the same heuristics as rcode-hooks drift', () => {
 test('distillate is flagged stale when a source file was git-committed after generated-at', () => {
   const dir = makeTempRepo();
   try {
-    const memDir = path.join(dir, '.rcode', 'memory');
+    const memDir = path.join(dir, '.orva', 'memory');
     fs.mkdirSync(path.join(memDir, 'project'), { recursive: true });
     fs.mkdirSync(path.join(memDir, 'distillates'), { recursive: true });
     fs.writeFileSync(path.join(memDir, 'project', 'stack.md'), 'v1 stack notes');
@@ -134,7 +134,7 @@ test('distillate is flagged stale when a source file was git-committed after gen
     fs.writeFileSync(path.join(memDir, 'project', 'stack.md'), 'v2 stack notes — new dependency added');
     commitAt(dir, 'chore: update stack.md post-distill', isoDaysAgo(2));
 
-    const result = scanMemoryBank(path.join(dir, '.rcode'));
+    const result = scanMemoryBank(path.join(dir, '.orva'));
     const distillate = result.distillates.find(d => d.name === 'project.distillate.md');
     assert.ok(distillate, 'expected project.distillate.md to be listed');
     assert.strictEqual(distillate.stale, true);
@@ -148,7 +148,7 @@ test('distillate is flagged stale when a source file was git-committed after gen
 test('distillate is NOT flagged stale when no source file changed since generated-at', () => {
   const dir = makeTempRepo();
   try {
-    const memDir = path.join(dir, '.rcode', 'memory');
+    const memDir = path.join(dir, '.orva', 'memory');
     fs.mkdirSync(path.join(memDir, 'project'), { recursive: true });
     fs.mkdirSync(path.join(memDir, 'distillates'), { recursive: true });
     fs.writeFileSync(path.join(memDir, 'project', 'stack.md'), 'stable stack notes');
@@ -170,7 +170,7 @@ test('distillate is NOT flagged stale when no source file changed since generate
     );
     commitAt(dir, 'chore: add distillate', isoDaysAgo(1));
 
-    const result = scanMemoryBank(path.join(dir, '.rcode'));
+    const result = scanMemoryBank(path.join(dir, '.orva'));
     const distillate = result.distillates.find(d => d.name === 'project.distillate.md');
     assert.ok(distillate, 'expected project.distillate.md to be listed');
     assert.strictEqual(distillate.stale, false);
@@ -181,13 +181,13 @@ test('distillate is NOT flagged stale when no source file changed since generate
 });
 
 test('scanMemoryBank never throws when memory-drift or git is unavailable', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-scanner-memory-nogit-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-scanner-memory-nogit-'));
   try {
     // No `git init` at all — checkDrift's execSync calls must fail-open.
-    const memDir = path.join(dir, '.rcode', 'memory', 'project');
+    const memDir = path.join(dir, '.orva', 'memory', 'project');
     fs.mkdirSync(memDir, { recursive: true });
     fs.writeFileSync(path.join(memDir, 'stack.md'), 'notes');
-    assert.doesNotThrow(() => scanMemoryBank(path.join(dir, '.rcode')));
+    assert.doesNotThrow(() => scanMemoryBank(path.join(dir, '.orva')));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

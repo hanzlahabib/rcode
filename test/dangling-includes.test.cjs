@@ -2,9 +2,9 @@
  * No shipped file may `@`-include a path the install does not create.
  *
  * Installs real profiles into tmpdirs (isolated HOME) and resolves every
- * `@.rcode/...`, `@rcode/...` and `@.claude/...` include found in the
- * installed agents, commands, skills and .rcode tree against the files that
- * install actually produced. `@rcode/...` is the in-repo layout and never
+ * `@.orva/...`, `@orva/...` and `@.claude/...` include found in the
+ * installed agents, commands, skills and .orva tree against the files that
+ * install actually produced. `@orva/...` is the in-repo layout and never
  * exists in a consumer project, so it always counts as dangling.
  *
  * Fenced code blocks are skipped: they hold example output and templates
@@ -20,14 +20,14 @@ const { spawnSync } = require('node:child_process');
 
 const REPO = path.resolve(__dirname, '..');
 const CLI = path.join(REPO, 'cli', 'install.js');
-const SCAN_ROOTS = ['.claude', '.rcode'];
+const SCAN_ROOTS = ['.claude', '.orva'];
 // Never scanned: backups hold prior installs, and brain/ best-practices are fetched content.
 const SKIP_DIRS = new Set(['backups', 'node_modules', '.git']);
 // Include token: starts a line or follows whitespace / opening punctuation.
-const INCLUDE_RE = /(?:^|[\s`("'<[])(@\.?(?:rcode|claude)\/[\w./*{}-]+)/g;
+const INCLUDE_RE = /(?:^|[\s`("'<[])(@\.?(?:orva|claude)\/[\w./*{}-]+)/g;
 
 function install(args) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-inc-')));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'orva-inc-')));
   const home = path.join(dir, '_home');
   const r = spawnSync(process.execPath, [CLI, dir, '--yes', '--ide', 'claude', '--no-update-check', ...args], {
     encoding: 'utf8',
@@ -50,7 +50,7 @@ function textFiles(root) {
 }
 
 function resolves(dir, include) {
-  if (include.startsWith('@rcode/')) return false;
+  if (include.startsWith('@orva/')) return false;
   const rel = include.slice(1).replace(/[.,;:)'"`*]+$/, '');
   if (!rel.includes('*')) return fs.existsSync(path.join(dir, ...rel.split('/')));
   // `a/*/b`: some child of `a` must contain `b`.
@@ -93,10 +93,10 @@ for (const [label, args] of [
 }
 
 test('checker flags a missing include (self-test)', () => {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-inc-self-')));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'orva-inc-self-')));
   try {
-    fs.mkdirSync(path.join(dir, '.rcode', 'references'), { recursive: true });
-    fs.writeFileSync(path.join(dir, '.rcode', 'references', 'a.md'), '@.rcode/references/missing.md\n@rcode/references/a.md\n```\n@.rcode/nope.md\n```\n');
+    fs.mkdirSync(path.join(dir, '.orva', 'references'), { recursive: true });
+    fs.writeFileSync(path.join(dir, '.orva', 'references', 'a.md'), '@.orva/references/missing.md\n@orva/references/a.md\n```\n@.orva/nope.md\n```\n');
     assert.strictEqual(danglingIncludes(dir).length, 2);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

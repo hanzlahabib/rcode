@@ -5,7 +5,7 @@
  *   <${Sidebar} activeView=${view} projectName=${storeState.projectName} />
  *
  * Layout (top → bottom):
- *   1. rcode logo badge
+ *   1. orva logo badge
  *   2. project switcher (shows project.name)
  *   3. vertical nav with per-item icons (Overview active by default)
  *   4. Project Health mini-card (ProjectHealth.js)
@@ -76,7 +76,7 @@ export function Sidebar({ activeView, projectName }) {
     <aside class="sidebar" id="sidebar">
       <div class="sb-logo">
         <span class="sb-logo-badge">r</span>
-        <span class="sb-logo-word">rcode</span>
+        <span class="sb-logo-word">orva</span>
       </div>
 
       <!-- Visually inert: the server scans exactly one project, so there is

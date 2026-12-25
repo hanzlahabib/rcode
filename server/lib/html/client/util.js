@@ -171,34 +171,34 @@ export function sprintHints(s) {
   const sid = s.id || '';
   if (st === 'completed' || st === 'complete' || st === 'done') {
     return [
-      ['/rcode-verify-work',   'Verify UAT for Sprint ' + sid],
-      ['/rcode-audit',         'Audit completed Sprint ' + sid],
-      ['/rcode-session-report','Generate session report'],
-      ['/rcode-review',   'Review code from Sprint ' + sid],
+      ['/orva-verify-work',   'Verify UAT for Sprint ' + sid],
+      ['/orva-audit',         'Audit completed Sprint ' + sid],
+      ['/orva-session-report','Generate session report'],
+      ['/orva-review',   'Review code from Sprint ' + sid],
     ];
   } else if (st === 'active' || st === 'in_progress') {
     return [
-      ['/rcode-progress',     'Check Sprint ' + sid + ' progress'],
-      ['/rcode-sprint-status','Status report for Sprint ' + sid],
-      ['/rcode-pause-work',   'Pause and save context'],
+      ['/orva-progress',     'Check Sprint ' + sid + ' progress'],
+      ['/orva-sprint-status','Status report for Sprint ' + sid],
+      ['/orva-pause-work',   'Pause and save context'],
     ];
   } else if (st === 'blocked') {
     return [
-      ['/rcode-debug',         'Debug blocker in Sprint ' + sid],
-      ['/rcode-correct-course','Course-correct Sprint ' + sid],
+      ['/orva-debug',         'Debug blocker in Sprint ' + sid],
+      ['/orva-correct-course','Course-correct Sprint ' + sid],
     ];
   } else {
     if (!stories.length) {
       return [
-        ['/rcode-sprint-planning','Groom Sprint ' + sid + ' — add stories'],
-        ['/rcode-create-story',   'Create a story for Sprint ' + sid],
-        ['/rcode-discuss-phase',  'Discuss approach before planning'],
+        ['/orva-sprint-planning','Groom Sprint ' + sid + ' — add stories'],
+        ['/orva-create-story',   'Create a story for Sprint ' + sid],
+        ['/orva-discuss-phase',  'Discuss approach before planning'],
       ];
     }
     return [
-      ['/rcode-execute-sprint ' + sid, 'Execute Sprint ' + sid],
-      ['/rcode-discuss-phase',  'Discuss before executing'],
-      ['/rcode-sprint-planning','Refine Sprint ' + sid + ' plan'],
+      ['/orva-execute-sprint ' + sid, 'Execute Sprint ' + sid],
+      ['/orva-discuss-phase',  'Discuss before executing'],
+      ['/orva-sprint-planning','Refine Sprint ' + sid + ' plan'],
     ];
   }
 }
@@ -217,27 +217,27 @@ export function phaseHints(p) {
   const pid = p.id || '';
   if (st === 'completed' || st === 'complete' || st === 'done') {
     return [
-      ['/rcode-validate-phase','Validate Phase ' + pid + ' deliverables'],
-      ['/rcode-audit',        'Audit Phase ' + pid + ' completion'],
-      ['/rcode-review',  'Review Phase ' + pid + ' code'],
+      ['/orva-validate-phase','Validate Phase ' + pid + ' deliverables'],
+      ['/orva-audit',        'Audit Phase ' + pid + ' completion'],
+      ['/orva-review',  'Review Phase ' + pid + ' code'],
     ];
   } else if (st === 'active' || st === 'in_progress') {
     return [
-      ['/rcode-progress',     'Check Phase ' + pid + ' progress'],
-      ['/rcode-sprint-status','Current sprint status'],
-      ['/rcode-review',  'Review code in Phase ' + pid],
+      ['/orva-progress',     'Check Phase ' + pid + ' progress'],
+      ['/orva-sprint-status','Current sprint status'],
+      ['/orva-review',  'Review code in Phase ' + pid],
     ];
   } else {
     if (!sps.length) {
       return [
-        ['/rcode-plan',         'Create sprint plan for Phase ' + pid],
-        ['/rcode-discuss-phase','Discuss Phase ' + pid + ' approach'],
-        ['/rcode-research-phase','Research Phase ' + pid + ' before planning'],
+        ['/orva-plan',         'Create sprint plan for Phase ' + pid],
+        ['/orva-discuss-phase','Discuss Phase ' + pid + ' approach'],
+        ['/orva-research-phase','Research Phase ' + pid + ' before planning'],
       ];
     }
     return [
-      ['/rcode-execute ' + pid, 'Start executing Phase ' + pid],
-      ['/rcode-sprint-planning','Plan next sprint in Phase ' + pid],
+      ['/orva-execute ' + pid, 'Start executing Phase ' + pid],
+      ['/orva-sprint-planning','Plan next sprint in Phase ' + pid],
     ];
   }
 }

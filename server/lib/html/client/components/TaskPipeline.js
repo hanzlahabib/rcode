@@ -1,7 +1,7 @@
 /**
  * TaskPipeline — compact horizontal stage stepper for a single task.
  *
- * Stages derive from the rcode story lifecycle as seen by the scanner
+ * Stages derive from the orva story lifecycle as seen by the scanner
  * (todo/planned → in_progress/active → review/verify → done/completed):
  *   Planned → In Progress → Review → Done.
  * "blocked" is not a stage — it pins the stepper at In Progress and adds

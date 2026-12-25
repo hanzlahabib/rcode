@@ -353,7 +353,7 @@ function _poll() {
  * @param {{ runner?: string, model?: string }} [opts] — agent CLI selection
  */
 export function runAndOpenTerm(storyId, cmd, title, opts) {
-  if (isViewOnly()) { showToast('View-only (default) — to run agents set dashboard.view_only: false in .rcode/config.yaml, then restart the dashboard'); return; }
+  if (isViewOnly()) { showToast('View-only (default) — to run agents set dashboard.view_only: false in .orva/config.yaml, then restart the dashboard'); return; }
   // #916 — spawning an orchestrator session launches a real agent with
   // permissions skipped. Gate it behind an explicit confirmation dialog
   // instead of running on the first click. The dialog calls execRunAndOpenTerm
@@ -427,7 +427,7 @@ export function stopStory(storyId) {
 /**
  * Client-side command-runner allowlist — mirrors the server COMMAND_ALLOWLIST.
  *
- * #932 — this is INTENTIONALLY a small, curated subset of the ~117 rcode
+ * #932 — this is INTENTIONALLY a small, curated subset of the ~117 orva
  * commands, NOT the full set. The command runner spawns a real agent with
  * permissions skipped straight from the browser, so only commands that are
  * SAFE to run unattended are exposed here: read-only status/inspection
@@ -440,26 +440,26 @@ export function stopStory(storyId) {
  * here if it is safe to run unattended.
  */
 export const ALLOWED_COMMANDS = [
-  { cmd: '/rcode-init',          label: 'init — initialise project workspace',    category: 'Project'  },
-  { cmd: '/rcode-config',        label: 'config — show rcode config',             category: 'Project'  },
-  { cmd: '/rcode-status',        label: 'status — phase / sprint status',         category: 'Status'   },
-  { cmd: '/rcode-progress',      label: 'progress — milestone progress',          category: 'Status'   },
-  { cmd: '/rcode-sprint-status', label: 'sprint-status — sprint execution status',category: 'Status'   },
-  { cmd: '/rcode-stats',         label: 'stats — project statistics',             category: 'Status'   },
-  { cmd: '/rcode-show',          label: 'show — show current plan',               category: 'Planning' },
-  { cmd: '/rcode-list-plans',    label: 'list-plans — list all sprint plans',     category: 'Planning' },
-  { cmd: '/rcode-next',          label: 'next — suggest next action',             category: 'Planning' },
-  { cmd: '/rcode-help',          label: 'help — command reference',               category: 'Inspect'  },
-  { cmd: '/rcode-health',        label: 'health — repo health check',             category: 'Inspect'  },
-  { cmd: '/rcode-diff',          label: 'diff — diff since last checkpoint',      category: 'Inspect'  },
+  { cmd: '/orva-init',          label: 'init — initialise project workspace',    category: 'Project'  },
+  { cmd: '/orva-config',        label: 'config — show orva config',             category: 'Project'  },
+  { cmd: '/orva-status',        label: 'status — phase / sprint status',         category: 'Status'   },
+  { cmd: '/orva-progress',      label: 'progress — milestone progress',          category: 'Status'   },
+  { cmd: '/orva-sprint-status', label: 'sprint-status — sprint execution status',category: 'Status'   },
+  { cmd: '/orva-stats',         label: 'stats — project statistics',             category: 'Status'   },
+  { cmd: '/orva-show',          label: 'show — show current plan',               category: 'Planning' },
+  { cmd: '/orva-list-plans',    label: 'list-plans — list all sprint plans',     category: 'Planning' },
+  { cmd: '/orva-next',          label: 'next — suggest next action',             category: 'Planning' },
+  { cmd: '/orva-help',          label: 'help — command reference',               category: 'Inspect'  },
+  { cmd: '/orva-health',        label: 'health — repo health check',             category: 'Inspect'  },
+  { cmd: '/orva-diff',          label: 'diff — diff since last checkpoint',      category: 'Inspect'  },
 ];
 
 /**
- * Launch an allowlisted rcode command from the dashboard command runner.
+ * Launch an allowlisted orva command from the dashboard command runner.
  * Uses a synthetic storyId derived from the command slug so it shows up as
  * its own session in the Orchestration grid.
  *
- * storyId format: "cmd-rcode-init" (satisfies STORY_ID_RE /^[A-Za-z0-9._-]+$/).
+ * storyId format: "cmd-orva-init" (satisfies STORY_ID_RE /^[A-Za-z0-9._-]+$/).
  *
  * Surfaces errors as toast notifications:
  *   - 403 / 503 / any server error message  → showToast('Command error: ...')
@@ -471,7 +471,7 @@ export const ALLOWED_COMMANDS = [
  */
 export function runCommandFromUI(cmd, opts) {
   if (!cmd) return;
-  if (isViewOnly()) { showToast('View-only (default) — to run agents set dashboard.view_only: false in .rcode/config.yaml, then restart the dashboard'); return; }
+  if (isViewOnly()) { showToast('View-only (default) — to run agents set dashboard.view_only: false in .orva/config.yaml, then restart the dashboard'); return; }
   // #916 — gate command-runner spawns behind the same confirmation dialog.
   const title = cmd + ' (command runner)';
   setState({

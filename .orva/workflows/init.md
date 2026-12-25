@@ -1,0 +1,356 @@
+# Workflow: orva-init
+
+<purpose>
+Begin the rihla. This is the entry point for configuring orva in a project. Runs automatically on first use of any orva command (via auto-init-guard in do.md), or explicitly via /orva-init for a full setup with codebase scan.
+
+No manual "orva install" needed per project — just use any /orva-* command and this triggers automatically when config is missing.
+</purpose>
+
+## Step 0 — Usage check
+
+If `$ARGUMENTS` contains only `--help` or `-h`:
+
+```
+Usage: /orva-init [--reset] [--skip-scan]
+
+  --reset        overwrite existing .orva/config.yaml and JOURNEY.md
+  --skip-scan    skip the codebase scan step
+
+Examples:
+  /orva-init                  # first-time setup for this project
+  /orva-init --reset          # reconfigure from scratch
+  /orva-init --skip-scan      # config only, no codebase read
+```
+
+STOP here if just help was requested.
+
+## Step 1 — Greet and detect state
+
+Print:
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  السلام عليكم — orva init
+  Configuring your rihla (journey)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+Run detection in parallel:
+
+```bash
+# orva presence
+test -f .orva/config.yaml && echo "orva-configured: yes" || echo "orva-configured: no"
+test -f .orva/state.json && echo "state-present: yes" || echo "state-present: no"
+test -f .orva/JOURNEY.md && echo "rihla-present: yes" || echo "rihla-present: no"
+
+# Project presence
+# Use git rev-parse instead of test -d .git — in git worktrees .git is a FILE not a dir
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 && echo "git: yes" || echo "git: no"
+ls package.json pyproject.toml Cargo.toml go.mod 2>/dev/null | head -3
+find . -maxdepth 2 -type d \( -name src -o -name app -o -name lib \) 2>/dev/null | head -3
+
+# Git history depth (if present)
+git log --oneline 2>/dev/null | wc -l
+```
+
+Classify project into one of four states:
+
+| State | Signal | Suggested next step |
+|-------|--------|---------------------|
+| `fresh` | No code, no git, no orva | `/orva-new-project` — let's design it |
+| `existing-new-orva` | Has code + git, no orva | `/orva-scan` or `/orva-council` — understand before changing |
+| `returning` | orva already configured | `/orva-resume-work` or `/orva-next` |
+| `reset` | User passed `--reset` flag | Proceed with full reconfigure |
+
+Print one-line state summary:
+
+```
+📁 State: {state}  |  Code: {detected or none}  |  Git: {commits or none}  |  Journey: {present or new}
+```
+
+If `state === "returning"` and `--reset` not passed:
+
+- If `rihla-present: yes` — print the standard returning message and STOP:
+
+  ```
+  ✓ orva is already configured here.
+
+  What next?
+    /orva-resume-work    — pick up where you left off
+    /orva-status         — see the dashboard
+    /orva-next           — suggested next action
+
+  Or run with --reset to reconfigure.
+  ```
+
+- If `rihla-present: no` — JOURNEY.md is missing from a partial prior init. Do NOT stop. Print a recovery notice and continue to Steps 4 and 4b to write the missing baseline:
+
+  ```
+  ✓ orva is already configured here.
+
+  JOURNEY.md baseline is missing — completing the scan step now...
+  ```
+
+  Skip Steps 2 and 3 (config already exists). Jump directly to Step 4.
+
+## Step 2 — Ask the questions
+
+Use AskUserQuestion (one batched question with multiple fields if the tool supports; otherwise sequential).
+
+**Pre-fill from existing `.orva/config.yaml` if present, otherwise from defaults.**
+
+Questions:
+
+1. **Your name** (what orva calls you in state artifacts)
+   - Default: `$USER` environment variable
+2. **Communication language** (how agents talk to you)
+   - Options: English, Urdu, Arabic, Roman Urdu, Mixed
+   - Default: English
+3. **Mode** (how orva proceeds at decision gates)
+   - Options: `guided` (confirm at each gate), `yolo` (proceed autonomously)
+   - Default: guided
+4. **Model profile** (agent cost vs quality tradeoff)
+   - Options: `quality` (opus for reasoning), `balanced` (sonnet), `budget` (haiku), `inherit` (use parent model)
+   - Default: balanced
+5. **Branching strategy** (how code commits land)
+   - Options: `none` (current branch), `feature-branch` (one per phase), `worktree-isolation` (parallel-safe)
+   - Default: none
+
+## Step 3 — Write config + state seed
+
+Write `.orva/config.yaml` via `orva-tools.cjs config-set` (not direct file write):
+
+```bash
+node .orva/bin/orva-tools.cjs config-set user_name "{name}"
+node .orva/bin/orva-tools.cjs config-set project_name "$(basename $(pwd))"
+node .orva/bin/orva-tools.cjs config-set communication_language "{lang}"
+node .orva/bin/orva-tools.cjs config-set mode "{mode}"
+node .orva/bin/orva-tools.cjs config-set model_profile "{profile}"
+node .orva/bin/orva-tools.cjs config-set git.branching_strategy "{strategy}"
+```
+
+Initialize state.json if missing:
+
+```bash
+test -f .orva/state.json || node .orva/bin/orva-tools.cjs state init --project "$(basename $(pwd))"
+```
+
+## Step 4 — Scan existing context (skip if `--skip-scan`)
+
+If the project has code (from Step 1 detection), produce `.orva/JOURNEY.md`. This is the journey baseline — a lightweight snapshot, not a full audit. Use `/orva-map-codebase` or `/orva-scan` later for deep analysis.
+
+**Memory-bank refresh on `--reset`.** When `--reset` is passed AND `.planning/codebase/` already contains docs from a previous scan, also chain to `/orva-scan --refresh --focus tech+arch` immediately after writing JOURNEY.md. The refresh path:
+
+- Captures pre-state (commits since last doc mtime, manifest hashes, top-level dirs).
+- Briefs the user on what changed since the last scan.
+- Overwrites the docs and appends an entry to `.planning/codebase/CHANGELOG.md`.
+
+Skip the chain if `--skip-scan` is set, no existing docs are present (nothing stale to refresh), or the user passes `--no-refresh`.
+
+This makes init+reset a true memory-bank refresh — JOURNEY baseline updated, codebase docs reconciled with current code, CHANGELOG entry written.
+
+Gather (parallel reads, all bounded):
+
+```bash
+test -f README.md && head -80 README.md
+test -f package.json && head -60 package.json
+test -f pyproject.toml && head -40 pyproject.toml
+test -f Cargo.toml && head -30 Cargo.toml
+test -f go.mod && head -20 go.mod
+test -f .env.example && head -30 .env.example
+git log --oneline -15 2>/dev/null
+git remote -v 2>/dev/null | head -2
+find . -maxdepth 3 -type d ! -path "./node_modules*" ! -path "./.git*" ! -path "./.orva*" ! -path "./.claude*" ! -path "./.planning*" 2>/dev/null | head -20
+```
+
+Write `.orva/JOURNEY.md` following this template (don't over-interpret — just record what's seen).
+
+**Naming note (do NOT remove from the template):** the file is `JOURNEY.md`, not `RIHAL.md`. This is intentional — same Arabic root, different word. **orva (رحّال)** = the traveler/tool. **Rihla (رحلة)** = the journey/voyage. The product is *orva* (the tool you use); the per-project artifact is *Rihla* (your project's journey). The HTML comment in the template below preserves this reminder for anyone who later wonders if it's a typo.
+
+```markdown
+<!-- JOURNEY — your project's path. Renamed from RIHLA (رحلة, "the journey") in v4.1 for plain-English clarity. -->
+# JOURNEY — Project journey baseline
+
+**Written by:** /orva-init
+**Date:** {ISO date}
+**Project:** {project_name}
+**Detected state:** {fresh | existing-new-orva | returning}
+
+## At a glance
+
+- **Primary language:** {detected from files: JS/TS/Python/Go/Rust/etc or "none yet"}
+- **Framework signals:** {Next.js / Django / Express / etc, if obvious from package.json}
+- **Git history:** {N commits, first: YYYY-MM-DD, last: YYYY-MM-DD} or "not a git repo"
+- **Top-level dirs:** {list of ~8 most relevant}
+
+## What's here
+
+{80-line README excerpt, or "no README" if absent}
+
+## Dependencies (from package manifest)
+
+{top 15 dependencies with one-line context — NOT all of them}
+
+## Recent work (last 10 commits)
+
+{git log oneline, or "no commits yet"}
+
+## Not scanned
+
+This file is a journey baseline — intentionally shallow. For deep analysis run:
+- `/orva-map-codebase` — structured codebase documents per focus area
+- `/orva-scan` — rapid codebase assessment
+- `/orva-explore` — socratic ideation against the codebase
+```
+
+If no code detected, write a minimal JOURNEY.md with just the header and a "fresh project — no code yet" note.
+
+## Step 4b — Populate context files
+
+After writing JOURNEY.md, populate the two context files that every orva skill reads at runtime. These files are the project's "memory bank" — without them, agents work blind.
+
+**`.orva/context/active.md`** — Current task context and working state. Write it using the JOURNEY.md scan data from Step 4:
+
+```markdown
+# Active Context
+
+**Last updated:** {ISO date}
+**Updated by:** /orva-init
+
+## Current State
+
+- **Project:** {project_name}
+- **Primary stack:** {detected language + framework}
+- **Branch:** {git branch or "n/a"}
+- **Recent focus:** {summary from last 5 commit messages, or "fresh project"}
+
+## Active Work
+
+{If returning with --reset: summarize what was in progress from git log}
+{If existing-new-orva: "orva just configured — no active work tracked yet."}
+{If fresh: "New project — no code yet."}
+
+## Key Decisions
+
+- orva configured with mode: {mode from Step 2}
+- Branching strategy: {strategy from Step 2}
+- Model profile: {profile from Step 2}
+
+## Open Questions
+
+_None yet. Use `/orva-explore` or `/orva-council` to surface questions._
+```
+
+**`.orva/context/project-brief.md`** — High-level project description. Write it using the JOURNEY.md scan data:
+
+```markdown
+# Project Brief
+
+**Project:** {project_name}
+**Created:** {ISO date}
+
+## Overview
+
+{If code exists: 3-5 sentence summary derived from README + package manifest — what the project does, who it's for, and the primary tech stack}
+{If fresh: "Project not yet started. Run `/orva-new-project` to design it."}
+
+## Technical Stack
+
+- **Language:** {detected primary language}
+- **Framework:** {detected framework or "none detected"}
+- **Package manager:** {npm/pnpm/pip/cargo/etc or "none detected"}
+
+## Project Goals
+
+_To be refined. Run `/orva-create-prd` for full requirements discovery._
+```
+
+Ensure the directory exists before writing:
+
+```bash
+mkdir -p .orva/context
+```
+
+**Important:** If `--reset` is passed and the files already have user-written content beyond the template stub, preserve a backup before overwriting:
+
+```bash
+if [ -s .orva/context/active.md ] && ! grep -q "Run \`/orva" .orva/context/active.md; then
+  cp .orva/context/active.md .orva/context/active.md.bak
+fi
+```
+
+After writing both files, refresh the memory bank fingerprint so staleness checks see the project as fresh. `context refresh` reads `.orva/sources.yaml`, but nothing in orva ever creates that file (the installer only scaffolds the unrelated `.orva/brain/sources.yaml`, used by `brain pull`) — so on every fresh project this call is a guaranteed no-op. Skip it when the file is known not to exist rather than spending a call to learn that (#1018):
+
+```bash
+test -f .orva/sources.yaml && node .orva/bin/orva-tools.cjs context refresh >/dev/null 2>&1 || true
+```
+
+## Step 5 — Suggest the next step
+
+Print a contextual recommendation, **one line of copy-paste per suggestion** (per `.orva/references/command-redirect-format.md`):
+
+**If `fresh`:**
+```
+✓ orva configured. Your journey begins.
+
+Ready to design a new project? Try:
+
+/orva-new-project {your-project-name}
+
+Or think through an idea first:
+
+/orva-explore what should I build?
+```
+
+**If `existing-new-orva`:**
+```
+✓ orva configured. JOURNEY.md written as your baseline.
+
+Recommended first move — understand before changing:
+
+/orva-scan
+
+Or strategic question about the codebase:
+
+/orva-council {your question}
+```
+
+**If `returning` with `--reset`:**
+```
+✓ orva reconfigured. Prior state preserved in state.json.
+
+Pick up where you left off:
+
+/orva-resume-work
+```
+
+## Step 6 — Update state
+
+```bash
+node .orva/bin/orva-tools.cjs state record-session 2>/dev/null || true
+```
+
+Silent if state tools fail.
+
+## Success Criteria
+
+- [ ] `.orva/config.yaml` written with user's answers
+- [ ] `.orva/state.json` exists (created or preserved)
+- [ ] `.orva/JOURNEY.md` written (unless `--skip-scan` or no code)
+- [ ] `.orva/context/active.md` populated with project state (not the placeholder stub)
+- [ ] `.orva/context/project-brief.md` populated with project overview (not the placeholder stub)
+- [ ] State detected correctly (fresh / existing-new-orva / returning)
+- [ ] Contextual next-step suggestion printed as single-line copy-paste
+
+## On Error
+
+- **AskUserQuestion unavailable:** fall back to reading defaults from env / existing config and skip the interactive step.
+- **config.yaml write fails:** print permission error and stop.
+- **git not installed:** skip git detection, still proceed.
+- **orva-tools.cjs not found:** this command requires the installer to have run — point user to `npx orva install`.
+- **Existing JOURNEY.md without `--reset`:** do NOT overwrite; note it in Step 4 output.
+
+## Next Up
+
+- `/orva-new-project` — start a brand-new project after initialization
+- `/orva-status` — check state of an existing project after re-init

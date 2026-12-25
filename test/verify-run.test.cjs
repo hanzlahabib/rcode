@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const V = require('../rcode/bin/lib/verify-run.cjs');
+const V = require('../orva/bin/lib/verify-run.cjs');
 
 const plan = (cmds) => ['---', 'sprint: 1.1', '---', '<tasks>', ...cmds.map((c, i) => `<task id="1.1.${i}" type="auto">\n<title>t</title>\n<files>a.js</files>\n<action>x</action>\n<verify>\n<automated>${c}</automated>\n</verify>\n<done>d</done>\n</task>`), '</tasks>', ''].join('\n');
 function phase(cmds) { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-vr-')); fs.writeFileSync(path.join(d, '1.1-SPRINT.md'), plan(cmds)); return d; }

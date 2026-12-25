@@ -9,7 +9,7 @@
  *   - hamburger (mobile sidebar toggle)
  *   - greeting: "Welcome back, {user.name}! 👋" + subtitle with project name
  *   - right group: "Auto-synced {ago}" status dot (click = refresh),
- *     [Ask rcode] (primary, runs /rcode-next via orchestrator), [Share]
+ *     [Ask orva] (primary, runs /orva-next via orchestrator), [Share]
  *     (copy URL + toast), [...] (more / theme toggle)
  *
  * Reads `project { name, user { name } }` from the store; falls back to the
@@ -26,12 +26,12 @@ import { showToast } from './shared.js';
 import { BlockedBell } from './NotifyCenter.js';
 
 /**
- * Ask rcode — reuse the existing orchestrator command runner (token-guarded
- * POST /api/run via window.__ORCH_TOKEN__). "/rcode-next" asks rcode for the
+ * Ask orva — reuse the existing orchestrator command runner (token-guarded
+ * POST /api/run via window.__ORCH_TOKEN__). "/orva-next" asks orva for the
  * suggested next action and streams it into the terminal panel. No new endpoint.
  */
-function askRcode() {
-  runCommandFromUI('/rcode-next');
+function askOrva() {
+  runCommandFromUI('/orva-next');
 }
 
 /** Share — copy the dashboard URL to the clipboard and confirm via toast. */
@@ -80,8 +80,8 @@ export function Topbar({ projectName, updatedAgo, refreshing, onRefresh, onToggl
 
         <${BlockedBell} />
 
-        <button class="tb-btn tb-btn--primary" type="button" onClick=${askRcode} title="Ask rcode for the next action">
-          <${Icon} name="brain" size=${15} /> Ask rcode
+        <button class="tb-btn tb-btn--primary" type="button" onClick=${askOrva} title="Ask orva for the next action">
+          <${Icon} name="brain" size=${15} /> Ask orva
         </button>
 
         <button class="tb-btn tb-btn--share" type="button" onClick=${shareDashboard} title="Copy dashboard link">

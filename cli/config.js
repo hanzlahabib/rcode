@@ -1,12 +1,12 @@
 /**
- * rcode config — get, set, or list project configuration.
+ * orva config — get, set, or list project configuration.
  *
  * Usage:
- *   rcode config                        # show all effective values
- *   rcode config <key>                  # get one value
- *   rcode config <key> <value>          # set in .rcode/config.json
- *   rcode config --global <key> <value> # set in ~/.rcode/defaults.json
- *   rcode config --list                 # show all with source annotations
+ *   orva config                        # show all effective values
+ *   orva config <key>                  # get one value
+ *   orva config <key> <value>          # set in .orva/config.json
+ *   orva config --global <key> <value> # set in ~/.orva/defaults.json
+ *   orva config --list                 # show all with source annotations
  *
  * All reads/writes go through cli/lib/config.cjs so validation, atomic
  * writes, and typo suggestions stay centralized.
@@ -60,7 +60,7 @@ function printListing(cwd) {
   );
 
   console.log(
-    `\n🕌 rcode — configuration\n`
+    `\n🕌 orva — configuration\n`
   );
   console.log(`   Project: ${projectLevelPath(cwd)}`);
   console.log(`   User:    ${userLevelPath()}\n`);
@@ -87,10 +87,10 @@ module.exports = function config(args) {
 
   // No args OR --list → print everything
   if (opts.positional.length === 0 || opts.list) {
-    const rcodeDir = path.join(cwd, '.rcode');
-    if (!fs.existsSync(rcodeDir) && !opts.global) {
-      console.error(`❌ No .rcode/ directory found in ${cwd}`);
-      console.error(`   Run 'rcode install' first, or use --global to manage user defaults.`);
+    const orvaDir = path.join(cwd, '.orva');
+    if (!fs.existsSync(orvaDir) && !opts.global) {
+      console.error(`❌ No .orva/ directory found in ${cwd}`);
+      console.error(`   Run 'orva install' first, or use --global to manage user defaults.`);
       process.exit(1);
     }
     printListing(cwd);
@@ -115,10 +115,10 @@ module.exports = function config(args) {
     const [key, value] = opts.positional;
     const scope = opts.global ? 'global' : 'project';
 
-    // For global writes, we don't need .rcode/ to exist
-    if (scope === 'project' && !fs.existsSync(path.join(cwd, '.rcode'))) {
-      console.error(`❌ No .rcode/ directory found in ${cwd}`);
-      console.error(`   Run 'rcode install' first, or use --global.`);
+    // For global writes, we don't need .orva/ to exist
+    if (scope === 'project' && !fs.existsSync(path.join(cwd, '.orva'))) {
+      console.error(`❌ No .orva/ directory found in ${cwd}`);
+      console.error(`   Run 'orva install' first, or use --global.`);
       process.exit(1);
     }
 
@@ -137,6 +137,6 @@ module.exports = function config(args) {
   }
 
   console.error(`❌ Too many arguments.`);
-  console.error(`   Usage: rcode config [--global] [key] [value]`);
+  console.error(`   Usage: orva config [--global] [key] [value]`);
   process.exit(1);
 };

@@ -7,7 +7,7 @@
  * `bypassPermissions` (the old behaviour) is possible only by explicit opt-in, and an unknown or
  * misspelled value falls back to the SAFE default, never to the dangerous one.
  *
- * Config: `dashboard.permission_mode` in .rcode/config.yaml, or ORCH_PERMISSION_MODE in the environment.
+ * Config: `dashboard.permission_mode` in .orva/config.yaml, or ORCH_PERMISSION_MODE in the environment.
  */
 'use strict';
 
@@ -20,7 +20,7 @@ function permissionMode(projectRoot, env = process.env) {
   let mode = String(env.ORCH_PERMISSION_MODE || '').trim();
   if (!mode && projectRoot) {
     try {
-      const cfg = require(path.join(__dirname, '..', '..', 'rcode', 'bin', 'lib', 'config.cjs'));
+      const cfg = require(path.join(__dirname, '..', '..', 'orva', 'bin', 'lib', 'config.cjs'));
       mode = String(cfg.cmdGet(projectRoot, 'dashboard.permission_mode') || '').trim();
     } catch { mode = ''; }
   }

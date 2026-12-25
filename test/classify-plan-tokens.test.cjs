@@ -4,8 +4,8 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
-const cls = (files, objective = '') => JSON.parse(spawnSync(process.execPath, [TOOLS, 'classify-plan', `--files=${files.join(',')}`, `--objective=${objective}`], { env: { ...process.env, RCODE_PROJECT_ROOT: process.cwd() }, encoding: 'utf8' }).stdout).classification;
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
+const cls = (files, objective = '') => JSON.parse(spawnSync(process.execPath, [TOOLS, 'classify-plan', `--files=${files.join(',')}`, `--objective=${objective}`], { env: { ...process.env, ORVA_PROJECT_ROOT: process.cwd() }, encoding: 'utf8' }).stdout).classification;
 
 for (const [files, want] of [
   [['scripts/build.cjs'], 'other'], [['src/rapid/thing.ts'], 'other'], [['docs/guide/setup.md'], 'other'], [['lib/quiet.js'], 'other'],

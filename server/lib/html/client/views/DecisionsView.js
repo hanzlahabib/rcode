@@ -12,9 +12,9 @@ import { humanDate } from '../util.js';
 import { CmdHint, CmdHints, showToast, pressable } from '../components/shared.js';
 
 const CMD_HINTS = [
-  ['/rcode-council',                   'Convene the council for a new decision'],
-  ['/rcode-discuss [agent] "topic"',   'Discuss with a specific expert'],
-  ['/rcode-decisions',                 'View decision log'],
+  ['/orva-council',                   'Convene the council for a new decision'],
+  ['/orva-discuss [agent] "topic"',   'Discuss with a specific expert'],
+  ['/orva-decisions',                 'View decision log'],
 ];
 
 export function DecisionsView() {
@@ -31,7 +31,7 @@ export function DecisionsView() {
         <div class="view-title">Decisions (Architecture Decision Records — ADRs)</div>
         <div class="empty">
           No decisions recorded yet.
-          <div class="empty-action">Decisions made during /rcode-council appear here</div>
+          <div class="empty-action">Decisions made during /orva-council appear here</div>
         </div>
       </div>
     `;

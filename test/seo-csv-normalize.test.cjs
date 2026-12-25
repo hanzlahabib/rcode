@@ -1,5 +1,5 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-csv-normalize.cjs.
+ * Tests for orva/skills/seo/seo-os/scripts/seo-csv-normalize.cjs.
  *
  * Covers header-alias mapping (case/whitespace-insensitive), numeric parsing
  * rules (thousands separators, percent CTR, bare-fraction CTR), malformed
@@ -19,7 +19,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-csv-normalize.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-csv-normalize.cjs');
 const { normalizeCsv, parseNumericField } = require(SCRIPT);
 
 function makeTempFile(name, content) {

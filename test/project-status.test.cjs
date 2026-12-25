@@ -9,17 +9,17 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 
 function rootWith(opts = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-proj-status-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-proj-status-'));
   if (opts.config !== false) {
-    fs.mkdirSync(path.join(root, '.rcode'), { recursive: true });
-    fs.writeFileSync(path.join(root, '.rcode', 'config.yaml'), 'mode: yolo\n');
+    fs.mkdirSync(path.join(root, '.orva'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.orva', 'config.yaml'), 'mode: yolo\n');
   }
   if (opts.state) {
-    fs.mkdirSync(path.join(root, '.rcode'), { recursive: true });
-    fs.writeFileSync(path.join(root, '.rcode', 'state.json'), JSON.stringify(opts.state));
+    fs.mkdirSync(path.join(root, '.orva'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.orva', 'state.json'), JSON.stringify(opts.state));
   }
   if (opts.requirements) {
     fs.mkdirSync(path.join(root, '.planning'), { recursive: true });
@@ -30,7 +30,7 @@ function rootWith(opts = {}) {
 
 function status(root) {
   const r = spawnSync(process.execPath, [TOOLS, 'project-status'], {
-    env: { ...process.env, RCODE_PROJECT_ROOT: root },
+    env: { ...process.env, ORVA_PROJECT_ROOT: root },
     encoding: 'utf8',
   });
   assert.strictEqual(r.status, 0, r.stderr);

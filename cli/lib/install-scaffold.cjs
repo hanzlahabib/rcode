@@ -1,6 +1,6 @@
 /**
  * cli/lib/install-scaffold.cjs — directory/file scaffolding helpers: mkdir,
- * recursive directory copy, and seeding .planning/ + .rcode/state.json for
+ * recursive directory copy, and seeding .planning/ + .orva/state.json for
  * a fresh install.
  *
  * Split out of cli/install.js (#1066 Phase 1) — mechanical move, no
@@ -32,7 +32,7 @@ function copyDirRecursive(source, dest) {
 /**
  * Seed .planning/ with starter ROADMAP.md + STATE.md + PROJECT.md marked as
  * INSTALL STUBs. Downstream plan/execute/sprint-planning refuse stub state via
- * project-status — run /rcode-new-project before those commands.
+ * project-status — run /orva-new-project before those commands.
  *
  * Only seeds if .planning/ROADMAP.md doesn't already exist (preserves user data).
  */
@@ -50,12 +50,12 @@ function seedStarterPlanning(target, projectName) {
   const name = projectName || path.basename(target);
 
   // Stub planning files: clearly marked as install templates so users (and
-  // /rcode-new-project Step 0.5 detection) can tell them apart from real
+  // /orva-new-project Step 0.5 detection) can tell them apart from real
   // planning artifacts. Keep the banner free of internal issue URLs / old brand
   // names — those leak into every consumer project's .planning/ (FIXLIST #15).
   const STUB_BANNER =
-    `<!-- INSTALL STUB — overwritten by /rcode-new-project. Delete this file or run\n` +
-    `     /rcode-new-project before committing. -->\n\n`;
+    `<!-- INSTALL STUB — overwritten by /orva-new-project. Delete this file or run\n` +
+    `     /orva-new-project before committing. -->\n\n`;
 
   fs.writeFileSync(projectPath,
     STUB_BANNER +
@@ -73,8 +73,8 @@ function seedStarterPlanning(target, projectName) {
     `**Milestone: M1 — Initial Delivery** (v1.0)\n` +
     `Started: ${today} · Current\n\n` +
     `---\n\n` +
-    `> **No phases yet.** Run \`/rcode-new-project\` to design your roadmap,\n` +
-    `> or \`/rcode-add-phase <name>\` to add your first phase manually.\n\n` +
+    `> **No phases yet.** Run \`/orva-new-project\` to design your roadmap,\n` +
+    `> or \`/orva-add-phase <name>\` to add your first phase manually.\n\n` +
     `---\n\n` +
     `## Backlog\n\n` +
     `Ideas and future phases go here.\n`
@@ -85,31 +85,31 @@ function seedStarterPlanning(target, projectName) {
     `# ${name} — State\n\n` +
     `**Last updated:** ${today}\n` +
     `**Milestone:** M1 — Initial Delivery\n` +
-    `**Current phase:** none — run /rcode-new-project or /rcode-add-phase\n` +
+    `**Current phase:** none — run /orva-new-project or /orva-add-phase\n` +
     `**Branch:** main\n\n` +
     `---\n\n` +
     `## Decisions\n\n_None yet._\n\n` +
     `## Blockers\n\n_None._\n\n` +
-    `## Next Action\n\nRun \`/rcode-new-project <description>\` to bootstrap, or \`/rcode-sprint-planning\` once a real phase exists.\n`
+    `## Next Action\n\nRun \`/orva-new-project <description>\` to bootstrap, or \`/orva-sprint-planning\` once a real phase exists.\n`
   );
 
-  // Issue #670: do NOT pre-seed .rcode/state.json with a fake project +
+  // Issue #670: do NOT pre-seed .orva/state.json with a fake project +
   // "Setup & Scaffolding" phase. That made every fresh install look like a
-  // real initialized project and broke /rcode-new-project Step 0.5 detection.
+  // real initialized project and broke /orva-new-project Step 0.5 detection.
   //
   // Write a minimal shell with _seeded_stub:true so:
-  //   - rcode-tools doesn't have to re-init on first call (avoids race)
-  //   - /rcode-new-project Step 0.5 (issue #671) can detect "stub" reliably
+  //   - orva-tools doesn't have to re-init on first call (avoids race)
+  //   - /orva-new-project Step 0.5 (issue #671) can detect "stub" reliably
   //   - sprint tools that previously relied on phase 01 will surface a clear
-  //     "no phases yet — run /rcode-new-project first" error instead of
+  //     "no phases yet — run /orva-new-project first" error instead of
   //     silently operating on a fake phase
   //
   // Issue #705: only mark _seeded_stub when the planning ROADMAP is also
   // a stub. If the user manually deletes state.json but has real
   // .planning/ROADMAP.md (no INSTALL STUB banner), seeding _seeded_stub
-  // would mis-classify a real project as fresh and let /rcode-new-project
+  // would mis-classify a real project as fresh and let /orva-new-project
   // overwrite it. Guard with the banner check.
-  const rcodeStateJson = path.join(target, '.rcode', 'state.json');
+  const orvaStateJson = path.join(target, '.orva', 'state.json');
   function planningRoadmapIsStub() {
     const rmPath = path.join(target, '.planning', 'ROADMAP.md');
     if (!fs.existsSync(rmPath)) return true; // missing → fresh install case
@@ -118,13 +118,13 @@ function seedStarterPlanning(target, projectName) {
       return text.includes('<!-- INSTALL STUB');
     } catch { return true; }
   }
-  if (!fs.existsSync(rcodeStateJson)) {
+  if (!fs.existsSync(orvaStateJson)) {
     const now = new Date().toISOString();
     const isStubProject = planningRoadmapIsStub();
 
     // Resolve project name from config.yaml if available (#816)
     let resolvedProject = null;
-    const configYamlPath = path.join(target, '.rcode', 'config.yaml');
+    const configYamlPath = path.join(target, '.orva', 'config.yaml');
     if (fs.existsSync(configYamlPath)) {
       try {
         const cfg = fs.readFileSync(configYamlPath, 'utf8');
@@ -155,7 +155,7 @@ function seedStarterPlanning(target, projectName) {
       version: '1',
       // #940 — match the canonical schema (cli/lib/schemas.cjs stateSchema):
       // schema_version is required, milestones is a plural array. Without these
-      // a freshly-installed state.json failed `rcode-tools validate` until the
+      // a freshly-installed state.json failed `orva-tools validate` until the
       // first migrateState() read. Write conformant state up front.
       schema_version: 2,
       project: resolvedProject || path.basename(target),
@@ -177,8 +177,8 @@ function seedStarterPlanning(target, projectName) {
       last_session: null,
       velocity_history: [],
     };
-    fs.mkdirSync(path.dirname(rcodeStateJson), { recursive: true });
-    writeFileAtomic(rcodeStateJson, JSON.stringify(state, null, 2) + '\n');
+    fs.mkdirSync(path.dirname(orvaStateJson), { recursive: true });
+    writeFileAtomic(orvaStateJson, JSON.stringify(state, null, 2) + '\n');
   }
 
   return true;

@@ -7,14 +7,14 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const HOOK = path.resolve(__dirname, '../rcode/bin/rcode-hooks.cjs');
+const HOOK = path.resolve(__dirname, '../orva/bin/orva-hooks.cjs');
 const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
 
 function repo() {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-guard-')));
   git(root, 'init', '-q'); git(root, 'symbolic-ref', 'HEAD', 'refs/heads/feat/a');
   git(root, 'config', 'user.email', 't@e.t'); git(root, 'config', 'user.name', 'T'); git(root, 'config', 'commit.gpgsign', 'false');
-  fs.mkdirSync(path.join(root, '.rcode'));
+  fs.mkdirSync(path.join(root, '.orva'));
   fs.writeFileSync(path.join(root, 'f'), '1'); git(root, 'add', 'f'); git(root, 'commit', '-qm', 'chore: seed');
   return root;
 }
@@ -27,7 +27,7 @@ const MUST_BLOCK = [
   'git --git-dir=.git push', 'git --no-pager push', 'git push -f', 'git push -fu origin x', 'git push --force-with-lease',
   'git push origin +main', 'git push --mirror', 'git push --delete origin x', 'git push origin :old',
   'echo hi && git push', 'git status; git push', 'bash -c "git push"', 'sh -c \'git -C . push\'', 'eval "git push"',
-  'echo $(git push)', 'FOO=1 git push', 'RCODE_PUSH_OK=1 git push', 'sudo git push', 'env GIT_TRACE=1 git push',
+  'echo $(git push)', 'FOO=1 git push', 'ORVA_PUSH_OK=1 git push', 'sudo git push', 'env GIT_TRACE=1 git push',
   'git branch -D old', 'git branch -d -f old', 'git worktree remove --force ../w', 'git worktree remove -f ../w',
   'git checkout -- .', 'git checkout .', 'git restore .', 'git stash drop', 'git stash clear',
   'git reset --hard HEAD~1', 'git clean -fd', 'git clean -fdx', 'git commit -n -m x', 'git commit -m x --no-verify',
@@ -63,7 +63,7 @@ test('P0-04: approval bound to branch+SHA authorizes exactly that push', () => {
 test('P0-04-C03: expired approval is denied', () => {
   const r = repo();
   hooks(r, 'approve-push');
-  const file = path.join(r, '.rcode', 'approvals', 'push.json');
+  const file = path.join(r, '.orva', 'approvals', 'push.json');
   const rec = JSON.parse(fs.readFileSync(file, 'utf8'));
   rec.expires_at = new Date(Date.now() - 1000).toISOString();
   fs.writeFileSync(file, JSON.stringify(rec));
@@ -79,10 +79,10 @@ test('approval for another branch is denied', () => {
   assert.strictEqual(guard('git push', r).status, 2);
 });
 
-test('legacy RCODE_PUSH_OK only works when config opts in, with a deprecation warning', () => {
+test('legacy ORVA_PUSH_OK only works when config opts in, with a deprecation warning', () => {
   const r = repo();
-  fs.writeFileSync(path.join(r, '.rcode', 'config.yaml'), 'hooks:\n  bash_guard:\n    legacy_token: true\n');
-  const res = guard('RCODE_PUSH_OK=1 git push origin feat/a', r);
+  fs.writeFileSync(path.join(r, '.orva', 'config.yaml'), 'hooks:\n  bash_guard:\n    legacy_token: true\n');
+  const res = guard('ORVA_PUSH_OK=1 git push origin feat/a', r);
   assert.strictEqual(res.status, 0);
   assert.match(res.stderr, /deprecated/);
 });
@@ -101,7 +101,7 @@ test('P0-04: pre-push hook rejects without approval and consumes it once', () =>
 test('P0-04-C05: guard crash on a protected command fails closed (exit 2)', () => {
   const r = spawnSync(process.execPath, [HOOK, 'bash-guard'], {
     cwd: repo(), encoding: 'utf8', input: JSON.stringify({ tool_input: { command: 'git push' } }),
-    env: { ...process.env, RCODE_TEST_GUARD_CRASH: '1' },
+    env: { ...process.env, ORVA_TEST_GUARD_CRASH: '1' },
   });
   assert.strictEqual(r.status, 2);
 });

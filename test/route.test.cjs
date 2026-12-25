@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
-const { route, LEVELS, GATES } = require('../rcode/bin/lib/route.cjs');
+const { route, LEVELS, GATES } = require('../orva/bin/lib/route.cjs');
 
 const m = (files, extra = {}) => ({ intent: 'mutate', files, ...extra });
 
@@ -17,7 +17,7 @@ const FIXTURES = {
   L1: [
     m(['src/util/format.ts']), m(['src/util/format.ts', 'src/util/format.test.ts']), m(['scripts/build.cjs']),
     m(['src/rapid/thing.ts']), m(['lib/guide.js']), m(['src/components/Button.tsx']), m(['server/lib/scanner.js']),
-    m(['rcode/bin/lib/memory-select.cjs']), { intent: 'unknown' }, m(['src/a.ts'], { mode: 'fast' }),
+    m(['orva/bin/lib/memory-select.cjs']), { intent: 'unknown' }, m(['src/a.ts'], { mode: 'fast' }),
   ],
   L2: [
     m(null), m([]), m(['a/x.ts', 'a/y.ts', 'b/z.ts', 'b/w.ts']), m(['package.json']), m(['pnpm-lock.yaml']),
@@ -26,7 +26,7 @@ const FIXTURES = {
   ],
   L3: [
     m(['src/auth/login.ts']), m(['app/api/payments/route.ts']), m(['.env.production']), m(['db/migrations/0001_init.sql']),
-    m(['.github/workflows/release.yml']), m(['infra/main.tf']), m(['rcode/bin/rcode-hooks.cjs']), m(['src/a.ts'], { change: { migration: true } }),
+    m(['.github/workflows/release.yml']), m(['infra/main.tf']), m(['orva/bin/orva-hooks.cjs']), m(['src/a.ts'], { change: { migration: true } }),
     m(['src/a.ts'], { change: { deleted_tests: true } }), m(['src/a.ts'], { previous_failures: 3 }),
     m(Array.from({ length: 12 }, (_, i) => `src/m${i}/f.ts`)), m(['src/a.ts'], { plan: { phases: 3, tasks: 12 } }),
     m(['src/crypto/keys.ts']), m(['.claude/settings.json']), m(['src/a.ts'], { change: { weakened_assertions: true } }),
@@ -113,7 +113,7 @@ test('fast mode drops optional steps but not required gates', () => {
 });
 
 test('CLI: advisory output; invalid JSON fails closed', () => {
-  const T = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+  const T = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
   const run = (j) => JSON.parse(spawnSync(process.execPath, [T, 'route', '--json', j], { encoding: 'utf8' }).stdout);
   assert.strictEqual(run('{"intent":"mutate","files":["README.md"]}').level, 'L0');
   assert.strictEqual(run('{nope').level, 'L3');

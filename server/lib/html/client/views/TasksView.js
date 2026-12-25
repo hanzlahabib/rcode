@@ -84,16 +84,16 @@ export function TasksView() {
   const allDone = rawTasks.length > 0 && rawTasks.every(t => t.status === 'done' || t.status === 'completed');
   const hasBlocked = rawTasks.some(t => t.status === 'blocked');
   const tHints = [
-    ['/rcode-create-story',   'Add a new story/task'],
-    ['/rcode-sprint-planning','Plan the next sprint'],
+    ['/orva-create-story',   'Add a new story/task'],
+    ['/orva-sprint-planning','Plan the next sprint'],
   ];
   if (allDone) {
-    tHints.push(['/rcode-verify-work','Verify all tasks pass UAT']);
-    tHints.push(['/rcode-audit-uat', 'Audit UAT coverage']);
+    tHints.push(['/orva-verify-work','Verify all tasks pass UAT']);
+    tHints.push(['/orva-audit-uat', 'Audit UAT coverage']);
   }
   if (hasBlocked) {
-    tHints.push(['/rcode-debug',         'Debug blocked tasks']);
-    tHints.push(['/rcode-correct-course','Course-correct blockers']);
+    tHints.push(['/orva-debug',         'Debug blocked tasks']);
+    tHints.push(['/orva-correct-course','Course-correct blockers']);
   }
 
   // Empty state — currentPhase is the contract object (or legacy string).
@@ -137,7 +137,7 @@ export function TasksView() {
           : html`
               <div class="empty">
                 No tasks yet.
-                <${CmdHint} cmd=${'/rcode-plan' + phaseHint} desc="Generate tasks for this project"/>
+                <${CmdHint} cmd=${'/orva-plan' + phaseHint} desc="Generate tasks for this project"/>
               </div>
             `}
       </div>

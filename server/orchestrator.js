@@ -1,5 +1,5 @@
 /**
- * rcode Local Orchestrator — port 7718
+ * orva Local Orchestrator — port 7718
  *
  * Spawns interactive `claude` sessions inside a real pseudo-terminal
  * (node-pty) and bridges each one to the browser over a WebSocket.
@@ -39,7 +39,7 @@ const { execFile } = require('child_process');
 // plain `npm install` works on any common platform with no build toolchain.
 // It is still an optionalDependency: on an unsupported platform the require
 // throws, the orchestrator stays up, and /api/run reports a clear error
-// instead of crashing — `npx rcode` keeps working everywhere.
+// instead of crashing — `npx orva` keeps working everywhere.
 let pty = null;
 try { pty = require('@lydell/node-pty'); } catch { /* handled in handleRun */ }
 
@@ -50,12 +50,12 @@ try { ({ WebSocketServer } = require('ws')); } catch { /* handled at boot */ }
 // free-port scan (see the listen/retry block near the bottom), not a fixed
 // bind target. `let` because a busy starting port bumps this upward.
 let PORT = parseInt(process.env.ORCH_PORT || '7718', 10);
-// Use the project root passed by the dashboard (RCODE_DIR → parent, or explicit
+// Use the project root passed by the dashboard (ORVA_DIR → parent, or explicit
 // PROJECT_ROOT env var). Fall back to cwd so standalone orchestrator runs work.
 // NEVER use __dirname-relative path — that resolves to the npm package dir when
-// rcode is installed globally, not the user's actual project.
+// orva is installed globally, not the user's actual project.
 const PROJECT_ROOT = process.env.PROJECT_ROOT
-  || (process.env.RCODE_DIR ? path.dirname(process.env.RCODE_DIR) : null)
+  || (process.env.ORVA_DIR ? path.dirname(process.env.ORVA_DIR) : null)
   || process.cwd();
 const CLAUDE_BIN   = process.env.CLAUDE_BIN || 'claude';
 
@@ -75,23 +75,23 @@ const STORY_ID_RE = /^[A-Za-z0-9._-]+$/;
 
 // Command allowlist — the SECURITY BOUNDARY for the dashboard command runner.
 // Only commands listed here may be launched via the UI command picker.
-// Slash-commands that launch dev work (rcode-dev-story, rcode-execute, etc.)
+// Slash-commands that launch dev work (orva-dev-story, orva-execute, etc.)
 // are NOT listed here; they are composed by the UI itself via storyId, not
-// by the command runner. This list covers read-mostly and informational rcode
+// by the command runner. This list covers read-mostly and informational orva
 // slash-commands that are safe to run from the browser without further context.
 const COMMAND_ALLOWLIST = new Set([
-  '/rcode-init',
-  '/rcode-status',
-  '/rcode-progress',
-  '/rcode-help',
-  '/rcode-health',
-  '/rcode-next',
-  '/rcode-show',
-  '/rcode-list-plans',
-  '/rcode-sprint-status',
-  '/rcode-config',
-  '/rcode-diff',
-  '/rcode-stats',
+  '/orva-init',
+  '/orva-status',
+  '/orva-progress',
+  '/orva-help',
+  '/orva-health',
+  '/orva-next',
+  '/orva-show',
+  '/orva-list-plans',
+  '/orva-sprint-status',
+  '/orva-config',
+  '/orva-diff',
+  '/orva-stats',
 ]);
 
 // ── Runner registry ──────────────────────────────────────────────────────────
@@ -236,9 +236,9 @@ const SCROLLBACK_MAX = 256 * 1024;
 // Session: { proc, status, startTime, cmd, cols, rows, scrollback, wsClients:Set }
 const sessions = new Map();
 
-const HISTORY_FILE     = path.join(os.homedir(), '.rcode', 'orch-history.json');
+const HISTORY_FILE     = path.join(os.homedir(), '.orva', 'orch-history.json');
 const HISTORY_MAX      = 200; // cap persisted runs so the file cannot grow unbounded
-const REJECTIONS_PATH  = path.join(os.homedir(), '.rcode', 'rejections.json');
+const REJECTIONS_PATH  = path.join(os.homedir(), '.orva', 'rejections.json');
 
 function loadHistory() {
   try {
@@ -298,10 +298,10 @@ function appendRejection(entry) {
 }
 
 // ── Board overlay ─────────────────────────────────────────────────────────────
-// Writes a single entry to .rcode/board-overrides.json. The scanner reads this
+// Writes a single entry to .orva/board-overrides.json. The scanner reads this
 // file on every scan and applies it on top of derived story statuses.
 function setTaskOverride(storyId, status, runner) {
-  const overridesPath = path.join(PROJECT_ROOT, '.rcode', 'board-overrides.json');
+  const overridesPath = path.join(PROJECT_ROOT, '.orva', 'board-overrides.json');
   let overrides = {};
   let raw = null;
   try {
@@ -569,13 +569,13 @@ async function handleRun(req, res) {
 
   // Gate the allowlist on command-runner sessions only.
   // Command-runner sessions always use a storyId with the "cmd-" prefix
-  // (e.g. "cmd-rcode-init"). Existing dev-run sessions use storyIds such as
+  // (e.g. "cmd-orva-init"). Existing dev-run sessions use storyIds such as
   // "phase-33", "sprint-33.1", or a raw task id — never "cmd-*" — and MUST NOT
   // be gated here, even though they also supply body.cmd explicitly.
   // This prefix check is the authoritative discriminant between the two call paths.
   // NOTE: The gate fires for ANY cmd- storyId — a missing or empty body.cmd is
   // also rejected. Previously the truthiness check on body.cmd allowed falsy values
-  // to bypass the allowlist and fall through to the /rcode-dev-story fallback.
+  // to bypass the allowlist and fall through to the /orva-dev-story fallback.
   if (storyId.startsWith('cmd-')) {
     const reqCmd = typeof body.cmd === 'string' ? body.cmd.trim() : '';
     if (!reqCmd || !COMMAND_ALLOWLIST.has(reqCmd)) {
@@ -585,9 +585,9 @@ async function handleRun(req, res) {
   } else if (typeof body.cmd === 'string' && body.cmd.trim() !== '') {
     // #919 — non-cmd sessions (dev-runs: phase-N, sprint-N.M, task ids) may
     // supply an explicit cmd, but it MUST be a slash command (e.g.
-    // "/rcode-dev-story phase-3"). Free-form prompt text is rejected so the
+    // "/orva-dev-story phase-3"). Free-form prompt text is rejected so the
     // allowlist isn't trivially bypassed by using a non-cmd- storyId. The
-    // default path (no body.cmd) uses "/rcode-dev-story <storyId>" — also a
+    // default path (no body.cmd) uses "/orva-dev-story <storyId>" — also a
     // slash command — so this never blocks the normal flow.
     if (!body.cmd.trim().startsWith('/')) {
       json(res, 403, { error: 'non-command sessions must run a slash command (got free-form prompt)' });
@@ -631,7 +631,7 @@ async function handleRun(req, res) {
   // Initial prompt. `claude [prompt]` starts an interactive session that
   // processes the prompt, then waits for further input — exactly the
   // run-then-communicate flow we want.
-  const cmd  = String(body.cmd || `/rcode-dev-story ${storyId}`);
+  const cmd  = String(body.cmd || `/orva-dev-story ${storyId}`);
   const cols = 120, rows = 30;
 
   // #918 — make the privilege grant audible. Every orchestrated run launches
@@ -842,10 +842,10 @@ const server = http.createServer(async (req, res) => {
   if (method === 'GET' && (pathOnly === '/' || pathOnly === '/favicon.ico')) {
     const dashUrl = 'http://localhost:' + (process.env.DASH_PORT || '7717');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><meta charset="utf-8"><title>rcode orchestrator</title>'
+    res.end('<!doctype html><meta charset="utf-8"><title>orva orchestrator</title>'
       + '<body style="font-family:system-ui,sans-serif;background:#05080f;color:#e6edf7;'
       + 'display:grid;place-items:center;height:100vh;margin:0;text-align:center">'
-      + '<div><h1 style="color:#2dd4bf;margin:0 0 .5rem">rcode orchestrator</h1>'
+      + '<div><h1 style="color:#2dd4bf;margin:0 0 .5rem">orva orchestrator</h1>'
       + '<p style="color:#8595ad">This is the internal API (port ' + PORT + ') — not the dashboard.</p>'
       + '<p>Open the dashboard → <a style="color:#a78bfa" href="' + dashUrl + '">' + dashUrl + '</a></p></div>');
     return;
@@ -918,7 +918,7 @@ server.on('error', err => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log('\n🤖 rcode Orchestrator');
+  console.log('\n🤖 orva Orchestrator');
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('   Port:   ' + PORT);
   console.log('   Bind:   127.0.0.1 (loopback only)');

@@ -1,8 +1,8 @@
 /**
- * Every `/rcode-<name>` hint a shipped file prints must name something real.
+ * Every `/orva-<name>` hint a shipped file prints must name something real.
  *
- *  1. Source level: the name is a command (rcode/commands/<name>.md) or a skill.
- *     Catches commands that were renamed or never existed (/rcode-tea, /rcode-research).
+ *  1. Source level: the name is a command (orva/commands/<name>.md) or a skill.
+ *     Catches commands that were renamed or never existed (/orva-tea, /orva-research).
  *  2. Install level: in agents and skills (the surfaces loaded into context),
  *     a hint to a command the profile/purpose does not install must say so on
  *     the same line ("purpose" or "profile"), so a minimal user is not sent to
@@ -18,8 +18,8 @@ const { spawnSync } = require('node:child_process');
 const REPO = path.resolve(__dirname, '..');
 const CLI = path.join(REPO, 'cli', 'install.js');
 const SOURCE_DIRS = ['agents', 'skills', 'commands', 'workflows', 'references', 'templates'];
-// `/rcode-x`, not a path segment (`bin/rcode-tools.cjs`), a file, or the `/rcode-memory-*` glob.
-const SLASH_RE = /(?<![\w.\/~-])\/(rcode-[a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9-])(?![\w/.]*\.(?:cjs|js|md|json|yaml))/g;
+// `/orva-x`, not a path segment (`bin/orva-tools.cjs`), a file, or the `/orva-memory-*` glob.
+const SLASH_RE = /(?<![\w.\/~-])\/(orva-[a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9-])(?![\w/.]*\.(?:cjs|js|md|json|yaml))/g;
 const QUALIFIER_RE = /\b(purpose|profile)\b/i;
 
 function mdFiles(dir) {
@@ -41,10 +41,10 @@ function sourceSkillNames() {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       if (!e.isDirectory()) continue;
       const p = path.join(d, e.name);
-      if (fs.existsSync(path.join(p, 'SKILL.md'))) names.add(e.name.startsWith('rcode-') ? e.name : `rcode-${e.name}`);
+      if (fs.existsSync(path.join(p, 'SKILL.md'))) names.add(e.name.startsWith('orva-') ? e.name : `orva-${e.name}`);
       else walk(p);
     }
-  })(path.join(REPO, 'rcode', 'skills'));
+  })(path.join(REPO, 'orva', 'skills'));
   return names;
 }
 
@@ -56,14 +56,14 @@ function hints(file) {
   return found;
 }
 
-test('every /rcode-* hint in shipped source names a real command or skill', () => {
+test('every /orva-* hint in shipped source names a real command or skill', () => {
   const real = new Set(sourceSkillNames());
-  for (const f of fs.readdirSync(path.join(REPO, 'rcode', 'commands'))) {
-    if (f.endsWith('.md')) real.add(`rcode-${f.slice(0, -3)}`);
+  for (const f of fs.readdirSync(path.join(REPO, 'orva', 'commands'))) {
+    if (f.endsWith('.md')) real.add(`orva-${f.slice(0, -3)}`);
   }
   const bad = [];
   for (const d of SOURCE_DIRS) {
-    for (const f of mdFiles(path.join(REPO, 'rcode', d))) {
+    for (const f of mdFiles(path.join(REPO, 'orva', d))) {
       for (const h of hints(f)) {
         if (!real.has(h.name)) bad.push(`${path.relative(REPO, f).split(path.sep).join('/')}:${h.line} /${h.name}`);
       }
@@ -81,7 +81,7 @@ for (const [label, args] of [
   ['minimal + audits', ['--profile', 'minimal', '--purpose', 'audits']],
 ]) {
   test(`${label}: agent and skill hints to commands the install lacks are qualified`, () => {
-    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-slash-')));
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'orva-slash-')));
     try {
       const home = path.join(dir, '_home');
       const r = spawnSync(process.execPath, [CLI, dir, '--yes', '--ide', 'claude', '--no-update-check', ...args], {

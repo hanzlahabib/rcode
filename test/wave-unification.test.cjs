@@ -7,13 +7,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
-const S = require('../rcode/bin/lib/scheduler.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
+const S = require('../orva/bin/lib/scheduler.cjs');
 
 function project(plans) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-wu-'));
-  fs.mkdirSync(path.join(root, '.rcode'));
-  fs.writeFileSync(path.join(root, '.rcode', 'state.json'), JSON.stringify({ schema_version: 2, project: 'fx', phases: [{ number: '7', name: 'p', status: 'planned' }] }));
+  fs.mkdirSync(path.join(root, '.orva'));
+  fs.writeFileSync(path.join(root, '.orva', 'state.json'), JSON.stringify({ schema_version: 2, project: 'fx', phases: [{ number: '7', name: 'p', status: 'planned' }] }));
   const dir = path.join(root, '.planning', 'phases', '7-demo'); fs.mkdirSync(dir, { recursive: true });
   for (const [id, deps] of Object.entries(plans)) {
     const fm = ['---', `sprint: ${id}`, `plan: ${id}`, ...(deps.length ? ['depends_on:', ...deps.map((d) => `  - ${d}`)] : []), '---', '', '## Stories', '', `### Story ${id}.01 — x`, '<automated>ok</automated>', ''];
@@ -21,7 +21,7 @@ function project(plans) {
   }
   return root;
 }
-const tools = (root, ...a) => { const r = spawnSync(process.execPath, [TOOLS, ...a], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' }); return { code: r.status, out: r.stdout, err: r.stderr }; };
+const tools = (root, ...a) => { const r = spawnSync(process.execPath, [TOOLS, ...a], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' }); return { code: r.status, out: r.stdout, err: r.stderr }; };
 const initWaves = (root) => { const j = JSON.parse(tools(root, 'init', 'execute', '7').out); return Object.fromEntries(j.plans.map((p) => [p.plan, p.wave])); };
 const indexWaves = (root) => { const j = JSON.parse(tools(root, 'phase-plan-index', '7').out); return Object.fromEntries(j.plans.map((p) => [p.id, p.wave])); };
 

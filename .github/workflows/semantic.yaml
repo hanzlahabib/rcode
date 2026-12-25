@@ -96,7 +96,7 @@ jobs:
             dogfeed
             new-project
             package
-            rcode-tools
+            orva-tools
             rihal-tools
             team
             usp

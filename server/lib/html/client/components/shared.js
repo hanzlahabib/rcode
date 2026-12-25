@@ -240,7 +240,7 @@ export function PhaseCard({ phase: p, S }) {
     <div class=${'item item-clickable'} style=${borderStyle}
       ...${pressable(() => { location.hash = 'phases/' + p.id; })}>
       <div class="item-title">
-        ${sps.length ? html`<${RunBtn} storyId=${'phase-' + p.id} cmd=${'/rcode-execute ' + p.id} label=${'Phase ' + p.id}/>` : null}
+        ${sps.length ? html`<${RunBtn} storyId=${'phase-' + p.id} cmd=${'/orva-execute ' + p.id} label=${'Phase ' + p.id}/>` : null}
         Phase ${p.id} — ${p.name}
         ${isCur ? html`<${Tag}>current</${Tag}>` : null}
         <${Chip} status=${p.status}/>
@@ -291,7 +291,7 @@ export function SprintCard({ sprint: s, S }) {
     <div class=${'item item-clickable' + (isCur ? ' sprint-current' : '')} style=${borderStyle}
       ...${pressable(() => { location.hash = 'sprints/' + s.id; })}>
       <div class="item-title">
-        <${RunBtn} storyId=${'sprint-' + s.id} cmd=${'/rcode-execute-sprint ' + s.id} label=${'Sprint ' + s.id}/>
+        <${RunBtn} storyId=${'sprint-' + s.id} cmd=${'/orva-execute-sprint ' + s.id} label=${'Sprint ' + s.id}/>
         ${s.file ? html`
           <button class="card-file-btn" title=${'View ' + s.file} onClick=${handleViewFile}>
             <${Icon} name="file-text" size=${11}/> File
@@ -310,7 +310,7 @@ export function SprintCard({ sprint: s, S }) {
       </div>
       <div style="margin-top:6px;"><${ProgressBar} done=${done} total=${stories.length}/></div>
       ${stories.length === 0 ? html`
-        <${CmdHint} cmd=${'/rcode-plan ' + phaseId} desc="Populate this sprint with tasks"/>
+        <${CmdHint} cmd=${'/orva-plan ' + phaseId} desc="Populate this sprint with tasks"/>
       ` : null}
       ${s.started_at ? html`
         <div style="color:var(--text-muted);font-size:var(--text-xs);margin-top:4px;">
@@ -332,7 +332,7 @@ export function TaskCard({ task: t }) {
   const done = t.status === 'done' || t.status === 'completed';
   const running = isSessionRunning(t.id);
 
-  // Build cmd hints for this task. rcode has two separate tracking pipelines
+  // Build cmd hints for this task. orva has two separate tracking pipelines
   // that both use "sprint" terminology: phase -> SPRINT.md plan -> task
   // (t.phaseId set; this is the real, execution-backed pipeline) vs.
   // epic -> story (no t.phaseId; dev-story/create-story/verify-work). Using
@@ -341,27 +341,27 @@ export function TaskCard({ task: t }) {
   // ids. Branch on t.phaseId so the hints (and the RunBtn below) actually
   // resolve to a real command for whichever pipeline this task is from.
   const isPhaseTask = !!t.phaseId;
-  const runCmd = isPhaseTask ? '/rcode-execute ' + t.phaseId : '/rcode-dev-story ' + t.id;
+  const runCmd = isPhaseTask ? '/orva-execute ' + t.phaseId : '/orva-dev-story ' + t.id;
   const taskCmds = [];
   if (t.id) {
     if (isPhaseTask) {
       if (!done) {
-        taskCmds.push(['/rcode-execute ' + t.phaseId, 'Execute phase ' + t.phaseId]);
+        taskCmds.push(['/orva-execute ' + t.phaseId, 'Execute phase ' + t.phaseId]);
       } else {
-        taskCmds.push(['/rcode-verify-phase ' + t.phaseId, 'Verify phase ' + t.phaseId]);
-        taskCmds.push(['/rcode-review --phase ' + t.phaseId + ' --all', 'Review code for this phase']);
+        taskCmds.push(['/orva-verify-phase ' + t.phaseId, 'Verify phase ' + t.phaseId]);
+        taskCmds.push(['/orva-review --phase ' + t.phaseId + ' --all', 'Review code for this phase']);
       }
-      taskCmds.push(['/rcode-progress', 'Overall project status']);
+      taskCmds.push(['/orva-progress', 'Overall project status']);
     } else {
       if (!done) {
-        taskCmds.push(['/rcode-dev-story ' + t.id, 'Implement this story']);
-        taskCmds.push(['/rcode-create-story ' + (t.sprintId || ''), 'Add related story']);
+        taskCmds.push(['/orva-dev-story ' + t.id, 'Implement this story']);
+        taskCmds.push(['/orva-create-story ' + (t.sprintId || ''), 'Add related story']);
       } else {
-        taskCmds.push(['/rcode-verify-work ' + t.id, 'Verify this story']);
-        taskCmds.push(['/rcode-review ' + t.id, 'Review code for this story']);
+        taskCmds.push(['/orva-verify-work ' + t.id, 'Verify this story']);
+        taskCmds.push(['/orva-review ' + t.id, 'Review code for this story']);
       }
       if (t.sprintId) {
-        taskCmds.push(['/rcode-sprint-status ' + t.sprintId, 'Sprint ' + t.sprintId + ' status']);
+        taskCmds.push(['/orva-sprint-status ' + t.sprintId, 'Sprint ' + t.sprintId + ' status']);
       }
     }
   }
@@ -465,7 +465,7 @@ export function DecisionDrawer({ decision: d, onClose }) {
   function handleOpenLog(e) {
     e.stopPropagation();
     onClose();
-    openFileViewer('.rcode/memory/project/decisions.md', 'Decision Log');
+    openFileViewer('.orva/memory/project/decisions.md', 'Decision Log');
   }
 
   return html`

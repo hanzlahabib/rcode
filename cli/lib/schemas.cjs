@@ -1,7 +1,7 @@
 /**
- * Schema validators for rcode's own artifacts.
+ * Schema validators for orva's own artifacts.
  *
- * Validates SKILL.md frontmatter, agent frontmatter, and `.rcode/state.json`
+ * Validates SKILL.md frontmatter, agent frontmatter, and `.orva/state.json`
  * against zod schemas — mirroring the zod usage style in `cli/lib/config.cjs`.
  *
  * Why: today malformed SKILL.md / agent frontmatter is only caught by brittle
@@ -22,8 +22,8 @@ const { z } = require('zod');
 /**
  * Extract YAML frontmatter from a markdown document.
  *
- * Handles three value shapes seen in rcode artifacts:
- *   - plain scalars:        `name: rcode-foo`
+ * Handles three value shapes seen in orva artifacts:
+ *   - plain scalars:        `name: orva-foo`
  *   - folded multiline:     `description: >` followed by indented lines
  *   - block sequences:      `triggers:` followed by `  - "phrase"` lines
  *
@@ -244,15 +244,15 @@ const agentFrontmatterSchema = z.object({
   name: z
     .string()
     .min(1, 'name is required')
-    .refine((v) => v.startsWith('rcode-'), 'name must start with the "rcode-" prefix'),
+    .refine((v) => v.startsWith('orva-'), 'name must start with the "orva-" prefix'),
   description: z.string().min(1, 'description is required'),
   color: z.string().min(1, 'color is required'),
 });
 
 /**
- * Validate a parsed agent (`rcode/agents/*.md`) frontmatter object.
+ * Validate a parsed agent (`orva/agents/*.md`) frontmatter object.
  *
- * Requires `name` (rcode- prefixed), `description`, `tools` (comma-list or
+ * Requires `name` (orva- prefixed), `description`, `tools` (comma-list or
  * array), and `color`.
  *
  * @param {object} obj parsed frontmatter
@@ -285,8 +285,8 @@ function validateAgentFrontmatter(obj) {
 
 // ---------- state.json ----------
 
-// NOTE: keep this schema coordinated with `.rcode/references/state-schema.md`
-// and the canonical shape written by rcode-tools.cjs — see issue #735
+// NOTE: keep this schema coordinated with `.orva/references/state-schema.md`
+// and the canonical shape written by orva-tools.cjs — see issue #735
 // (coordinate state.json schema across producers/consumers). Optional and
 // unknown keys are permitted on purpose so state.json can evolve without
 // breaking this validator; only the load-bearing top-level keys are required.
@@ -305,7 +305,7 @@ const stateSchema = z
   .passthrough();
 
 /**
- * Validate the top-level shape of `.rcode/state.json`.
+ * Validate the top-level shape of `.orva/state.json`.
  *
  * @param {object} obj parsed state.json
  * @returns {{ ok: boolean, errors: string[] }}

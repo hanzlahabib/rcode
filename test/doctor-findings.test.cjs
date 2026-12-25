@@ -29,9 +29,9 @@ function snapshot(dir) {
   return out.sort().join('\n');
 }
 
-test('installed rcode without registered safety hooks is a HIGH finding, ranked first', () => {
+test('installed orva without registered safety hooks is a HIGH finding, ranked first', () => {
   const e = env();
-  for (let i = 0; i < 3; i++) skill(e.home, `rcode-skill${i}`);
+  for (let i = 0; i < 3; i++) skill(e.home, `orva-skill${i}`);
   const { r } = run(e);
   const f = r.findings[0];
   assert.strictEqual(f.id, 'safety-hooks-not-registered');
@@ -41,14 +41,14 @@ test('installed rcode without registered safety hooks is a HIGH finding, ranked 
 
 test('registered safety hooks clear the finding', () => {
   const e = env();
-  skill(e.home, 'rcode-a');
-  w(path.join(e.home, '.claude', 'settings.json'), JSON.stringify({ hooks: { PreToolUse: [{ hooks: [{ command: 'node .rcode/bin/rcode-hooks.cjs bash-guard' }, { command: 'node .rcode/bin/rcode-hooks.cjs pre-edit' }] }] } }));
+  skill(e.home, 'orva-a');
+  w(path.join(e.home, '.claude', 'settings.json'), JSON.stringify({ hooks: { PreToolUse: [{ hooks: [{ command: 'node .orva/bin/orva-hooks.cjs bash-guard' }, { command: 'node .orva/bin/orva-hooks.cjs pre-edit' }] }] } }));
   assert.ok(!run(e).r.findings.some((f) => f.id === 'safety-hooks-not-registered'));
 });
 
 test('a project whose .claude is a symlink to the global one is counted once, no duplicate finding', () => {
   const e = env();
-  skill(e.home, 'rcode-a');
+  skill(e.home, 'orva-a');
   fs.symlinkSync(path.join(e.home, '.claude'), path.join(e.proj, '.claude'));
   const { r } = run(e);
   assert.ok(r.excluded.some((x) => /counted once/.test(x)));
@@ -57,14 +57,14 @@ test('a project whose .claude is a symlink to the global one is counted once, no
 
 test('the same skill loaded from two distinct scopes is a duplicate-loaded finding', () => {
   const e = env();
-  skill(e.home, 'rcode-a'); skill(e.proj, 'rcode-a');
+  skill(e.home, 'orva-a'); skill(e.proj, 'orva-a');
   const f = run(e).r.findings.find((x) => x.id === 'duplicate-loaded-skills');
   assert.ok(f); assert.match(f.title, /BOTH/);
 });
 
 test('large state.json recommends state brief with exact evidence', () => {
   const e = env();
-  w(path.join(e.proj, '.rcode', 'state.json'), JSON.stringify({ pad: 'x'.repeat(60000) }));
+  w(path.join(e.proj, '.orva', 'state.json'), JSON.stringify({ pad: 'x'.repeat(60000) }));
   const f = run(e).r.findings.find((x) => x.id === 'large-state-json');
   assert.ok(f); assert.match(f.remedy, /state brief/); assert.ok(f.tokens_est > 10000);
 });
@@ -89,7 +89,7 @@ test('MCP: only server NAMES surface; a secret in the config never appears', () 
 
 test('doctor findings never write anything (read-only)', () => {
   const e = env();
-  skill(e.home, 'rcode-a'); w(path.join(e.proj, '.rcode', 'state.json'), '{}');
+  skill(e.home, 'orva-a'); w(path.join(e.proj, '.orva', 'state.json'), '{}');
   const before = snapshot(e.root);
   run(e);
   assert.strictEqual(snapshot(e.root), before);
@@ -97,8 +97,8 @@ test('doctor findings never write anything (read-only)', () => {
 
 test('schema is versioned and findings are sorted by severity', () => {
   const e = env();
-  for (let i = 0; i < 3; i++) skill(e.home, `rcode-s${i}`);
-  w(path.join(e.proj, '.rcode', 'state.json'), JSON.stringify({ pad: 'x'.repeat(60000) }));
+  for (let i = 0; i < 3; i++) skill(e.home, `orva-s${i}`);
+  w(path.join(e.proj, '.orva', 'state.json'), JSON.stringify({ pad: 'x'.repeat(60000) }));
   const { r } = run(e);
   assert.strictEqual(r.schema_version, 1);
   const rank = { high: 0, medium: 1, low: 2, info: 3 };

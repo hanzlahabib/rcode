@@ -1,7 +1,7 @@
 'use strict';
 // Child process used by the ledger tests. argv: <mode> <dir> ...
 const path = require('path');
-const lib = path.join(__dirname, '..', '..', 'rcode', 'bin', 'lib');
+const lib = path.join(__dirname, '..', '..', 'orva', 'bin', 'lib');
 const L = require(path.join(lib, 'run-ledger.cjs'));
 const Lease = require(path.join(lib, 'run-lease.cjs'));
 const [mode, dir, a, b] = process.argv.slice(2);

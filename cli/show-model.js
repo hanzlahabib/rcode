@@ -1,10 +1,10 @@
 /**
- * rcode show-model — print the resolved model for an agent (or all agents)
+ * orva show-model — print the resolved model for an agent (or all agents)
  *
  * Usage:
- *   npx @hanzlaa/rcode show-model              # all agents in current profile
- *   npx @hanzlaa/rcode show-model waleed       # single agent
- *   npx @hanzlaa/rcode show-model --profile=quality   # different profile
+ *   npx orva show-model              # all agents in current profile
+ *   npx orva show-model waleed       # single agent
+ *   npx orva show-model --profile=quality   # different profile
  */
 
 const {

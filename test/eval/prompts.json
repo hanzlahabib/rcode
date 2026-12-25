@@ -1,33 +1,33 @@
 {
-  "rcode/skills/agents/orchestrator/SKILL.md": {
+  "orva/skills/agents/orchestrator/SKILL.md": {
     "probes": [
       "user asks who should do a multi-step task",
       "user asks to orchestrate a workflow across domains",
       "user asks to sequence parallel vs sequential work"
     ]
   },
-  "rcode/agents/rcode-phase-researcher.md": {
+  "orva/agents/orva-phase-researcher.md": {
     "probes": [
       "researcher investigates a phase domain before planning",
       "researcher produces RESEARCH.md for the planner",
       "researcher honors locked CONTEXT.md decisions"
     ]
   },
-  "rcode/agents/rcode-research-synthesizer.md": {
+  "orva/agents/orva-research-synthesizer.md": {
     "probes": [
       "synthesizer merges 4 parallel research files",
       "synthesizer writes SUMMARY.md for the roadmapper",
       "synthesizer commits all research files"
     ]
   },
-  "rcode/agents/rcode-planner.md": {
+  "orva/agents/orva-planner.md": {
     "probes": [
       "planner builds an executable phase plan",
       "planner runs goal-backward verification",
       "planner analyzes task dependencies"
     ]
   },
-  "rcode/agents/rcode-codebase-mapper.md": {
+  "orva/agents/orva-codebase-mapper.md": {
     "probes": [
       "mapper explores a codebase focus area",
       "mapper writes a structured analysis document",

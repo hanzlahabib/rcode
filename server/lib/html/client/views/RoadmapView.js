@@ -90,7 +90,7 @@ function PhaseNode({ phase: p, filterQuery, expandSignal }) {
       <div class="tree-row" onClick=${() => setOpen(o => !o)} onDblClick=${handleDblClick}>
         <span class="tree-chevron">${open ? '▼' : '▶'}</span>
         <span class="tree-icon"><${Icon} name="clipboard-list" size=${14}/></span>
-        ${sps.length ? html`<${RunBtn} storyId=${'phase-' + p.id} cmd=${'/rcode-execute ' + p.id} label=${'Phase ' + p.id}/>` : null}
+        ${sps.length ? html`<${RunBtn} storyId=${'phase-' + p.id} cmd=${'/orva-execute ' + p.id} label=${'Phase ' + p.id}/>` : null}
         <span class="tree-label">P${p.id} — ${p.name}</span>
         <${Chip} status=${p.status}/>
         <${RunningBadge} count=${running}/>
@@ -132,7 +132,7 @@ function SprintNode({ sprint: s, expandSignal }) {
       <div class="tree-row" onClick=${() => setOpen(o => !o)}>
         <span class="tree-chevron">${open ? '▼' : '▶'}</span>
         <span class="tree-icon"><${Icon} name="zap" size=${14}/></span>
-        <${RunBtn} storyId=${'sprint-' + s.id} cmd=${'/rcode-execute-sprint ' + s.id} label=${'Sprint ' + s.id}/>
+        <${RunBtn} storyId=${'sprint-' + s.id} cmd=${'/orva-execute-sprint ' + s.id} label=${'Sprint ' + s.id}/>
         <span class="tree-label">Sprint ${s.id} — ${s.goal || 'No goal'}</span>
         <${Chip} status=${s.status}/>
         <span class="tree-badge">${sDone}/${sts.length}</span>
@@ -188,15 +188,15 @@ export function RoadmapView() {
     ph => ph.status === 'complete' || ph.status === 'completed' || ph.status === 'done'
   );
   const rmHints = [
-    ['/rcode-autonomous',       'Execute all remaining phases (autonomous)'],
-    ['/rcode-audit',            'Audit the project'],
-    ['/rcode-add-phase',        'Add a new phase'],
-    ['/rcode-milestone-summary','View milestone summary'],
-    ['/rcode-new-milestone',    'Start a new milestone'],
+    ['/orva-autonomous',       'Execute all remaining phases (autonomous)'],
+    ['/orva-audit',            'Audit the project'],
+    ['/orva-add-phase',        'Add a new phase'],
+    ['/orva-milestone-summary','View milestone summary'],
+    ['/orva-new-milestone',    'Start a new milestone'],
   ];
   if (allPDone) {
-    rmHints.push(['/rcode-audit-milestone',    'Audit milestone completion']);
-    rmHints.push(['/rcode-complete-milestone', 'Complete and archive milestone']);
+    rmHints.push(['/orva-audit-milestone',    'Audit milestone completion']);
+    rmHints.push(['/orva-complete-milestone', 'Complete and archive milestone']);
   }
 
   const q = filterQuery.toLowerCase().trim();
@@ -221,11 +221,11 @@ export function RoadmapView() {
             </span>
             <span class="ms-actions">
               <button class="card-run-btn" title="Execute every remaining phase (autonomous run — pauses at checkpoints)"
-                onClick=${e => { e.stopPropagation(); openRunnerPicker(e.currentTarget, { kind: 'session', storyId: 'milestone-execute-all', cmd: '/rcode-autonomous', title: 'Execute all phases' }); }}>
+                onClick=${e => { e.stopPropagation(); openRunnerPicker(e.currentTarget, { kind: 'session', storyId: 'milestone-execute-all', cmd: '/orva-autonomous', title: 'Execute all phases' }); }}>
                 <${Icon} name="play" size=${12}/> Run All
               </button>
               <button class="card-run-btn ms-audit-btn" title="Audit the whole milestone"
-                onClick=${e => { e.stopPropagation(); openRunnerPicker(e.currentTarget, { kind: 'session', storyId: 'milestone-audit', cmd: '/rcode-audit-milestone', title: 'Audit milestone' }); }}>
+                onClick=${e => { e.stopPropagation(); openRunnerPicker(e.currentTarget, { kind: 'session', storyId: 'milestone-audit', cmd: '/orva-audit-milestone', title: 'Audit milestone' }); }}>
                 <${Icon} name="clipboard-list" size=${12}/> Audit
               </button>
             </span>

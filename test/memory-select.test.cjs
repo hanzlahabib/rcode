@@ -1,7 +1,7 @@
 /**
- * Tests for rcode/bin/lib/memory-select.cjs — the relevance-ranked memory
+ * Tests for orva/bin/lib/memory-select.cjs — the relevance-ranked memory
  * selector (#958). Pure heuristics, no network/LLM calls: scores files under
- * .rcode/memory/ against the current phase/branch/touched-files context and
+ * .orva/memory/ against the current phase/branch/touched-files context and
  * returns the top-scoring excerpts that fit a token budget.
  *
  * Run: node --test test/memory-select.test.cjs
@@ -19,19 +19,19 @@ const {
   formatMemoryContext,
   estimateTokens,
   hasMemory,
-} = require('../rcode/bin/lib/memory-select.cjs');
+} = require('../orva/bin/lib/memory-select.cjs');
 
 function makeTempProject() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-memory-select-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-memory-select-'));
   execSync('git init -q', { cwd: dir });
   execSync('git config user.email test@example.com', { cwd: dir });
   execSync('git config user.name Test', { cwd: dir });
-  fs.mkdirSync(path.join(dir, '.rcode'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.orva'), { recursive: true });
   return dir;
 }
 
 function writeMemoryFile(dir, relPath, content) {
-  const full = path.join(dir, '.rcode', 'memory', relPath);
+  const full = path.join(dir, '.orva', 'memory', relPath);
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, content);
   return full;
@@ -39,7 +39,7 @@ function writeMemoryFile(dir, relPath, content) {
 
 function writeState(dir, state) {
   fs.writeFileSync(
-    path.join(dir, '.rcode', 'state.json'),
+    path.join(dir, '.orva', 'state.json'),
     JSON.stringify(state, null, 2)
   );
 }
@@ -49,7 +49,7 @@ function commit(dir, message) {
   execSync(`git commit -q -m "${message}"`, { cwd: dir });
 }
 
-test('empty-memory degradation: no .rcode/memory/ directory at all', () => {
+test('empty-memory degradation: no .orva/memory/ directory at all', () => {
   const dir = makeTempProject();
   const selection = selectMemoryChunks(dir);
   assert.strictEqual(selection.empty, true);
@@ -139,7 +139,7 @@ test('budget cap: config.yaml memory_inject_budget overrides the default when no
   const dir = makeTempProject();
   writeMemoryFile(dir, 'project/stack.md', 'Stack notes.\n'.repeat(500));
   commit(dir, 'seed');
-  fs.writeFileSync(path.join(dir, '.rcode', 'config.yaml'), 'memory_inject_budget: "120"\n');
+  fs.writeFileSync(path.join(dir, '.orva', 'config.yaml'), 'memory_inject_budget: "120"\n');
 
   const selection = selectMemoryChunks(dir);
   assert.strictEqual(selection.budget, 120);
@@ -150,7 +150,7 @@ test('explicit budgetTokens option wins over config.yaml', () => {
   const dir = makeTempProject();
   writeMemoryFile(dir, 'project/stack.md', 'Stack notes.\n'.repeat(500));
   commit(dir, 'seed');
-  fs.writeFileSync(path.join(dir, '.rcode', 'config.yaml'), 'memory_inject_budget: "120"\n');
+  fs.writeFileSync(path.join(dir, '.orva', 'config.yaml'), 'memory_inject_budget: "120"\n');
 
   const selection = selectMemoryChunks(dir, { budgetTokens: 50 });
   assert.strictEqual(selection.budget, 50);
@@ -184,26 +184,26 @@ test('runs fast — well under 200ms for a realistically sized memory bank', () 
 });
 
 test('capMemoryContext: leaves small blocks alone, caps big ones at SESSION_START_MEMORY_MAX_CHARS with a pointer', () => {
-  const { capMemoryContext, SESSION_START_MEMORY_MAX_CHARS } = require('../rcode/bin/lib/memory-select.cjs');
+  const { capMemoryContext, SESSION_START_MEMORY_MAX_CHARS } = require('../orva/bin/lib/memory-select.cjs');
   assert.strictEqual(SESSION_START_MEMORY_MAX_CHARS, 3200);
   assert.strictEqual(capMemoryContext('short'), 'short');
   assert.strictEqual(capMemoryContext(null), null);
   const big = Array.from({ length: 400 }, (_, i) => `line ${i} of the distillate`).join('\n');
   const capped = capMemoryContext(big);
   assert.ok(capped.length <= SESSION_START_MEMORY_MAX_CHARS, `got ${capped.length}`);
-  assert.match(capped, /truncated — memory capped at session start; read \.rcode\/memory\//);
+  assert.match(capped, /truncated — memory capped at session start; read \.orva\/memory\//);
   assert.ok(capped.startsWith('line 0 of the distillate'));
 });
 
 test('session-start hook injects at most SESSION_START_MEMORY_MAX_CHARS of memory', () => {
-  const { SESSION_START_MEMORY_MAX_CHARS } = require('../rcode/bin/lib/memory-select.cjs');
+  const { SESSION_START_MEMORY_MAX_CHARS } = require('../orva/bin/lib/memory-select.cjs');
   const dir = makeTempProject();
   for (let i = 0; i < 6; i++) {
     writeMemoryFile(dir, `project/big-${i}.md`, `Memory paragraph ${i} about the stack.\n`.repeat(200));
   }
   writeState(dir, { version: '1', project: 'p', current_phase: '1', phases: [{ number: '1', name: 'P1', status: 'in_progress' }] });
   commit(dir, 'seed big memory');
-  const out = execSync(`node ${JSON.stringify(path.resolve(__dirname, '..', 'rcode', 'bin', 'rcode-hooks.cjs'))} session-start`, {
+  const out = execSync(`node ${JSON.stringify(path.resolve(__dirname, '..', 'orva', 'bin', 'orva-hooks.cjs'))} session-start`, {
     cwd: dir, encoding: 'utf8', input: '{}',
   });
   const ctx = JSON.parse(out.trim().split('\n').pop()).hookSpecificOutput.additionalContext;

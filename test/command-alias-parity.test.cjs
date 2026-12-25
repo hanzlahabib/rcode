@@ -2,7 +2,7 @@
  * Command → workflow alias parity (#933).
  *
  * Most commands @-include a workflow of the same name. The few that point to a
- * differently-named workflow must be declared in rcode/command-aliases.yaml so
+ * differently-named workflow must be declared in orva/command-aliases.yaml so
  * audits don't mistake them for drift. This test keeps the manifest honest in
  * both directions:
  *   1. Every real mismatch is declared (no undeclared aliases).
@@ -17,8 +17,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const COMMANDS_DIR = path.join(PROJECT_ROOT, 'rcode', 'commands');
-const MANIFEST = path.join(PROJECT_ROOT, 'rcode', 'command-aliases.yaml');
+const COMMANDS_DIR = path.join(PROJECT_ROOT, 'orva', 'commands');
+const MANIFEST = path.join(PROJECT_ROOT, 'orva', 'command-aliases.yaml');
 
 // Map command basename → @-included workflow basename (first workflow ref).
 function actualMismatches() {
@@ -27,7 +27,7 @@ function actualMismatches() {
     if (!f.endsWith('.md')) continue;
     const name = path.basename(f, '.md');
     const text = fs.readFileSync(path.join(COMMANDS_DIR, f), 'utf8');
-    const m = text.match(/@\.rcode\/workflows\/([a-z0-9-]+)\.md/);
+    const m = text.match(/@\.orva\/workflows\/([a-z0-9-]+)\.md/);
     if (!m) continue;
     const workflow = m[1];
     if (workflow !== name) out[name] = workflow;
@@ -57,7 +57,7 @@ test('every command→workflow name mismatch is declared in command-aliases.yaml
   assert.deepEqual(
     undeclared, [],
     `Commands pointing to a differently-named workflow but not declared in ` +
-      `rcode/command-aliases.yaml:\n  ${undeclared.map(k => `${k} → ${actual[k]}`).join('\n  ')}`,
+      `orva/command-aliases.yaml:\n  ${undeclared.map(k => `${k} → ${actual[k]}`).join('\n  ')}`,
   );
 });
 

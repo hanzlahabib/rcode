@@ -1,0 +1,14 @@
+---
+name: orva-review
+description: "Review source files for bugs, security issues, and code quality problems."
+argument-hint: "<phase> [--depth=quick|standard|deep] [--files=file1,file2,...] [--karpathy] [--attack] [--edge-cases]"
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash
+  - Task
+  - AskUserQuestion
+---
+
+@.orva/workflows/code-review.md

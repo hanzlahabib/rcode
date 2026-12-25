@@ -1,6 +1,14 @@
 # CHANGELOG
 
-All notable changes to rcode are documented here.
+All notable changes to orva, named rcode before version 5, are documented here.
+
+---
+## v5.0.0 (unreleased) — rcode is now orva
+
+- **New name, same tool.** The package is `orva`, the CLI is `orva`, commands and agents are `orva-*`, and project
+  state lives in `.orva/`. Every rcode command, agent, workflow, hook and the dashboard is included.
+- **Upgrading keeps your state.** `orva install` copies your config, state and memory from `.rcode/` to `.orva/`,
+  leaves the originals in place, and moves `rcode-*` files that `orva-*` replaces into a backup.
 
 ---
 ## v4.19.1 (2026-10-16) — the minimal profile now holds for global installs

@@ -54,7 +54,7 @@ export function ProgressTimeline() {
         </div>
         <div class="dash-empty">
           <span>No phases yet</span>
-          <code class="dash-empty-hint">/rcode-plan</code>
+          <code class="dash-empty-hint">/orva-plan</code>
         </div>
       </section>
     `;

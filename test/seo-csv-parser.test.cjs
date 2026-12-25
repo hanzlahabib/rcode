@@ -1,5 +1,5 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/lib/csv-parser.cjs.
+ * Tests for orva/skills/seo/seo-os/scripts/lib/csv-parser.cjs.
  *
  * Run: node --test test/seo-csv-parser.test.cjs
  */
@@ -11,7 +11,7 @@ const assert = require('node:assert');
 const path = require('node:path');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const LIB = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'lib', 'csv-parser.cjs');
+const LIB = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'lib', 'csv-parser.cjs');
 const { parseCsv } = require(LIB);
 
 test('parses a simple CSV with a header and two rows', () => {

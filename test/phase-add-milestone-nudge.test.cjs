@@ -15,19 +15,19 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-const TOOLS = path.resolve(__dirname, '../rcode/bin/rcode-tools.cjs');
+const TOOLS = path.resolve(__dirname, '../orva/bin/orva-tools.cjs');
 
 function makeProject(openPhaseCount) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-nudge-'));
-  fs.mkdirSync(path.join(root, '.rcode'), { recursive: true });
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-nudge-'));
+  fs.mkdirSync(path.join(root, '.orva'), { recursive: true });
   fs.mkdirSync(path.join(root, '.planning', 'phases'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.rcode', 'config.yaml'), 'project_name: "nudge-test"\n');
+  fs.writeFileSync(path.join(root, '.orva', 'config.yaml'), 'project_name: "nudge-test"\n');
   const phases = [];
   for (let i = 1; i <= openPhaseCount; i++) {
     phases.push({ number: String(i), name: 'p' + i, status: 'planned' });
   }
   fs.writeFileSync(
-    path.join(root, '.rcode', 'state.json'),
+    path.join(root, '.orva', 'state.json'),
     JSON.stringify({ version: '1', schema_version: 2, project: 'nudge-test', current_phase: null, phases, milestones: [] }, null, 2),
   );
   fs.writeFileSync(path.join(root, '.planning', 'ROADMAP.md'), '# nudge-test — Roadmap\n\n**Milestone: M1**\n');
@@ -36,7 +36,7 @@ function makeProject(openPhaseCount) {
 
 function phaseAdd(root, name, number) {
   const out = execFileSync(process.execPath, [TOOLS, 'phase', 'add', name, '--number', String(number)], {
-    env: { ...process.env, RCODE_PROJECT_ROOT: root },
+    env: { ...process.env, ORVA_PROJECT_ROOT: root },
     encoding: 'utf8',
   });
   return JSON.parse(out);

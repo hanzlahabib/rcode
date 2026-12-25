@@ -1,8 +1,8 @@
 /**
  * Command dedup must never delete a git-TRACKED project file.
  *
- * Regression: when a global rcode install exists, install deleted every
- * `.claude/commands/rcode-*.md` in the project as a "duplicate" — including
+ * Regression: when a global orva install exists, install deleted every
+ * `.claude/commands/orva-*.md` in the project as a "duplicate" — including
  * files the repo had deliberately force-tracked for collaborators and CI. A
  * routine package update became a 218-deletion pull request, under a flag named
  * `--non-destructive`. A file a repo chose to commit is a decision, not a
@@ -18,7 +18,7 @@ const { spawnSync } = require('node:child_process');
 const REPO = path.resolve(__dirname, '..');
 
 function scenario() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-dedup-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-dedup-'));
   const home = path.join(dir, '_home');
   // A global install must exist, or dedup never engages — and it must look like
   // a REAL one, because the health check counts what the user can actually
@@ -28,20 +28,20 @@ function scenario() {
   const gSkills = path.join(home, '.claude', 'skills');
   fs.mkdirSync(gCmds, { recursive: true });
   fs.mkdirSync(gSkills, { recursive: true });
-  for (let i = 0; i < 120; i++) fs.writeFileSync(path.join(gCmds, `rcode-cmd${i}.md`), 'x');
+  for (let i = 0; i < 120; i++) fs.writeFileSync(path.join(gCmds, `orva-cmd${i}.md`), 'x');
   for (let i = 0; i < 90; i++) {
-    fs.mkdirSync(path.join(gSkills, `rcode-skill${i}`), { recursive: true });
-    fs.writeFileSync(path.join(gSkills, `rcode-skill${i}`, 'SKILL.md'), '---\nname: x\n---\n');
+    fs.mkdirSync(path.join(gSkills, `orva-skill${i}`), { recursive: true });
+    fs.writeFileSync(path.join(gSkills, `orva-skill${i}`, 'SKILL.md'), '---\nname: x\n---\n');
   }
 
   const proj = path.join(dir, 'proj');
   fs.mkdirSync(path.join(proj, '.claude', 'commands'), { recursive: true });
   spawnSync('git', ['init', '-q'], { cwd: proj });
 
-  const tracked = path.join(proj, '.claude', 'commands', 'rcode-ship.md');
-  const untracked = path.join(proj, '.claude', 'commands', 'rcode-scratch.md');
-  fs.writeFileSync(tracked, '---\nname: rcode-ship\n---\nbody\n');
-  fs.writeFileSync(untracked, '---\nname: rcode-scratch\n---\nbody\n');
+  const tracked = path.join(proj, '.claude', 'commands', 'orva-ship.md');
+  const untracked = path.join(proj, '.claude', 'commands', 'orva-scratch.md');
+  fs.writeFileSync(tracked, '---\nname: orva-ship\n---\nbody\n');
+  fs.writeFileSync(untracked, '---\nname: orva-scratch\n---\nbody\n');
   spawnSync('git', ['add', '-f', tracked], { cwd: proj });
   spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'init'], { cwd: proj });
 

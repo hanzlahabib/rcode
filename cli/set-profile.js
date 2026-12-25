@@ -1,14 +1,14 @@
 /**
- * rcode set-profile — change the model profile for the current project
+ * orva set-profile — change the model profile for the current project
  *
  * Usage:
- *   npx @hanzlaa/rcode set-profile balanced
- *   npx @hanzlaa/rcode set-profile quality
- *   npx @hanzlaa/rcode set-profile budget
- *   npx @hanzlaa/rcode set-profile inherit
- *   npx @hanzlaa/rcode set-profile                  # show current
+ *   npx orva set-profile balanced
+ *   npx orva set-profile quality
+ *   npx orva set-profile budget
+ *   npx orva set-profile inherit
+ *   npx orva set-profile                  # show current
  *
- * This is a thin wrapper over `rcode config model_profile <name>`.
+ * This is a thin wrapper over `orva config model_profile <name>`.
  * All config read/write goes through cli/lib/config.cjs, which handles
  * atomic writes, allowlist validation, and typo suggestions.
  */
@@ -26,11 +26,11 @@ const { setConfigValue, getConfigValue } = require('./lib/config.cjs');
 
 module.exports = function setProfile(args) {
   const cwd = process.cwd();
-  const rcodeDir = path.join(cwd, '.rcode');
+  const orvaDir = path.join(cwd, '.orva');
 
-  if (!fs.existsSync(rcodeDir)) {
-    console.error(`❌ No .rcode/ directory found in ${cwd}`);
-    console.error(`   Run 'rcode install' first.`);
+  if (!fs.existsSync(orvaDir)) {
+    console.error(`❌ No .orva/ directory found in ${cwd}`);
+    console.error(`   Run 'orva install' first.`);
     process.exit(1);
   }
 
@@ -38,10 +38,10 @@ module.exports = function setProfile(args) {
   const available = listProfiles();
 
   if (requested === '--help' || requested === '-h') {
-    console.log(`Usage: rcode set-profile [<name>]`);
+    console.log(`Usage: orva set-profile [<name>]`);
     console.log();
-    console.log(`  rcode set-profile             show current profile + available options`);
-    console.log(`  rcode set-profile <name>      switch to profile <name>`);
+    console.log(`  orva set-profile             show current profile + available options`);
+    console.log(`  orva set-profile <name>      switch to profile <name>`);
     console.log();
     console.log(`Available profiles: ${available.join(', ')}`);
     process.exit(0);
@@ -65,7 +65,7 @@ module.exports = function setProfile(args) {
       console.log(`  • ${name}${marker}`);
       console.log(`    ${p.description}`);
     }
-    console.log(`\nUsage: rcode set-profile <name>`);
+    console.log(`\nUsage: orva set-profile <name>`);
     return;
   }
 

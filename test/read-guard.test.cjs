@@ -5,12 +5,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const G = require('../rcode/bin/lib/read-guard.cjs');
-const HOOKS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-hooks.cjs');
+const G = require('../orva/bin/lib/read-guard.cjs');
+const HOOKS = path.join(__dirname, '..', 'orva', 'bin', 'orva-hooks.cjs');
 
 function proj(config) {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-rg-')); fs.mkdirSync(path.join(d, '.rcode'));
-  if (config) fs.writeFileSync(path.join(d, '.rcode', 'config.yaml'), config);
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-rg-')); fs.mkdirSync(path.join(d, '.orva'));
+  if (config) fs.writeFileSync(path.join(d, '.orva', 'config.yaml'), config);
   fs.writeFileSync(path.join(d, 'big.log'), 'x'.repeat(G.MAX_UNBOUNDED_BYTES + 1));
   fs.writeFileSync(path.join(d, 'small.js'), 'x'.repeat(1000));
   fs.writeFileSync(path.join(d, 'shot.png'), 'x'.repeat(G.MAX_UNBOUNDED_BYTES + 1));
@@ -32,7 +32,7 @@ test('hooks.read_guard: off is the rollback, and garbage input fails open', () =
   assert.strictEqual(spawnSync(process.execPath, [HOOKS, 'read-guard'], { cwd: d, input: 'not json', encoding: 'utf8' }).status, 0);
 });
 test('the template registers it on the Read matcher and the installer accepts the subcommand', () => {
-  const t = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'rcode', 'templates', 'settings-hooks.json'), 'utf8'));
+  const t = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'orva', 'templates', 'settings-hooks.json'), 'utf8'));
   const e = t.hooks.PreToolUse.find((x) => x.matcher === 'Read');
   assert.ok(e && /read-guard/.test(e.hooks[0].command));
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'cli', 'lib', 'install-hooks.cjs'), 'utf8'), /'read-guard'/);

@@ -65,7 +65,7 @@ function PhaseDetail({ phase: p, S }) {
   function handleRun(e) {
     e.stopPropagation();
     openRunnerPicker(e.currentTarget, {
-      kind: 'session', storyId: 'phase-' + p.id, cmd: '/rcode-execute ' + p.id, title: 'Phase ' + p.id,
+      kind: 'session', storyId: 'phase-' + p.id, cmd: '/orva-execute ' + p.id, title: 'Phase ' + p.id,
     });
   }
   function handleTerm(e) {
@@ -118,7 +118,7 @@ function PhaseDetail({ phase: p, S }) {
           : html`
               <div class="empty">
                 No sprints in this phase yet.
-                <${CmdHint} cmd=${'/rcode-plan ' + p.id} desc="Create sprints for this phase"/>
+                <${CmdHint} cmd=${'/orva-plan ' + p.id} desc="Create sprints for this phase"/>
               </div>
             `}
       </div>
@@ -171,14 +171,14 @@ export function PhasesView({ subId, filters }) {
     phases.length > 0 &&
     phases.every(ph => ph.status === 'complete' || ph.status === 'completed' || ph.status === 'done');
   const plHints = [
-    ['/rcode-add-phase', 'Add a new phase'],
-    ['/rcode-stats',     'Project statistics'],
-    ['/rcode-progress',  'Overall progress'],
+    ['/orva-add-phase', 'Add a new phase'],
+    ['/orva-stats',     'Project statistics'],
+    ['/orva-progress',  'Overall progress'],
   ];
   if (allComplete) {
-    plHints.push(['/rcode-audit-milestone',    'Audit milestone completion']);
-    plHints.push(['/rcode-complete-milestone', 'Complete and archive milestone']);
-    plHints.push(['/rcode-ship',               'Create PR and ship']);
+    plHints.push(['/orva-audit-milestone',    'Audit milestone completion']);
+    plHints.push(['/orva-complete-milestone', 'Complete and archive milestone']);
+    plHints.push(['/orva-ship',               'Create PR and ship']);
   }
 
   const q = filter.toLowerCase();
@@ -212,7 +212,7 @@ export function PhasesView({ subId, filters }) {
           : html`
               <div class="empty">
                 No phases yet.
-                <${CmdHint} cmd="/rcode-new-project" desc="Design your first project"/>
+                <${CmdHint} cmd="/orva-new-project" desc="Design your first project"/>
               </div>
             `}
       </div>

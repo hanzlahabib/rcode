@@ -2,8 +2,8 @@
  * Dashboard end-to-end content tests.
  *
  * Boots the dashboard once and asserts that every API endpoint returns
- * meaningful, non-empty content for the actual rcode repo (which has
- * a populated `.rcode/memory/`, `.rcode/state.json`, and `.planning/`).
+ * meaningful, non-empty content for the actual orva repo (which has
+ * a populated `.orva/memory/`, `.orva/state.json`, and `.planning/`).
  *
  * This is the regression gate for Phase 10. It catches "endpoint returns
  * 200 but the body is empty" — which is invisible to the boot smoke test
@@ -40,7 +40,7 @@ function waitForReady(p) {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('not ready')), 5000);
     p.stdout.on('data', (b) => {
-      if (b.toString().includes('rcode Dashboard')) {
+      if (b.toString().includes('orva Dashboard')) {
         clearTimeout(t);
         setTimeout(resolve, 100);
       }
@@ -62,12 +62,12 @@ after(() => {
   if (proc && !proc.killed) proc.kill('SIGTERM');
 });
 
-test('/api/state returns the rcode project metadata', async () => {
+test('/api/state returns the orva project metadata', async () => {
   const res = await get('/api/state');
   assert.equal(res.status, 200);
   const data = JSON.parse(res.body);
-  assert.equal(data.exists, true, 'state.exists should be true (we have .rcode/)');
-  assert.equal(data.projectName, 'rcode');
+  assert.equal(data.exists, true, 'state.exists should be true (we have .orva/)');
+  assert.equal(data.projectName, 'orva');
   assert.ok(Array.isArray(data.phases) && data.phases.length > 0, 'should have phases');
   assert.ok(data.raw && data.raw.milestone, 'raw.milestone should be set');
 });
@@ -87,12 +87,12 @@ test('/api/memory returns populated state with sections', async () => {
   assert.equal(projectStack.populated, true, 'stack.md should be populated (no template placeholders)');
 });
 
-test('/api/files returns at least the rcode planning artefacts', async () => {
+test('/api/files returns at least the orva planning artefacts', async () => {
   const res = await get('/api/files');
   assert.equal(res.status, 200);
   const groups = JSON.parse(res.body);
   assert.ok(Array.isArray(groups), 'response is a list of groups');
-  // We should find at least one group with files (rcode has .planning/)
+  // We should find at least one group with files (orva has .planning/)
   const total = groups.reduce((n, g) => n + (g.files ? g.files.length : 0), 0);
   assert.ok(total > 0, `expected at least one .planning/ file, got ${total}`);
 });
@@ -134,5 +134,5 @@ test('/api/file refuses non-markdown files', async () => {
 test('/api/file serves a real markdown file', async () => {
   const res = await get('/api/file?path=' + encodeURIComponent('README.md'));
   assert.equal(res.status, 200);
-  assert.ok(res.body.includes('rcode'), 'README content should mention rcode');
+  assert.ok(res.body.includes('orva'), 'README content should mention orva');
 });

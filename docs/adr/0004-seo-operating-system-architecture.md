@@ -9,7 +9,7 @@
 
 ## Context
 
-`rcode/skills/seo/` already had 9 practitioner skills (`seo-growth-orchestrator`, `seo-audit`,
+`orva/skills/seo/` already had 9 practitioner skills (`seo-growth-orchestrator`, `seo-audit`,
 `technical-seo-checker`, `on-page-seo-auditor`, `seo-content-writer`, `seo-aeo-geo`,
 `seo-content-factory`, `seo-site-builder`, `rank-and-rent-local-seo`) with no shared strategy layer,
 project-classification logic, lifecycle model, or cross-project memory. Two capability layers close
@@ -21,7 +21,7 @@ queue, and lifecycle transitions). Five architectural questions had to be settle
 
 ### 1. `seo-os` routes across the 9 existing skills; it does not replace them
 
-`rcode-seo-os` owns classification, lifecycle state, evidence discipline, guardrails, and scoring —
+`orva-seo-os` owns classification, lifecycle state, evidence discipline, guardrails, and scoring —
 judgment the 9 skills would otherwise each re-implement — and delegates mechanics via two routing
 tables (by project type, by task type). "Thin" modules open with 2-4 sentences of net-new OS judgment
 then a `**See also:**` link to the owning skill, never re-pasting its mechanics. Progressive
@@ -37,7 +37,7 @@ touching the skills it delegates to.
 ### 2. `seo-astro-implementation` is a separate skill because strategy is framework-independent
 
 Layer A (`seo-os`) decides strategy (page type, keyword target, architecture) with zero framework
-knowledge. Layer B (`rcode-seo-astro-implementation`) turns an already-made decision into Astro code
+knowledge. Layer B (`orva-seo-astro-implementation`) turns an already-made decision into Astro code
 (Content Layer API, `astro:i18n`, `@astrojs/sitemap`) and activates only for Astro projects; for any
 other framework it declines and points back to Layer A — mirroring the repo's pre-existing pattern
 (`seo-site-builder` targets Next.js, not Astro).
@@ -47,7 +47,7 @@ templates, a different artifact type than strategy docs).
 **Consequences:** a second framework later means a new sibling skill, not a `seo-os` rewrite.
 **Reversibility:** easy — the two skills communicate only via one routing-table entry.
 
-### 3. Project SEO memory (`.rcode/seo/`) is progressive, not generated all at once
+### 3. Project SEO memory (`.orva/seo/`) is progressive, not generated all at once
 
 `seo-project-init.cjs` eagerly creates only `PROJECT.md` + `STATE.md` (never-overwrite, idempotent).
 The other 15+ templates (`KEYWORDS.md`, `COMPETITORS.md`, `ACTIONS.md`, `DATA-MANIFEST.md`,
@@ -57,7 +57,7 @@ The other 15+ templates (`KEYWORDS.md`, `COMPETITORS.md`, `ACTIONS.md`, `DATA-MA
 **Rejected:** scaffolding all 15+ templates on init (most projects never reach every stage; empty
 files become dead weight and false signal); no persistent per-project memory (loses lifecycle stage
 and do-not-repeat notes across sessions, defeating the stage-gate model).
-**Consequences:** `.rcode/seo/`'s file list is itself a signal of lifecycle progress.
+**Consequences:** `.orva/seo/`'s file list is itself a signal of lifecycle progress.
 **Reversibility:** easy — templates are additive; new ones don't touch existing project memory.
 
 ### 4. Both capability layers share one lifecycle, one evidence policy, one scoring doc, one memory
@@ -70,7 +70,7 @@ an explicit mapping table back to the original 6; the 9-dimension pre-launch sco
 (`OPPORTUNITY-SCORING.md`) gains a "Part 2" post-launch 7-dimension score in the *same file*, scored
 by a sibling script; the lifecycle enum is extended by cross-link only ("reuse states, add none") —
 Gate 8 (`OBSERVING`) and Gate 9 (invest/optimize/hold/kill) already model the transitions real GSC
-data drives; both layers read/write the same `.rcode/seo/` memory (`STATE.md`'s freeform "next
+data drives; both layers read/write the same `.orva/seo/` memory (`STATE.md`'s freeform "next
 actions" is the attachment point later promoted to structured `ACTIONS.md`). The two "reserved for a
 future pass" placeholders the OS layer shipped with are the named extension points the intelligence
 layer completes, not supersedes.
@@ -85,7 +85,7 @@ deliberate one-way constraint) — easy for everything scored/labeled on top of 
 ### 5. Agent/model independence: roles, not vendors
 
 `AGENT-ROLES.md` defines 8 model-agnostic roles (RESEARCHER, PLANNER, BUILDER, CONTENT_WRITER,
-DESIGN_REVIEWER, SEO_REVIEWER, FUNCTIONAL_VERIFIER, TECHNICAL_VERIFIER) mapped to *existing* rcode
+DESIGN_REVIEWER, SEO_REVIEWER, FUNCTIONAL_VERIFIER, TECHNICAL_VERIFIER) mapped to *existing* orva
 personas/skills as "a snapshot of what exists today, not a hard-coded rule" — only the mapping column
 drifts; role names and the Builder → Verifier → Reviewer → Fix loop are the durable contract. No new
 persona files were created (would trigger the team.yaml/roster/README obligation for a new persona,
@@ -96,7 +96,7 @@ a cause to a traffic decline, merge-vs-redirect on cannibalization). The evidenc
 "never invent a FIRST_PARTY_DATA or THIRD_PARTY_ESTIMATE value" rule is the no-invented-metrics
 invariant — every number traces to an actual import or live tool call, or is labeled
 INFERENCE/HYPOTHESIS.
-**Rejected:** hard-coding a vendor into workflow logic (rcode is already file-shipped and
+**Rejected:** hard-coding a vendor into workflow logic (orva is already file-shipped and
 agent-agnostic per ADR 0001/0002 — a vendor-locked SEO layer would be inconsistent); letting agents
 estimate missing metrics instead of labeling the gap (the exact failure mode `EVIDENCE-POLICY.md`
 exists to prevent).
@@ -106,7 +106,7 @@ one-line-per-role edit, not a structural change.
 
 ## References
 
-- `rcode/skills/seo/seo-os/SKILL.md`, `references/{LIFECYCLE-AND-STAGE-GATES,EVIDENCE-POLICY,OPPORTUNITY-SCORING,PORTFOLIO-MANAGEMENT,AGENT-ROLES}.md`
-- `rcode/skills/seo/seo-astro-implementation/SKILL.md`
-- `rcode/templates/seo/*.md`
-- `.rcode/memory/project/decisions.md` — short entry linking here
+- `orva/skills/seo/seo-os/SKILL.md`, `references/{LIFECYCLE-AND-STAGE-GATES,EVIDENCE-POLICY,OPPORTUNITY-SCORING,PORTFOLIO-MANAGEMENT,AGENT-ROLES}.md`
+- `orva/skills/seo/seo-astro-implementation/SKILL.md`
+- `orva/templates/seo/*.md`
+- `.orva/memory/project/decisions.md` — short entry linking here

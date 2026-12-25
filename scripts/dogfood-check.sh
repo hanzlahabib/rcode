@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dogfood smoke checks — runs against rcode itself.
+# Dogfood smoke checks — runs against orva itself.
 # Phase 9 plan 9.4 (#463). Fails on regression of:
 #   - #455 (sync silent no-op on heading-style ROADMAP)
 #   - #460 (phase add CLI missing)
@@ -15,12 +15,12 @@ set -e
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
-CLI="node rcode/bin/rcode-tools.cjs"
+CLI="node orva/bin/orva-tools.cjs"
 FAIL=0
 fail() { echo "  ✗ FAIL: $1"; FAIL=1; }
 pass() { echo "  ✓ pass: $1"; }
 
-echo "Dogfood checks — rcode"
+echo "Dogfood checks — orva"
 echo
 
 # Check 1 — orphan .planning/state.json must not exist (#462)
@@ -73,18 +73,18 @@ else
 fi
 
 # Check 5 — workflow ↔ CLI ref sweep (#465 regression detector)
-# Extract every node rcode-tools.cjs <subcmd> reference and verify each top-level
+# Extract every node orva-tools.cjs <subcmd> reference and verify each top-level
 # subcommand appears in help. (Subcommand args like 'state add-decision' are
 # verified by their first token only — looser check, but catches #460-class breakage.)
 HELP=$($CLI help 2>&1)
-WORKFLOW_REFS=$(grep -rEoh 'node\s+["\.][^"]*rcode-tools\.cjs["\.]?\s+[a-z][a-zA-Z0-9-]+' rcode/workflows/ 2>/dev/null | \
-  sed -E 's|^node\s+["\.][^"]*rcode-tools\.cjs["\.]?\s+||' | \
+WORKFLOW_REFS=$(grep -rEoh 'node\s+["\.][^"]*orva-tools\.cjs["\.]?\s+[a-z][a-zA-Z0-9-]+' orva/workflows/ 2>/dev/null | \
+  sed -E 's|^node\s+["\.][^"]*orva-tools\.cjs["\.]?\s+||' | \
   sort -u)
 DRIFT_COUNT=0
 for ref in $WORKFLOW_REFS; do
   # Skip empty or pure-comment matches
   [ -z "$ref" ] && continue
-  if ! echo "$HELP" | grep -qE "^\s*${ref}\b" && ! grep -qE "case '${ref}'" rcode/bin/rcode-tools.cjs 2>/dev/null; then
+  if ! echo "$HELP" | grep -qE "^\s*${ref}\b" && ! grep -qE "case '${ref}'" orva/bin/orva-tools.cjs 2>/dev/null; then
     # This is one of the known-missing subcommands from #465. Don't fail the
     # gate on those — they're already filed and tracked. But fail on NEW drift.
     case "$ref" in
@@ -116,7 +116,7 @@ fi
 # phase scope, or Status: Planned with all acceptance items shipped). TRIVIAL
 # drift (missing ✅) and PARTIAL drift (N of M items shipped) just warn.
 PHASE_STATUS_MAJOR=0
-if [ -f .rcode/state.json ]; then
+if [ -f .orva/state.json ]; then
   PHASES=$($CLI roadmap list-phases 2>&1)
   if echo "$PHASES" | grep -q '"number"'; then
     # For each phase, check the obvious major-drift signals
@@ -149,17 +149,17 @@ else
 fi
 
 # Check 7 — installed CLI matches source (Phase 12 dogfood gap).
-# .rcode/bin/ is gitignored and seeded by `rcode install`. When developing
-# rcode itself, edits to rcode/bin/ don't auto-propagate to .rcode/bin/,
-# so workflows (which call .rcode/bin/) silently run stale code. Phase 12's
+# .orva/bin/ is gitignored and seeded by `orva install`. When developing
+# orva itself, edits to orva/bin/ don't auto-propagate to .orva/bin/,
+# so workflows (which call .orva/bin/) silently run stale code. Phase 12's
 # new init fields shipped in source but the running session called the stale
 # installed copy and got the pre-Phase-10 shape. This gate fails on drift.
 BIN_DRIFT=0
-if [ -d .rcode/bin ]; then
-  for src in rcode/bin/*.cjs rcode/bin/lib/*.cjs; do
+if [ -d .orva/bin ]; then
+  for src in orva/bin/*.cjs orva/bin/lib/*.cjs; do
     [ -f "$src" ] || continue
-    rel="${src#rcode/bin/}"
-    dst=".rcode/bin/${rel}"
+    rel="${src#orva/bin/}"
+    dst=".orva/bin/${rel}"
     if [ ! -f "$dst" ]; then
       BIN_DRIFT=$((BIN_DRIFT + 1))
       echo "    DRIFT: $dst missing (source: $src)"
@@ -171,9 +171,9 @@ if [ -d .rcode/bin ]; then
 fi
 
 if [ "$BIN_DRIFT" -gt 0 ]; then
-  fail "$BIN_DRIFT file(s) drifted between rcode/bin/ and .rcode/bin/ — run: cp -r rcode/bin/. .rcode/bin/"
+  fail "$BIN_DRIFT file(s) drifted between orva/bin/ and .orva/bin/ — run: cp -r orva/bin/. .orva/bin/"
 else
-  pass "rcode/bin/ ↔ .rcode/bin/ in sync (no installed-CLI drift)"
+  pass "orva/bin/ ↔ .orva/bin/ in sync (no installed-CLI drift)"
 fi
 
 # Check 8 — agent-behavior regression harness (#746).
@@ -187,8 +187,8 @@ else
 fi
 
 # Check 9 — artifact schema validation (#747).
-# Validates rcode's own artifacts — SKILL.md frontmatter, agent
-# frontmatter, .rcode/state.json — against the zod schemas in
+# Validates orva's own artifacts — SKILL.md frontmatter, agent
+# frontmatter, .orva/state.json — against the zod schemas in
 # cli/lib/schemas.cjs. A malformed frontmatter (missing name, too few
 # trigger phrases, missing negative boundary) surfaces here.
 if node --test test/artifact-schema.test.cjs > /dev/null 2>&1; then

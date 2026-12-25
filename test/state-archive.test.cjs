@@ -1,6 +1,6 @@
 /**
  * state archive-phases / restore-phase (#1104): finished-phase sprint bodies move
- * to .rcode/state-archive/ and come back losslessly. Explicit opt-in; `state read`
+ * to .orva/state-archive/ and come back losslessly. Explicit opt-in; `state read`
  * is untouched until the user runs it.
  *
  * Run: node --test test/state-archive.test.cjs
@@ -13,7 +13,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { makeTempDir, registerCleanup } = require('./helpers.cjs');
 
-const BIN_SRC = path.resolve(__dirname, '..', 'rcode', 'bin');
+const BIN_SRC = path.resolve(__dirname, '..', 'orva', 'bin');
 
 function state() {
   const phases = Array.from({ length: 6 }, (_, i) => {
@@ -27,17 +27,17 @@ function state() {
 }
 
 function setup(t) {
-  const cwd = makeTempDir('rcode-state-archive-');
+  const cwd = makeTempDir('orva-state-archive-');
   registerCleanup(t, cwd);
-  fs.mkdirSync(path.join(cwd, '.rcode'), { recursive: true });
-  fs.cpSync(BIN_SRC, path.join(cwd, '.rcode', 'bin'), { recursive: true });
-  fs.writeFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'project_name: p\n');
-  fs.writeFileSync(path.join(cwd, '.rcode', 'state.json'), JSON.stringify(state(), null, 2));
+  fs.mkdirSync(path.join(cwd, '.orva'), { recursive: true });
+  fs.cpSync(BIN_SRC, path.join(cwd, '.orva', 'bin'), { recursive: true });
+  fs.writeFileSync(path.join(cwd, '.orva', 'config.yaml'), 'project_name: p\n');
+  fs.writeFileSync(path.join(cwd, '.orva', 'state.json'), JSON.stringify(state(), null, 2));
   return cwd;
 }
 
 function run(cwd, ...args) {
-  return JSON.parse(execFileSync('node', [path.join(cwd, '.rcode', 'bin', 'rcode-tools.cjs'), 'state', ...args], { cwd, encoding: 'utf8' }));
+  return JSON.parse(execFileSync('node', [path.join(cwd, '.orva', 'bin', 'orva-tools.cjs'), 'state', ...args], { cwd, encoding: 'utf8' }));
 }
 
 test('dry-run lists what would move and writes nothing', (t) => {
@@ -45,7 +45,7 @@ test('dry-run lists what would move and writes nothing', (t) => {
   const r = run(cwd, 'archive-phases', '--dry-run');
   assert.deepStrictEqual(r.archived.map((a) => a.number), ['1', '2', '3']); // 5 finished, keep last 2
   assert.strictEqual(r.archived[0].stories, 2);
-  assert.ok(!fs.existsSync(path.join(cwd, '.rcode', 'state-archive')));
+  assert.ok(!fs.existsSync(path.join(cwd, '.orva', 'state-archive')));
   assert.strictEqual(run(cwd, 'read').phases[0].sprints.length, 1);
 });
 

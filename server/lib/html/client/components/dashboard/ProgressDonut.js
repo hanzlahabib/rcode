@@ -27,7 +27,7 @@ export function ProgressDonut() {
         <p class="dash-card-title">Project Progress</p>
         <div class="dash-empty">
           <span>No tasks tracked yet</span>
-          <code class="dash-empty-hint">/rcode-plan</code>
+          <code class="dash-empty-hint">/orva-plan</code>
         </div>
       </section>
     `;

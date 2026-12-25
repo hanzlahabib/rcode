@@ -7,7 +7,7 @@
  * agent against the repo, so the refusal has to live on the server.
  *
  * P0-07: view-only is now the DEFAULT. Running agents from the dashboard is an
- * explicit opt-in: `dashboard.view_only: false` in .rcode/config.yaml, or
+ * explicit opt-in: `dashboard.view_only: false` in .orva/config.yaml, or
  * VIEW_ONLY=0/false in the environment. VIEW_ONLY=1/true still forces it on.
  */
 'use strict';
@@ -24,7 +24,7 @@ function isViewOnly(projectRoot) {
   if (envFlag === '1' || envFlag === 'true') return true;
   if (envFlag === '0' || envFlag === 'false') return false; // explicit opt-in to run
   try {
-    const cfg = require(path.join(__dirname, '..', '..', 'rcode', 'bin', 'lib', 'config.cjs'));
+    const cfg = require(path.join(__dirname, '..', '..', 'orva', 'bin', 'lib', 'config.cjs'));
     const v = String(cfg.cmdGet(projectRoot, 'dashboard.view_only') ?? '').trim().toLowerCase();
     return v !== 'false'; // anything but an explicit `false` (unset, unreadable, typo) stays view-only
   } catch {

@@ -12,24 +12,24 @@ const fs = require('fs');
 const path = require('path');
 const { makeTempDir, registerCleanup } = require('./helpers.cjs');
 
-const CLI_SRC = path.resolve(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
-const LIB_SRC = path.resolve(__dirname, '..', 'rcode', 'bin', 'lib');
+const CLI_SRC = path.resolve(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
+const LIB_SRC = path.resolve(__dirname, '..', 'orva', 'bin', 'lib');
 
 function setupProject(t, dirPrefix) {
-  const cwd = makeTempDir('rcode-phase-dir-prefix-');
+  const cwd = makeTempDir('orva-phase-dir-prefix-');
   registerCleanup(t, cwd);
 
-  fs.mkdirSync(path.join(cwd, '.rcode', 'bin', 'lib'), { recursive: true });
-  fs.copyFileSync(CLI_SRC, path.join(cwd, '.rcode', 'bin', 'rcode-tools.cjs'));
+  fs.mkdirSync(path.join(cwd, '.orva', 'bin', 'lib'), { recursive: true });
+  fs.copyFileSync(CLI_SRC, path.join(cwd, '.orva', 'bin', 'orva-tools.cjs'));
   for (const file of fs.readdirSync(LIB_SRC)) {
-    fs.copyFileSync(path.join(LIB_SRC, file), path.join(cwd, '.rcode', 'bin', 'lib', file));
+    fs.copyFileSync(path.join(LIB_SRC, file), path.join(cwd, '.orva', 'bin', 'lib', file));
   }
 
   const phasesDir = path.join(cwd, '.planning', 'phases');
   fs.mkdirSync(path.join(phasesDir, dirPrefix), { recursive: true });
 
   fs.writeFileSync(
-    path.join(cwd, '.rcode', 'state.json'),
+    path.join(cwd, '.orva', 'state.json'),
     JSON.stringify(
       { phases: [{ number: '1', name: 'Setup', slug: 'setup' }], decisions: [], blockers: [] },
       null,
@@ -43,14 +43,14 @@ function setupProject(t, dirPrefix) {
 }
 
 function resolvePhase(cwd, phaseNum) {
-  const localCli = path.join(cwd, '.rcode', 'bin', 'rcode-tools.cjs');
+  const localCli = path.join(cwd, '.orva', 'bin', 'orva-tools.cjs');
   const raw = execFileSync(
     'node',
     [localCli, 'init', 'phase-op', `${phaseNum} what is the goal`],
     {
       cwd,
       encoding: 'utf8',
-      env: { ...process.env, RCODE_NO_AUTO_INIT: '1' },
+      env: { ...process.env, ORVA_NO_AUTO_INIT: '1' },
     },
   );
   return JSON.parse(raw);

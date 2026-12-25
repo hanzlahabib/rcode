@@ -36,7 +36,7 @@ export function RunConfirmDialog({ pending }) {
 
   const target = pending.kind === 'command'
     ? pending.cmd
-    : (pending.cmd || ('/rcode-dev-story ' + pending.storyId));
+    : (pending.cmd || ('/orva-dev-story ' + pending.storyId));
   const runner = (pending.opts && pending.opts.runner) || 'claude';
 
   return html`

@@ -2,7 +2,7 @@
 'use strict';
 
 /**
- * Fair LOC benchmark for the rcode-lazy simplicity lens.
+ * Fair LOC benchmark for the orva-lazy simplicity lens.
  *
  * Inspired by ponytail's benchmark, but corrected for the flaws Colin Eberhardt
  * (Scott Logic) identified:
@@ -101,7 +101,7 @@ const mean = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length 
 const r1 = (x) => Math.round(x * 10) / 10;
 const ok = (arr) => arr.filter((r) => !r.error);
 
-let md = `# rcode-lazy LOC benchmark\n\n`;
+let md = `# orva-lazy LOC benchmark\n\n`;
 md += `Model: \`${MODEL}\` · reps: ${REPS} · tasks: ${tasks.length} · runner: \`claude -p\`\n\n`;
 md += `Metric: **code-only LOC** (lines inside code fences, non-empty), lower is better. `;
 md += `Correctness NOT auto-graded — spot-check \`results/raw/\` (a wrong one-liner is not a win). `;

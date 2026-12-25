@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const B = require('../scripts/token-budget.cjs');
 
-const AGENTS = fs.readdirSync(path.join(__dirname, '..', 'rcode', 'agents')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+const AGENTS = fs.readdirSync(path.join(__dirname, '..', 'orva', 'agents')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
 
 test('every agent has a spawn threshold and the current tree passes the gate', () => {
   const r = B.measure();
@@ -15,10 +15,10 @@ test('every agent has a spawn threshold and the current tree passes the gate', (
   assert.deepStrictEqual(B.evaluate(r), []);
 });
 
-test('spawn cost counts the agent file plus its one-level @.rcode includes', () => {
+test('spawn cost counts the agent file plus its one-level @.orva includes', () => {
   const r = B.measure();
-  const raw = Math.ceil(fs.readFileSync(path.join(__dirname, '..', 'rcode', 'agents', 'rcode-debugger.md'), 'utf8').length / 4);
-  assert.ok(r.spawn['rcode-debugger'] >= raw);
+  const raw = Math.ceil(fs.readFileSync(path.join(__dirname, '..', 'orva', 'agents', 'orva-debugger.md'), 'utf8').length / 4);
+  assert.ok(r.spawn['orva-debugger'] >= raw);
 });
 
 test('a fat agent fails the gate with its id and numbers', () => {
@@ -29,8 +29,8 @@ test('a fat agent fails the gate with its id and numbers', () => {
 
 test('a NEW agent without its own threshold fails; a threshold with no agent file fails', () => {
   const r = B.measure();
-  r.spawn['rcode-brand-new'] = 100;
-  assert.ok(B.evaluate(r).some((f) => /spawn\[rcode-brand-new\] has no threshold/.test(f)));
+  r.spawn['orva-brand-new'] = 100;
+  assert.ok(B.evaluate(r).some((f) => /spawn\[orva-brand-new\] has no threshold/.test(f)));
   const r2 = B.measure(); delete r2.spawn[AGENTS[0]];
   assert.ok(B.evaluate(r2).some((f) => /has a threshold but no agent file/.test(f)));
 });

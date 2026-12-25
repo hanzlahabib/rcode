@@ -1,8 +1,8 @@
 /**
- * Tests for rcode/bin/lib/memory-drift.cjs (#958).
+ * Tests for orva/bin/lib/memory-drift.cjs (#958).
  *
  * memory-drift is a pure-heuristic checker: it compares claims in
- * .rcode/memory/project/{stack.md,decisions.md} against the last 10 commits
+ * .orva/memory/project/{stack.md,decisions.md} against the last 10 commits
  * and the current working tree. No LLM calls — git + fs only.
  *
  * Run: node --test test/memory-drift.test.cjs
@@ -15,14 +15,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { checkDrift, extractPaths, extractPackageNames } = require('../rcode/bin/lib/memory-drift.cjs');
+const { checkDrift, extractPaths, extractPackageNames } = require('../orva/bin/lib/memory-drift.cjs');
 
 function git(cwd, args) {
   execSync(`git ${args}`, { cwd, stdio: 'ignore' });
 }
 
 function makeTempRepo() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-memory-drift-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-memory-drift-'));
   git(dir, 'init -q');
   git(dir, 'config user.email test@example.com');
   git(dir, 'config user.name Test');
@@ -30,13 +30,13 @@ function makeTempRepo() {
 }
 
 function writeMemory(dir, { stack = '', decisions = '', indexLastUpdated } = {}) {
-  const memDir = path.join(dir, '.rcode', 'memory', 'project');
+  const memDir = path.join(dir, '.orva', 'memory', 'project');
   fs.mkdirSync(memDir, { recursive: true });
   fs.writeFileSync(path.join(memDir, 'stack.md'), stack);
   fs.writeFileSync(path.join(memDir, 'decisions.md'), decisions);
   if (indexLastUpdated) {
     fs.writeFileSync(
-      path.join(dir, '.rcode', 'memory', 'INDEX.md'),
+      path.join(dir, '.orva', 'memory', 'INDEX.md'),
       `# Memory Bank\n\n**Last updated:** ${indexLastUpdated}\n`
     );
   }
@@ -54,10 +54,10 @@ function isoDaysAgo(days) {
 
 test('extractPaths pulls path-like backtick tokens, skips packages/urls/flags/globs', () => {
   const text =
-    'See `server/lib/api.js:131-141` and `.rcode/memory/` and `https://example.com/x` ' +
-    'and `@clack/prompts` and `--force` and `server/lib/html/{shell,css}.js` and `dist/rcode.js`.';
+    'See `server/lib/api.js:131-141` and `.orva/memory/` and `https://example.com/x` ' +
+    'and `@clack/prompts` and `--force` and `server/lib/html/{shell,css}.js` and `dist/orva.js`.';
   const paths = extractPaths(text);
-  assert.deepStrictEqual(paths.sort(), ['.rcode/memory/', 'server/lib/api.js']);
+  assert.deepStrictEqual(paths.sort(), ['.orva/memory/', 'server/lib/api.js']);
 });
 
 test('extractPackageNames pulls bare package identifiers from backticks', () => {
@@ -160,7 +160,7 @@ test('checkDrift does not flag missing-path for generated/build directories', ()
   const dir = makeTempRepo();
   try {
     writeMemory(dir, {
-      stack: 'Bundles to `dist/rcode.js` for distribution.',
+      stack: 'Bundles to `dist/orva.js` for distribution.',
       indexLastUpdated: isoDaysAgo(1),
     });
     fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'x' }));

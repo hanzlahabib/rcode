@@ -50,7 +50,7 @@ function KanbanCard({ task, col, live, orchDown, onDragStart, onDragEnd }) {
   function handleRun(e) {
     e.stopPropagation();
     openRunnerPicker(e.currentTarget, {
-      kind: 'session', storyId: sid, cmd: '/rcode-dev-story ' + sid, title: sid,
+      kind: 'session', storyId: sid, cmd: '/orva-dev-story ' + sid, title: sid,
     });
   }
   function handleStop(e) {
@@ -213,7 +213,7 @@ export function KanbanView() {
 
     if (colId === 'in_progress' && (prevCol === 'todo' || prevCol === 'blocked') && !isRunning) {
       openRunnerPicker(anchor, {
-        kind: 'session', storyId: taskId, cmd: '/rcode-dev-story ' + taskId, title: taskId,
+        kind: 'session', storyId: taskId, cmd: '/orva-dev-story ' + taskId, title: taskId,
       });
       setTaskStatus(taskId, 'in_progress').then(() => {
         refresh();
@@ -263,7 +263,7 @@ export function KanbanView() {
             </div>
           ` : null}
           <${CmdHint}
-            cmd=${'/rcode-plan' + (currentPhaseId(currentPhase) ? ' ' + currentPhaseId(currentPhase) : '')}
+            cmd=${'/orva-plan' + (currentPhaseId(currentPhase) ? ' ' + currentPhaseId(currentPhase) : '')}
             desc="Generate sprint stories"/>
           <div class="empty-action">
             Or browse planning docs in the <a href="#files">Files</a> view.

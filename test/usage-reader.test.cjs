@@ -7,8 +7,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const U = require('../rcode/bin/lib/usage-reader.cjs');
-const HOOK = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-hooks.cjs');
+const U = require('../orva/bin/lib/usage-reader.cjs');
+const HOOK = path.join(__dirname, '..', 'orva', 'bin', 'orva-hooks.cjs');
 
 const line = (id, usage, extra = {}) => JSON.stringify({ timestamp: '2026-11-27T10:00:00Z', message: { id, role: 'assistant', model: 'claude-sonnet-5-5', usage, content: [{ type: 'text', text: 'SECRET-MESSAGE-TEXT' }] }, ...extra });
 
@@ -56,7 +56,7 @@ test('cost-track hook: transcript_path produces a snapshot with nulls for unknow
   fs.writeFileSync(tp, line('m1', { input_tokens: 3, output_tokens: 4 }));
   const r = spawnSync(process.execPath, [HOOK, 'cost-track'], { cwd: proj, input: JSON.stringify({ transcript_path: tp, session_id: 'abc' }), env: { ...process.env, HOME: home }, encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stderr);
-  const rec = JSON.parse(fs.readFileSync(path.join(proj, '.rcode', 'telemetry', 'cost.jsonl'), 'utf8').trim());
+  const rec = JSON.parse(fs.readFileSync(path.join(proj, '.orva', 'telemetry', 'cost.jsonl'), 'utf8').trim());
   assert.strictEqual(rec.source, 'transcript');
   assert.strictEqual(rec.input_tokens, 3);
   assert.strictEqual(rec.cache_read_input_tokens, null);
@@ -65,7 +65,7 @@ test('cost-track hook: transcript_path produces a snapshot with nulls for unknow
 test('cost-track hook: direct payload with missing fields records null, not 0', () => {
   const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-up-'));
   spawnSync(process.execPath, [HOOK, 'cost-track'], { cwd: proj, input: JSON.stringify({ usage: { input_tokens: 9 } }), encoding: 'utf8' });
-  const rec = JSON.parse(fs.readFileSync(path.join(proj, '.rcode', 'telemetry', 'cost.jsonl'), 'utf8').trim());
+  const rec = JSON.parse(fs.readFileSync(path.join(proj, '.orva', 'telemetry', 'cost.jsonl'), 'utf8').trim());
   assert.strictEqual(rec.input_tokens, 9);
   assert.strictEqual(rec.output_tokens, null);
 });

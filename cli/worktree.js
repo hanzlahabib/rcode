@@ -1,19 +1,19 @@
 /**
- * `rcode worktree link` — repair a git worktree's rcode runtime, surgically.
+ * `orva worktree link` — repair a git worktree's orva runtime, surgically.
  *
  * Why this exists as its own command rather than "just re-run install":
  *
- * rcode's gitignore block ignores `.rcode/bin/`, `workflows/`, `references/`,
+ * orva's gitignore block ignores `.orva/bin/`, `workflows/`, `references/`,
  * `data/`, `skills/`, `commands/` and `.claude/` — correctly, since the
  * installer regenerates them. But that means `git worktree add` never brings
  * them along. The worktree gets config.yaml and state.json and no runtime, so a
  * skill loads from the global install and then finds no
- * `.rcode/workflows/<name>.md` to dispatch to.
+ * `.orva/workflows/<name>.md` to dispatch to.
  *
- * The only remedy used to be a full `rcode install` in the worktree — which
+ * The only remedy used to be a full `orva install` in the worktree — which
  * rewrites AGENTS.md, the gitignore block, hooks, and settings, and lands on top
  * of whatever work is already staged there. Users reasonably refuse to do that
- * mid-task and work around rcode instead.
+ * mid-task and work around orva instead.
  *
  * This command touches nothing but the missing runtime directories.
  */
@@ -23,14 +23,14 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const RUNTIME_DIRS = [
-  path.join('.rcode', 'bin'),
-  path.join('.rcode', 'workflows'),
-  path.join('.rcode', 'references'),
-  path.join('.rcode', 'data'),
-  path.join('.rcode', 'skills'),
-  path.join('.rcode', 'commands'),
-  path.join('.rcode', 'agents-rules'),
-  path.join('.rcode', 'templates'),
+  path.join('.orva', 'bin'),
+  path.join('.orva', 'workflows'),
+  path.join('.orva', 'references'),
+  path.join('.orva', 'data'),
+  path.join('.orva', 'skills'),
+  path.join('.orva', 'commands'),
+  path.join('.orva', 'agents-rules'),
+  path.join('.orva', 'templates'),
   '.claude',
 ];
 
@@ -81,7 +81,7 @@ function link(target, opts = {}) {
   if (opts.check) {
     console.log(`✗ ${missing.length} runtime dir(s) missing in this worktree:`);
     for (const m of missing) console.log(`    ${m}`);
-    console.log(`\n  Fix: rcode worktree link`);
+    console.log(`\n  Fix: orva worktree link`);
     return 1;
   }
 
@@ -91,7 +91,7 @@ function link(target, opts = {}) {
     const dest = path.join(target, rel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     try {
-      // Symlink so the worktree follows the main checkout's rcode version
+      // Symlink so the worktree follows the main checkout's orva version
       // instead of silently pinning whatever was current today.
       fs.symlinkSync(src, dest, 'junction');
       linked++;
@@ -105,7 +105,7 @@ function link(target, opts = {}) {
   if (linked) console.log(`    ${linked} linked`);
   if (copied) {
     console.log(`    ${copied} copied (symlinks unavailable here)`);
-    console.log('    Copies pin today\'s version — re-run this after an rcode update.');
+    console.log('    Copies pin today\'s version — re-run this after an orva update.');
   }
   console.log('\n  Nothing else was touched: no AGENTS.md, no gitignore, no hooks, no settings.');
   return 0;
@@ -118,7 +118,7 @@ module.exports = function worktree(args) {
     case 'link':  return link(target, { check: false });
     case 'check': return link(target, { check: true });
     default:
-      console.log('Usage:\n  rcode worktree link   — restore this worktree\'s rcode runtime from the main checkout\n  rcode worktree check  — report what is missing, change nothing');
+      console.log('Usage:\n  orva worktree link   — restore this worktree\'s orva runtime from the main checkout\n  orva worktree check  — report what is missing, change nothing');
       return sub ? 1 : 0;
   }
 };

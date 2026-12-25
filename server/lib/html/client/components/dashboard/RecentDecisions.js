@@ -37,7 +37,7 @@ export function RecentDecisions() {
         ? html`
           <div class="dash-empty">
             <span>No decisions recorded yet</span>
-            <code class="dash-empty-hint">/rcode-council</code>
+            <code class="dash-empty-hint">/orva-council</code>
           </div>
         `
         : html`

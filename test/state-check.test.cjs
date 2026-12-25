@@ -7,8 +7,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const { check, deriveFromArtifacts } = require('../rcode/bin/lib/state-check.cjs');
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const { check, deriveFromArtifacts } = require('../orva/bin/lib/state-check.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 
 function planning({ plans = 0, summaries = 0, verification = null }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-sc-'));
@@ -62,7 +62,7 @@ test('structural divergence: top-level sprints[]/plans and old schema_version', 
 });
 
 test('real repo files: the checker runs on a copy of this repo\'s own state.json and .planning', () => {
-  const real = path.join(__dirname, '..', '.rcode', 'state.json');
+  const real = path.join(__dirname, '..', '.orva', 'state.json');
   const planningDir = path.join(__dirname, '..', '.planning');
   if (!fs.existsSync(real) || !fs.existsSync(planningDir)) return;
   const st = JSON.parse(fs.readFileSync(real, 'utf8'));
@@ -73,11 +73,11 @@ test('real repo files: the checker runs on a copy of this repo\'s own state.json
 });
 
 test('CLI: state-check is read-only', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-sc-')); fs.mkdirSync(path.join(root, '.rcode'));
-  const sp = path.join(root, '.rcode', 'state.json'); fs.writeFileSync(sp, JSON.stringify(state('completed'))); // legacy alias that readState() would silently rewrite
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-sc-')); fs.mkdirSync(path.join(root, '.orva'));
+  const sp = path.join(root, '.orva', 'state.json'); fs.writeFileSync(sp, JSON.stringify(state('completed'))); // legacy alias that readState() would silently rewrite
   fs.mkdirSync(path.join(root, '.planning', 'phases', '5-demo'), { recursive: true });
   const before = fs.readFileSync(sp, 'utf8'); const mtime = fs.statSync(sp).mtimeMs;
-  const r = spawnSync(process.execPath, [TOOLS, 'state-check'], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [TOOLS, 'state-check'], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stderr);
   const out = JSON.parse(r.stdout);
   assert.strictEqual(out.non_canonical_status, 1);

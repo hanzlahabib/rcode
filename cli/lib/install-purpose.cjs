@@ -3,10 +3,10 @@
  *
  * A purpose (frontend, seo, strategy, audits) is an additive set of commands,
  * user-invocable skills and agents declared under `purposes:` in
- * rcode/profiles.yaml. The effective install is `minimal` (the core loop, always
+ * orva/profiles.yaml. The effective install is `minimal` (the core loop, always
  * present) plus the chosen purposes; `full` ignores purposes because it already
  * contains everything. Chosen purposes persist as `purposes: [a, b]` in
- * .rcode/_config/manifest.yaml so `update` re-applies them.
+ * .orva/_config/manifest.yaml so `update` re-applies them.
  *
  * Selection precedence (resolveSelection):
  *   1. `--profile full` or `--purpose full`  -> full (other purposes are moot)
@@ -80,7 +80,7 @@ function parsePurposeFlag(raw, purposes = loadPurposes()) {
 
 /** Purposes persisted by a previous install ([] when none or no manifest). */
 function readPersistedPurposes(target) {
-  const manifest = path.join(target, '.rcode', '_config', 'manifest.yaml');
+  const manifest = path.join(target, '.orva', '_config', 'manifest.yaml');
   if (!fs.existsSync(manifest)) return [];
   const m = fs.readFileSync(manifest, 'utf8').match(/^purposes:\s*\[(.*)\]\s*$/m);
   return m ? parseInlineList(m[1]) : [];
@@ -148,7 +148,7 @@ function describeCounts(def) {
 /** Default prompt: @clack/prompts multiselect, the same library the wizard uses. */
 async function askWithClack(options) {
   const picked = await clack.multiselect({
-    message: 'What will you use rcode for? (the core plan/build/verify loop is always included)',
+    message: 'What will you use orva for? (the core plan/build/verify loop is always included)',
     options,
     required: false,
   });
@@ -206,7 +206,7 @@ function reportSelection(sel) {
     const hint = profile === 'lean'
       ? 'core loop on an existing project, smallest session overhead; project bootstrap, milestones and review: --profile minimal'
       : profile === 'minimal'
-      ? 'core loop; add more with: rcode install --purpose <name> (frontend, seo, strategy, audits) or --profile full'
+      ? 'core loop; add more with: orva install --purpose <name> (frontend, seo, strategy, audits) or --profile full'
       : 'every command, skill and agent';
     console.log('  ' + info(`Profile: ${label} (${hint})`));
   } else if (persisted === profile && !sel.removedPurposes.length && !sel.purposeRequested) {
@@ -234,7 +234,7 @@ function printSelectionSummary(opts, profiles) {
   console.log('  ' + info(`Installed profile: ${pc.bold(label)} (${what})`));
   if (opts.profile === 'minimal') {
     const rest = Object.keys(loadPurposes()).filter((p) => !opts.purposes.includes(p));
-    if (rest.length) console.log('  ' + pc.dim(`  Add more later: rcode install --purpose ${rest[0]}   (options: ${rest.join(', ')}, full)`));
+    if (rest.length) console.log('  ' + pc.dim(`  Add more later: orva install --purpose ${rest[0]}   (options: ${rest.join(', ')}, full)`));
   }
 }
 

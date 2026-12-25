@@ -49,7 +49,7 @@ function sortSessions(sessions) {
 // ── Agents card (left rail) ───────────────────────────────────────────────────
 
 /**
- * Two-letter mono abbreviation derived from a storyId (e.g. "cmd-rcode-status"
+ * Two-letter mono abbreviation derived from a storyId (e.g. "cmd-orva-status"
  * → "RS", "sprint-33.1" → "S3", "phase-33" → "PH"). Strips the synthetic
  * "cmd-" prefix used by the command runner so command sessions abbreviate on
  * their actual command name, not the literal word "cmd".

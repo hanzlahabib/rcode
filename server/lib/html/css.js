@@ -1,7 +1,7 @@
 /* CLAUDE.md exemption: pure CSS data file, no logic — 1000-line limit does not apply */
 /**
  * Dashboard CSS — Diwan design system.
- * Dark-first. rcode accent: #22b6cf (Diwan Teal).
+ * Dark-first. orva accent: #22b6cf (Diwan Teal).
  */
 function renderCss() {
   return `<style>
@@ -4089,7 +4089,7 @@ header.topbar {
 /* ── Data-honesty states: card empty states + first-run hero ────────
    Shared by the Overview slot components when a slice is legitimately
    empty (no blockers, no phases, no decisions…) and by OverviewView's
-   first-run state when no .rcode project exists. Theme variables only —
+   first-run state when no .orva project exists. Theme variables only —
    valid in both dark and [data-theme=light]. */
 .dash-empty {
   display: flex;
@@ -4127,7 +4127,7 @@ header.topbar {
   border: 1px dashed var(--dash-border);
   border-radius: 8px;
 }
-/* First-run hero — Overview when no .rcode project exists. */
+/* First-run hero — Overview when no .orva project exists. */
 .firstrun {
   display: flex;
   flex-direction: column;

@@ -42,7 +42,7 @@ let installed = null;
 function resolveSkillsDir() {
   if (installed !== null) return installed || null;
   const { spawnSync } = require('child_process');
-  const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-skill-budget-'));
+  const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-skill-budget-'));
   const home = path.join(proj, '_home');
   fs.mkdirSync(home);
   const r = spawnSync(process.execPath, [path.join(PROJECT_ROOT, 'cli', 'install.js'), proj, '--yes', '--ide', 'claude', '--no-update-check', '--profile', 'full'],
@@ -60,7 +60,7 @@ function countOffenders() {
   let total = 0;
   const offenders = [];
   for (const d of fs.readdirSync(dir)) {
-    if (!d.startsWith('rcode-')) continue;
+    if (!d.startsWith('orva-')) continue;
     const f = path.join(dir, d, 'SKILL.md');
     if (!fs.existsSync(f)) continue;
     total++;
@@ -79,9 +79,9 @@ function countOffenders() {
 }
 
 test('installed skill count is non-trivial (sanity)', () => {
-  if (!resolveSkillsDir()) return; // neither project nor global has rcode skills — skip
+  if (!resolveSkillsDir()) return; // neither project nor global has orva skills — skip
   const { total } = countOffenders();
-  // Post-rebrand (2026-05-25): install ships 49 rcode-* skills to .claude/skills/.
+  // Post-rebrand (2026-05-25): install ships 49 orva-* skills to .claude/skills/.
   // Threshold lowered from >50 to >40 to reflect the condensed catalog while still
   // catching real install drift (a missing-skill regression would drop count well below 40).
   assert.ok(total > 40, `expected >40 skills, got ${total} — install drift?`);
@@ -125,7 +125,7 @@ function sourceSkillFiles(dir, out = []) {
 }
 
 test('source skill descriptions stay within the 200-char listing cap', () => {
-  const files = sourceSkillFiles(path.join(PROJECT_ROOT, 'rcode', 'skills'));
+  const files = sourceSkillFiles(path.join(PROJECT_ROOT, 'orva', 'skills'));
   assert.ok(files.length > 90, `expected >90 source skills, got ${files.length}`);
   const offenders = [];
   for (const f of files) {

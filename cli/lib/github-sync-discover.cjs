@@ -149,7 +149,7 @@ function discoverSprintTrackPhases(cwd) {
 /**
  * Discover the epic-track from .planning/epics/EPIC-{NN}.md +
  * .planning/epics/stories/{N}.{M}.md, per the layout in
- * rcode/workflows/create-epics-and-stories.md. Story files use bold
+ * orva/workflows/create-epics-and-stories.md. Story files use bold
  * Markdown fields (`**Epic:** EPIC-{N} — {title}`), NOT YAML frontmatter —
  * extractFrontmatter correctly returns {} for these and is not used here.
  *

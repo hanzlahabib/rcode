@@ -7,12 +7,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const V = require('../rcode/bin/lib/verify.cjs');
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const V = require('../orva/bin/lib/verify.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 
 function proj(frontmatter, files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-vf-'));
-  fs.mkdirSync(path.join(root, '.rcode'));
+  fs.mkdirSync(path.join(root, '.orva'));
   for (const [f, body] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), body); }
   fs.writeFileSync(path.join(root, 'SPRINT.md'), `---\nphase: 1\nmust_haves:\n${frontmatter}\n---\nbody\n`);
   return root;
@@ -59,7 +59,7 @@ test('key-links: source that references its target is wired; one that does not i
 test('CLI: both subcommands return JSON and exit 0 (the verdict is in the JSON)', () => {
   const root = proj('  artifacts: ["src/ok.ts"]\n  key_links: ["src/ok.ts -> src/ok.ts"]', { 'src/ok.ts': REAL });
   for (const sub of ['artifacts', 'key-links']) {
-    const r = spawnSync(process.execPath, [TOOLS, 'verify', sub, 'SPRINT.md'], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [TOOLS, 'verify', sub, 'SPRINT.md'], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' });
     assert.strictEqual(r.status, 0, r.stderr);
     assert.ok(JSON.parse(r.stdout).total === 1);
   }

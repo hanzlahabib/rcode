@@ -14,9 +14,9 @@
 
 const { ICONS } = require('./icons');
 
-// rcode version — read once at module load; surfaced in the dashboard status bar.
-let RCODE_VERSION = '';
-try { RCODE_VERSION = require('../../../package.json').version || ''; } catch { /* version unknown */ }
+// orva version — read once at module load; surfaced in the dashboard status bar.
+let ORVA_VERSION = '';
+try { ORVA_VERSION = require('../../../package.json').version || ''; } catch { /* version unknown */ }
 
 // Fields the client needs from the scanned state. Kept in sync with
 // store.js initial state and the view components that read it.
@@ -25,8 +25,8 @@ function clientState(state) {
   // by scanner.buildDashboard. Always present and correctly typed.
   const d = state.dashboard || {};
   return JSON.stringify({
-    // First-run signal: false when the scanned .rcode dir does not exist, so
-    // the Overview shows a "run /rcode-init" state instead of empty cards.
+    // First-run signal: false when the scanned .orva dir does not exist, so
+    // the Overview shows a "run /orva-init" state instead of empty cards.
     initialized:      state.exists !== false,
     // Redesign contract keys (read by the Overview slot components).
     project:          d.project      || null,
@@ -44,7 +44,7 @@ function clientState(state) {
     // Existing fields kept working for the legacy views.
     projectName:      state.projectName         || '',
     projectRoot:      state.projectRoot         || '',
-    version:          RCODE_VERSION,
+    version:          ORVA_VERSION,
     milestone:        state.raw?.milestone      || '',
     currentSprint:    state.raw?.current_sprint || null,
     council_sessions: state.raw?.council_sessions || [],

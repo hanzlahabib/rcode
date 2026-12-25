@@ -1,8 +1,8 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-portfolio-summary.cjs.
+ * Tests for orva/skills/seo/seo-os/scripts/seo-portfolio-summary.cjs.
  *
  * Builds synthetic sibling "project" directories with their own
- * .rcode/seo/{PROJECT,STATE}.md files (the same shape seo-project-init.cjs
+ * .orva/seo/{PROJECT,STATE}.md files (the same shape seo-project-init.cjs
  * produces) and verifies the derived table + underlying parsing helpers.
  *
  * Run: node --test test/seo-portfolio-summary.test.cjs
@@ -18,12 +18,12 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-portfolio-summary.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-portfolio-summary.cjs');
 const { parseKeyValueBlock, firstListItemUnderHeading, readProjectRow, siblingDirsOf, renderMarkdownTable } = require(SCRIPT);
 
 function makeProjectDir(root, name, { projectMd, stateMd }) {
   const dir = path.join(root, name);
-  const seoDir = path.join(dir, '.rcode', 'seo');
+  const seoDir = path.join(dir, '.orva', 'seo');
   fs.mkdirSync(seoDir, { recursive: true });
   if (projectMd !== undefined) fs.writeFileSync(path.join(seoDir, 'PROJECT.md'), projectMd);
   if (stateMd !== undefined) fs.writeFileSync(path.join(seoDir, 'STATE.md'), stateMd);
@@ -74,7 +74,7 @@ test('firstListItemUnderHeading returns null when the heading is absent', () => 
   assert.strictEqual(item, null);
 });
 
-test('readProjectRow returns null for a directory with no .rcode/seo/STATE.md', () => {
+test('readProjectRow returns null for a directory with no .orva/seo/STATE.md', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-portfolio-notracked-'));
   const dir = path.join(root, 'not-a-project');
   fs.mkdirSync(dir, { recursive: true });

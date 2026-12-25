@@ -1,16 +1,16 @@
 /**
- * cli/install.js — rcode v2 file-shipping installer (prototype)
+ * cli/install.js — orva v2 file-shipping installer (prototype)
  *
  * Compared to the v1 `cli/init.js` (2918 lines of inline string templates),
- * this installer copies real files from the package's `rcode/` directory
+ * this installer copies real files from the package's `orva/` directory
  * into a target project. The same file-shipping pattern (no npm deps).
  *
  * Target layout in the user's project:
  *
- *   .rcode/
+ *   .orva/
  *     _config/
  *       manifest.yaml          (version + install date + installed modules)
- *       agent-manifest.csv     (auto-generated from rcode/agents/*.md frontmatter)
+ *       agent-manifest.csv     (auto-generated from orva/agents/*.md frontmatter)
  *       files-manifest.csv     (SHA256 hashes for update/doctor)
  *     config.yaml              (user_name, project_name, language, mode)
  *     workflows/
@@ -19,20 +19,20 @@
  *       council-protocol.md
  *       commit-conventions.md
  *     bin/
- *       rcode-tools.cjs
+ *       orva-tools.cjs
  *       lib/council-panel.cjs
  *   .claude/
  *     agents/
- *       rcode-sadiq.md
- *       rcode-waleed.md
- *       rcode-fatima.md
+ *       orva-sadiq.md
+ *       orva-waleed.md
+ *       orva-fatima.md
  *     commands/
- *       rcode/
+ *       orva/
  *         council.md
  *   .planning/
  *     council-sessions/        (empty dir, populated on first council run)
  *
- * Bundled packages (devDeps, inlined by esbuild in dist/rcode.js):
+ * Bundled packages (devDeps, inlined by esbuild in dist/orva.js):
  *   picocolors, nanospinner, fast-glob, zod, semver, diff
  *
  * Usage:
@@ -61,7 +61,7 @@ const { writeFileAtomic, safeRmSync } = require('./lib/fsutil.cjs');
 
 // HOME-aware home resolution (#889) — os.homedir() ignores a stubbed HOME on
 // Windows (it reads USERPROFILE), so HOME-isolated tests and CI leaked global
-// installs (~/.rcode, ~/.codex, ~/.gemini) into the real profile dir there.
+// installs (~/.orva, ~/.codex, ~/.gemini) into the real profile dir there.
 const { homedir } = require('./lib/homedir.cjs');
 
 // Bundled packages — devDeps inlined by esbuild, loaded from node_modules in dev.
@@ -88,10 +88,11 @@ const {
 const {
   sha256, readPackageVersion, generateAgentManifest, generateFilesManifest,
   sweepStaleInstalledFiles, classifyStaleInstalledFiles, generateInstallManifest,
-  rcodeOwnedSkillDirs, seedLegacyGlobalManifest,
+  orvaOwnedSkillDirs, seedLegacyGlobalManifest,
 } = require('./lib/install-manifest.cjs');
 // minimal|full install profiles + purpose bundles — cli/lib/install-profile.cjs,
 // cli/lib/install-purpose.cjs.
+const { upgradeFromRcode } = require('./lib/upgrade-from-rcode.cjs');
 const { filterPlanByProfile, skillAllowList } = require('./lib/install-profile.cjs');
 const {
   resolveSelection, resolvePurposeChoice, reportSelection, printSelectionSummary,
@@ -107,8 +108,8 @@ const {
 } = require('./lib/install-scaffold.cjs');
 // Install-time prompts + marked-block writers — cli/lib/install-hooks.cjs.
 const {
-  resolveCommitPlanning, resolveEnableHooks, ensureRcodeSettingsHooks,
-  ensureRcodeGitignore, ensureRcodePreferredCommandRule, ensureRcodePreCommitHook, ensureRcodePrePushHook,
+  resolveCommitPlanning, resolveEnableHooks, ensureOrvaSettingsHooks,
+  ensureOrvaGitignore, ensureOrvaPreferredCommandRule, ensureOrvaPreCommitHook, ensureOrvaPrePushHook,
 } = require('./lib/install-hooks.cjs');
 // config.yaml generation/validation/parsing — cli/lib/install-config.cjs.
 const {
@@ -126,18 +127,18 @@ const {
 
 /**
  * Resolve the stable on-disk location of this package so config.yaml
- * rcode_source_path doesn't point to a temp npm install directory.
+ * orva_source_path doesn't point to a temp npm install directory.
  * Issue #831 — process.argv[1] may be /tmp/... when installed via npx.
- * Resolution order: package.json location of @hanzlaa/rcode in global
+ * Resolution order: package.json location of orva in global
  * node_modules, then local node_modules, then argv fallback.
  */
 function resolveStableSourcePath() {
   const candidateDirs = [
     // pnpm/npm global store
-    path.join(process.env.HOME || '', '.pnpm-global', 'node_modules', '@hanzlaa', 'rcode'),
-    path.join(process.env.HOME || '', '.npm-global', 'lib', 'node_modules', '@hanzlaa', 'rcode'),
+    path.join(process.env.HOME || '', '.pnpm-global', 'node_modules', 'orva'),
+    path.join(process.env.HOME || '', '.npm-global', 'lib', 'node_modules', 'orva'),
     // local node_modules (most common for pnpm add -D)
-    path.join(process.cwd(), 'node_modules', '@hanzlaa', 'rcode'),
+    path.join(process.cwd(), 'node_modules', 'orva'),
     // argv-based fallback (may be /tmp/... on npx)
     path.dirname(path.dirname(process.argv[1] || '')),
   ];
@@ -271,14 +272,14 @@ function parseArgs(argv) {
     opts.targetProvided = true;
   }
   // --global without an explicit target means "install to ~/.claude/" — i.e.
-  // home dir. Without this, running `rcode install --global` from inside a
-  // project directory wrote rcode artifacts to that project, not to the user's
+  // home dir. Without this, running `orva install --global` from inside a
+  // project directory wrote orva artifacts to that project, not to the user's
   // home where Claude Code reads global commands from.
   if (opts.global && !opts.targetProvided) {
     opts.target = homedir();
   }
   // Issue #821/#832: pnpm workspace anchor.
-  // When `pnpm add -D @hanzlaa/rcode` runs inside a workspace member,
+  // When `pnpm add -D orva` runs inside a workspace member,
   // pnpm may change process.cwd() to the workspace root (the directory that
   // contains pnpm-workspace.yaml). npm sets INIT_CWD to the original member
   // directory where the user ran the command.
@@ -305,7 +306,7 @@ function parseArgs(argv) {
 
 
 /**
- * Print the rcode Memory Bank installer header. Box-drawn banner shown once
+ * Print the orva Memory Bank installer header. Box-drawn banner shown once
  * at the top of every interactive install run.
  */
 function printInstallHeader(targetVersion) {
@@ -314,7 +315,7 @@ function printInstallHeader(targetVersion) {
     '',
     pc.cyan('╭───────────────────────────────────────────────────────────╮'),
     pc.cyan('│') + '                                                           ' + pc.cyan('│'),
-    pc.cyan('│') + '   ' + pc.bold(pc.yellow('🕌  rcode Memory Bank')) + '  ' + dim('— installer') + '                       ' + pc.cyan('│'),
+    pc.cyan('│') + '   ' + pc.bold(pc.yellow('🕌  orva Memory Bank')) + '  ' + dim('— installer') + '                       ' + pc.cyan('│'),
     pc.cyan('│') + '   ' + dim('A persistent context-brain for your editor') + '             ' + pc.cyan('│'),
     pc.cyan('│') + '                                                           ' + pc.cyan('│'),
     pc.cyan('│') + '   ' + dim('version  ') + pc.green('v' + v) + '                                          ' + pc.cyan('│'),
@@ -334,7 +335,7 @@ function printInstallHeader(targetVersion) {
 
 function printHelp() {
   console.log(`
-rcode installer
+orva installer
 
 Usage:
   node cli/install.js [target-dir]
@@ -356,28 +357,28 @@ Options:
   --mode <guided|yolo> default mode (default: guided)
   --ide <name>       target IDE (default: claude). Implemented: claude, cursor, codex,
                      vscode, windsurf, antigravity, grok. Planned (not implemented): gemini
-  --global           install into ~/.claude (+ ~/.rcode) instead of the project
-  --enable-hooks     merge rcode guardrail hooks into .claude/settings.json (default: on)
-  --no-hooks         skip guardrail hooks; enable later via /rcode-enable-hooks
+  --global           install into ~/.claude (+ ~/.orva) instead of the project
+  --enable-hooks     merge orva guardrail hooks into .claude/settings.json (default: on)
+  --no-hooks         skip guardrail hooks; enable later via /orva-enable-hooks
   --dry-run          preview what would be written; exit without writing any files
   --list-files       alias for --dry-run
   --help             this text
 
 Installs (IDE-specific):
-  claude:  target/.rcode/ + .claude/{agents,commands,skills}/  (Claude Code native)
-  cursor:  target/.cursor/rules/rcode/                         Cursor rules + agents
+  claude:  target/.orva/ + .claude/{agents,commands,skills}/  (Claude Code native)
+  cursor:  target/.cursor/rules/orva/                         Cursor rules + agents
   vscode:  same .claude/ layout (extensions read it) — not a separate VS Code surface
-  codex:   .rcode/ + (global) ~/.codex hooks for typed /rcode-* (no slash menu)
+  codex:   .orva/ + (global) ~/.codex hooks for typed /orva-* (no slash menu)
   grok:    Claude-compatible; use global ~/.claude install
   gemini:  PLANNED — installer refuses; see docs/install.md
   All IDEs also get target/.planning/ for artifacts
 
 Footprint (FIXLIST #13):
-  Project install  → many files under .rcode/, IDE surfaces, .planning/ stubs
+  Project install  → many files under .orva/, IDE surfaces, .planning/ stubs
                      Prefer --profile minimal; preview with --dry-run
-  Global install   → ~/.claude + ~/.rcode (explicit --global, or npm -g postinstall)
-  Skip postinstall → RCODE_NO_POSTINSTALL=1  (or npm --rcode-no-postinstall)
-  Cleanup          → rcode uninstall [--purge]  |  rcode nuke (dry-run default)
+  Global install   → ~/.claude + ~/.orva (explicit --global, or npm -g postinstall)
+  Skip postinstall → ORVA_NO_POSTINSTALL=1  (or npm --orva-no-postinstall)
+  Cleanup          → orva uninstall [--purge]  |  orva nuke (dry-run default)
 `);
 }
 
@@ -394,18 +395,18 @@ async function install(opts) {
     console.log('  ' + warn('--reset has no effect without --force.'));
     console.log('  ' + dim('  --reset wipes config.yaml and state.json. To prevent accidental data loss,'));
     console.log('  ' + dim('  it must be paired with --force. Re-run as:'));
-    console.log('  ' + dim('    rcode install --reset --force'));
+    console.log('  ' + dim('    orva install --reset --force'));
     console.log('');
     return 2;
   }
 
   // Issue #691: file lock prevents concurrent installs from racing on the
-  // same .rcode/_config/manifest.yaml + files-manifest.csv. Without it, two
+  // same .orva/_config/manifest.yaml + files-manifest.csv. Without it, two
   // parallel runs (two terminals, postinstall + manual install, etc.) can
   // each write a manifest the OTHER doesn't see → orphan sweep on the next
   // install deletes files the other run considered legit.
   let releaseLock = () => {};
-  // P0-06: --global installs share ONE home target (~/.claude + ~/.rcode), so they race on the same
+  // P0-06: --global installs share ONE home target (~/.claude + ~/.orva), so they race on the same
   // manifests too; the lock used to skip them. A dry run writes nothing and takes no lock.
   if (!opts.dryRun && !opts.listFiles) {
     const lockResult = acquireInstallLock(opts.target);
@@ -432,7 +433,7 @@ async function install(opts) {
 }
 
 /**
- * Acquire an exclusive install lock at .rcode/.install.lock (issue #691).
+ * Acquire an exclusive install lock at .orva/.install.lock (issue #691).
  *
  * Returns:
  *   { ok: true, release: () => void }                 lock acquired
@@ -442,7 +443,7 @@ async function install(opts) {
  * reclaimed automatically.
  */
 function acquireInstallLock(target) {
-  const lockDir = path.join(target, '.rcode');
+  const lockDir = path.join(target, '.orva');
   const lockPath = path.join(lockDir, '.install.lock');
   try {
     fs.mkdirSync(lockDir, { recursive: true });
@@ -488,7 +489,7 @@ function acquireInstallLock(target) {
 //   • Codex      → ~/.codex/prompts/<name>.md          (flat prompt files)
 //   • Antigravity→ ~/.gemini/antigravity/skills/<name>/SKILL.md (skill dirs)
 // For those tools the normal project install writes files the CLI never reads,
-// so `/rcode-*` never appears. This installs the commands in each CLI's NATIVE
+// so `/orva-*` never appears. This installs the commands in each CLI's NATIVE
 // format into its NATIVE home dir, gated behind the opt-in `--global` flag.
 //
 // IDEs that read project dirs (claude, grok, cursor, vscode, windsurf) are a
@@ -500,9 +501,9 @@ function acquireInstallLock(target) {
 
 // Codex + Antigravity surface NO file-based slash commands (verified live),
 // but BOTH support a prompt-submit hook (UserPromptSubmit / UserPrompt) that
-// can inject context. We install a hook ROUTER (cli/rcode-slash-router.cjs)
+// can inject context. We install a hook ROUTER (cli/orva-slash-router.cjs)
 // into each, plus a home-dir copy of every command body the router reads.
-// See cli/rcode-slash-router.cjs for the runtime contract.
+// See cli/orva-slash-router.cjs for the runtime contract.
 
 
 
@@ -553,15 +554,15 @@ function validateAndAnnotateIdes(opts) {
     console.log('  ' + dim('VS Code → installing to .claude/ paths (read by Claude Code / Continue / Copilot extensions).'));
   }
 
-  // Codex installs to .claude/ and AGENTS.md; lifecycle via rcode workflow bridge.
+  // Codex installs to .claude/ and AGENTS.md; lifecycle via orva workflow bridge.
   if (opts.ides.includes('codex')) {
-    console.log('  ' + dim('Codex → installing to .claude/ paths + AGENTS.md. Use `rcode workflow show <name>` to feed workflows to Codex.'));
-    // #908: /rcode-* slash commands in Codex are wired via the UserPromptSubmit
+    console.log('  ' + dim('Codex → installing to .claude/ paths + AGENTS.md. Use `orva workflow show <name>` to feed workflows to Codex.'));
+    // #908: /orva-* slash commands in Codex are wired via the UserPromptSubmit
     // hook in ~/.codex/hooks.json, which installNativeHomeSlashCommands() only
     // writes on a GLOBAL install. A project-local install silently leaves Codex
     // with no working slash commands — warn instead of implying success.
     if (!opts.global) {
-      console.log('  ' + warn('Codex needs a GLOBAL install — re-run with `--global` to wire the ~/.codex/hooks.json router AND copy rcode skills to ~/.codex/skills/. This project-local install enables NEITHER: Codex reads slash commands and skills only from its home dir, and has no agents surface at all.'));
+      console.log('  ' + warn('Codex needs a GLOBAL install — re-run with `--global` to wire the ~/.codex/hooks.json router AND copy orva skills to ~/.codex/skills/. This project-local install enables NEITHER: Codex reads slash commands and skills only from its home dir, and has no agents surface at all.'));
     }
   }
 
@@ -583,10 +584,10 @@ function validateAndAnnotateIdes(opts) {
     // guaranteed-inert files, so skip them entirely instead of installing dead
     // weight — see planIdes filtering below.
     if (!opts.global) {
-      console.log('  ' + warn('Antigravity /rcode-* slash commands need a GLOBAL install — re-run with `--global`. Skipping .antigravity/ files on this project-local install (they would be inert).'));
+      console.log('  ' + warn('Antigravity /orva-* slash commands need a GLOBAL install — re-run with `--global`. Skipping .antigravity/ files on this project-local install (they would be inert).'));
     } else {
-      console.log('  ' + warn('Antigravity install is experimental. Files land at .antigravity/rcode/{agents,commands}/.'));
-      console.log('  ' + dim('If Antigravity expects a different path, adjust .rcode/config.yaml and re-run.'));
+      console.log('  ' + warn('Antigravity install is experimental. Files land at .antigravity/orva/{agents,commands}/.'));
+      console.log('  ' + dim('If Antigravity expects a different path, adjust .orva/config.yaml and re-run.'));
     }
   }
 
@@ -620,12 +621,12 @@ function resolveInstallPlan(opts) {
   if (Array.isArray(opts.ides) && opts.ides.includes('vscode') || (opts.ide === 'vscode')) {
     const migrated = migrateVscodeCommandsLayout(opts.target);
     if (migrated.moved > 0) {
-      console.log(`  ↻ Migrated ${migrated.moved} legacy vscode-layout command(s) to .claude/commands/rcode-{name}.md`);
+      console.log(`  ↻ Migrated ${migrated.moved} legacy vscode-layout command(s) to .claude/commands/orva-{name}.md`);
     }
   }
 
   // #1028: .antigravity/ is only wired up on a GLOBAL install (the hook that
-  // makes /rcode-* slash commands work lives in ~/.gemini/antigravity/, written
+  // makes /orva-* slash commands work lives in ~/.gemini/antigravity/, written
   // by installAntigravitySlashRouterHook() only when opts.global is set — see
   // the warning above). A project-local install writes guaranteed-inert files;
   // skip them entirely unless --global was actually passed.
@@ -665,7 +666,7 @@ function resolveInstallPlan(opts) {
 }
 
 /**
- * Duplicate-prevention: when rcode commands already exist globally in
+ * Duplicate-prevention: when orva commands already exist globally in
  * ~/.claude/commands/, skip writing project-level commands (or remove
  * untracked project-level duplicates that already exist) so a global +
  * project install doesn't double every slash command. Agents are never
@@ -681,9 +682,9 @@ function resolveInstallPlan(opts) {
  * behavior change.
  */
 function dedupeAgainstGlobalCommands(plan, opts) {
-  // Duplicate-prevention: if rcode commands already exist globally in ~/.claude/commands/,
+  // Duplicate-prevention: if orva commands already exist globally in ~/.claude/commands/,
   // skip writing agents/commands to the project's .claude/ directory. Without this,
-  // running `npx rcode install` in the home dir AND then in a project creates two sets
+  // running `npx orva install` in the home dir AND then in a project creates two sets
   // of identical files — Claude Code shows both as duplicate slash commands.
   const globalClaudeCommands = path.join(homedir(), '.claude', 'commands');
   const projectClaudeCommands = path.join(opts.target, '.claude', 'commands');
@@ -694,34 +695,34 @@ function dedupeAgainstGlobalCommands(plan, opts) {
   if (opts.localOnly && opts.target !== homedir()) {
     console.log('  ' + warn('--local-only: writing all commands and skills into this project.'));
     console.log('    ' + dim('They are gitignored by default. If you force-track them for collaborators/CI,'));
-    console.log('    ' + dim('every rcode update becomes a diff of tens of thousands of lines, and any local'));
+    console.log('    ' + dim('every orva update becomes a diff of tens of thousands of lines, and any local'));
     console.log('    ' + dim('edit to them is silently overwritten by the next install.'));
-    console.log('    ' + dim('The alternative is one setup step: npx @hanzlaa/rcode install (CI + new clones).'));
+    console.log('    ' + dim('The alternative is one setup step: npx orva install (CI + new clones).'));
   }
 
   const isProjectInstall = opts.target !== homedir() && !opts.localOnly;
   // Run dedup even when force:true — only forceOverwrite skips it.
   if (isProjectInstall && !opts.forceOverwrite) {
     try {
-      // Check both root-level rcode-*.md AND the rcode/ subdirectory (vscode-style).
-      const globalHasrcode = fs.existsSync(globalClaudeCommands) && (
-        fs.readdirSync(globalClaudeCommands).some(f => f.startsWith('rcode-') && f.endsWith('.md')) ||
-        fs.existsSync(path.join(globalClaudeCommands, 'rcode'))
+      // Check both root-level orva-*.md AND the orva/ subdirectory (vscode-style).
+      const globalHasOrva = fs.existsSync(globalClaudeCommands) && (
+        fs.readdirSync(globalClaudeCommands).some(f => f.startsWith('orva-') && f.endsWith('.md')) ||
+        fs.existsSync(path.join(globalClaudeCommands, 'orva'))
       );
-      const projectHasrcode = fs.existsSync(projectClaudeCommands) && (
-        fs.readdirSync(projectClaudeCommands).some(f => f.startsWith('rcode-') && f.endsWith('.md')) ||
-        fs.existsSync(path.join(projectClaudeCommands, 'rcode'))
+      const projectHasOrva = fs.existsSync(projectClaudeCommands) && (
+        fs.readdirSync(projectClaudeCommands).some(f => f.startsWith('orva-') && f.endsWith('.md')) ||
+        fs.existsSync(path.join(projectClaudeCommands, 'orva'))
       );
-      if (globalHasrcode && !projectHasrcode) {
+      if (globalHasOrva && !projectHasOrva) {
         // Global commands exist, project has none yet — filter commands out of the
-        // plan so we don't create duplicates. Project gets .rcode/ state only.
+        // plan so we don't create duplicates. Project gets .orva/ state only.
         //
         // Issue #1022: agents are NOT deferrable to global the way commands/skills
         // are — they are first-class, project-local files by design (see the
         // createInstallBackup comment above: "closes #381 — without this,
-        // customized .claude/agents/rcode-*.md ... were silently lost"). Lumping
+        // customized .claude/agents/orva-*.md ... were silently lost"). Lumping
         // `.claude/agents/` into this commands-dedup filter meant a project with
-        // global rcode commands installed but no project-level commands yet would
+        // global orva commands installed but no project-level commands yet would
         // never get its .claude/agents/*.md files written at all, leaving only
         // whatever pre-existing subdirectories (e.g. rules/) survived untouched.
         const before = plan.length;
@@ -732,17 +733,17 @@ function dedupeAgainstGlobalCommands(plan, opts) {
         if (filtered.length < before) {
           plan.length = 0;
           filtered.forEach(e => plan.push(e));
-          console.log('  ' + dim('Global rcode commands detected in ~/.claude/ — skipping project-level command install to avoid duplicates.'));
+          console.log('  ' + dim('Global orva commands detected in ~/.claude/ — skipping project-level command install to avoid duplicates.'));
           console.log('  ' + dim('Use --force-overwrite to install locally anyway.'));
         }
-      } else if (globalHasrcode && projectHasrcode) {
+      } else if (globalHasOrva && projectHasOrva) {
         // Both exist — project commands are duplicates. Remove project-level ones.
         // Agents are left untouched (#1022) — they are project-local by design,
         // never deduped against the global commands install.
         try {
-          // Remove root-level rcode-*.md files
+          // Remove root-level orva-*.md files
           const projectCommandFiles = fs.readdirSync(projectClaudeCommands)
-            .filter(f => f.startsWith('rcode-') && f.endsWith('.md'));
+            .filter(f => f.startsWith('orva-') && f.endsWith('.md'));
 
           // A file the project chose to COMMIT is not a duplicate — it is a
           // decision. Deleting tracked files here turned a routine update into a
@@ -763,14 +764,14 @@ function dedupeAgainstGlobalCommands(plan, opts) {
             fs.unlinkSync(abs);
             removedCmds++;
           }
-          // Remove rcode/ subdirectory (vscode-style commands).
+          // Remove orva/ subdirectory (vscode-style commands).
           // #688 — safeRmSync refuses to traverse out-of-target symlinks.
-          const rcodeSubdir = path.join(projectClaudeCommands, 'rcode');
-          if (fs.existsSync(rcodeSubdir)) {
-            safeRmSync(rcodeSubdir, opts.target);
+          const orvaSubdir = path.join(projectClaudeCommands, 'orva');
+          if (fs.existsSync(orvaSubdir)) {
+            safeRmSync(orvaSubdir, opts.target);
           }
           if (removedCmds > 0) {
-            console.log('  ' + dim(`Removed ${removedCmds} untracked duplicate project-level rcode command(s) — the global ones in ~/.claude/ take precedence.`));
+            console.log('  ' + dim(`Removed ${removedCmds} untracked duplicate project-level orva command(s) — the global ones in ~/.claude/ take precedence.`));
           }
           if (keptTracked > 0) {
             console.log('  ' + ok(`Kept ${keptTracked} git-tracked project command(s) — this repo commits them deliberately, so they were left alone.`));
@@ -791,12 +792,12 @@ function dedupeAgainstGlobalCommands(plan, opts) {
 }
 
 /**
- * Write .rcode/_config/manifest.yaml + agent-manifest.csv, handle --reset,
- * write/refresh .rcode/config.yaml (preserving user edits while syncing
+ * Write .orva/_config/manifest.yaml + agent-manifest.csv, handle --reset,
+ * write/refresh .orva/config.yaml (preserving user edits while syncing
  * commit_planning drift — #685), validate it against ConfigSchema (#250,
- * warn-only), seed .rcode/state.json (preserving the _seeded_stub marker
+ * warn-only), seed .orva/state.json (preserving the _seeded_stub marker
  * logic from #705), and scaffold .planning/council-sessions/,
- * .rcode/context/ stubs, and ~/.rcode/agents/. Returns { existedBefore } —
+ * .orva/context/ stubs, and ~/.orva/agents/. Returns { existedBefore } —
  * needed later in installInner's summary ("config.yaml and state.json
  * preserved" note).
  *
@@ -805,17 +806,17 @@ function dedupeAgainstGlobalCommands(plan, opts) {
  * later files-manifest.csv write shares the exact same path.
  */
 function writeInstallConfigAndState(opts, plan, configDir) {
-  // Write .rcode/_config/manifest.yaml + agent-manifest.csv + files-manifest.csv
+  // Write .orva/_config/manifest.yaml + agent-manifest.csv + files-manifest.csv
   ensureDir(configDir);
-  // Issue #806: ensure .planning/ exists so /rcode-new-project Write calls succeed
+  // Issue #806: ensure .planning/ exists so /orva-new-project Write calls succeed
   // even when seedStarterPlanning returns early (e.g. ROADMAP.md already present).
   ensureDir(path.join(opts.target, '.planning'));
   fs.writeFileSync(path.join(configDir, 'manifest.yaml'), generateInstallManifest(opts));
   fs.writeFileSync(path.join(configDir, 'agent-manifest.csv'), generateAgentManifest(plan, opts.target));
 
   // Handle --reset flag: delete config.yaml and state.json if --reset is passed
-  const configPath = path.join(opts.target, '.rcode', 'config.yaml');
-  const stateDest = path.join(opts.target, '.rcode', 'state.json');
+  const configPath = path.join(opts.target, '.orva', 'config.yaml');
+  const stateDest = path.join(opts.target, '.orva', 'state.json');
   let existedBefore = false;
 
   if (opts.reset && opts.force) {
@@ -830,7 +831,7 @@ function writeInstallConfigAndState(opts, plan, configDir) {
   }
   // Note: --reset without --force is rejected at the top of install() (#680).
 
-  // Write .rcode/config.yaml (user_name, project_name, language, mode)
+  // Write .orva/config.yaml (user_name, project_name, language, mode)
   // Note: config.yaml is user data and should NOT be overwritten on --force (unless --reset)
   if (!fs.existsSync(configPath)) {
     writeFileAtomic(configPath, generateConfigYaml(opts));
@@ -866,11 +867,11 @@ function writeInstallConfigAndState(opts, plan, configDir) {
       console.log('');
       console.log('  ' + warn('config.yaml has validation errors:'));
       for (const e of validation.errors) console.log(pc.yellow(e));
-      console.log(dim('  → Edit .rcode/config.yaml to fix, then run /rcode-status'));
+      console.log(dim('  → Edit .orva/config.yaml to fix, then run /orva-status'));
     }
   } catch { /* best-effort */ }
 
-  // Seed .rcode/state.json (skip if already exists — don't overwrite on re-install unless --reset)
+  // Seed .orva/state.json (skip if already exists — don't overwrite on re-install unless --reset)
   if (!fs.existsSync(stateDest)) {
     const stateSrc = path.join(SOURCE_ROOT, 'state.json');
     if (fs.existsSync(stateSrc)) {
@@ -909,21 +910,21 @@ function writeInstallConfigAndState(opts, plan, configDir) {
   // .planning/council-sessions/ empty dir
   ensureDir(path.join(opts.target, '.planning', 'council-sessions'));
 
-  // .rcode/context/ — seed stub files so doctor doesn't report "never initialized"
-  // The /rcode-init slash command populates these with real project content.
-  const contextDir = path.join(opts.target, '.rcode', 'context');
+  // .orva/context/ — seed stub files so doctor doesn't report "never initialized"
+  // The /orva-init slash command populates these with real project content.
+  const contextDir = path.join(opts.target, '.orva', 'context');
   ensureDir(contextDir);
   const activeCtx = path.join(contextDir, 'active.md');
   const briefCtx = path.join(contextDir, 'project-brief.md');
   if (!fs.existsSync(activeCtx)) {
-    fs.writeFileSync(activeCtx, '# Active Context\n\n_Run `/rcode-init` inside your AI editor to populate this file._\n');
+    fs.writeFileSync(activeCtx, '# Active Context\n\n_Run `/orva-init` inside your AI editor to populate this file._\n');
   }
   if (!fs.existsSync(briefCtx)) {
-    fs.writeFileSync(briefCtx, '# Project Brief\n\n_Run `/rcode-init` inside your AI editor to populate this file._\n');
+    fs.writeFileSync(briefCtx, '# Project Brief\n\n_Run `/orva-init` inside your AI editor to populate this file._\n');
   }
 
-  // ~/.rcode/agents/ global agents directory
-  const globalAgentsDir = path.join(homedir(), '.rcode', 'agents');
+  // ~/.orva/agents/ global agents directory
+  const globalAgentsDir = path.join(homedir(), '.orva', 'agents');
   ensureDir(globalAgentsDir);
 
   return { existedBefore };
@@ -934,7 +935,7 @@ function writeInstallConfigAndState(opts, plan, configDir) {
  * pre-commit-hook/guardrail-hooks/preferred-command-rule action lines,
  * preserved-file diffs (#251), agent/command/skill counts (with global-
  * precedence fallback, #669/#689), the namespace-collision warning
- * (rcode-* vs rihal-*), the "Next steps" block, the async update check
+ * (orva-* vs rihal-*), the "Next steps" block, the async update check
  * (#252), the pnpm lockfile check (#838), and the final health check
  * (#193) — whose pass/fail becomes installInner's own return value.
  *
@@ -962,16 +963,16 @@ function printInstallSummary(opts, report) {
     console.log('  ' + warn('config.yaml and state.json preserved (pass --reset to wipe)'));
   }
   if (brainBackgrounded) {
-    console.log('  ' + dim('Brain: pulling in background (may take up to a minute on a cold cache; run `rcode brain status` to check)'));
+    console.log('  ' + dim('Brain: pulling in background (may take up to a minute on a cold cache; run `orva brain status` to check)'));
   } else if (brainReport && brainReport.error) {
     console.log('  ' + dim(`Brain: skipped (${brainReport.error})`));
   }
   if (gitignoreReport) {
     const gitMsg = {
-      'created': '.gitignore created with rcode block',
-      'appended': '.gitignore updated — rcode block appended',
-      'already-present': '.gitignore rcode block already present',
-      'updated': '.gitignore rcode block refreshed',
+      'created': '.gitignore created with orva block',
+      'appended': '.gitignore updated — orva block appended',
+      'already-present': '.gitignore orva block already present',
+      'updated': '.gitignore orva block refreshed',
       'skipped-error': `.gitignore skipped (${gitignoreReport.error})`,
     }[gitignoreReport.action] || '.gitignore unchanged';
     console.log('  ' + dim(gitMsg));
@@ -979,9 +980,9 @@ function printInstallSummary(opts, report) {
   if (hookReport) {
     const hookMsg = {
       'created': 'pre-commit hook installed (.git/hooks/pre-commit)',
-      'appended': 'pre-commit hook updated — rcode block appended',
-      'already-present': 'pre-commit hook rcode block already present',
-      'updated': 'pre-commit hook rcode block refreshed',
+      'appended': 'pre-commit hook updated — orva block appended',
+      'already-present': 'pre-commit hook orva block already present',
+      'updated': 'pre-commit hook orva block refreshed',
       'skipped-flag': 'pre-commit hook skipped (--no-git-hooks)',
       'skipped-no-git': 'pre-commit hook skipped (no .git/ directory)',
       'skipped-error': `pre-commit hook skipped (${hookReport.error})`,
@@ -998,17 +999,17 @@ function printInstallSummary(opts, report) {
     console.log('  ' + dim(settingsHooksMsg));
   }
   if (preferredCommandReports && Object.keys(preferredCommandReports).length > 0) {
-    const RULE_FILE = { claude: 'CLAUDE.md', codex: 'AGENTS.md', cursor: '.cursor/rules/rcode-prefer-do.mdc', windsurf: '.windsurf/rules/rcode-prefer-do.mdc' };
+    const RULE_FILE = { claude: 'CLAUDE.md', codex: 'AGENTS.md', cursor: '.cursor/rules/orva-prefer-do.mdc', windsurf: '.windsurf/rules/orva-prefer-do.mdc' };
     for (const [ide, report2] of Object.entries(preferredCommandReports)) {
       const file = RULE_FILE[ide] || ide;
       const msg = {
-        'created': `${file}: /rcode-do rule added`,
-        'appended': `${file}: /rcode-do rule appended`,
-        'updated': `${file}: /rcode-do rule refreshed`,
-        'already-present': `${file}: /rcode-do rule already present`,
-        'written': `${file}: /rcode-do rule written`,
-        'skipped-error': `${file}: /rcode-do rule skipped (${report2.error})`,
-      }[report2.action] || `${file}: /rcode-do rule unchanged`;
+        'created': `${file}: /orva-do rule added`,
+        'appended': `${file}: /orva-do rule appended`,
+        'updated': `${file}: /orva-do rule refreshed`,
+        'already-present': `${file}: /orva-do rule already present`,
+        'written': `${file}: /orva-do rule written`,
+        'skipped-error': `${file}: /orva-do rule skipped (${report2.error})`,
+      }[report2.action] || `${file}: /orva-do rule unchanged`;
       console.log('  ' + dim(msg));
     }
   }
@@ -1047,12 +1048,12 @@ function printInstallSummary(opts, report) {
   let agentsFromGlobal = false, commandsFromGlobal = false;
   try {
     if (fs.existsSync(agentsDir)) {
-      agentCount = fs.readdirSync(agentsDir).filter(f => (f.startsWith('rcode-') || f.startsWith('rcode-')) && (f.endsWith('.md') || f.endsWith('.mdc'))).length;
+      agentCount = fs.readdirSync(agentsDir).filter(f => (f.startsWith('orva-') || f.startsWith('orva-')) && (f.endsWith('.md') || f.endsWith('.mdc'))).length;
     }
     if (fs.existsSync(commandsDir)) {
-      // claude IDE names commands rcode-*.md; other IDEs use plain {name}.md inside a rcode/ subdir
+      // claude IDE names commands orva-*.md; other IDEs use plain {name}.md inside a orva/ subdir
       const commandFilter = primaryIde === 'claude'
-        ? f => f.startsWith('rcode-') && (f.endsWith('.md') || f.endsWith('.mdc'))
+        ? f => f.startsWith('orva-') && (f.endsWith('.md') || f.endsWith('.mdc'))
         : f => f.endsWith('.md') || f.endsWith('.mdc');
       commandCount = fs.readdirSync(commandsDir).filter(commandFilter).length;
     }
@@ -1067,23 +1068,23 @@ function printInstallSummary(opts, report) {
       const homeCommands = path.join(homedir(), '.claude/commands');
       const homeSkills = path.join(homedir(), '.claude/skills');
       if (agentCount === 0 && fs.existsSync(homeAgents)) {
-        // #669 — count both rcode-* and rcode-* prefixes; missing rcode-
+        // #669 — count both orva-* and orva-* prefixes; missing orva-
         // branch produced "Agents: 0" alongside "Skills: 120".
         const n = fs.readdirSync(homeAgents)
-          .filter(f => (f.startsWith('rcode-') || f.startsWith('rcode-')) && f.endsWith('.md'))
+          .filter(f => (f.startsWith('orva-') || f.startsWith('orva-')) && f.endsWith('.md'))
           .length;
         if (n > 0) { agentCount = n; agentsFromGlobal = true; }
       }
       if (commandCount === 0 && fs.existsSync(homeCommands)) {
         const n = fs.readdirSync(homeCommands)
-          .filter(f => (f.startsWith('rcode-') || f.startsWith('rcode-')) && f.endsWith('.md'))
+          .filter(f => (f.startsWith('orva-') || f.startsWith('orva-')) && f.endsWith('.md'))
           .length;
         if (n > 0) { commandCount = n; commandsFromGlobal = true; }
       }
       if (skillsInstalled < 20 && fs.existsSync(homeSkills)) {
         try {
           const globalSkillCount = fs.readdirSync(homeSkills, { withFileTypes: true })
-            .filter(d => d.isDirectory() && d.name.startsWith('rcode-')).length;
+            .filter(d => d.isDirectory() && d.name.startsWith('orva-')).length;
           if (globalSkillCount > skillsInstalled) skillsInstalled = globalSkillCount;
         } catch { /* non-fatal */ }
       }
@@ -1092,26 +1093,37 @@ function printInstallSummary(opts, report) {
     console.error('[install] installInner: failed to count installed agents/commands:', err?.message || err);
   }
 
-  // Duplicate-namespace detection: warn when both rcode-* and rihal-* entries exist.
+  // Upgrade from rcode, the name this tool had before orva: bring its state over and
+  // retire the parts orva now replaces, so the roster is not loaded twice.
+  try {
+    const upgraded = upgradeFromRcode(opts.target);
+    if (upgraded.state.length) console.log(ok(`Copied from .rcode/: ${upgraded.state.join(', ')} (originals kept)`));
+    if (upgraded.retired) console.log(ok(`Retired ${upgraded.retired} rcode-* files replaced by orva-*, backup in ${upgraded.backupDir}`));
+    if (upgraded.blocks.length) console.log(ok(`Removed old rcode sections from ${upgraded.blocks.join(', ')}`));
+  } catch (err) {
+    process.stderr.write(pc.yellow(`WARNING: upgrade from rcode incomplete: ${err?.message || err}`) + '\n');
+  }
+
+  // Duplicate-namespace detection: warn when both orva-* and rihal-* entries exist.
   // Having both doubles the roster size with near-identical content.
   try {
-    const skillsDir = path.join(opts.target, '.rcode', 'skills');
+    const skillsDir = path.join(opts.target, '.orva', 'skills');
     const claudeCommandsDir = path.join(opts.target, '.claude', 'commands');
     const dirsToCheck = [skillsDir, claudeCommandsDir];
-    let hasRcode = false, hasRihal = false;
+    let hasOrva = false, hasRihal = false;
     for (const dir of dirsToCheck) {
       if (!fs.existsSync(dir)) continue;
       const entries = fs.readdirSync(dir);
-      if (entries.some(e => e.startsWith('rcode-'))) hasRcode = true;
+      if (entries.some(e => e.startsWith('orva-'))) hasOrva = true;
       if (entries.some(e => e.startsWith('rihal-'))) hasRihal = true;
     }
-    if (hasRcode && hasRihal) {
+    if (hasOrva && hasRihal) {
       // FIXLIST #12 — duplicate rosters cost tokens every turn. Point at the
-      // existing safe cleanup (backup then delete only when rcode-* twin exists).
+      // existing safe cleanup (backup then delete only when orva-* twin exists).
       process.stderr.write(
         pc.yellow(
-          'WARNING: rcode-* and rihal-* namespaces both detected — this doubles slash/skill roster size. ' +
-            'Run `rcode doctor` to count dupes, then `rcode migrate-namespace --yes` (or `rcode update`) to back up and remove legacy rihal-* twins.',
+          'WARNING: orva-* and rihal-* namespaces both detected — this doubles slash/skill roster size. ' +
+            'Run `orva doctor` to count dupes, then `orva migrate-namespace --yes` (or `orva update`) to back up and remove legacy rihal-* twins.',
         ) + '\n',
       );
     }
@@ -1127,11 +1139,11 @@ function printInstallSummary(opts, report) {
 
   const version = readPackageVersion();
   console.log('');
-  console.log(`  ${bold('Version:')}   ${pc.cyan('@hanzlaa/rcode@' + version)}`);
+  console.log(`  ${bold('Version:')}   ${pc.cyan('orva@' + version)}`);
   console.log(`  ${bold('IDE:')}       ${opts.ides.join(', ')}`);
-  console.log(`  ${bold('Language:')}  ${opts.language}  ${dim('(change in .rcode/config.yaml)')}`);
+  console.log(`  ${bold('Language:')}  ${opts.language}  ${dim('(change in .orva/config.yaml)')}`);
   console.log(`  ${bold('Mode:')}      ${opts.mode}  ${dim('(guided=confirm at gates, yolo=autonomous)')}`);
-  console.log(`  ${bold('Planning:')}  ${opts.commitPlanning !== false ? 'committed' : 'gitignored'}  ${dim('(flip: rcode-tools gitignore refresh)')}`);
+  console.log(`  ${bold('Planning:')}  ${opts.commitPlanning !== false ? 'committed' : 'gitignored'}  ${dim('(flip: orva-tools gitignore refresh)')}`);
   console.log('');
   // Show the actual install paths so cursor/gemini/antigravity output is accurate
   const relAgents = path.relative(opts.target, idePaths.agentsDir) || idePaths.agentsDir;
@@ -1147,30 +1159,30 @@ function printInstallSummary(opts, report) {
   console.log(`  ${bold('Next:')}`);
   console.log(`    cd ${opts.target}`);
   console.log('    claude              # start Claude Code (reload window if already open)');
-  console.log('    /rcode-progress     # where you are, what\'s next');
-  console.log('    /rcode-do           # interactive command picker');
-  console.log('    /rcode-council <q>  # multi-agent strategic answer');
+  console.log('    /orva-progress     # where you are, what\'s next');
+  console.log('    /orva-do           # interactive command picker');
+  console.log('    /orva-council <q>  # multi-agent strategic answer');
   console.log('');
   // #665 — when the install came in via npm -g (--global --no-prompt), the
   // interactive IDE/planning prompts were skipped. Tell the user how to
   // configure them per-project so they aren't stranded with defaults.
   if (opts.global || opts.noPrompt) {
     console.log(`  ${dim('Configure interactively (one-time, per project):')}`);
-    console.log(`    ${dim('rcode install         # pick IDE + planning policy for THIS project')}`);
-    console.log(`    ${dim('rcode config          # adjust defaults later')}`);
+    console.log(`    ${dim('orva install         # pick IDE + planning policy for THIS project')}`);
+    console.log(`    ${dim('orva config          # adjust defaults later')}`);
     console.log('');
   }
   console.log(dim('  Refresh anytime:'));
-  console.log(dim('    pnpm dlx @hanzlaa/rcode@latest install   # recommended (avoids npm 11.x npx issues)'));
-  console.log(dim('    npx @hanzlaa/rcode@latest install        # npm / yarn'));
-  console.log(dim(`    /rcode-update v${version}              # pin rcode to a specific version`));
+  console.log(dim('    pnpm dlx orva@latest install   # recommended (avoids npm 11.x npx issues)'));
+  console.log(dim('    npx orva@latest install        # npm / yarn'));
+  console.log(dim(`    /orva-update v${version}              # pin orva to a specific version`));
   console.log('');
-  console.log(dim('  Want the rcode CLI on your PATH? (optional — needed for rcode version / rcode update):'));
-  console.log(dim('    npm install -g @hanzlaa/rcode       # installs rcode, rcode, rcode commands'));
-  console.log(dim('    rcode version                       # verify'));
+  console.log(dim('  Want the orva CLI on your PATH? (optional — needed for orva version / orva update):'));
+  console.log(dim('    npm install -g orva       # installs orva, orva, orva commands'));
+  console.log(dim('    orva version                       # verify'));
   console.log('');
   console.log(dim('  Customize without losing changes on update:'));
-  console.log(dim('    Create <name>.local.md siblings (e.g. .claude/agents/rcode-waleed.local.md)'));
+  console.log(dim('    Create <name>.local.md siblings (e.g. .claude/agents/orva-waleed.local.md)'));
   console.log(dim('    *.local.md files are NEVER touched by install / --force-overwrite / uninstall.'));
   console.log('');
   console.log('  ' + warn('If your IDE is already open, reload the window to refresh skills/commands.'));
@@ -1179,9 +1191,9 @@ function printInstallSummary(opts, report) {
 
   // Lightweight update check (#252) — async background, never blocks install.
   // Suppressed in non-TTY / CI or when --no-update-check is passed.
-  if (!opts.noUpdateCheck && process.stdout.isTTY && !process.env.CI && !process.env.RCODE_NO_UPDATE_NOTIFIER) {
+  if (!opts.noUpdateCheck && process.stdout.isTTY && !process.env.CI && !process.env.ORVA_NO_UPDATE_NOTIFIER) {
     const { execFile } = require('child_process');
-    execFile('npm', ['view', '@hanzlaa/rcode', 'version', '--json'], { timeout: 4000 }, (err, stdout) => {
+    execFile('npm', ['view', 'orva', 'version', '--json'], { timeout: 4000 }, (err, stdout) => {
       if (err) return;
       try {
         const latest = JSON.parse(stdout.trim());
@@ -1189,7 +1201,7 @@ function printInstallSummary(opts, report) {
           console.log('');
           console.log('  ╭──────────────────────────────────────────────────────╮');
           console.log(`  │  ${pc.yellow('Update available:')} ${pc.dim(version)} → ${pc.green(latest)}${' '.repeat(Math.max(0, 20 - version.length - latest.length))}    │`);
-          console.log('  │  Run: npx @hanzlaa/rcode@latest install .            │');
+          console.log('  │  Run: npx orva@latest install .            │');
           console.log('  ╰──────────────────────────────────────────────────────╯');
           console.log('');
         }
@@ -1247,7 +1259,7 @@ function copyInstallPlanFiles(plan, opts, priorManifest) {
   const preservedFiles = [];
   const preservedDiffs = [];  // { rel, insertions, deletions, patch } for #251
   const conflictedFiles = []; // { rel, src, destPath, existingContent, sourceContent } for #451 / #453
-  const backedUp = []; // P0-06: modified managed files copied to .rcode/backups/<stamp>/ before being overwritten
+  const backedUp = []; // P0-06: modified managed files copied to .orva/backups/<stamp>/ before being overwritten
   const backupStamp = new Date().toISOString().replace(/[:.]/g, '-');
   const spinner = createSpinner(dim(`Installing ${plan.length} files…`), { color: 'cyan' }).start();
 
@@ -1322,13 +1334,13 @@ function copyInstallPlanFiles(plan, opts, priorManifest) {
     if (entry.cursor) content = convertToCursorMdc(content);
     // P0-06: never silently overwrite a managed file that is not provably pristine. If the file exists, its
     // content is about to change, and the prior manifest does not vouch for it (hash differs or unknown),
-    // copy it to .rcode/backups/<stamp>/<rel> first. This holds under --yes and --force too.
+    // copy it to .orva/backups/<stamp>/<rel> first. This holds under --yes and --force too.
     if (fs.existsSync(destPath)) {
       const cur = readDestBuf();
       if (!cur.equals(Buffer.from(content, 'utf8'))) {
         const prior = priorManifest.get(relForward);
         if (!(prior && sha256(cur) === prior)) {
-          const bak = path.join(opts.target, '.rcode', 'backups', backupStamp, entry.rel);
+          const bak = path.join(opts.target, '.orva', 'backups', backupStamp, entry.rel);
           ensureDir(path.dirname(bak));
           fs.copyFileSync(destPath, bak);
           backedUp.push(relForward);
@@ -1456,7 +1468,7 @@ async function resolveInstallConflicts(conflictedFiles, opts) {
         updated += applied; // #667 — surface in final summary
         console.log('  ' + ok(`Review complete: ${applied} applied, ${kept} kept local.`));
       } else {
-        console.log('  ' + dim(`${conflictedFiles.length} file${conflictedFiles.length === 1 ? '' : 's'} kept local. Re-run with --force-overwrite or 'rcode update' anytime.`));
+        console.log('  ' + dim(`${conflictedFiles.length} file${conflictedFiles.length === 1 ? '' : 's'} kept local. Re-run with --force-overwrite or 'orva update' anytime.`));
       }
     } else {
       console.log('  ' + dim(`Re-run with --force-overwrite to apply v${readPackageVersion()} updates, or pipe through an interactive shell to resolve per-file.`));
@@ -1483,10 +1495,10 @@ async function installInner(opts) {
   // Resolve guardrail-hooks preference (interactive prompt or flag). Default on.
   opts.enableHooks = await resolveEnableHooks(opts);
 
-  console.log(`\n🕌 ${bold('rcode')} ${pc.cyan('v' + pkgVersion)} ${dim('→')} ${opts.target}`);
+  console.log(`\n🕌 ${bold('orva')} ${pc.cyan('v' + pkgVersion)} ${dim('→')} ${opts.target}`);
 
   // Detect an existing install and surface it (#195).
-  const existingManifestPath = path.join(opts.target, '.rcode', '_config', 'manifest.yaml');
+  const existingManifestPath = path.join(opts.target, '.orva', '_config', 'manifest.yaml');
   if (fs.existsSync(existingManifestPath)) {
     const m = fs.readFileSync(existingManifestPath, 'utf8').match(/^version:\s*(.+)$/m);
     const existingVersion = m ? m[1].trim() : 'unknown';
@@ -1538,7 +1550,7 @@ async function installInner(opts) {
   if (gateCode !== null) return gateCode;
 
   // Force-overwrite backup — closes #381. Without this, customized
-  // .claude/agents/rcode-*.md and similar package-managed files were silently
+  // .claude/agents/orva-*.md and similar package-managed files were silently
   // clobbered with no recovery path. Now every --force-overwrite run creates
   // a tar.gz of every existing target before any write happens.
   // Skip when --no-backup is passed (CI escape hatch) or on fresh installs.
@@ -1583,7 +1595,7 @@ async function installInner(opts) {
   // P0-06: always read the prior hashes (read-only). They decide which overwritten files need a
   // backup even without --non-destructive; only --non-destructive aborts on a corrupt manifest.
   {
-    const manifestPath = path.join(opts.target, '.rcode', '_config', 'files-manifest.csv');
+    const manifestPath = path.join(opts.target, '.orva', '_config', 'files-manifest.csv');
     if (fs.existsSync(manifestPath)) {
       try {
         const lines = fs.readFileSync(manifestPath, 'utf8').split('\n').slice(1).filter(Boolean);
@@ -1617,7 +1629,7 @@ async function installInner(opts) {
     copied, skipped, preserved, preservedFiles, preservedDiffs, conflictedFiles, backedUp, backupStamp,
   } = copyInstallPlanFiles(plan, opts, priorManifest);
   if (backedUp.length > 0) {
-    console.log('  ' + warn(`${backedUp.length} modified file${backedUp.length === 1 ? '' : 's'} backed up before being overwritten: .rcode/backups/${backupStamp}/`));
+    console.log('  ' + warn(`${backedUp.length} modified file${backedUp.length === 1 ? '' : 's'} backed up before being overwritten: .orva/backups/${backupStamp}/`));
     for (const r of backedUp.slice(0, 5)) console.log('  ' + dim(`  ${r}`));
     if (backedUp.length > 5) console.log('  ' + dim(`  … and ${backedUp.length - 5} more`));
   }
@@ -1632,11 +1644,11 @@ async function installInner(opts) {
   }
 
   // In global install mode (~/.claude/), skip per-project artifacts — those are
-  // created by `rcode install` inside each project directory at project-init time.
+  // created by `orva install` inside each project directory at project-init time.
   // Global install only ships the read-only tooling: commands, skills, workflows, bin.
   if (opts.global) {
     // Still write the manifest so the global install is traceable/upgradeable
-    const configDir = path.join(opts.target, '.rcode', '_config');
+    const configDir = path.join(opts.target, '.orva', '_config');
     ensureDir(configDir);
     fs.writeFileSync(path.join(configDir, 'manifest.yaml'), generateInstallManifest(opts));
     // Install skills + sidebar stubs globally — never dedup against globals,
@@ -1666,14 +1678,14 @@ async function installInner(opts) {
       process.stderr.write(pc.yellow(`WARNING: native slash-command install skipped: ${err?.message || err}`) + '\n');
     }
 
-    // Record what rcode owns here so a later `--profile minimal --force` can
+    // Record what orva owns here so a later `--profile minimal --force` can
     // prune exactly these files and nothing the user added (#1114). Skills are
-    // scanned per rcode-* dir, never the whole skills/ folder.
+    // scanned per orva-* dir, never the whole skills/ folder.
     fs.writeFileSync(
       path.join(configDir, 'files-manifest.csv'),
       generateFilesManifest(plan, opts.target, {
         mergeExistingManifest: !opts.force,
-        extraScanDirs: rcodeOwnedSkillDirs(opts.target),
+        extraScanDirs: orvaOwnedSkillDirs(opts.target),
       }),
     );
     return 0;
@@ -1685,7 +1697,7 @@ async function installInner(opts) {
 
   // config.yaml/manifest/state.json writing incl. stub-marker + commit_planning
   // drift-preserving logic — #1066 Phase 2 extraction.
-  const configDir = path.join(opts.target, '.rcode', '_config');
+  const configDir = path.join(opts.target, '.orva', '_config');
   const { existedBefore } = writeInstallConfigAndState(opts, plan, configDir);
 
   // Issue #702: files-manifest.csv used to be written here, BEFORE
@@ -1693,11 +1705,11 @@ async function installInner(opts) {
   // functions install were therefore invisible to sweepStaleInstalledFiles
   // and doctor's drift detection. Manifest generation moved below to AFTER
   // all skill installations complete, with extraScanDirs covering both
-  // .claude/skills/ and .rcode/skills/ on disk.
+  // .claude/skills/ and .orva/skills/ on disk.
 
   // Install v1-style phrase-activated skills (scaffold-project, create-prd,
   // retrospective, etc.) into .claude/skills/ alongside the v2 agents/commands.
-  // Issue #679: skip rcode-* skills that already exist in ~/.claude/skills/
+  // Issue #679: skip orva-* skills that already exist in ~/.claude/skills/
   // (global precedence) so the slash picker doesn't show every command twice.
   // Reuse the isProjectInstall flag declared earlier in this scope.
   const skillsResult = installSkills(PACKAGE_ROOT, opts.target, {
@@ -1706,12 +1718,12 @@ async function installInner(opts) {
   });
   let skillsInstalled = skillsResult.count;
   if (skillsResult.skippedGlobal > 0) {
-    console.log('  ' + dim(`Skipped ${skillsResult.skippedGlobal} project-level rcode skills (global ones in ~/.claude/skills/ take precedence) — closes #679.`));
+    console.log('  ' + dim(`Skipped ${skillsResult.skippedGlobal} project-level orva skills (global ones in ~/.claude/skills/ take precedence) — closes #679.`));
     // #938 — make the global dependency explicit. When local skills are skipped
-    // the project relies on whatever rcode version is installed globally; a
+    // the project relies on whatever orva version is installed globally; a
     // collaborator without a global install (or on a different version) gets
     // different behavior. Tell the user how to force a self-contained install.
-    console.log('  ' + dim('  ↳ This project now depends on your GLOBAL rcode install for those skills.'));
+    console.log('  ' + dim('  ↳ This project now depends on your GLOBAL orva install for those skills.'));
     console.log('  ' + dim('    For a self-contained project (e.g. for collaborators/CI), reinstall with --local-only.'));
   }
 
@@ -1746,7 +1758,7 @@ async function installInner(opts) {
       mergeExistingManifest: !opts.force,
       extraScanDirs: [
         path.join(opts.target, '.claude', 'skills'),
-        path.join(opts.target, '.rcode', 'skills'),
+        path.join(opts.target, '.orva', 'skills'),
       ],
     }),
   );
@@ -1754,32 +1766,32 @@ async function installInner(opts) {
   // Seed .planning/ with starter ROADMAP + STATE so workflows work immediately
   const starterSeeded = seedStarterPlanning(opts.target, opts.projectName);
 
-  // Install brain scaffolding at .rcode/brain/ (sources.yaml + README).
+  // Install brain scaffolding at .orva/brain/ (sources.yaml + README).
   // Actual brain content lands after first brain pull runs.
   installBrainScaffold(PACKAGE_ROOT, opts.target);
 
   // Ensure .gitignore separates installed methodology from committable artifacts.
   // Reads opts.commitPlanning to decide whether .planning/ is in the ignore block.
-  const gitignoreReport = ensureRcodeGitignore(opts.target, { commitPlanning: opts.commitPlanning });
+  const gitignoreReport = ensureOrvaGitignore(opts.target, { commitPlanning: opts.commitPlanning });
 
 
   // Install pre-commit hook that auto-syncs state.json when planning files change.
   // Respects --no-git-hooks flag; skips silently when .git/ is absent.
-  const hookReport = ensureRcodePreCommitHook(opts.target, { gitHooks: opts.gitHooks });
+  const hookReport = ensureOrvaPreCommitHook(opts.target, { gitHooks: opts.gitHooks });
   // P0-04: push approval gate (git pre-push). Project installs only; --global has no repo to hook.
-  const prePushReport = opts.global ? { action: 'skipped-global' } : ensureRcodePrePushHook(opts.target, { gitHooks: opts.gitHooks });
-  if (['created', 'appended', 'updated'].includes(prePushReport.action)) console.log('  ' + dim('git pre-push hook: pushes need `node .rcode/bin/rcode-hooks.cjs approve-push` (bypass for a human: git push --no-verify)'));
+  const prePushReport = opts.global ? { action: 'skipped-global' } : ensureOrvaPrePushHook(opts.target, { gitHooks: opts.gitHooks });
+  if (['created', 'appended', 'updated'].includes(prePushReport.action)) console.log('  ' + dim('git pre-push hook: pushes need `node .orva/bin/orva-hooks.cjs approve-push` (bypass for a human: git push --no-verify)'));
 
-  // Merge rcode guardrail hooks into .claude/settings.json (pre-edit, bash-guard,
+  // Merge orva guardrail hooks into .claude/settings.json (pre-edit, bash-guard,
   // prompt-router, etc). Default-on; resolved above via resolveEnableHooks().
-  const settingsHooksReport = ensureRcodeSettingsHooks(opts.target, { enableHooks: opts.enableHooks });
+  const settingsHooksReport = ensureOrvaSettingsHooks(opts.target, { enableHooks: opts.enableHooks });
 
-  // Give each installed IDE's rule file a short rcode core-loop block (with
-  // /rcode-do as the fallback router) — an rcode-owned marked block/file, not a full rewrite.
-  const preferredCommandReports = ensureRcodePreferredCommandRule(opts.target, opts.ides);
+  // Give each installed IDE's rule file a short orva core-loop block (with
+  // /orva-do as the fallback router) — an orva-owned marked block/file, not a full rewrite.
+  const preferredCommandReports = ensureOrvaPreferredCommandRule(opts.target, opts.ides);
 
-  // Pull rcode brain content (v2.0 — issue #158).
-  // Runs rcode-tools brain pull as a detached background process. Placeholder
+  // Pull orva brain content (v2.0 — issue #158).
+  // Runs orva-tools brain pull as a detached background process. Placeholder
   // URLs are skipped gracefully so this does not fail a fresh install.
   //
   // Issue #1030: a cold pull (cache miss) clones + sparse-checks-out a real
@@ -1794,7 +1806,7 @@ async function installInner(opts) {
   let brainBackgrounded = false;
   try {
     const { spawn } = require('child_process');
-    const toolsPath = path.join(opts.target, '.rcode', 'bin', 'rcode-tools.cjs');
+    const toolsPath = path.join(opts.target, '.orva', 'bin', 'orva-tools.cjs');
     if (fs.existsSync(toolsPath)) {
       const child = spawn('node', [toolsPath, 'brain', 'pull'], {
         cwd: opts.target,
@@ -1859,7 +1871,7 @@ async function runInstallWizard(opts) {
   const pkgVersion = readPackageVersion();
 
   console.log('');
-  intro(pc.bold('🕌 rcode') + pc.dim(`  v${pkgVersion}`));
+  intro(pc.bold('🕌 orva') + pc.dim(`  v${pkgVersion}`));
 
   // ── 1. Install directory ──────────────────────────────────────────────
   if (!opts.targetProvided) {
@@ -1965,7 +1977,7 @@ async function runInstallWizard(opts) {
 if (require.main === module) main();
 
 /**
- * Handler for cli/index.js — called as `npx rcode install [args]`.
+ * Handler for cli/index.js — called as `npx orva install [args]`.
  * Converts the index.js-style (args, ctx) signature into a cli/install.js
  * parseArgs-compatible argv and runs install().
  */
@@ -1983,7 +1995,7 @@ module.exports.install = install;
 module.exports.SUPPORTED_IDES = SUPPORTED_IDES;
 module.exports.migrateVscodeCommandsLayout = migrateVscodeCommandsLayout;
 module.exports.getPathsForIde = getPathsForIde;
-// Slash-router (hook-based /rcode-* support for codex + antigravity).
+// Slash-router (hook-based /orva-* support for codex + antigravity).
 module.exports.installSlashRouterCommands = installSlashRouterCommands;
 module.exports.installCodexSlashRouterHook = installCodexSlashRouterHook;
 module.exports.installAntigravitySlashRouterHook = installAntigravitySlashRouterHook;

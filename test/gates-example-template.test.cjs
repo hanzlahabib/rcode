@@ -7,9 +7,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const G = require('../rcode/bin/lib/gate-runner.cjs');
+const G = require('../orva/bin/lib/gate-runner.cjs');
 
-const EXAMPLE = path.join(__dirname, '..', 'rcode', 'templates', 'gates.example.json');
+const EXAMPLE = path.join(__dirname, '..', 'orva', 'templates', 'gates.example.json');
 
 test('the example is valid gate config: ids unique, argv-only, bounded timeouts', () => {
   const { gates } = JSON.parse(fs.readFileSync(EXAMPLE, 'utf8'));
@@ -21,10 +21,10 @@ test('the example is valid gate config: ids unique, argv-only, bounded timeouts'
 test('unapproved it will not run; approved, a regression gate records evidence for the current HEAD', async () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-gx-')));
   const sh = (...a) => spawnSync('git', a, { cwd: root });
-  sh('init', '-q'); sh('config', 'user.email', 't@t'); sh('config', 'user.name', 't'); fs.mkdirSync(path.join(root, '.rcode')); fs.writeFileSync(path.join(root, '.gitignore'), '.rcode/\n'); fs.writeFileSync(path.join(root, 'a.txt'), 'x'); sh('add', '-A'); sh('commit', '-qm', 'init');
+  sh('init', '-q'); sh('config', 'user.email', 't@t'); sh('config', 'user.name', 't'); fs.mkdirSync(path.join(root, '.orva')); fs.writeFileSync(path.join(root, '.gitignore'), '.orva/\n'); fs.writeFileSync(path.join(root, 'a.txt'), 'x'); sh('add', '-A'); sh('commit', '-qm', 'init');
   const cfg = JSON.parse(fs.readFileSync(EXAMPLE, 'utf8')); cfg.gates = [{ id: 'regression', argv: [process.execPath, '-e', 'process.exit(0)'], cwd: '.', timeout_s: 30 }];
-  fs.writeFileSync(path.join(root, '.rcode', 'gates.json'), JSON.stringify(cfg));
-  const runDir = path.join(root, '.rcode', 'runs', 'r1'); fs.mkdirSync(runDir, { recursive: true });
+  fs.writeFileSync(path.join(root, '.orva', 'gates.json'), JSON.stringify(cfg));
+  const runDir = path.join(root, '.orva', 'runs', 'r1'); fs.mkdirSync(runDir, { recursive: true });
   await assert.rejects(() => G.runGate(root, runDir, { gate_id: 'regression' }), /not approved/);
   G.approve(root);
   const ev = await G.runGate(root, runDir, { gate_id: 'regression' });

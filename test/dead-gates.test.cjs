@@ -7,8 +7,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
-const wf = (n) => fs.readFileSync(path.join(__dirname, '..', 'rcode', 'workflows', n), 'utf8');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
+const wf = (n) => fs.readFileSync(path.join(__dirname, '..', 'orva', 'workflows', n), 'utf8');
 
 test('P0-10: no workflow pipes verify artifacts/key-links stderr to /dev/null', () => {
   for (const f of ['verify-phase.md', 'execute-waves.md']) {

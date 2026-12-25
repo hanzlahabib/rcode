@@ -1,10 +1,10 @@
 /**
- * rcode configuration loader with 3-level cascade.
+ * orva configuration loader with 3-level cascade.
  *
  * Priority (lowest to highest — higher overrides lower):
  *   1. Hardcoded defaults baked into this file
- *   2. User-level defaults at ~/.rcode/defaults.json
- *   3. Project-level config at {cwd}/.rcode/config.json
+ *   2. User-level defaults at ~/.orva/defaults.json
+ *   3. Project-level config at {cwd}/.orva/config.json
  *
  * All get/set operations go through this module so validation, typo
  * suggestions, and atomic writes happen in one place.
@@ -48,9 +48,9 @@ const HARDCODED_DEFAULTS = {
   document_output_language: 'English',
 
   // Paths
-  output_folder: '.rcode',
+  output_folder: '.orva',
   planning_artifacts: '.planning/phases',
-  project_knowledge: '.rcode/context',
+  project_knowledge: '.orva/context',
 
   // Model profile — matches model-profiles.json names
   model_profile: 'balanced',
@@ -104,15 +104,15 @@ const VALID_COMMUNICATION_MODES = new Set(['guided', 'yolo']);
 // ---------- Paths ----------
 
 function userLevelPath() {
-  return path.join(homedir(), '.rcode', 'defaults.json');
+  return path.join(homedir(), '.orva', 'defaults.json');
 }
 
 function projectLevelPath(cwd) {
-  return path.join(cwd, '.rcode', 'config.json');
+  return path.join(cwd, '.orva', 'config.json');
 }
 
 function projectYamlPath(cwd) {
-  return path.join(cwd, '.rcode', 'config.yaml');
+  return path.join(cwd, '.orva', 'config.yaml');
 }
 
 // ---------- Loaders ----------

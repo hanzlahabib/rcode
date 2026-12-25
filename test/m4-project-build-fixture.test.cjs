@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
+const lib = path.join(__dirname, '..', 'orva', 'bin', 'lib');
 const L = require(path.join(lib, 'run-ledger.cjs'));
 const Lease = require(path.join(lib, 'run-lease.cjs'));
 const S = require(path.join(lib, 'scheduler.cjs'));
@@ -43,9 +43,9 @@ function setup() {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-m4-')));
   git(root, 'init', '-q'); git(root, 'config', 'user.email', 't@e.t'); git(root, 'config', 'user.name', 'T'); git(root, 'config', 'commit.gpgsign', 'false');
   git(root, 'symbolic-ref', 'HEAD', 'refs/heads/integration');
-  fs.mkdirSync(path.join(root, '.rcode')); fs.writeFileSync(path.join(root, 'README.md'), 'project\n');
+  fs.mkdirSync(path.join(root, '.orva')); fs.writeFileSync(path.join(root, 'README.md'), 'project\n');
   git(root, 'add', 'README.md'); git(root, 'commit', '-qm', 'chore: seed');
-  fs.writeFileSync(path.join(root, '.rcode', 'gates.json'), JSON.stringify({ gates: [GATE] })); G.approve(root);
+  fs.writeFileSync(path.join(root, '.orva', 'gates.json'), JSON.stringify({ gates: [GATE] })); G.approve(root);
   const { dir } = L.startRun(root, 'build1');
   for (const t of PLAN) Lease.declareTask(dir, { task_id: t.id, depends_on: t.depends_on });
   return { root, dir };
@@ -109,7 +109,7 @@ test('M4: a healthy 4-module build runs in dependency order and every task is ev
   assert.strictEqual(order[0], 'db'); assert.strictEqual(order[order.length - 1], 'app');
   // concurrency cap respected in every admission round
   assert.ok(res.log.filter((x) => x.admit).every((x) => x.admit.length <= 2));
-  assert.strictEqual(git(root, 'status', '--porcelain', '--', ':!.rcode'), '', 'integration branch clean');
+  assert.strictEqual(git(root, 'status', '--porcelain', '--', ':!.orva'), '', 'integration branch clean');
 });
 
 test('M4: a worker that produces broken output is NOT verified; the merge is backed out; the retry succeeds', async () => {

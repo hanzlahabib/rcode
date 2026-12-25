@@ -1,11 +1,11 @@
 'use strict';
 // Workflows split into an orchestrator plus lazily-read step files keep their
-// behavioural text in rcode/workflows/<name>/steps/*.md. Tests that assert on
+// behavioural text in orva/workflows/<name>/steps/*.md. Tests that assert on
 // workflow instructions must see the orchestrator and every step together.
 const fs = require('node:fs');
 const path = require('node:path');
 
-const WORKFLOWS_DIR = path.resolve(__dirname, '..', '..', 'rcode', 'workflows');
+const WORKFLOWS_DIR = path.resolve(__dirname, '..', '..', 'orva', 'workflows');
 
 /**
  * @param {string} file workflow file name, e.g. 'plan.md'

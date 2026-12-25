@@ -1,6 +1,6 @@
-# rcode — marketing kit
+# orva — marketing kit
 
-> Consulted via the `rcode-mariam` (Marketing & Growth) agent. **Every claim is grounded in `node benchmarks/facts.cjs` output (rcode v4.3.2) — no invented numbers, no fake stunts.**
+> Consulted via the `orva-mariam` (Marketing & Growth) agent. **Every claim is grounded in `node benchmarks/facts.cjs` output (orva v4.3.2) — no invented numbers, no fake stunts.**
 
 ## Verified facts (the only claims allowed)
 - 497 automated tests, 100% passing, across 61 files
@@ -8,7 +8,7 @@
 - 9,005-line tested CLI engine (1 runtime dependency: `ws`)
 - 45 agents · 116 commands · 129 workflows · 88 skills
 - Core ops resolve in ~33–38 ms locally with **0 LLM tokens**
-- Install: `pnpm dlx @hanzlaa/rcode install`
+- Install: `pnpm dlx orva install`
 
 ## Taglines (each ≤10 words, fact it rests on)
 1. **497 tests. Zero failing. Read the script.** ← 497 tests, 100% passing  ⭐ primary
@@ -26,7 +26,7 @@
 > An engineering methodology shipped as plain markdown and one tested CLI — 497 passing tests, one dependency, runs in any IDE.
 
 ## Launch thread (grounded)
-1. The AI-skills timeline is full of viral prompts with star counts and zero benchmarks. rcode is the opposite bet: a whole software-delivery methodology you can verify line by line. `pnpm dlx @hanzlaa/rcode install`
+1. The AI-skills timeline is full of viral prompts with star counts and zero benchmarks. orva is the opposite bet: a whole software-delivery methodology you can verify line by line. `pnpm dlx orva install`
 2. What's in the folder: 45 specialist agents, 116 commands, 129 workflows, 88 skills · 94,481 lines of portable markdown · a 9,005-line CLI engine with 1 runtime dependency. No multi-agent server. No vector DB. No lock-in.
 3. The part nobody else shows: the proof. 497 automated tests, 0 failing. Intent routing + state checks resolve in ~33ms locally with 0 LLM tokens. Don't take it from me — run `node benchmarks/facts.cjs`.
 

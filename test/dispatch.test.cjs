@@ -7,16 +7,16 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
-const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
+const lib = path.join(__dirname, '..', 'orva', 'bin', 'lib');
 const D = require(path.join(lib, 'dispatch.cjs'));
 const { promptFacts } = require(path.join(lib, 'prompt-facts.cjs'));
-const HOOKS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-hooks.cjs');
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const HOOKS = path.join(__dirname, '..', 'orva', 'bin', 'orva-hooks.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 
-const project = (cfg) => { const r = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-dp-'))); fs.mkdirSync(path.join(r, '.rcode')); if (cfg) fs.writeFileSync(path.join(r, '.rcode', 'config.yaml'), cfg); return r; };
+const project = (cfg) => { const r = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-dp-'))); fs.mkdirSync(path.join(r, '.orva')); if (cfg) fs.writeFileSync(path.join(r, '.orva', 'config.yaml'), cfg); return r; };
 const hook = (root, sub, input) => spawnSync(process.execPath, [HOOKS, sub], { cwd: root, input: JSON.stringify(input), encoding: 'utf8' });
 const prompt = (root, text, extra = {}) => hook(root, 'prompt-router', { prompt: text, hook_event_name: 'UserPromptSubmit', ...extra });
-const spawnTask = (root, type = 'rcode-executor') => hook(root, 'task-gate', { tool_name: 'Task', tool_input: { subagent_type: type, prompt: 'x' } });
+const spawnTask = (root, type = 'orva-executor') => hook(root, 'task-gate', { tool_name: 'Task', tool_input: { subagent_type: type, prompt: 'x' } });
 const ctx = (r) => { try { return JSON.parse(r.stdout).hookSpecificOutput.additionalContext; } catch { return ''; } };
 const active = (root) => D.load(root);
 
@@ -50,7 +50,7 @@ test('BEHAVIOUR: a naive 12-agent ceremony is gated to 0 / 1 / 6 / 12 spawns by 
     const root = project(); prompt(root, p);
     assert.strictEqual(active(root).level, level);
     let ok = 0;
-    for (let i = 0; i < 12; i++) if (spawnTask(root, i === 0 && level === 'L1' ? active(root).decision.agents.suggested_specialist : 'rcode-executor').status === 0) ok++;
+    for (let i = 0; i < 12; i++) if (spawnTask(root, i === 0 && level === 'L1' ? active(root).decision.agents.suggested_specialist : 'orva-executor').status === 0) ok++;
     admitted[level] = ok;
   }
   assert.deepStrictEqual(admitted, expected);
@@ -60,7 +60,7 @@ test('L0: the very first agent spawn is blocked with a message telling the sessi
   const root = project(); prompt(root, 'fix the typo in README.md');
   const r = spawnTask(root);
   assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /BLOCKED by rcode task-gate: dispatch L0 allows 0 agent spawns/);
+  assert.match(r.stderr, /BLOCKED by orva task-gate: dispatch L0 allows 0 agent spawns/);
   assert.match(r.stderr, /directly in this session/);
 });
 
@@ -68,28 +68,28 @@ test('L0 injects NOTHING into the session and writes no state beyond the dispatc
   const root = project();
   const r = prompt(root, 'fix the typo in README.md');
   assert.strictEqual(r.status, 0); assert.strictEqual(r.stdout.trim(), '', 'zero framework text for a trivial task');
-  assert.deepStrictEqual(fs.readdirSync(path.join(root, '.rcode')).sort(), ['config.yaml'].filter((f) => fs.existsSync(path.join(root, '.rcode', f))).concat(['dispatch']).sort());
+  assert.deepStrictEqual(fs.readdirSync(path.join(root, '.orva')).sort(), ['config.yaml'].filter((f) => fs.existsSync(path.join(root, '.orva', f))).concat(['dispatch']).sort());
 });
 
 test('L1 allows exactly one agent and only a suggested/reviewer/explore agent', () => {
   const root = project(); prompt(root, 'rename foo to bar in src/util/format.ts');
-  assert.strictEqual(spawnTask(root, 'rcode-waleed').status, 2, 'an architect is not on the L1 list');
-  assert.strictEqual(spawnTask(root, 'rcode-reviewer').status, 0);
-  assert.strictEqual(spawnTask(root, 'rcode-reviewer').status, 2, 'the single L1 spawn is used');
-  assert.match(ctx(prompt(project(), 'rename foo to bar in src/util/format.ts')), /^rcode dispatch L1 \(focused\)/);
+  assert.strictEqual(spawnTask(root, 'orva-waleed').status, 2, 'an architect is not on the L1 list');
+  assert.strictEqual(spawnTask(root, 'orva-reviewer').status, 0);
+  assert.strictEqual(spawnTask(root, 'orva-reviewer').status, 2, 'the single L1 spawn is used');
+  assert.match(ctx(prompt(project(), 'rename foo to bar in src/util/format.ts')), /^orva dispatch L1 \(focused\)/);
 });
 
 test('required verification is never starved by the cap: the verifier is exempt at L2/L3', () => {
   const root = project(); prompt(root, 'add pagination to the users list');
   for (let i = 0; i < 6; i++) assert.strictEqual(spawnTask(root).status, 0);
-  assert.strictEqual(spawnTask(root, 'rcode-executor').status, 2, 'cap reached');
-  assert.strictEqual(spawnTask(root, 'rcode-verifier').status, 0, 'verifier still runs');
+  assert.strictEqual(spawnTask(root, 'orva-executor').status, 2, 'cap reached');
+  assert.strictEqual(spawnTask(root, 'orva-verifier').status, 0, 'verifier still runs');
   assert.strictEqual(active(root).spawn_count, 6, 'exempt spawns are not counted');
 });
 
 test('parallel Task calls cannot race past the cap (20 concurrent hooks, cap 6)', async () => {
   const root = project(); prompt(root, 'add pagination to the users list');
-  const one = () => new Promise((res) => { const p = spawn(process.execPath, [HOOKS, 'task-gate'], { cwd: root }); p.stdin.end(JSON.stringify({ tool_name: 'Task', tool_input: { subagent_type: 'rcode-executor' } })); p.on('close', res); });
+  const one = () => new Promise((res) => { const p = spawn(process.execPath, [HOOKS, 'task-gate'], { cwd: root }); p.stdin.end(JSON.stringify({ tool_name: 'Task', tool_input: { subagent_type: 'orva-executor' } })); p.on('close', res); });
   const codes = await Promise.all(Array.from({ length: 20 }, one));
   assert.strictEqual(codes.filter((c) => c === 0).length, 6);
   assert.strictEqual(codes.filter((c) => c === 2).length, 14);
@@ -98,10 +98,10 @@ test('parallel Task calls cannot race past the cap (20 concurrent hooks, cap 6)'
 
 test('escalation raises the level mid-run and keeps the spawn count; it can never lower it', () => {
   const root = project(); prompt(root, 'rename foo to bar in src/util/format.ts');
-  assert.strictEqual(spawnTask(root, 'rcode-reviewer').status, 0);
+  assert.strictEqual(spawnTask(root, 'orva-reviewer').status, 0);
   const st = D.escalate(root, { risk_topics: ['auth'] }, 'turned out to touch the login flow');
   assert.strictEqual(st.level, 'L3'); assert.strictEqual(st.spawn_count, 1); assert.strictEqual(st.history.length, 1);
-  assert.strictEqual(spawnTask(root, 'rcode-waleed').status, 0, 'L3 budget now applies');
+  assert.strictEqual(spawnTask(root, 'orva-waleed').status, 0, 'L3 budget now applies');
   // an escalation request with less risk cannot lower it
   const again = D.escalate(root, { files: ['README.md'] }, 'looks small again');
   assert.strictEqual(again.level, 'L3');
@@ -127,10 +127,10 @@ test('a bare continuation keeps the active dispatch and spawn count', () => {
   assert.strictEqual(active(root).spawn_count, 0);
 });
 
-test('an explicit /rcode-* workflow clears the gate: the user chose the ceremony', () => {
+test('an explicit /orva-* workflow clears the gate: the user chose the ceremony', () => {
   const root = project(); prompt(root, 'fix the typo in README.md');
   assert.strictEqual(spawnTask(root).status, 2);
-  prompt(root, '/rcode-execute 3');
+  prompt(root, '/orva-execute 3');
   assert.strictEqual(active(root), null);
   assert.strictEqual(spawnTask(root).status, 0);
 });
@@ -171,18 +171,18 @@ test('P1-07: task-gate blocks Task when active run wall_ms budget is already exc
   assert.match(r.stderr, /wall_ms budget exceeded/);
 });
 
-test('the old "use an rcode workflow" nag is gone for trivial work, kept for L2+, and a suppressed nag never burns the once-per-intent dedupe', () => {
+test('the old "use an orva workflow" nag is gone for trivial work, kept for L2+, and a suppressed nag never burns the once-per-intent dedupe', () => {
   // Same session (same parent pid) for both prompts: the trivial one must not mark the `debug` intent as already shown.
   const trivial = prompt(project(), 'debug this typo in README.md');
   assert.strictEqual(ctx(trivial), '', 'L0: nothing injected, no workflow nag');
   const big = ctx(prompt(project(), 'debug this: the users list is slow after the last release'));
-  assert.match(big, /rcode dispatch L2/);
-  assert.match(big, /\/rcode-debug for this debug task/, 'the workflow advisory still appears when the level warrants it');
+  assert.match(big, /orva dispatch L2/);
+  assert.match(big, /\/orva-debug for this debug task/, 'the workflow advisory still appears when the level warrants it');
 });
 
 test('CLI: dispatch start/status/escalate/narrow/clear return structured output and exit non-zero on refusal', () => {
   const root = project();
-  const run = (...a) => { const r = spawnSync(process.execPath, [TOOLS, 'dispatch', ...a], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' }); return { code: r.status, j: JSON.parse(r.stdout) }; };
+  const run = (...a) => { const r = spawnSync(process.execPath, [TOOLS, 'dispatch', ...a], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' }); return { code: r.status, j: JSON.parse(r.stdout) }; };
   const s = run('start', '--prompt', 'add pagination to the users list');
   assert.strictEqual(s.j.level, 'L2'); assert.strictEqual(s.j.steps.plan_panel, false); assert.strictEqual(s.j.steps.plan_checker, 'lint-only');
   assert.strictEqual(run('status').j.active, true);
@@ -223,18 +223,18 @@ test('prompt_nudge: off silences the dispatch TEXT but the spawn gate still enfo
 
 test('the same task at the same level is announced once, not on every repeat', () => {
   const root = project();
-  assert.match(ctx(prompt(root, 'add pagination to the users list')), /rcode dispatch L2/);
+  assert.match(ctx(prompt(root, 'add pagination to the users list')), /orva dispatch L2/);
   assert.strictEqual(prompt(root, 'add pagination to the users list').stdout.trim(), '');
-  assert.match(ctx(prompt(root, 'build a CSV export feature')), /rcode dispatch L2/, 'a different task is announced');
+  assert.match(ctx(prompt(root, 'build a CSV export feature')), /orva dispatch L2/, 'a different task is announced');
 });
 
-test('the plan workflow obeys the dispatch: panel and checker are skipped below L3 and run at L3 or when the user typed /rcode-plan', () => {
-  const R = path.join(__dirname, '..', 'rcode', 'workflows', 'plan', 'steps');
+test('the plan workflow obeys the dispatch: panel and checker are skipped below L3 and run at L3 or when the user typed /orva-plan', () => {
+  const R = path.join(__dirname, '..', 'orva', 'workflows', 'plan', 'steps');
   const panel = fs.readFileSync(path.join(R, '05-planner-return-panel.md'), 'utf8');
   const checker = fs.readFileSync(path.join(R, '06-checker-revision.md'), 'utf8');
-  assert.match(panel, /rcode-tools\.cjs" dispatch status/);
+  assert.match(panel, /orva-tools\.cjs" dispatch status/);
   assert.match(panel, /`steps\.plan_panel` is `false` \(levels L0-L2\), SKIP this whole step/);
-  assert.match(panel, /explicit `\/rcode-plan` typed by the user clears the dispatch/);
+  assert.match(panel, /explicit `\/orva-plan` typed by the user clears the dispatch/);
   assert.match(checker, /`steps\.plan_checker` is `lint-only` \(L2\)/);
   // the values the workflow keys on are exactly what the engine emits
   assert.strictEqual(D.PLAYBOOK.L2.plan_panel, false); assert.strictEqual(D.PLAYBOOK.L3.plan_panel, true);
@@ -242,12 +242,12 @@ test('the plan workflow obeys the dispatch: panel and checker are skipped below 
 });
 
 test('execute-waves and do obey the dispatch: inline at L0/L1, waves at L2+, small tasks are never routed to a heavier command', () => {
-  const W = path.join(__dirname, '..', 'rcode', 'workflows');
+  const W = path.join(__dirname, '..', 'orva', 'workflows');
   const waves = fs.readFileSync(path.join(W, 'execute-waves.md'), 'utf8');
   const doWf = fs.readFileSync(path.join(W, 'do.md'), 'utf8');
   assert.match(waves, /`steps\.execute` is `inline` \(L0\/L1\): do NOT spawn executors/);
   assert.match(waves, /never exceed `max_spawns` agents in total/);
   assert.match(doWf, /dispatch start --prompt "\$QUESTION"/);
-  assert.match(doWf, /L0 or L1, do NOT route to an rcode command/);
+  assert.match(doWf, /L0 or L1, do NOT route to an orva command/);
   assert.deepStrictEqual([D.PLAYBOOK.L0.execute, D.PLAYBOOK.L1.execute, D.PLAYBOOK.L2.execute, D.PLAYBOOK.L3.execute], ['inline', 'inline', 'waves', 'waves']);
 });

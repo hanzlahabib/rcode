@@ -5,7 +5,7 @@
  * otherwise `npm publish` ships a partial package or skips entries
  * silently.
  *
- * Found at 2026-04-30: `.rcode-template/` listed but missing.
+ * Found at 2026-04-30: `.orva-template/` listed but missing.
  *
  * Run: node --test test/package-files-parity.test.cjs
  */
@@ -53,11 +53,11 @@ test('every package.json bin target exists on disk', () => {
 });
 
 // Working-brand alias (owner decision D-1): every extra bin name must resolve to the
-// SAME built artifact as `rcode`, so there is one core and no second dispatcher.
+// SAME built artifact as `orva`, so there is one core and no second dispatcher.
 test('bin aliases all point at the single built CLI artifact', () => {
   const pkg = require('../package.json');
   const targets = new Set(Object.values(pkg.bin));
   assert.strictEqual(targets.size, 1, `bin entries diverge: ${JSON.stringify(pkg.bin)}`);
-  assert.ok(pkg.bin.rcode && pkg.bin.nizamify, 'rcode and nizamify aliases present');
+  assert.ok(pkg.bin.orva, 'orva bin present');
   assert.ok(!('nizam' in pkg.bin), 'unscoped `nizam` is owned by another package and must not be claimed');
 });

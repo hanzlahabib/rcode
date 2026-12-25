@@ -1,12 +1,12 @@
 # Agent Reference
 
-All 43 agents in rcode, their roles, and when they spawn.
+All 43 agents in orva, their roles, and when they spawn.
 
 ---
 
 ## Council Agents (5)
 
-These are the primary decision-makers, spawned by `/rcode-council` debates.
+These are the primary decision-makers, spawned by `/orva-council` debates.
 
 ### 🧭 Sadiq (صادق) — Director of Strategy
 
@@ -104,10 +104,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ### Execution Agents
 
-#### rcode-executor
+#### orva-executor
 **Purpose:** Execute tasks from a plan. Creates files, runs commands, writes code.
 
-**Spawned by:** `/rcode-execute`, `/rcode-quick`, `/rcode-autonomous`
+**Spawned by:** `/orva-execute`, `/orva-quick`, `/orva-autonomous`
 
 **Constraints:**
 - Follows Karpathy guidelines (think first, simplicity, surgical changes, goal-driven)
@@ -117,10 +117,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-planner
+#### orva-planner
 **Purpose:** Break down a goal into PLAN.md with tasks, subtasks, success criteria.
 
-**Spawned by:** `/rcode-plan`, `/rcode-chain research-plan`, chain pipelines
+**Spawned by:** `/orva-plan`, `/orva-chain research-plan`, chain pipelines
 
 **Output:** `.planning/phases/{NN}/PLAN.md` with:
 - Task list (numbered)
@@ -133,10 +133,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-verifier
+#### orva-verifier
 **Purpose:** Verify that completed code matches plan intent.
 
-**Spawned by:** `/rcode-execute` (post-completion)
+**Spawned by:** `/orva-execute` (post-completion)
 
 **Checks:**
 - All tasks from plan are complete
@@ -146,10 +146,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-plan-checker
+#### orva-plan-checker
 **Purpose:** Validate PLAN.md before execution.
 
-**Spawned by:** `/rcode-plan` (post-planner)
+**Spawned by:** `/orva-plan` (post-planner)
 
 **Checks:**
 - All referenced files exist in codebase
@@ -162,10 +162,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-debugger
+#### orva-debugger
 **Purpose:** Systematic debugging of failed tasks.
 
-**Spawned by:** `/rcode-debug`, `/rcode-correct-course`
+**Spawned by:** `/orva-debug`, `/orva-correct-course`
 
 **Approach:**
 1. Reproduce the error
@@ -177,10 +177,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ### Discovery Agents
 
-#### rcode-codebase-mapper
+#### orva-codebase-mapper
 **Purpose:** Analyze and document project structure.
 
-**Spawned by:** `/rcode-map-codebase`, `/rcode-new-project`
+**Spawned by:** `/orva-map-codebase`, `/orva-new-project`
 
 **Output:**
 - Module/service topology
@@ -190,10 +190,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-project-researcher
+#### orva-project-researcher
 **Purpose:** Research a project topic deeply.
 
-**Spawned by:** `/rcode-chain research-plan`, `/rcode-new-project`
+**Spawned by:** `/orva-chain research-plan`, `/orva-new-project`
 
 **Output:** RESEARCH.md with:
 - Market context
@@ -204,10 +204,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-roadmapper
+#### orva-roadmapper
 **Purpose:** Create a phased roadmap from research.
 
-**Spawned by:** `/rcode-chain gtm-to-build`, chain pipelines
+**Spawned by:** `/orva-chain gtm-to-build`, chain pipelines
 
 **Output:** ROADMAP.md with:
 - Phases and dependencies
@@ -217,16 +217,16 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-phase-researcher
+#### orva-phase-researcher
 **Purpose:** Deep research for a specific phase.
 
-**Spawned by:** `/rcode-chain research-plan`, `/rcode-do` (when planning)
+**Spawned by:** `/orva-chain research-plan`, `/orva-do` (when planning)
 
 **Focuses on:** What needs to be learned before building this phase.
 
 ---
 
-#### rcode-advisor-researcher
+#### orva-advisor-researcher
 **Purpose:** Expert advice gathering (interview subjects, domain experts).
 
 **Spawned by:** Research workflows when external expertise needed
@@ -235,10 +235,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-assumptions-analyzer
+#### orva-assumptions-analyzer
 **Purpose:** Surface hidden assumptions in a plan.
 
-**Spawned by:** `/rcode-review --attack`
+**Spawned by:** `/orva-review --attack`
 
 **Produces:**
 - List of assumptions made
@@ -247,7 +247,7 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-research-synthesizer
+#### orva-research-synthesizer
 **Purpose:** Synthesize multiple research sources into actionable insights.
 
 **Spawned by:** Chain pipelines after researcher outputs
@@ -261,10 +261,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ### Verification & Quality Agents
 
-#### rcode-integration-checker
+#### orva-integration-checker
 **Purpose:** Cross-phase E2E verification.
 
-**Spawned by:** `/rcode-execute` (post-gate)
+**Spawned by:** `/orva-execute` (post-gate)
 
 **Checks:**
 - No phase breaks previous phases
@@ -274,10 +274,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-nyquist-auditor
+#### orva-nyquist-auditor
 **Purpose:** Verify test coverage is adequate.
 
-**Spawned by:** `/rcode-execute` (post-gate)
+**Spawned by:** `/orva-execute` (post-gate)
 
 **Checks:**
 - Coverage thresholds met
@@ -289,10 +289,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-noor
+#### orva-noor
 **Purpose:** Write technical documentation.
 
-**Spawned by:** `/rcode-docs-update`, `/rcode-document-project`
+**Spawned by:** `/orva-docs-update`, `/orva-document-project`
 
 **Produces:**
 - Architecture docs
@@ -302,19 +302,19 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-ux-designer
+#### orva-ux-designer
 **Purpose:** Design interaction flows and UI specs.
 
-**Spawned by:** `/rcode-ui-phase`, `/rcode-plan` (for UI-heavy phases)
+**Spawned by:** `/orva-ui-phase`, `/orva-plan` (for UI-heavy phases)
 
 **Output:** UI-SPEC.md (component list, design system usage, accessibility checklist) plus WIREFRAMES.md (per-role screen inventory with loading/empty/error states)
 
 ---
 
-#### rcode-reviewer
+#### orva-reviewer
 **Purpose:** Review code for quality and style.
 
-**Spawned by:** `/rcode-review`, `/rcode-audit-fix`
+**Spawned by:** `/orva-review`, `/orva-audit-fix`
 
 **Checks:**
 - Code clarity
@@ -325,10 +325,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-fixer
+#### orva-fixer
 **Purpose:** Auto-fix code review issues.
 
-**Spawned by:** `/rcode-review-fix`, `/rcode-audit-fix`
+**Spawned by:** `/orva-review-fix`, `/orva-audit-fix`
 
 **Implements:**
 - Style fixes
@@ -338,10 +338,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-edge-case-hunter
+#### orva-edge-case-hunter
 **Purpose:** Find error paths and boundary conditions.
 
-**Spawned by:** `/rcode-review --edge-cases`, `/rcode-audit-fix`
+**Spawned by:** `/orva-review --edge-cases`, `/orva-audit-fix`
 
 **Finds:**
 - Uncaught exceptions
@@ -351,10 +351,10 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ---
 
-#### rcode-deviation-analyzer
+#### orva-deviation-analyzer
 **Purpose:** Detect when code deviates from plan.
 
-**Spawned by:** `/rcode-execute` (verification step)
+**Spawned by:** `/orva-execute` (verification step)
 
 **Checks:**
 - Implemented vs. planned scope match
@@ -365,134 +365,134 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 
 ### More Specialized Agents
 
-#### rcode-docs-auditor
+#### orva-docs-auditor
 **Purpose:** Audit documentation completeness and accuracy.
 
-**Spawned by:** `/rcode-docs-update`, `/rcode-secure-phase`
+**Spawned by:** `/orva-docs-update`, `/orva-secure-phase`
 
 ---
 
 
-#### rcode-security-auditor
+#### orva-security-auditor
 **Purpose:** Security-focused code review.
 
-**Spawned by:** `/rcode-secure-phase`, `/rcode-review --attack`
+**Spawned by:** `/orva-secure-phase`, `/orva-review --attack`
 
 ---
 
 ### Team Agents (added in v1.0)
 
-#### rcode-layla 🎭
+#### orva-layla 🎭
 **Purpose:** UX Designer — interaction design, user flows, wireframes, accessibility audits, design systems.
 
-**Spawned by:** `/rcode-council`, design-related discussions
+**Spawned by:** `/orva-council`, design-related discussions
 
 ---
 
-#### rcode-nasser 👥
+#### orva-nasser 👥
 **Purpose:** Engineering Manager — 1:1s, hiring, onboarding, growth plans, performance, team health.
 
-**Spawned by:** `/rcode-council`, people-ops questions
+**Spawned by:** `/orva-council`, people-ops questions
 
 ---
 
-#### rcode-khalid 🚀
+#### orva-khalid 🚀
 **Purpose:** DevOps & Infrastructure — CI/CD, containers, monitoring, deployment pipelines.
 
-**Spawned by:** `/rcode-council`, infrastructure questions
+**Spawned by:** `/orva-council`, infrastructure questions
 
 ---
 
-#### rcode-zahra ✨
+#### orva-zahra ✨
 **Purpose:** Branding & Creative Director — typography, color systems, design tokens, brand consistency.
 
-**Spawned by:** `/rcode-council`, brand-related discussions
+**Spawned by:** `/orva-council`, brand-related discussions
 
 ---
 
-#### rcode-noor 📝
+#### orva-noor 📝
 **Purpose:** Technical Writer — docs, Mermaid diagrams, presentations, changelogs.
 
-**Spawned by:** `/rcode-council`, `/rcode-docs-update`
+**Spawned by:** `/orva-council`, `/orva-docs-update`
 
 ---
 
-#### rcode-ahmed 📋
+#### orva-ahmed 📋
 **Purpose:** Technology & Development Director — delivery coordination, DORA metrics, engineering scorecards.
 
-**Spawned by:** `/rcode-council`, delivery planning
+**Spawned by:** `/orva-council`, delivery planning
 
 ---
 
-#### rcode-hanzla ⚡
+#### orva-hanzla ⚡
 **Purpose:** Senior Full-Stack Engineer — story execution, code implementation, complex features.
 
-**Spawned by:** `/rcode-execute`, `/rcode-dev-story`
+**Spawned by:** `/orva-execute`, `/orva-dev-story`
 
 ---
 
-#### rcode-omar 🔧
+#### orva-omar 🔧
 **Purpose:** Software Engineer — generalist implementation, bug fixes, testing.
 
-**Spawned by:** `/rcode-execute`, `/rcode-dev-story`
+**Spawned by:** `/orva-execute`, `/orva-dev-story`
 
 ---
 
-#### rcode-haitham 💻
+#### orva-haitham 💻
 **Purpose:** Senior Frontend Engineer — React/Next.js, component design, RTL/Arabic layouts, frontend performance.
 
-**Spawned by:** `/rcode-council`, `/rcode-ui-phase`, frontend implementation discussions
+**Spawned by:** `/orva-council`, `/orva-ui-phase`, frontend implementation discussions
 
 ---
 
-#### rcode-yousef ⚙️
+#### orva-yousef ⚙️
 **Purpose:** Senior Backend Engineer — API design, database queries, performance, queues, webhooks.
 
-**Spawned by:** `/rcode-council`, backend implementation discussions
+**Spawned by:** `/orva-council`, backend implementation discussions
 
 ---
 
-#### rcode-zayd 🧠
+#### orva-zayd 🧠
 **Purpose:** Senior ML Engineer — LLM integration, RAG/retrieval, embeddings, prompt engineering, evals.
 
-**Spawned by:** `/rcode-council`, AI/ML feature discussions
+**Spawned by:** `/orva-council`, AI/ML feature discussions
 
 ---
 
-#### rcode-sprint-checker ✅
+#### orva-sprint-checker ✅
 **Purpose:** Verify sprint plans will achieve the phase goal before execution.
 
-**Spawned by:** `/rcode-plan` (post-planner, pre-execution)
+**Spawned by:** `/orva-plan` (post-planner, pre-execution)
 
 **Checks:** Goal-backward analysis — does the plan actually deliver what the phase promises?
 
 ---
 
-#### rcode-ui-auditor 🎨
+#### orva-ui-auditor 🎨
 **Purpose:** Retroactive visual audit of implemented frontend code across 6 quality pillars.
 
-**Spawned by:** `/rcode-ui-review`
+**Spawned by:** `/orva-ui-review`
 
 ---
 
-#### rcode-profiler 👤
+#### orva-profiler 👤
 **Purpose:** Analyze user behavior patterns, create personas, identify usage flows.
 
-**Spawned by:** `/rcode-profile-user`
+**Spawned by:** `/orva-profile-user`
 
 ---
 
-#### rcode-security-adversary 🔴
+#### orva-security-adversary 🔴
 **Purpose:** Adversarial security review — think like an attacker, find exploitation paths.
 
-**Spawned by:** `/rcode-review --attack`, `/rcode-secure-phase`
+**Spawned by:** `/orva-review --attack`, `/orva-secure-phase`
 
 ---
 
-#### rcode-remediation-planner 🔧
+#### orva-remediation-planner 🔧
 **Purpose:** Plan remediation for issues and blockers — create action plans to recover from deviations.
 
-**Spawned by:** `/rcode-correct-course`, post-execute failure workflows
+**Spawned by:** `/orva-correct-course`, post-execute failure workflows
 
 ---
 
@@ -501,14 +501,14 @@ Spawned by specific commands and workflows. Not typically called directly; the s
 You can define your own agents at:
 
 ```
-~/.rcode/agents/rcode-<name>.md
+~/.orva/agents/orva-<name>.md
 ```
 
 They appear in every project without forking. Format:
 
 ```markdown
 ---
-name: rcode-my-expert
+name: orva-my-expert
 alias: my-expert
 role: Your custom role
 model: claude-opus-4-20250514
@@ -519,8 +519,8 @@ model: claude-opus-4-20250514
 
 **Trigger in commands:**
 ```
-/rcode-discuss my-expert should we use this library?
-/rcode-chain my-expert,sadiq,waleed your topic
+/orva-discuss my-expert should we use this library?
+/orva-chain my-expert,sadiq,waleed your topic
 ```
 
 ---
@@ -529,24 +529,24 @@ model: claude-opus-4-20250514
 
 ### Explicitly (by name)
 ```
-/rcode-discuss waleed what's the best stack?
-/rcode-chain researcher,planner,executor "your topic"
+/orva-discuss waleed what's the best stack?
+/orva-chain researcher,planner,executor "your topic"
 ```
 
 ### Implicitly (by panel scorer)
 ```
-/rcode-council should we build this?
+/orva-council should we build this?
 ```
 Scorer picks 3-5 agents based on question keywords.
 
 ### Via specific commands
 ```
-/rcode-plan build auth module
+/orva-plan build auth module
 ```
 Spawns: planner → plan-checker (verification) → may spawn executor
 
 ```
-/rcode-execute .planning/phases/01/PLAN.md
+/orva-execute .planning/phases/01/PLAN.md
 ```
 Spawns: executor → verifier → integration-checker → nyquist-auditor
 
@@ -570,7 +570,7 @@ const KEYWORD_WEIGHTS = {
 Run with `--explain` to see scoring:
 
 ```
-/rcode-council should we move to microservices? --explain
+/orva-council should we move to microservices? --explain
 ```
 
 Output:
@@ -592,7 +592,7 @@ Every agent has documented response constraints:
 3. **Output format** — structured vs. narrative
 4. **Disagreement style** — how they challenge others
 
-Read agent files in `.claude/agents/rcode-*.md` for full definitions.
+Read agent files in `.claude/agents/orva-*.md` for full definitions.
 
 ---
 

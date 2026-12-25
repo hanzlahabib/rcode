@@ -1,6 +1,6 @@
 /**
  * cli/lib/doctor-findings.cjs — ranked, evidence-backed findings for
- * `rcode doctor --tokens` (additive to doctor-tokens.cjs, which measures the
+ * `orva doctor --tokens` (additive to doctor-tokens.cjs, which measures the
  * fixed listing). Strictly read-only: no LLM, no network, no writes, no
  * secret values (MCP server NAMES only). Anything not observable is reported
  * under `unknown`, never as zero. Static byte/char figures are estimates, not
@@ -27,7 +27,7 @@ const real = (p) => { try { return fs.realpathSync(p); } catch { return null; } 
 function hookSubcommands(settings) {
   const found = new Set();
   const walk = (v) => {
-    if (typeof v === 'string') { for (const m of v.matchAll(/rcode-hooks(?:\.cjs)?["']?\s+([a-z-]+)/g)) found.add(m[1]); }
+    if (typeof v === 'string') { for (const m of v.matchAll(/orva-hooks(?:\.cjs)?["']?\s+([a-z-]+)/g)) found.add(m[1]); }
     else if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   };
@@ -58,13 +58,13 @@ function analyze(cwd, measured, { packageRoot } = {}) {
 
   // Duplicate LOADED definitions across active scopes (disk mirrors alone are not flagged).
   if (!sameScope && gClaude && pClaude) {
-    const names = (c) => { try { return fs.readdirSync(path.join(c, 'skills')).filter((n) => n.startsWith('rcode-')); } catch { return []; } };
+    const names = (c) => { try { return fs.readdirSync(path.join(c, 'skills')).filter((n) => n.startsWith('orva-')); } catch { return []; } };
     const g = new Set(names(gClaude));
     const dup = names(pClaude).filter((n) => g.has(n));
     if (dup.length) {
       findings.push(finding({
         id: 'duplicate-loaded-skills', severity: 'medium',
-        title: `${dup.length} rcode skills are installed in BOTH the global and the project scope`,
+        title: `${dup.length} orva skills are installed in BOTH the global and the project scope`,
         evidence: dup.slice(0, 5).map((n) => `.claude/skills/${n}`),
         remedy: 'Keep one scope (project-local first). Remove the other with the installer, after a diff/backup.',
         confidence: 'high', requires_confirmation: true,
@@ -96,8 +96,8 @@ function analyze(cwd, measured, { packageRoot } = {}) {
       findings.push(finding({
         id: 'safety-hooks-not-registered', severity: 'high',
         title: `Safety hook(s) not registered: ${missing.join(', ')}`,
-        evidence: [`registered rcode hooks: ${[...registered].sort().join(', ') || 'none'}`, 'checked: global, project and local .claude/settings*.json'],
-        remedy: 'Enable the opt-in hooks (rcode enable-hooks). Until then the guard rules are prose only and cannot block anything.',
+        evidence: [`registered orva hooks: ${[...registered].sort().join(', ') || 'none'}`, 'checked: global, project and local .claude/settings*.json'],
+        remedy: 'Enable the opt-in hooks (orva enable-hooks). Until then the guard rules are prose only and cannot block anything.',
         confidence: 'high', requires_confirmation: true,
       }));
     }
@@ -120,7 +120,7 @@ function analyze(cwd, measured, { packageRoot } = {}) {
   } else if (!cj) unknown.push('mcp: ~/.claude.json not readable; server count unknown');
 
   // state.json size.
-  const stateFile = path.join(cwd, '.rcode', 'state.json');
+  const stateFile = path.join(cwd, '.orva', 'state.json');
   try {
     const bytes = fs.statSync(stateFile).size;
     if (bytes > STATE_BRIEF_THRESHOLD_BYTES) {
@@ -128,21 +128,21 @@ function analyze(cwd, measured, { packageRoot } = {}) {
         id: 'large-state-json', severity: 'medium',
         title: `state.json is ${bytes} bytes; reading it raw into context is expensive`,
         evidence: [path.relative(cwd, stateFile)], tokens_est: Math.ceil(bytes / 4),
-        remedy: 'Use `rcode-tools state brief` (a bounded projection) instead of cat-ing state.json.',
+        remedy: 'Use `orva-tools state brief` (a bounded projection) instead of cat-ing state.json.',
         confidence: 'high',
       }));
     }
   } catch { /* no state.json */ }
 
-  // Installed-vs-package drift (content hash of rcode-* agent files).
+  // Installed-vs-package drift (content hash of orva-* agent files).
   if (packageRoot) {
     let drifted = 0; let compared = 0;
     for (const claude of [gClaude, pClaude].filter(Boolean)) {
       const dir = path.join(claude, 'agents');
       let files = [];
-      try { files = fs.readdirSync(dir).filter((n) => n.startsWith('rcode-') && n.endsWith('.md')); } catch { /* none */ }
+      try { files = fs.readdirSync(dir).filter((n) => n.startsWith('orva-') && n.endsWith('.md')); } catch { /* none */ }
       for (const n of files) {
-        const src = sha(path.join(packageRoot, 'rcode', 'agents', n));
+        const src = sha(path.join(packageRoot, 'orva', 'agents', n));
         if (!src) continue;
         compared++;
         if (src !== sha(path.join(dir, n))) drifted++;
@@ -152,8 +152,8 @@ function analyze(cwd, measured, { packageRoot } = {}) {
     if (drifted > 0) {
       findings.push(finding({
         id: 'installed-agents-drift', severity: 'low',
-        title: `${drifted} of ${compared} installed rcode agents differ from this package version`,
-        evidence: ['compared sha256 of installed .claude/agents/rcode-*.md with the package copy'],
+        title: `${drifted} of ${compared} installed orva agents differ from this package version`,
+        evidence: ['compared sha256 of installed .claude/agents/orva-*.md with the package copy'],
         remedy: 'Re-run the installer (it backs up modified files first) or review the local edits.',
         confidence: 'high', requires_confirmation: true,
       }));
@@ -162,20 +162,20 @@ function analyze(cwd, measured, { packageRoot } = {}) {
 
   // Usage telemetry availability: absent data is unknown, not zero.
   let usageLines = null;
-  try { usageLines = fs.readFileSync(path.join(cwd, '.rcode', 'telemetry', 'cost.jsonl'), 'utf8').split('\n').filter(Boolean).length; } catch { /* absent */ }
-  if (usageLines == null) unknown.push('provider_token_usage: no .rcode/telemetry/cost.jsonl; measured usage is unknown (static estimates only)');
-  else if (usageLines === 0) unknown.push('provider_token_usage: .rcode/telemetry/cost.jsonl is empty');
+  try { usageLines = fs.readFileSync(path.join(cwd, '.orva', 'telemetry', 'cost.jsonl'), 'utf8').split('\n').filter(Boolean).length; } catch { /* absent */ }
+  if (usageLines == null) unknown.push('provider_token_usage: no .orva/telemetry/cost.jsonl; measured usage is unknown (static estimates only)');
+  else if (usageLines === 0) unknown.push('provider_token_usage: .orva/telemetry/cost.jsonl is empty');
 
   // Memory injected at session start (bounded by its own cap).
   try {
-    const ms = require(path.join(packageRoot || path.join(__dirname, '..', '..'), 'rcode', 'bin', 'lib', 'memory-select.cjs'));
+    const ms = require(path.join(packageRoot || path.join(__dirname, '..', '..'), 'orva', 'bin', 'lib', 'memory-select.cjs'));
     const ctx = ms.formatMemoryContext(ms.selectMemoryChunks(cwd));
     if (ctx) {
       const capped = ms.capMemoryContext(ctx).length;
       findings.push(finding({
         id: 'memory-injection-size', severity: 'info',
         title: `Session-start memory injection is ~${Math.ceil(capped / 4)} tok (estimated), capped at ${ms.SESSION_START_MEMORY_MAX_CHARS} chars`,
-        evidence: ['.rcode/memory'], tokens_est: Math.ceil(capped / 4), confidence: 'high',
+        evidence: ['.orva/memory'], tokens_est: Math.ceil(capped / 4), confidence: 'high',
         remedy: 'No action needed unless this is large relative to the task; the cap is enforced.',
       }));
     }

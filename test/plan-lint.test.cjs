@@ -7,8 +7,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const { lintPhaseDir } = require('../rcode/bin/lib/plan-lint.cjs');
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const { lintPhaseDir } = require('../orva/bin/lib/plan-lint.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 
 const task = (id, o = {}) => `<task id="${id}" type="auto">\n<title>${o.title ?? 't'}</title>\n<files>${o.files ?? 'src/a.ts'}</files>\n<action>${o.action ?? 'do it'}</action>\n<verify>\n  <automated>${o.auto ?? 'node --test'}</automated>\n</verify>\n<done>${o.done ?? 'passes'}</done>\n</task>`;
 function plan(id, { deps = [], files = ['src/a.ts'], extra = '', wave, tasks, mustHaves = true } = {}) {
@@ -84,8 +84,8 @@ test('an empty phase directory is reported, not crashed on', () => {
 
 test('CLI: plan lint exits 1 with JSON on errors, 0 when clean, and finds the phase by number', () => {
   const { root } = phase({ '9.1': plan('9.1', { files: ['a/'] }), '9.2': plan('9.2', { deps: ['9.1'], files: ['b/'] }) });
-  fs.mkdirSync(path.join(root, '.rcode'));
-  const run = (...a) => spawnSync(process.execPath, [TOOLS, 'plan', 'lint', ...a], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
+  fs.mkdirSync(path.join(root, '.orva'));
+  const run = (...a) => spawnSync(process.execPath, [TOOLS, 'plan', 'lint', ...a], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' });
   const ok = run('9'); assert.strictEqual(ok.status, 0, ok.stderr); assert.strictEqual(JSON.parse(ok.stdout).ok, true);
   const missing = run('77'); assert.strictEqual(missing.status, 1); assert.match(JSON.parse(missing.stdout).errors[0].message, /phase not found/);
   fs.writeFileSync(path.join(root, '.planning', 'phases', '9-demo', '9.3-SPRINT.md'), plan('9.3', { files: ['a/'] }));
@@ -108,8 +108,8 @@ test('the lint is read-only and survives every real plan in this repo (no crash,
 });
 
 test('the plan workflow runs `plan lint` before spawning the sprint-checker and gates on its errors', () => {
-  const t = fs.readFileSync(path.join(__dirname, '..', 'rcode', 'workflows', 'plan', 'steps', '06-checker-revision.md'), 'utf8');
-  const lintAt = t.indexOf('plan lint'); const spawnAt = t.indexOf('## 10. Spawn rcode-sprint-checker Agent');
+  const t = fs.readFileSync(path.join(__dirname, '..', 'orva', 'workflows', 'plan', 'steps', '06-checker-revision.md'), 'utf8');
+  const lintAt = t.indexOf('plan lint'); const spawnAt = t.indexOf('## 10. Spawn orva-sprint-checker Agent');
   assert.ok(lintAt > -1 && lintAt < spawnAt, 'lint comes first');
   assert.match(t, /Exit 1 \(errors\):\*\* do NOT spawn the checker/);
 });

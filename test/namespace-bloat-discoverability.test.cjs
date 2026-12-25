@@ -1,6 +1,6 @@
 'use strict';
 /**
- * FIXLIST #12 — duplicate rihal- and rcode- roster cleanup must be discoverable
+ * FIXLIST #12 — duplicate rihal- and orva- roster cleanup must be discoverable
  * from install warning + getting-started / install docs (tooling already exists).
  */
 const { test } = require('node:test');
@@ -12,8 +12,8 @@ const ROOT = path.join(__dirname, '..');
 
 test('install warn points at migrate-namespace --yes and doctor', () => {
   const src = fs.readFileSync(path.join(ROOT, 'cli', 'install.js'), 'utf8');
-  assert.match(src, /rcode migrate-namespace --yes/);
-  assert.match(src, /rcode doctor/);
+  assert.match(src, /orva migrate-namespace --yes/);
+  assert.match(src, /orva doctor/);
   assert.match(src, /doubles slash\/skill roster size/);
 });
 

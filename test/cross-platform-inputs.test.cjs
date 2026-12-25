@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
+const lib = path.join(__dirname, '..', 'orva', 'bin', 'lib');
 const { route } = require(path.join(lib, 'route.cjs'));
 const S = require(path.join(lib, 'scheduler.cjs'));
 const { extractPaths, promptFacts } = require(path.join(lib, 'prompt-facts.cjs'));
@@ -34,7 +34,7 @@ test('prompt facts: Windows paths are recognised, stray backslash escapes are no
   assert.deepStrictEqual(extractPaths('fix src\\util\\format.ts please'), ['src/util/format.ts']);
   assert.deepStrictEqual(extractPaths('the log said a\\nb and c\\td'), []);
   assert.strictEqual(promptFacts('rename foo to bar in src\\util\\format.ts').files[0], 'src/util/format.ts');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-xp-')); fs.mkdirSync(path.join(root, '.rcode'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-xp-')); fs.mkdirSync(path.join(root, '.orva'));
   assert.strictEqual(D.start(root, { prompt: 'rename foo to bar in src\\util\\format.ts' }).level, 'L1', 'a precise Windows path avoids the unknown-scope L2');
   assert.strictEqual(D.start(root, { prompt: 'fix the typo in docs\\guide\\setup.md' }).level, 'L0');
 });

@@ -106,7 +106,7 @@ function runOne({ config, task, pilot, claudeBin = 'claude', legacyRoot, ablate 
     exit_code: r.status, signal: r.signal || null, timed_out: !!(r.error && r.error.code === 'ETIMEDOUT'), limit_or_charge_signal: limitHit, limit_evidence: limitEvidence,
     task_correct: TASKS[task].check(dir),
     // Evidence the framework hooks actually ran in headless mode (otherwise this run did not measure the framework).
-    dispatch_level_recorded: (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, '.rcode', 'dispatch', 'current.json'), 'utf8')).level; } catch { return null; } })(),
+    dispatch_level_recorded: (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, '.orva', 'dispatch', 'current.json'), 'utf8')).level; } catch { return null; } })(),
     ...parsed, setting_sources: 'project', mcp: 'strict-empty', cache_state: 'not controlled (warm cache possible)', fixture: path.basename(dir),
   };
   fs.mkdirSync(path.dirname(rawPath), { recursive: true });

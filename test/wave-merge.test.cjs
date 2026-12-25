@@ -7,10 +7,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
+const lib = path.join(__dirname, '..', 'orva', 'bin', 'lib');
 const W = require(path.join(lib, 'wave-merge.cjs'));
 const L = require(path.join(lib, 'run-ledger.cjs'));
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 
 const git = (cwd, ...a) => { const r = spawnSync('git', a, { cwd, encoding: 'utf8' }); return r.stdout.trim(); };
 function repo() {
@@ -52,7 +52,7 @@ test('P1-06-C02: conflicting file -> merge aborted, both branches and a clean tr
   assert.strictEqual(r.result, 'conflict');
   assert.deepStrictEqual(r.files, ['shared.txt']);
   assert.strictEqual(git(root, 'rev-parse', 'HEAD'), head, 'integration untouched');
-  assert.strictEqual(git(root, 'status', '--porcelain', '--', ':!.rcode'), '', 'tree clean after abort');
+  assert.strictEqual(git(root, 'status', '--porcelain', '--', ':!.orva'), '', 'tree clean after abort');
   assert.ok(git(root, 'rev-parse', 'w1'), 'worker branch kept');
   assert.ok(L.readEvents(dir).events.some((e) => e.type === 'wave_merge' && e.result === 'conflict'));
 });
@@ -103,8 +103,8 @@ test('worktree removal does not force: a worktree with changes survives', () => 
   assert.ok(fs.existsSync(path.join(wt, 'precious.txt')));
 });
 
-test('preflight reports dirty files, HEAD and stash refs; ignores .rcode bookkeeping', () => {
-  const root = repo(); fs.mkdirSync(path.join(root, '.rcode')); fs.writeFileSync(path.join(root, '.rcode', 'x'), '1');
+test('preflight reports dirty files, HEAD and stash refs; ignores .orva bookkeeping', () => {
+  const root = repo(); fs.mkdirSync(path.join(root, '.orva')); fs.writeFileSync(path.join(root, '.orva', 'x'), '1');
   assert.strictEqual(W.preflight(root).clean, true);
   fs.writeFileSync(path.join(root, 'shared.txt'), 'changed\n');
   const p = W.preflight(root);
@@ -114,7 +114,7 @@ test('preflight reports dirty files, HEAD and stash refs; ignores .rcode bookkee
 
 test('CLI: wave preflight returns the JSON envelope', () => {
   const root = repo();
-  const r = spawnSync(process.execPath, [TOOLS, 'wave', 'preflight'], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [TOOLS, 'wave', 'preflight'], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' });
   const env = JSON.parse(r.stdout);
   assert.strictEqual(env.ok, true);
   assert.strictEqual(env.data.clean, true);

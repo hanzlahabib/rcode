@@ -1,8 +1,8 @@
 /**
- * cli/lib/token-estimate.cjs — the single token estimator for rcode.
+ * cli/lib/token-estimate.cjs — the single token estimator for orva.
  *
  * Shared by scripts/token-budget.cjs (the CI gate, measured from repo source)
- * and `rcode doctor --tokens` (measured from what is on disk). Keeping one
+ * and `orva doctor --tokens` (measured from what is on disk). Keeping one
  * implementation means a doctor figure and a gate figure are comparable.
  *
  * Tokens are chars / 4: crude but stable, dependency-free and monotonic, which

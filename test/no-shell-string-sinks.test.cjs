@@ -8,7 +8,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
-const DIRS = ['cli', 'rcode/bin', 'server', 'scripts'];
+const DIRS = ['cli', 'orva/bin', 'server', 'scripts'];
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

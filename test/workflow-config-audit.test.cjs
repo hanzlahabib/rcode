@@ -2,7 +2,7 @@
  * workflow-config-audit gate (#945).
  *
  * cmdWorkflowConfigAudit scans workflows for stale `.planning/config.json`
- * references (the config moved to `.rcode/config.yaml`, #733). The command
+ * references (the config moved to `.orva/config.yaml`, #733). The command
  * existed but nothing ran it, so stale refs could accumulate undetected. This
  * test exercises it and fails if any workflow still references the old config.
  *
@@ -14,11 +14,11 @@ const assert = require('node:assert');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-const TOOLS = path.resolve(__dirname, '../rcode/bin/rcode-tools.cjs');
+const TOOLS = path.resolve(__dirname, '../orva/bin/orva-tools.cjs');
 
 test('no workflow references the stale .planning/config.json', () => {
   const out = execFileSync(process.execPath, [TOOLS, 'workflow-config-audit'], {
-    env: { ...process.env, RCODE_PROJECT_ROOT: path.resolve(__dirname, '..') },
+    env: { ...process.env, ORVA_PROJECT_ROOT: path.resolve(__dirname, '..') },
     encoding: 'utf8',
   });
   const res = JSON.parse(out);

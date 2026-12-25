@@ -8,7 +8,7 @@
  *
  * Snapshot baseline 2026-04-30: 5 missing refs (tracked in #483 —
  * source-vs-install layout drift). They resolve in the source layout
- * (rcode/) but not the install layout (.rcode/). Test ratchets the
+ * (orva/) but not the install layout (.orva/). Test ratchets the
  * count down as #483 gets fixed.
  *
  * Run: node --test test/at-ref-parity.test.cjs
@@ -20,11 +20,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCAN_DIR = path.join(PROJECT_ROOT, 'rcode');
-const RCODE_MIRROR = path.join(PROJECT_ROOT, '.rcode');
+const SCAN_DIR = path.join(PROJECT_ROOT, 'orva');
+const ORVA_MIRROR = path.join(PROJECT_ROOT, '.orva');
 const BASELINE_BROKEN_REFS = 0;
 
-const REF_RE = /@((?:\.rcode|rcode)\/[a-zA-Z0-9_/.\-]+\.md)/g;
+const REF_RE = /@((?:\.orva|orva)\/[a-zA-Z0-9_/.\-]+\.md)/g;
 
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -36,16 +36,16 @@ function walk(dir, out = []) {
   return out;
 }
 
-// `.rcode/` is the install-time mirror of the `rcode/` source tree. A
-// `@.rcode/<rest>` ref is valid if it resolves in EITHER layout — the install
-// copy OR the `rcode/<rest>` source. Checking only the install copy produces
+// `.orva/` is the install-time mirror of the `orva/` source tree. A
+// `@.orva/<rest>` ref is valid if it resolves in EITHER layout — the install
+// copy OR the `orva/<rest>` source. Checking only the install copy produces
 // false positives whenever the local install is stale (#761 / #483).
 //
-// `.rcode/skills/<name>/...` is a special case: install flattens each
-// `rcode/skills/<category>/<name>/` directory (category = core, agents, seo,
-// dev-practices, ...) into `.rcode/skills/<name>/` — the category folder is
-// stripped. A naive `rcode/` + rest check can't find the real source for
-// these, so also try every category directory under `rcode/skills/`.
+// `.orva/skills/<name>/...` is a special case: install flattens each
+// `orva/skills/<category>/<name>/` directory (category = core, agents, seo,
+// dev-practices, ...) into `.orva/skills/<name>/` — the category folder is
+// stripped. A naive `orva/` + rest check can't find the real source for
+// these, so also try every category directory under `orva/skills/`.
 const SKILLS_CATEGORIES = fs.existsSync(path.join(SCAN_DIR, 'skills'))
   ? fs.readdirSync(path.join(SCAN_DIR, 'skills'), { withFileTypes: true })
       .filter((e) => e.isDirectory())
@@ -54,13 +54,13 @@ const SKILLS_CATEGORIES = fs.existsSync(path.join(SCAN_DIR, 'skills'))
 
 function refResolves(ref) {
   if (fs.existsSync(path.join(PROJECT_ROOT, ref))) return true;
-  if (ref.startsWith('.rcode/')) {
-    const rest = ref.slice('.rcode/'.length);
-    if (fs.existsSync(path.join(PROJECT_ROOT, 'rcode/' + rest))) return true;
+  if (ref.startsWith('.orva/')) {
+    const rest = ref.slice('.orva/'.length);
+    if (fs.existsSync(path.join(PROJECT_ROOT, 'orva/' + rest))) return true;
     if (rest.startsWith('skills/')) {
-      const afterSkills = rest.slice('skills/'.length); // e.g. "rcode-init/SKILL.md"
+      const afterSkills = rest.slice('skills/'.length); // e.g. "orva-init/SKILL.md"
       return SKILLS_CATEGORIES.some((cat) =>
-        fs.existsSync(path.join(PROJECT_ROOT, 'rcode/skills', cat, afterSkills)),
+        fs.existsSync(path.join(PROJECT_ROOT, 'orva/skills', cat, afterSkills)),
       );
     }
     return false;
@@ -70,8 +70,8 @@ function refResolves(ref) {
 
 function findBrokenRefs() {
   const broken = new Set();
-  // Scan both the source tree (rcode/) and the install-mirror (.rcode/)
-  const scanDirs = [SCAN_DIR, RCODE_MIRROR];
+  // Scan both the source tree (orva/) and the install-mirror (.orva/)
+  const scanDirs = [SCAN_DIR, ORVA_MIRROR];
   for (const dir of scanDirs) {
     for (const f of walk(dir)) {
       const text = fs.readFileSync(f, 'utf8');

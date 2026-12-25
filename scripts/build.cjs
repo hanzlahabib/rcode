@@ -1,8 +1,8 @@
 /**
- * scripts/build.cjs — esbuild bundler for the rcode CLI (#245)
+ * scripts/build.cjs — esbuild bundler for the orva CLI (#245)
  *
  * Bundles cli/index.js + all devDependency packages into a single
- * self-contained dist/rcode.js. The published npm artifact has zero
+ * self-contained dist/orva.js. The published npm artifact has zero
  * external requires — all packages are inlined.
  *
  * Run: node scripts/build.cjs
@@ -16,7 +16,7 @@ const path = require('path');
 const fs = require('fs');
 
 const ROOT = path.resolve(__dirname, '..');
-const OUT = path.join(ROOT, 'dist', 'rcode.js');
+const OUT = path.join(ROOT, 'dist', 'orva.js');
 
 fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
 
@@ -51,11 +51,11 @@ if (result.errors && result.errors.length > 0) {
 // may have preserved from the source file to avoid a duplicate on line 2.
 let bundle = fs.readFileSync(OUT, 'utf8');
 bundle = bundle.replace(/^#!.*\n/, '');  // strip any existing shebang
-bundle = '#!/usr/bin/env node\n/* rcode — built with esbuild. Source: github.com/hanzlahabib/rcode */\n' + bundle;
+bundle = '#!/usr/bin/env node\n/* orva — built with esbuild. Source: github.com/hanzlahabib/rcode */\n' + bundle;
 fs.writeFileSync(OUT, bundle, 'utf8');
 
 // Make the bundle executable
 fs.chmodSync(OUT, 0o755);
 
 const sizeKb = (fs.statSync(OUT).size / 1024).toFixed(1);
-console.log(`✓ dist/rcode.js  ${sizeKb} KB`);
+console.log(`✓ dist/orva.js  ${sizeKb} KB`);

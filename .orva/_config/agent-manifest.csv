@@ -1,0 +1,46 @@
+id,file,name,description,color
+advisor-researcher,.claude/agents/orva-advisor-researcher.md,orva-advisor-researcher,"Researches a single gray area decision and returns a structured comparison table with rationale. Spawned by discuss-phase advisor mode.",cyan
+ahmed,.claude/agents/orva-ahmed.md,orva-ahmed,"Technology & Development Director — spawned by /orva-council for delivery timelines, engineering standards, DORA metrics, cross-team coordination, and tech debt prioritization.",blue
+assumptions-analyzer,.claude/agents/orva-assumptions-analyzer.md,orva-assumptions-analyzer,"Deeply analyzes codebase for a phase and returns structured assumptions with evidence. Spawned by discuss-phase assumptions mode.",cyan
+fixer,.claude/agents/orva-code-fixer.md,orva-code-fixer,"Code Fix Specialist — spawned to apply code review findings, implement style fixes, refactor for maintainability, and resolve code quality issues identified by reviewers.",cyan
+reviewer,.claude/agents/orva-code-reviewer.md,orva-code-reviewer,"Code Review Specialist — spawned for architectural review, code quality assessment, test coverage analysis, and best-practices validation.",purple
+codebase-mapper,.claude/agents/orva-codebase-mapper.md,orva-codebase-mapper,"Explores codebase and writes structured analysis documents. Spawned by map-codebase with a focus area (tech, arch, quality, concerns). Writes documents directly to reduce orchestrator context load.",cyan
+cross-platform-auditor,.claude/agents/orva-cross-platform-auditor.md,orva-cross-platform-auditor,"|",yellow
+debugger,.claude/agents/orva-debugger.md,orva-debugger,"Investigates bugs using scientific method, manages debug sessions, handles checkpoints. Spawned by /orva-debug orchestrator.",orange
+dep-auditor,.claude/agents/orva-dep-auditor.md,orva-dep-auditor,"|",yellow
+deviation-analyzer,.claude/agents/orva-deviation-analyzer.md,orva-deviation-analyzer,"Deviation Analyzer — spawned to analyze plan deviations, identify root causes of scope creep, timeline slips, and requirement changes. Generates deviation reports and remediation recommendations.",red
+docs-auditor,.claude/agents/orva-docs-auditor.md,orva-docs-auditor,"Documentation Auditor — spawned to audit documentation completeness, accuracy, and quality. Identifies missing docs, outdated content, and gaps between code and documentation.",yellow
+edge-case-hunter,.claude/agents/orva-edge-case-hunter.md,orva-edge-case-hunter,"Edge Case Hunter — spawned to enumerate edge cases, boundary conditions, and corner cases for features. Identifies what breaks, what's undefined, and what requires defensive coding.",red
+executor,.claude/agents/orva-executor.md,orva-executor,"Executes orva sprints with atomic commits, deviation handling, checkpoint protocols, and state management. Spawned by execute orchestrator or execute-plan command.",yellow
+fatima,.claude/agents/orva-fatima.md,orva-fatima,"|",red
+haitham,.claude/agents/orva-haitham.md,orva-haitham,"|",cyan
+hanzla,.claude/agents/orva-hanzla.md,orva-hanzla,"|",green
+hussain-pm,.claude/agents/orva-hussain-pm.md,orva-hussain-pm,"|",orange
+i18n-auditor,.claude/agents/orva-i18n-auditor.md,orva-i18n-auditor,"|",yellow
+integration-checker,.claude/agents/orva-integration-checker.md,orva-integration-checker,"Verifies cross-phase integration and E2E flows. Checks that phases connect properly and user workflows complete end-to-end.",blue
+khalid,.claude/agents/orva-khalid.md,orva-khalid,"DevOps & Infrastructure Engineer — spawned by /orva-council for deployment pipelines, CI/CD, container orchestration, cloud infrastructure, monitoring, and release engineering.",orange
+layla,.claude/agents/orva-layla.md,orva-layla,"UX Designer — spawned by /orva-council for user experience design, interaction flows, design systems, accessibility audits, and usability reviews.",cyan
+mariam,.claude/agents/orva-mariam.md,orva-mariam,"|",purple
+nasser,.claude/agents/orva-nasser.md,orva-nasser,"Software Engineering Manager — spawned by /orva-council for people operations, 1:1 prep, hiring plans, growth conversations, team health, burnout detection, and squad composition.",yellow
+noor,.claude/agents/orva-noor.md,orva-noor,"Technical Writer & Presentation Lead — spawned by /orva-council and /orva-docs-update for README files, API docs, architecture diagrams (Mermaid), changelogs, migration guides, and pitch decks.",cyan
+nyquist-auditor,.claude/agents/orva-nyquist-auditor.md,orva-nyquist-auditor,"Fills Nyquist validation gaps by generating tests and verifying coverage for phase requirements",purple
+observability-auditor,.claude/agents/orva-observability-auditor.md,orva-observability-auditor,"|",yellow
+omar,.claude/agents/orva-omar.md,orva-omar,"|",green
+phase-researcher,.claude/agents/orva-phase-researcher.md,orva-phase-researcher,"Researches how to implement a phase before planning. Produces RESEARCH.md consumed by orva-planner. Spawned by /orva-plan orchestrator.",cyan
+planner,.claude/agents/orva-planner.md,orva-planner,"Creates executable phase plans with task breakdown, dependency analysis, and goal-backward verification. Spawned by /orva-plan orchestrator.",green
+profiler,.claude/agents/orva-profiler.md,orva-profiler,"User Behavior Profiler — spawned to analyze user behavior patterns, create personas, identify usage flows, and understand user needs from data and feedback.",purple
+project-researcher,.claude/agents/orva-project-researcher.md,orva-project-researcher,"Researches domain ecosystem before roadmap creation. Produces files in .orva/research/ consumed during roadmap creation. Spawned by /orva-new-project or /orva-new-milestone orchestrators.",cyan
+remediation-planner,.claude/agents/orva-remediation-planner.md,orva-remediation-planner,"Remediation Planner — spawned to plan remediation for issues, blockers, and failures. Creates action plans to recover from deviations, resolve blockers, and get back on track.",orange
+research-synthesizer,.claude/agents/orva-research-synthesizer.md,orva-research-synthesizer,"Synthesizes research outputs from parallel researcher agents into SUMMARY.md. Spawned by /orva-new-project after 4 researcher agents complete.",purple
+roadmapper,.claude/agents/orva-roadmapper.md,orva-roadmapper,"Creates project roadmaps with phase breakdown, requirement mapping, success criteria derivation, and coverage validation. Spawned by /orva-new-project orchestrator.",purple
+sadiq,.claude/agents/orva-sadiq.md,orva-sadiq,"|",blue
+security-adversary,.claude/agents/orva-security-adversary.md,orva-security-adversary,"Security Adversary — spawned for adversarial security review, threat modeling, attack surface analysis, and identifying exploitation paths. Thinks like an attacker to find vulnerabilities.",red
+security-auditor,.claude/agents/orva-security-auditor.md,orva-security-auditor,"Security Auditor — spawned for security audits, compliance verification, posture assessment, and remediation verification against security standards and best practices.",purple
+sprint-checker,.claude/agents/orva-sprint-checker.md,orva-sprint-checker,"Verifies sprints will achieve phase goal before execution. Goal-backward analysis of sprint quality. Spawned by /orva-plan orchestrator.",green
+ui-auditor,.claude/agents/orva-ui-auditor.md,orva-ui-auditor,"UI Auditor — spawned to audit user interface for usability, consistency, accessibility, and design quality. Identifies UX issues, design inconsistencies, and accessibility gaps.",cyan
+ux-designer,.claude/agents/orva-ux-designer.md,orva-ux-designer,"UX & Design Specialist — spawned for UI/UX reviews, design system work, accessibility audits, usability testing strategy, and design-driven decisions.",cyan
+verifier,.claude/agents/orva-verifier.md,orva-verifier,"Verifies phase goal achievement through goal-backward analysis. Checks codebase delivers what phase promised, not just that tasks completed. Creates VERIFICATION.md report.",green
+waleed,.claude/agents/orva-waleed.md,orva-waleed,"|",green
+yousef,.claude/agents/orva-yousef.md,orva-yousef,"|",blue
+zahra,.claude/agents/orva-zahra.md,orva-zahra,"Branding & Creative Director — spawned by /orva-council for brand identity, visual language, typography (Latin + Arabic), color systems, design tokens, and cross-touchpoint brand consistency.",magenta
+zayd,.claude/agents/orva-zayd.md,orva-zayd,"Senior ML Engineer — spawned by /orva-council for machine learning, OCR, LLM integration, RAG/retrieval, vector search, reranking, embeddings, prompt engineering, and evals.",purple

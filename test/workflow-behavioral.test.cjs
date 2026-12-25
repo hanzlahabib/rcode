@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const WF = path.join(ROOT, 'rcode', 'workflows');
+const WF = path.join(ROOT, 'orva', 'workflows');
 const { readWorkflowWithSteps } = require('./helpers/workflow-text.cjs');
 
 function wf(name) {
@@ -28,7 +28,7 @@ function wf(name) {
 
 test('execute.md calls record-execution after phase complete', () => {
   const text = wf('execute.md');
-  const completeIdx = text.search(/rcode-tools\.cjs"\s+phase\s+complete/);
+  const completeIdx = text.search(/orva-tools\.cjs"\s+phase\s+complete/);
   assert.ok(completeIdx > -1, 'execute.md must call phase complete');
   const after = text.slice(completeIdx);
   assert.ok(
@@ -40,16 +40,16 @@ test('execute.md calls record-execution after phase complete', () => {
 test('execute.md has snapshot tag creation before execution', () => {
   const text = wf('execute.md');
   assert.ok(
-    /rcode\/snapshot\/phase/.test(text),
+    /orva\/snapshot\/phase/.test(text),
     'execute.md must create a pre-execution snapshot git tag',
   );
 });
 
-test('execute.md spawns rcode-executor (not general-purpose)', () => {
+test('execute.md spawns orva-executor (not general-purpose)', () => {
   const text = wf('execute.md');
   assert.ok(
-    /subagent_type.*rcode-executor/.test(text),
-    'execute.md must spawn rcode-executor, not general-purpose',
+    /subagent_type.*orva-executor/.test(text),
+    'execute.md must spawn orva-executor, not general-purpose',
   );
   assert.ok(
     !/subagent_type.*general-purpose/.test(text),
@@ -143,7 +143,7 @@ test('health.md runs 9 checks (not 6)', () => {
 test('dashboard.md resolves local npm package installs', () => {
   const text = wf('dashboard.md');
   assert.ok(
-    /node_modules\/@hanzlaa\/rcode\/server\/dashboard\.js/.test(text),
+    /node_modules\/orva\/server\/dashboard\.js/.test(text),
     'dashboard.md must check local node_modules before global install fallbacks',
   );
 });
@@ -152,15 +152,15 @@ test('dashboard.md resolves local npm package installs', () => {
 
 test('delegating workflows resolve flat installed skill paths first', () => {
   for (const [file, skill] of [
-    ['create-prd.md', 'rcode-create-prd'],
-    ['create-architecture.md', 'rcode-create-architecture'],
-    ['retrospective.md', 'rcode-retrospective'],
-    ['sprint-planning.md', 'rcode-sprint-planning'],
+    ['create-prd.md', 'orva-create-prd'],
+    ['create-architecture.md', 'orva-create-architecture'],
+    ['retrospective.md', 'orva-retrospective'],
+    ['sprint-planning.md', 'orva-sprint-planning'],
   ]) {
     const text = wf(file);
     assert.ok(
-      text.includes(`.rcode/skills/${skill}/workflow.md`) || text.includes(`.rcode/skills/${skill}/SKILL.md`),
-      `${file} must reference the flat installed .rcode/skills/${skill} path`,
+      text.includes(`.orva/skills/${skill}/workflow.md`) || text.includes(`.orva/skills/${skill}/SKILL.md`),
+      `${file} must reference the flat installed .orva/skills/${skill} path`,
     );
   }
 });

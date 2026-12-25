@@ -3,7 +3,7 @@
  * `npm pack` / `npm publish` (#852).
  *
  * WHY: All devDependencies (picocolors, nanospinner, fast-glob, semver, zod,
- * diff, @clack/prompts, esbuild) are bundled into dist/rcode.js via esbuild
+ * diff, @clack/prompts, esbuild) are bundled into dist/orva.js via esbuild
  * and are NOT needed at runtime by consumers. Publishing them in
  * devDependencies causes pnpm to try to hoist/resolve them in workspace
  * installs, which triggers spurious ENOENT WARN messages about ts-node bin
@@ -31,7 +31,7 @@ const pkg = JSON.parse(fs.readFileSync(PKG_PATH, 'utf8'));
 // Back up the original so postpack-restore.cjs can recover it.
 fs.writeFileSync(BACKUP_PATH, JSON.stringify(pkg, null, 2) + '\n');
 
-// Strip devDependencies — all are bundled into dist/rcode.js.
+// Strip devDependencies — all are bundled into dist/orva.js.
 const published = { ...pkg };
 delete published.devDependencies;
 

@@ -24,14 +24,14 @@ for (const name of SPLIT) {
   test(`${name}: every step file is listed in the orchestrator table, without @`, () => {
     assert.ok(files.length > 0);
     for (const f of files) {
-      const rel = `.rcode/workflows/${name}/steps/${f}`;
+      const rel = `.orva/workflows/${name}/steps/${f}`;
       assert.ok(orchestrator.includes(`\`${rel}\``), `${rel} is not referenced`);
       assert.ok(!orchestrator.includes(`@${rel}`), `${rel} must not be an @-include`);
     }
   });
 
   test(`${name}: every table row points at an existing step; steps are at most ${MAX_STEP_LINES} lines`, () => {
-    const refs = [...orchestrator.matchAll(/`\.rcode\/workflows\/([^/]+)\/steps\/([^`]+)`/g)];
+    const refs = [...orchestrator.matchAll(/`\.orva\/workflows\/([^/]+)\/steps\/([^`]+)`/g)];
     assert.equal(refs.length, files.length);
     for (const [, wf, f] of refs) {
       assert.equal(wf, name);

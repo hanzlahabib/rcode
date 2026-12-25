@@ -85,12 +85,12 @@ function OfflineBanner({ offline }) {
   return html`<div class="offline-banner" role="alert">⚠ Dashboard offline — retrying every 30s…</div>`;
 }
 
-/** Dismissible banner shown when .rcode/state.json failed to parse. */
+/** Dismissible banner shown when .orva/state.json failed to parse. */
 function ParseErrorBanner({ error, dismissed }) {
   if (!error || dismissed) return null;
   return html`
     <div class="parse-error-banner" role="alert">
-      <span>⚠ .rcode/state.json is corrupted — data shown may be stale or empty (${error})</span>
+      <span>⚠ .orva/state.json is corrupted — data shown may be stale or empty (${error})</span>
       <button class="banner-dismiss" aria-label="Dismiss"
         onClick=${() => setState({ parseErrorDismissed: true })}>✕</button>
     </div>
@@ -105,7 +105,7 @@ function closeMobileSidebar() {
   if (backdrop) backdrop.classList.remove('show');
 }
 
-/** Thin IDE-style status bar: project path · rcode version · last refresh. */
+/** Thin IDE-style status bar: project path · orva version · last refresh. */
 function StatusBar({ projectRoot, projectName, version, updatedAgo, offline, refreshing }) {
   const path = projectRoot || projectName || 'no project';
   const dotCls = 'statusbar-dot'
@@ -115,7 +115,7 @@ function StatusBar({ projectRoot, projectName, version, updatedAgo, offline, ref
     <footer class="statusbar">
       <span class=${dotCls}></span>
       <span class="statusbar-path" title=${path}>${path}</span>
-      <span class="statusbar-version">rcode v${version || '?'}</span>
+      <span class="statusbar-version">orva v${version || '?'}</span>
       <span>${offline ? 'offline' : refreshing ? 'syncing…' : 'updated ' + updatedAgo}</span>
     </footer>
   `;

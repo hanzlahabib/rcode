@@ -1,14 +1,14 @@
 /**
- * Tests for cli/nuke.js — legacy rcode cleanup detection logic.
+ * Tests for cli/nuke.js — legacy orva cleanup detection logic.
  *
  * nuke.js is highly destructive, so every test here uses dry-run mode
  * (no --yes flag) and isolates state with two complementary guards:
  *
  *   1. process.chdir(tmpDir) — puts nuke's CWD in an isolated /tmp tree so it
- *      can't accidentally scan real project files (.claude/, .rcode/, etc.).
+ *      can't accidentally scan real project files (.claude/, .orva/, etc.).
  *
  *   2. HOME/USERPROFILE = tmpHome — redirects os.homedir() to a clean temp
- *      dir so getGlobalNodeModulesDirs() / buildPlan() never touch ~/.rcode/.
+ *      dir so getGlobalNodeModulesDirs() / buildPlan() never touch ~/.orva/.
  *      Both vars are set because os.homedir() reads HOME on POSIX but
  *      USERPROFILE on Windows.
  *
@@ -48,7 +48,7 @@ function captureOutput(fn) {
 /**
  * Run fn() with:
  *   - process.cwd() pointed at a fresh /tmp dir (optionally pre-populated by setup(tmpDir))
- *   - os.homedir() pointed at a separate clean /tmp dir (no ~/.rcode/ present)
+ *   - os.homedir() pointed at a separate clean /tmp dir (no ~/.orva/ present)
  * Both dirs are cleaned up afterwards.
  */
 function withIsolatedEnv(setup, fn) {
@@ -88,20 +88,20 @@ test('dry-run is the default: no --yes flag prints [DRY RUN] banner', () => {
   });
 });
 
-test('source-repo guard: @hanzlaa/rcode package.json triggers warning and early return', () => {
+test('source-repo guard: orva package.json triggers warning and early return', () => {
   // No fakeHome needed — the guard fires before buildPlan() is called.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nuke-src-guard-'));
   const origCwd = process.cwd();
   try {
     fs.writeFileSync(
       path.join(tmp, 'package.json'),
-      JSON.stringify({ name: '@hanzlaa/rcode', version: '1.0.0' }),
+      JSON.stringify({ name: 'orva', version: '1.0.0' }),
     );
     process.chdir(tmp);
     const out = captureOutput(() => nuke([]));
     assert.ok(
-      out.includes('rcode source repo') || out.includes('inside the rcode'),
-      `expected source-repo warning for @hanzlaa/rcode, got:\n${out.slice(0, 400)}`,
+      out.includes('orva source repo') || out.includes('inside the orva'),
+      `expected source-repo warning for orva, got:\n${out.slice(0, 400)}`,
     );
   } finally {
     process.chdir(origCwd);
@@ -120,7 +120,7 @@ test('source-repo guard: legacy @hanzlahabib/rihal-code package.json also trigge
     process.chdir(tmp);
     const out = captureOutput(() => nuke([]));
     assert.ok(
-      out.includes('rcode source repo') || out.includes('inside the rcode'),
+      out.includes('orva source repo') || out.includes('inside the orva'),
       `expected source-repo warning for legacy package name, got:\n${out.slice(0, 400)}`,
     );
   } finally {
@@ -129,41 +129,41 @@ test('source-repo guard: legacy @hanzlahabib/rihal-code package.json also trigge
   }
 });
 
-test('project .claude/commands: rcode-*.md files appear in dry-run plan, unrelated files do not', () => {
+test('project .claude/commands: orva-*.md files appear in dry-run plan, unrelated files do not', () => {
   withIsolatedEnv((tmpDir) => {
     const cmdDir = path.join(tmpDir, '.claude', 'commands');
     fs.mkdirSync(cmdDir, { recursive: true });
-    fs.writeFileSync(path.join(cmdDir, 'rcode-plan.md'), '# rcode plan');
-    fs.writeFileSync(path.join(cmdDir, 'rcode-execute.md'), '# rcode execute');
+    fs.writeFileSync(path.join(cmdDir, 'orva-plan.md'), '# orva plan');
+    fs.writeFileSync(path.join(cmdDir, 'orva-execute.md'), '# orva execute');
     fs.writeFileSync(path.join(cmdDir, 'other-tool.md'), '# keep me');
   }, () => {
     const out = captureOutput(() => nuke([]));
     assert.ok(
-      out.includes('rcode-plan.md'),
-      `expected rcode-plan.md in nuke plan:\n${out.slice(0, 600)}`,
+      out.includes('orva-plan.md'),
+      `expected orva-plan.md in nuke plan:\n${out.slice(0, 600)}`,
     );
     assert.ok(
-      out.includes('rcode-execute.md'),
-      `expected rcode-execute.md in nuke plan:\n${out.slice(0, 600)}`,
+      out.includes('orva-execute.md'),
+      `expected orva-execute.md in nuke plan:\n${out.slice(0, 600)}`,
     );
     assert.ok(
       !out.includes('other-tool.md'),
-      'other-tool.md should NOT appear in nuke plan — it is not an rcode artifact',
+      'other-tool.md should NOT appear in nuke plan — it is not an orva artifact',
     );
   });
 });
 
-test('project .claude/agents: rcode-*.md agents appear in dry-run plan, others do not', () => {
+test('project .claude/agents: orva-*.md agents appear in dry-run plan, others do not', () => {
   withIsolatedEnv((tmpDir) => {
     const agentsDir = path.join(tmpDir, '.claude', 'agents');
     fs.mkdirSync(agentsDir, { recursive: true });
-    fs.writeFileSync(path.join(agentsDir, 'rcode-executor.md'), '# executor');
+    fs.writeFileSync(path.join(agentsDir, 'orva-executor.md'), '# executor');
     fs.writeFileSync(path.join(agentsDir, 'my-custom-agent.md'), '# keep me');
   }, () => {
     const out = captureOutput(() => nuke([]));
     assert.ok(
-      out.includes('rcode-executor.md'),
-      `expected rcode-executor.md in nuke plan:\n${out.slice(0, 600)}`,
+      out.includes('orva-executor.md'),
+      `expected orva-executor.md in nuke plan:\n${out.slice(0, 600)}`,
     );
     assert.ok(
       !out.includes('my-custom-agent.md'),
@@ -172,26 +172,26 @@ test('project .claude/agents: rcode-*.md agents appear in dry-run plan, others d
   });
 });
 
-test('project .claude/skills: rcode-* skill dirs appear in dry-run plan, others do not', () => {
+test('project .claude/skills: orva-* skill dirs appear in dry-run plan, others do not', () => {
   withIsolatedEnv((tmpDir) => {
     const skillsDir = path.join(tmpDir, '.claude', 'skills');
-    fs.mkdirSync(path.join(skillsDir, 'rcode-plan'), { recursive: true });
+    fs.mkdirSync(path.join(skillsDir, 'orva-plan'), { recursive: true });
     fs.mkdirSync(path.join(skillsDir, 'rihal-keep'), { recursive: true });
   }, () => {
     const out = captureOutput(() => nuke([]));
     assert.ok(
-      out.includes('rcode-plan'),
-      `expected rcode-plan skill dir in nuke plan:\n${out.slice(0, 600)}`,
+      out.includes('orva-plan'),
+      `expected orva-plan skill dir in nuke plan:\n${out.slice(0, 600)}`,
     );
     assert.ok(
       !out.includes('rihal-keep'),
-      'rihal-keep skill dir should NOT appear — only rcode-* prefix is targeted',
+      'rihal-keep skill dir should NOT appear — only orva-* prefix is targeted',
     );
   });
 });
 
 test('--include-planning: .planning/ actual path included iff flag is present', () => {
-  // The dry-run hint always prints "rcode nuke --yes --include-planning" (which contains
+  // The dry-run hint always prints "orva nuke --yes --include-planning" (which contains
   // ".planning") whenever total > 0. So we assert on the full /tmp path, not just the
   // substring ".planning", to distinguish the section entry from the hint text.
   withIsolatedEnv((tmpDir) => {

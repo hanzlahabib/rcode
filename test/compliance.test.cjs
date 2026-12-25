@@ -1,12 +1,12 @@
 /**
- * Compliance tests for rcode v2 command, workflow, and agent consistency.
+ * Compliance tests for orva v2 command, workflow, and agent consistency.
  *
  * These tests verify:
  * 1. Every command in help.md has a matching command file
  * 2. Every workflow listed in module YAML exists
  * 3. Every agent has valid frontmatter
  * 4. Every command file @-includes its workflow
- * 5. rcode-tools.cjs help text matches implemented subcommands
+ * 5. orva-tools.cjs help text matches implemented subcommands
  *
  * Run: node --test test/compliance.test.cjs
  */
@@ -17,11 +17,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const RCODE_DIR = path.join(PROJECT_ROOT, 'rcode');
-const COMMANDS_DIR = path.join(RCODE_DIR, 'commands');
-const WORKFLOWS_DIR = path.join(RCODE_DIR, 'workflows');
-const AGENTS_DIR = path.join(RCODE_DIR, 'agents');
-const MODULES_DIR = path.join(RCODE_DIR, 'modules');
+const ORVA_DIR = path.join(PROJECT_ROOT, 'orva');
+const COMMANDS_DIR = path.join(ORVA_DIR, 'commands');
+const WORKFLOWS_DIR = path.join(ORVA_DIR, 'workflows');
+const AGENTS_DIR = path.join(ORVA_DIR, 'agents');
+const MODULES_DIR = path.join(ORVA_DIR, 'modules');
 
 /**
  * Parse YAML frontmatter. Returns { frontmatter, body }.
@@ -78,14 +78,14 @@ test('every command referenced in help.md exists as a .md file', () => {
   assert.ok(fs.existsSync(helpFile), 'help.md exists');
 
   const helpContent = fs.readFileSync(helpFile, 'utf8');
-  // Look for `/rcode-` patterns in help.md
-  const cmdMatches = helpContent.match(/\/rcode-[\w-]+/g) || [];
+  // Look for `/orva-` patterns in help.md
+  const cmdMatches = helpContent.match(/\/orva-[\w-]+/g) || [];
   const uniqueCmds = [...new Set(cmdMatches)].map((m) => m.slice(1)); // remove leading /
 
   const commandFiles = getMdFiles(COMMANDS_DIR).map((f) => path.basename(f, '.md'));
 
   for (const cmd of uniqueCmds) {
-    const cmdName = cmd.slice(6); // remove 'rcode-' prefix
+    const cmdName = cmd.slice(6); // remove 'orva-' prefix
     assert.ok(
       commandFiles.includes(cmdName),
       `Command ${cmd} referenced in help.md but ${cmdName}.md not found`
@@ -151,8 +151,8 @@ test('every command file @-includes its corresponding workflow', () => {
     const cmdName = path.basename(cmdFile, '.md');
     const content = fs.readFileSync(cmdFile, 'utf8');
 
-    // Check for @-include pattern: @.rcode/workflows/{name}.md or similar
-    const includePattern = /@\.rcode\/workflows\/|@\.\/\.\.\/workflows\//;
+    // Check for @-include pattern: @.orva/workflows/{name}.md or similar
+    const includePattern = /@\.orva\/workflows\/|@\.\/\.\.\/workflows\//;
     const hasInclude = includePattern.test(content);
 
     assert.ok(
@@ -163,11 +163,11 @@ test('every command file @-includes its corresponding workflow', () => {
 });
 
 /**
- * Test 5: rcode-tools.cjs has matching subcommand handlers
+ * Test 5: orva-tools.cjs has matching subcommand handlers
  */
-test('rcode-tools.cjs has implemented subcommands', () => {
-  const toolFile = path.join(PROJECT_ROOT, 'rcode/bin/rcode-tools.cjs');
-  assert.ok(fs.existsSync(toolFile), 'rcode-tools.cjs exists');
+test('orva-tools.cjs has implemented subcommands', () => {
+  const toolFile = path.join(PROJECT_ROOT, 'orva/bin/orva-tools.cjs');
+  assert.ok(fs.existsSync(toolFile), 'orva-tools.cjs exists');
 
   const content = fs.readFileSync(toolFile, 'utf8');
 
@@ -184,7 +184,7 @@ test('rcode-tools.cjs has implemented subcommands', () => {
   for (const sub of essential) {
     assert.ok(
       implemented.has(sub),
-      `Essential subcommand ${sub} not found in rcode-tools.cjs switch statement`
+      `Essential subcommand ${sub} not found in orva-tools.cjs switch statement`
     );
   }
 });

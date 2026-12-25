@@ -1,5 +1,5 @@
 /**
- * rcode tiers — print the tier map
+ * orva tiers — print the tier map
  *
  * Reads docs/TIERS.md from the package and prints a compact version.
  * Full detail stays in docs/TIERS.md (single source of truth).
@@ -7,19 +7,19 @@
 
 module.exports = function tiers(_args, { packageJson }) {
   console.log(`
-🕌 rcode v${packageJson.version} — Tiers
+🕌 orva v${packageJson.version} — Tiers
 
 Everything is organized into 4 tiers + a preview track. Start with 🌱 Starter.
 
 🌱 STARTER — The Golden Path (7 skills)
-   First-time rcode user. Scaffold → ship, end-to-end.
-     1. rcode-scaffold-project      "scaffold a new project"
-     2. rcode-create-prd            "create a PRD"
-     3. rcode-create-story          "create a story"
-     4. rcode-sprint-planning       "plan a sprint"
-     5. rcode-dev-story             "dev this story"
-     6. rcode-review           "review this code"
-     7. rcode-sprint-status         "sprint status"
+   First-time orva user. Scaffold → ship, end-to-end.
+     1. orva-scaffold-project      "scaffold a new project"
+     2. orva-create-prd            "create a PRD"
+     3. orva-create-story          "create a story"
+     4. orva-sprint-planning       "plan a sprint"
+     5. orva-dev-story             "dev this story"
+     6. orva-review           "review this code"
+     7. orva-sprint-status         "sprint status"
    Agents: Sadiq · Hussain · Nasser
 
 🌿 ADVANCED — Real Sprint Team (9 skills)

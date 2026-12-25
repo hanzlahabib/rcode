@@ -1,18 +1,18 @@
 'use strict';
 /**
- * Legacy rihal-* → rcode-* namespace cleanup (#954).
+ * Legacy rihal-* → orva-* namespace cleanup (#954).
  *
- * The rcode↔rihal rename left rihal-* skills/commands installed alongside
- * their rcode-* twins everywhere — every session loaded each command 2-4x.
+ * The orva↔rihal rename left rihal-* skills/commands installed alongside
+ * their orva-* twins everywhere — every session loaded each command 2-4x.
  * This module scans for safe-to-remove legacy artifacts (a rihal-* entry is
- * only ever flagged when its rcode-* twin already exists — never delete
+ * only ever flagged when its orva-* twin already exists — never delete
  * something with no replacement) and, on request, backs them up under
- * ~/.claude/.rcode-backup/<timestamp>/ before deleting.
+ * ~/.claude/.orva-backup/<timestamp>/ before deleting.
  *
  * Read-only scan functions (findLegacyRihalArtifacts, findUnprefixedTwinDupes,
- * findCrossScopeDupes, scanNamespaceDuplication) are reused by `rcode doctor`
+ * findCrossScopeDupes, scanNamespaceDuplication) are reused by `orva doctor`
  * for report-only checks. The destructive migrateNamespace() is reused by
- * `rcode update` and `rcode migrate-namespace`.
+ * `orva update` and `orva migrate-namespace`.
  */
 
 const fs = require('fs');
@@ -28,7 +28,7 @@ function listDirSafe(dir) {
 }
 
 /**
- * Legacy rihal-* skill dirs / command files whose rcode-* twin exists in
+ * Legacy rihal-* skill dirs / command files whose orva-* twin exists in
  * the SAME .claude dir. Read-only.
  */
 function findLegacyRihalArtifacts(claudeDir) {
@@ -36,7 +36,7 @@ function findLegacyRihalArtifacts(claudeDir) {
   const skillsDir = path.join(claudeDir, 'skills');
   for (const entry of listDirSafe(skillsDir)) {
     if (!entry.isDirectory() || !entry.name.startsWith('rihal-')) continue;
-    const twinName = 'rcode-' + entry.name.slice('rihal-'.length);
+    const twinName = 'orva-' + entry.name.slice('rihal-'.length);
     if (fs.existsSync(path.join(skillsDir, twinName))) {
       skills.push({
         name: entry.name,
@@ -51,7 +51,7 @@ function findLegacyRihalArtifacts(claudeDir) {
   const commandsDir = path.join(claudeDir, 'commands');
   for (const entry of listDirSafe(commandsDir)) {
     if (!entry.isFile() || !entry.name.startsWith('rihal-') || !entry.name.endsWith('.md')) continue;
-    const twinName = 'rcode-' + entry.name.slice('rihal-'.length);
+    const twinName = 'orva-' + entry.name.slice('rihal-'.length);
     if (fs.existsSync(path.join(commandsDir, twinName))) {
       commands.push({
         name: entry.name,
@@ -66,7 +66,7 @@ function findLegacyRihalArtifacts(claudeDir) {
   const agentsDir = path.join(claudeDir, 'agents');
   for (const entry of listDirSafe(agentsDir)) {
     if (!entry.isFile() || !entry.name.startsWith('rihal-') || !entry.name.endsWith('.md')) continue;
-    const twinName = 'rcode-' + entry.name.slice('rihal-'.length);
+    const twinName = 'orva-' + entry.name.slice('rihal-'.length);
     if (fs.existsSync(path.join(agentsDir, twinName))) {
       agents.push({
         name: entry.name,
@@ -82,15 +82,15 @@ function findLegacyRihalArtifacts(claudeDir) {
 
 /**
  * Unprefixed command files (e.g. `do.md`) that duplicate an already-installed
- * `rcode-do.md` twin in the SAME .claude/commands dir. Read-only.
+ * `orva-do.md` twin in the SAME .claude/commands dir. Read-only.
  */
 function findUnprefixedTwinDupes(claudeDir) {
   const dupes = [];
   const commandsDir = path.join(claudeDir, 'commands');
   for (const entry of listDirSafe(commandsDir)) {
     if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
-    if (entry.name.startsWith('rcode-') || entry.name.startsWith('rihal-')) continue;
-    const twinName = 'rcode-' + entry.name;
+    if (entry.name.startsWith('orva-') || entry.name.startsWith('rihal-')) continue;
+    const twinName = 'orva-' + entry.name;
     if (fs.existsSync(path.join(commandsDir, twinName))) {
       dupes.push({
         name: entry.name,
@@ -133,8 +133,8 @@ function findCrossScopeDupes(projectClaudeDir, globalClaudeDir) {
 }
 
 /**
- * Legacy rihal-* flat command files under ~/.rcode/slash-commands/, whose
- * rcode-* twin already exists in the SAME dir. Read-only.
+ * Legacy rihal-* flat command files under ~/.orva/slash-commands/, whose
+ * orva-* twin already exists in the SAME dir. Read-only.
  *
  * This is the ONLY per-file location that's actually Codex-specific (#1024):
  * `cli/install.js`'s `--global` install writes every command body here (a
@@ -150,10 +150,10 @@ function findCrossScopeDupes(projectClaudeDir, globalClaudeDir) {
  */
 function findLegacyCodexSlashCommands(homeDir) {
   const dupes = [];
-  const dir = path.join(homeDir, '.rcode', 'slash-commands');
+  const dir = path.join(homeDir, '.orva', 'slash-commands');
   for (const entry of listDirSafe(dir)) {
     if (!entry.isFile() || !entry.name.startsWith('rihal-') || !entry.name.endsWith('.md')) continue;
-    const twinName = 'rcode-' + entry.name.slice('rihal-'.length);
+    const twinName = 'orva-' + entry.name.slice('rihal-'.length);
     if (fs.existsSync(path.join(dir, twinName))) {
       dupes.push({
         name: entry.name,
@@ -168,7 +168,7 @@ function findLegacyCodexSlashCommands(homeDir) {
 
 /**
  * Full duplication report across project + global scopes. Pure read — safe
- * to call from `rcode doctor` on every run.
+ * to call from `orva doctor` on every run.
  */
 function scanNamespaceDuplication(projectDir, homeDir) {
   const projectClaudeDir = path.join(projectDir, '.claude');
@@ -229,14 +229,14 @@ function backupAndRemove(srcPath, backupRoot, scope, kind) {
  * real. Idempotent — running twice in a row removes 0 the second time
  * because the scan re-runs fresh each call and finds nothing left to flag.
  *
- * Backups always land under ~/.claude/.rcode-backup/<timestamp>/ regardless
+ * Backups always land under ~/.claude/.orva-backup/<timestamp>/ regardless
  * of whether the artifact came from the project or global scope, so a
  * single rollback location covers everything from one migrate run.
  */
 function migrateNamespace(projectDir, homeDir) {
   const scan = scanNamespaceDuplication(projectDir, homeDir);
   const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const backupRoot = path.join(homeDir, '.claude', '.rcode-backup', ts);
+  const backupRoot = path.join(homeDir, '.claude', '.orva-backup', ts);
 
   const summary = {
     backupDir: null,

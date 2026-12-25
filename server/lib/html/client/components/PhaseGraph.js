@@ -299,7 +299,7 @@ export function PhaseGraph({ phases }) {
         `)}
       </div>
       ${!list.length
-        ? html`<div class="pg-empty">No phases yet — plan a milestone with <code>/rcode-new-milestone</code> and the graph will appear here.</div>`
+        ? html`<div class="pg-empty">No phases yet — plan a milestone with <code>/orva-new-milestone</code> and the graph will appear here.</div>`
         : hasDeps
           ? html`<${Dag} phases=${list}/>`
           : html`<${FlowRow} phases=${list}/>`}

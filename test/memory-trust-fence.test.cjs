@@ -7,16 +7,16 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const HOOK = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-hooks.cjs');
-const sel = require('../rcode/bin/lib/memory-select.cjs');
+const HOOK = path.join(__dirname, '..', 'orva', 'bin', 'orva-hooks.cjs');
+const sel = require('../orva/bin/lib/memory-select.cjs');
 const SECRET = 'sk-FIXTURE0123456789abcdefghijkl';
 
 function project(files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-mem-'));
-  fs.mkdirSync(path.join(root, '.rcode', 'memory', 'project'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.rcode', 'state.json'), JSON.stringify({ schema_version: 2, project: 'fx', phases: [] }));
+  fs.mkdirSync(path.join(root, '.orva', 'memory', 'project'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.orva', 'state.json'), JSON.stringify({ schema_version: 2, project: 'fx', phases: [] }));
   for (const [rel, body] of Object.entries(files)) {
-    const p = path.join(root, '.rcode', 'memory', rel);
+    const p = path.join(root, '.orva', 'memory', rel);
     fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.writeFileSync(p, body);
   }
@@ -56,7 +56,7 @@ test('P0-11: a stale distillate is replaced by its source chunk', () => {
 });
 
 test('P4-06: a secret written through memlog is redacted before it is persisted', () => {
-  const memlog = require('../rcode/bin/lib/memlog.cjs');
+  const memlog = require('../orva/bin/lib/memlog.cjs');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-ml-'));
   const planning = path.join(root, '.planning'); fs.mkdirSync(planning);
   const r = memlog.append(planning, { type: 'decision', text: `use key ${SECRET} and password: hunter2hunter2 for staging` });

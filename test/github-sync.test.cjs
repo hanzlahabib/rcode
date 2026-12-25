@@ -64,13 +64,13 @@ function parseArgs(args) {
 // loadState and loadSyncMap call fs — we replicate them so the JSON.parse
 // safety guard added in fix/json-parse-safety is exercised.
 function loadState(cwd) {
-  const statePath = path.join(cwd, '.rcode/state.json');
+  const statePath = path.join(cwd, '.orva/state.json');
   if (!fs.existsSync(statePath)) return null;
   try { return JSON.parse(fs.readFileSync(statePath, 'utf8')); } catch { return null; }
 }
 
 function loadSyncMap(cwd) {
-  const mapPath = path.join(cwd, '.rcode/integrations/github-map.json');
+  const mapPath = path.join(cwd, '.orva/integrations/github-map.json');
   if (!fs.existsSync(mapPath)) return { phases: {}, epics: {}, stories: {}, project: null, labels: [] };
   try { return JSON.parse(fs.readFileSync(mapPath, 'utf8')); } catch {
     return { phases: {}, epics: {}, stories: {}, project: null, labels: [] };
@@ -195,7 +195,7 @@ test('contentHash — empty string does not throw', () => {
 // loadState
 // ============================================================
 
-test('loadState — returns null when .rcode/state.json absent', () => {
+test('loadState — returns null when .orva/state.json absent', () => {
   const tmp = mkTmp();
   try {
     assert.strictEqual(loadState(tmp), null);
@@ -207,9 +207,9 @@ test('loadState — returns null when .rcode/state.json absent', () => {
 test('loadState — returns parsed object for valid JSON', () => {
   const tmp = mkTmp();
   try {
-    const rcode = path.join(tmp, '.rcode');
-    fs.mkdirSync(rcode);
-    fs.writeFileSync(path.join(rcode, 'state.json'), JSON.stringify({ project_name: 'my-proj', phase: '3' }));
+    const orva = path.join(tmp, '.orva');
+    fs.mkdirSync(orva);
+    fs.writeFileSync(path.join(orva, 'state.json'), JSON.stringify({ project_name: 'my-proj', phase: '3' }));
     const state = loadState(tmp);
     assert.strictEqual(state.project_name, 'my-proj');
     assert.strictEqual(state.phase, '3');
@@ -221,9 +221,9 @@ test('loadState — returns parsed object for valid JSON', () => {
 test('loadState — returns null for malformed JSON (fix/json-parse-safety guard)', () => {
   const tmp = mkTmp();
   try {
-    const rcode = path.join(tmp, '.rcode');
-    fs.mkdirSync(rcode);
-    fs.writeFileSync(path.join(rcode, 'state.json'), '{ broken json ,,, }');
+    const orva = path.join(tmp, '.orva');
+    fs.mkdirSync(orva);
+    fs.writeFileSync(path.join(orva, 'state.json'), '{ broken json ,,, }');
     assert.strictEqual(loadState(tmp), null);
   } finally {
     rmTmp(tmp);
@@ -251,7 +251,7 @@ test('loadSyncMap — returns blank template when github-map.json absent', () =>
 test('loadSyncMap — returns blank template for malformed JSON (fix/json-parse-safety guard)', () => {
   const tmp = mkTmp();
   try {
-    const intDir = path.join(tmp, '.rcode', 'integrations');
+    const intDir = path.join(tmp, '.orva', 'integrations');
     fs.mkdirSync(intDir, { recursive: true });
     fs.writeFileSync(path.join(intDir, 'github-map.json'), 'not valid {{json}}');
     const map = loadSyncMap(tmp);
@@ -265,7 +265,7 @@ test('loadSyncMap — returns blank template for malformed JSON (fix/json-parse-
 test('loadSyncMap — returns stored data for valid github-map.json', () => {
   const tmp = mkTmp();
   try {
-    const intDir = path.join(tmp, '.rcode', 'integrations');
+    const intDir = path.join(tmp, '.orva', 'integrations');
     fs.mkdirSync(intDir, { recursive: true });
     const stored = { phases: { 'phase-01': { number: 1 } }, epics: {}, stories: {}, project: null, labels: ['bug'] };
     fs.writeFileSync(path.join(intDir, 'github-map.json'), JSON.stringify(stored));

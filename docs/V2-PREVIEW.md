@@ -4,28 +4,28 @@
 
 ## What happened
 
-rcode originally had two parallel systems:
+orva originally had two parallel systems:
 
-- **v1** — Phrase-activated skills (e.g. "create a PRD" → rcode-create-prd). Conversational AI helpers.
-- **v2** — Slash-command methodology (`/rcode-council`, `/rcode-plan`, `/rcode-execute`). Structured plan-execute-verify harness with council + karpathy-audit.
+- **v1** — Phrase-activated skills (e.g. "create a PRD" → orva-create-prd). Conversational AI helpers.
+- **v2** — Slash-command methodology (`/orva-council`, `/orva-plan`, `/orva-execute`). Structured plan-execute-verify harness with council + karpathy-audit.
 
 They lived side-by-side, with separate installers (`cli/init.js` vs `cli/install-v2.js`) and duplicate concepts (agents, workflows, team.yaml in both trees).
 
 ## v1.0-beta merge
 
-In v1.0-beta we unified both into a single landscape under `rcode/`:
+In v1.0-beta we unified both into a single landscape under `orva/`:
 
-- `rcode/agents/` — 36 agents (from v2, replaces v1's 14)
-- `rcode/commands/` — 70 slash commands (from v2)
-- `rcode/workflows/` — 68 workflows (from v2)
-- `rcode/skills/` — 22 action skills + 17 agent skills (preserved from v1)
-- `rcode/references/`, `rcode/bin/`, `rcode/modules/`, `rcode/team.yaml` — v2 infrastructure
+- `orva/agents/` — 36 agents (from v2, replaces v1's 14)
+- `orva/commands/` — 70 slash commands (from v2)
+- `orva/workflows/` — 68 workflows (from v2)
+- `orva/skills/` — 22 action skills + 17 agent skills (preserved from v1)
+- `orva/references/`, `orva/bin/`, `orva/modules/`, `orva/team.yaml` — v2 infrastructure
 
-One install command (`pnpm dlx @hanzlaa/rcode install`) ships everything.
+One install command (`pnpm dlx orva install`) ships everything.
 
 ## Why keep this note?
 
-Until v1.0 ships, downstream users and contributors may still have v2-prototype branches, v2-style install instructions, or references to `rcode/v2/` in cloned repos. This document explains where that came from.
+Until v1.0 ships, downstream users and contributors may still have v2-prototype branches, v2-style install instructions, or references to `orva/v2/` in cloned repos. This document explains where that came from.
 
 ## Rollback / Reference
 

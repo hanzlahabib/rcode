@@ -8,7 +8,7 @@
  * summaries and chips without touching prompt bodies.
  *
  * Clicking a card opens the drawer with the agent's FULL prompt: the actual
- * rcode/agents/<file> body fetched lazily through the existing /api/file
+ * orva/agents/<file> body fetched lazily through the existing /api/file
  * handler and rendered as markdown. Prompts are fetched one at a time on
  * click (never all at once) and cached per file for the session.
  */
@@ -103,10 +103,10 @@ export function AgentsView() {
     }
     setPrompt({ loading: true, error: null, text: null });
     try {
-      const resp = await fetch('/api/file?path=' + encodeURIComponent('rcode/agents/' + agent.file));
+      const resp = await fetch('/api/file?path=' + encodeURIComponent('orva/agents/' + agent.file));
       if (!resp.ok) {
         const msg = resp.status === 404
-          ? 'Prompt file not found: rcode/agents/' + agent.file
+          ? 'Prompt file not found: orva/agents/' + agent.file
           : 'Failed to load prompt (HTTP ' + resp.status + ').';
         setPrompt({ loading: false, error: msg, text: null });
         return;

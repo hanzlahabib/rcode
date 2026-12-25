@@ -1,9 +1,9 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-project-init.cjs.
+ * Tests for orva/skills/seo/seo-os/scripts/seo-project-init.cjs.
  *
  * Verifies idempotent behavior against a synthetic temp "project" directory
- * with its own synthetic templates directory (via RCODE_PROJECT_ROOT), so
- * this test never touches the real .rcode/templates/seo/ install location
+ * with its own synthetic templates directory (via ORVA_PROJECT_ROOT), so
+ * this test never touches the real .orva/templates/seo/ install location
  * or leaves state behind in the repo.
  *
  * Run: node --test test/seo-project-init.test.cjs
@@ -19,14 +19,14 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-project-init.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-project-init.cjs');
 const { resolveTemplateSource, initSeoProject } = require(SCRIPT);
 
 function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-test('resolveTemplateSource finds the real rcode/templates/seo in source tree', () => {
+test('resolveTemplateSource finds the real orva/templates/seo in source tree', () => {
   const resolved = resolveTemplateSource();
   assert.ok(fs.existsSync(path.join(resolved, 'PROJECT.md')));
   assert.ok(fs.existsSync(path.join(resolved, 'STATE.md')));
@@ -34,35 +34,35 @@ test('resolveTemplateSource finds the real rcode/templates/seo in source tree', 
 
 test('initSeoProject creates PROJECT.md and STATE.md on first run', () => {
   const targetDir = makeTempDir('seo-init-target-');
-  const templateSource = path.join(PROJECT_ROOT, 'rcode', 'templates', 'seo');
+  const templateSource = path.join(PROJECT_ROOT, 'orva', 'templates', 'seo');
 
   const result = initSeoProject(targetDir, templateSource);
 
-  assert.deepStrictEqual(result.created.sort(), [path.join('.rcode', 'seo', 'PROJECT.md'), path.join('.rcode', 'seo', 'STATE.md')].sort());
+  assert.deepStrictEqual(result.created.sort(), [path.join('.orva', 'seo', 'PROJECT.md'), path.join('.orva', 'seo', 'STATE.md')].sort());
   assert.deepStrictEqual(result.skipped, []);
-  assert.ok(fs.existsSync(path.join(targetDir, '.rcode', 'seo', 'PROJECT.md')));
-  assert.ok(fs.existsSync(path.join(targetDir, '.rcode', 'seo', 'STATE.md')));
+  assert.ok(fs.existsSync(path.join(targetDir, '.orva', 'seo', 'PROJECT.md')));
+  assert.ok(fs.existsSync(path.join(targetDir, '.orva', 'seo', 'STATE.md')));
 });
 
 test('initSeoProject is idempotent — second run skips existing files and never overwrites them', () => {
   const targetDir = makeTempDir('seo-init-idempotent-');
-  const templateSource = path.join(PROJECT_ROOT, 'rcode', 'templates', 'seo');
+  const templateSource = path.join(PROJECT_ROOT, 'orva', 'templates', 'seo');
 
   initSeoProject(targetDir, templateSource);
 
   // Simulate real project edits to STATE.md that must survive a second init.
-  const statePath = path.join(targetDir, '.rcode', 'seo', 'STATE.md');
+  const statePath = path.join(targetDir, '.orva', 'seo', 'STATE.md');
   fs.writeFileSync(statePath, 'Stage: LAUNCHED\nPriority: HIGH\n');
 
   const second = initSeoProject(targetDir, templateSource);
 
   assert.deepStrictEqual(second.created, []);
-  assert.deepStrictEqual(second.skipped.sort(), [path.join('.rcode', 'seo', 'PROJECT.md'), path.join('.rcode', 'seo', 'STATE.md')].sort());
+  assert.deepStrictEqual(second.skipped.sort(), [path.join('.orva', 'seo', 'PROJECT.md'), path.join('.orva', 'seo', 'STATE.md')].sort());
   assert.strictEqual(fs.readFileSync(statePath, 'utf8'), 'Stage: LAUNCHED\nPriority: HIGH\n');
 });
 
 test('initSeoProject throws a clear error when the target directory does not exist', () => {
-  const templateSource = path.join(PROJECT_ROOT, 'rcode', 'templates', 'seo');
+  const templateSource = path.join(PROJECT_ROOT, 'orva', 'templates', 'seo');
   assert.throws(
     () => initSeoProject(path.join(os.tmpdir(), 'definitely-does-not-exist-seo-init'), templateSource),
     /does not exist or is not a directory/
@@ -92,19 +92,19 @@ test('CLI: prints a JSON blob with created/skipped and is idempotent across two 
 });
 
 test('CLI: resolves templates from the installed script location, not the caller\'s cwd', () => {
-  // Simulate the real installed layout — <project>/.claude/skills/rcode-seo-os/scripts/<script>
+  // Simulate the real installed layout — <project>/.claude/skills/orva-seo-os/scripts/<script>
   // — and invoke with a cwd that is NOT the project root, to catch the case where an agent
   // runs this script by absolute path from an arbitrary directory (see resolveTemplateSource's
   // candidate ordering: the installed-location candidate must be checked before the cwd-based
   // one, or this exact scenario fails with "Could not locate SEO templates" even though the
   // templates really are installed one level away from where cwd-only resolution would look).
   const fakeProjectRoot = makeTempDir('seo-init-installed-project-');
-  const scriptsDir = path.join(fakeProjectRoot, '.claude', 'skills', 'rcode-seo-os', 'scripts');
+  const scriptsDir = path.join(fakeProjectRoot, '.claude', 'skills', 'orva-seo-os', 'scripts');
   fs.mkdirSync(scriptsDir, { recursive: true });
   const installedScript = path.join(scriptsDir, 'seo-project-init.cjs');
   fs.copyFileSync(SCRIPT, installedScript);
 
-  const templatesDir = path.join(fakeProjectRoot, '.rcode', 'templates', 'seo');
+  const templatesDir = path.join(fakeProjectRoot, '.orva', 'templates', 'seo');
   fs.mkdirSync(templatesDir, { recursive: true });
   fs.writeFileSync(path.join(templatesDir, 'PROJECT.md'), 'Project: Fake\n');
   fs.writeFileSync(path.join(templatesDir, 'STATE.md'), 'Stage: IDEA\n');

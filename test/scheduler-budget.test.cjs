@@ -2,8 +2,8 @@
 // P1-04 / P1-07: waves, admission, claim overlap, serialized resources, budgets.
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { computeWaves, admit, claimsOverlap, SchedulerError } = require('../rcode/bin/lib/scheduler.cjs');
-const B = require('../rcode/bin/lib/budget.cjs');
+const { computeWaves, admit, claimsOverlap, SchedulerError } = require('../orva/bin/lib/scheduler.cjs');
+const B = require('../orva/bin/lib/budget.cjs');
 
 const T = (id, o = {}) => ({ id, status: 'ready', depends_on: [], claims: [], resources: [], ...o });
 

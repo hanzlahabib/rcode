@@ -1,5 +1,5 @@
 /**
- * State scanner — reads .rcode/ and .planning/ directories to build dashboard state.
+ * State scanner — reads .orva/ and .planning/ directories to build dashboard state.
  */
 const fs = require('fs');
 const path = require('path');
@@ -251,8 +251,8 @@ function fmtISODate(iso) {
   return d.toISOString().slice(0, 10);
 }
 
-/** Map an rcode phase/sprint status string to the contract enum done|active|todo.
- *  "executing" is what /rcode-execute writes for an in-flight phase — it must
+/** Map an orva phase/sprint status string to the contract enum done|active|todo.
+ *  "executing" is what /orva-execute writes for an in-flight phase — it must
  *  map to active or the Overview falls back to a stale planned phase. */
 function toState(status) {
   if (/complete|done/i.test(status || '')) return 'done';
@@ -268,7 +268,7 @@ function slugify(s) {
 /**
  * Derive the redesign dashboard contract (see .planning/campaign/DATA-CONTRACT.md)
  * from a scanned state object. Pure — reads only what scanState already gathered
- * (raw, phaseTree, projectName). Where the real .rcode/ scan has no data, falls
+ * (raw, phaseTree, projectName). Where the real .orva/ scan has no data, falls
  * back to sensible computed values so every contract key is always present and
  * correctly typed. Never throws.
  *
@@ -476,11 +476,11 @@ function buildDashboard(state) {
   return { project, progress, currentPhase, timeline: { launchDate, onTrack: blockers.length === 0, points }, tasks, blockers, health, decisions, phases, backlog };
 }
 
-function scanStateUncached(rcodeDir) {
-  const projectDir = path.dirname(rcodeDir);
+function scanStateUncached(orvaDir) {
+  const projectDir = path.dirname(orvaDir);
   const listCached = makeDirLister();
   const state = {
-    exists: fs.existsSync(rcodeDir),
+    exists: fs.existsSync(orvaDir),
     projectName: null,
     raw: null,
     rawParseError: null,
@@ -496,7 +496,7 @@ function scanStateUncached(rcodeDir) {
 
   if (!state.exists) return state;
 
-  const rawResult = safeReadJson(path.join(rcodeDir, 'state.json'));
+  const rawResult = safeReadJson(path.join(orvaDir, 'state.json'));
   if (rawResult && rawResult.__parseError) {
     state.rawParseError = rawResult.__parseError;
     state.raw = null;
@@ -504,7 +504,7 @@ function scanStateUncached(rcodeDir) {
     state.raw = rawResult;
   }
 
-  const cfg = parseSimpleYaml(safeReadText(path.join(rcodeDir, 'config.yaml')));
+  const cfg = parseSimpleYaml(safeReadText(path.join(orvaDir, 'config.yaml')));
   state.config = cfg;
 
   // Fix #260: project name shows '.' — derive from directory name as fallback
@@ -604,15 +604,15 @@ function scanStateUncached(rcodeDir) {
   // Dropped from the payload; restore behind an explicit ?full param if a
   // view ever needs them.
 
-  // #12 — surface pending handoff (.rcode/HANDOFF.json) and active context
-  // (.rcode/context/active.md) for the dashboard banner + memory-bank summary.
+  // #12 — surface pending handoff (.orva/HANDOFF.json) and active context
+  // (.orva/context/active.md) for the dashboard banner + memory-bank summary.
   // Both are no-op when the files don't exist. View-only — no writes.
-  const handoffPath = path.join(rcodeDir, 'HANDOFF.json');
+  const handoffPath = path.join(orvaDir, 'HANDOFF.json');
   if (fs.existsSync(handoffPath)) {
     const ho = safeReadJson(handoffPath);
     if (ho && !ho.__parseError) {
       state.pendingHandoff = {
-        path: '.rcode/HANDOFF.json',
+        path: '.orva/HANDOFF.json',
         ts: ho.ts || ho.timestamp || null,
         summary: ho.summary || ho.note || ho.what_was_happening || null,
         phase: ho.phase || ho.current_phase || null,
@@ -622,14 +622,14 @@ function scanStateUncached(rcodeDir) {
     }
   }
 
-  const activeCtx = path.join(rcodeDir, 'context', 'active.md');
+  const activeCtx = path.join(orvaDir, 'context', 'active.md');
   if (fs.existsSync(activeCtx)) {
     try {
       const stat = fs.statSync(activeCtx);
       const text = fs.readFileSync(activeCtx, 'utf8');
       state.memoryBank = state.memoryBank || {};
       state.memoryBank.active = {
-        path: '.rcode/context/active.md',
+        path: '.orva/context/active.md',
         bytes: stat.size,
         lines: text.split('\n').length,
         updated: stat.mtime.toISOString(),
@@ -639,7 +639,7 @@ function scanStateUncached(rcodeDir) {
 
   let boardOverrides = {};
   try {
-    const ovRaw = fs.readFileSync(path.join(rcodeDir, 'board-overrides.json'), 'utf8');
+    const ovRaw = fs.readFileSync(path.join(orvaDir, 'board-overrides.json'), 'utf8');
     const ovParsed = JSON.parse(ovRaw);
     if (ovParsed && typeof ovParsed === 'object' && !Array.isArray(ovParsed)) boardOverrides = ovParsed;
   } catch { boardOverrides = {}; }
@@ -666,7 +666,7 @@ function scanStateUncached(rcodeDir) {
 //      reading + regex-parsing them; when no mtime/size changed, the cached
 //      state (with its ORIGINAL lastScanned stamp) is returned, which also
 //      lets the client skip its store patch on identical data.
-let _scanCache = null; // { rcodeDir, sig, state, ts }
+let _scanCache = null; // { orvaDir, sig, state, ts }
 const SCAN_TTL_MS = 2000;
 
 /** Max directory depth for the signature walk — guards against pathological
@@ -675,17 +675,17 @@ const SCAN_TTL_MS = 2000;
 const SIG_WALK_MAX_DEPTH = 12;
 
 /** Cheap change signature: mtime+size of every file scanState reads. */
-function scanSignature(rcodeDir, projectDir) {
+function scanSignature(orvaDir, projectDir) {
   const parts = [];
   const statOne = (f) => {
     try { const s = fs.statSync(f); parts.push(f + ':' + s.mtimeMs + ':' + s.size); }
     catch { parts.push(f + ':absent'); }
   };
-  statOne(path.join(rcodeDir, 'state.json'));
-  statOne(path.join(rcodeDir, 'config.yaml'));
-  statOne(path.join(rcodeDir, 'HANDOFF.json'));
-  statOne(path.join(rcodeDir, 'context', 'active.md'));
-  statOne(path.join(rcodeDir, 'board-overrides.json'));
+  statOne(path.join(orvaDir, 'state.json'));
+  statOne(path.join(orvaDir, 'config.yaml'));
+  statOne(path.join(orvaDir, 'HANDOFF.json'));
+  statOne(path.join(orvaDir, 'context', 'active.md'));
+  statOne(path.join(orvaDir, 'board-overrides.json'));
   (function walk(dir, depth) {
     if (depth > SIG_WALK_MAX_DEPTH) return;
     for (const e of listDir(dir)) {
@@ -697,19 +697,19 @@ function scanSignature(rcodeDir, projectDir) {
   return parts.join('|');
 }
 
-function scanState(rcodeDir) {
+function scanState(orvaDir) {
   const now = Date.now();
-  if (_scanCache && _scanCache.rcodeDir === rcodeDir && now - _scanCache.ts < SCAN_TTL_MS) {
+  if (_scanCache && _scanCache.orvaDir === orvaDir && now - _scanCache.ts < SCAN_TTL_MS) {
     return _scanCache.state;
   }
-  const projectDir = path.dirname(rcodeDir);
-  const sig = scanSignature(rcodeDir, projectDir);
-  if (_scanCache && _scanCache.rcodeDir === rcodeDir && _scanCache.sig === sig) {
+  const projectDir = path.dirname(orvaDir);
+  const sig = scanSignature(orvaDir, projectDir);
+  if (_scanCache && _scanCache.orvaDir === orvaDir && _scanCache.sig === sig) {
     _scanCache.ts = now;
     return _scanCache.state;
   }
-  const state = scanStateUncached(rcodeDir);
-  _scanCache = { rcodeDir, sig, state, ts: now };
+  const state = scanStateUncached(orvaDir);
+  _scanCache = { orvaDir, sig, state, ts: now };
   return state;
 }
 
@@ -770,7 +770,7 @@ function gitLastCommitMs(projectRoot, repoRelPath) {
 
 /**
  * Distillates carry `source-digest` / `generated-at` / `source-files` in
- * their frontmatter (see rcode/workflows/memory-distill.md), but the digest
+ * their frontmatter (see orva/workflows/memory-distill.md), but the digest
  * is produced by an LLM-run workflow step with no deterministic script in
  * this repo to reproduce it byte-for-byte — recomputing and diffing it here
  * would just be a guess dressed up as a check. What IS verifiable: whether
@@ -828,13 +828,13 @@ function scanDistillateFreshness(memoryDir, projectRoot, subdir, entry) {
 }
 
 /**
- * Scan the Memory Bank at .rcode/memory/. Returns structure suitable
+ * Scan the Memory Bank at .orva/memory/. Returns structure suitable
  * for the /api/memory endpoint and the dashboard /memory view.
  * Returns { exists: false } when the Memory Bank has not been initialised.
  */
-function scanMemoryBankUncached(rcodeDir) {
-  const memoryDir = path.join(rcodeDir, 'memory');
-  const projectRoot = path.dirname(rcodeDir);
+function scanMemoryBankUncached(orvaDir) {
+  const memoryDir = path.join(orvaDir, 'memory');
+  const projectRoot = path.dirname(orvaDir);
   const result = {
     exists: false,
     initialised: false,
@@ -854,7 +854,7 @@ function scanMemoryBankUncached(rcodeDir) {
   const indexPath = path.join(memoryDir, 'INDEX.md');
   if (fs.existsSync(indexPath)) {
     result.initialised = true;
-    result.indexPath = '.rcode/memory/INDEX.md';
+    result.indexPath = '.orva/memory/INDEX.md';
   }
 
   const sectionMap = {
@@ -881,7 +881,7 @@ function scanMemoryBankUncached(rcodeDir) {
       }
       return {
         name,
-        path: `.rcode/memory/${section}/${name}`,
+        path: `.orva/memory/${section}/${name}`,
         exists,
         bytes,
         populated,
@@ -896,7 +896,7 @@ function scanMemoryBankUncached(rcodeDir) {
     if (!fs.existsSync(full)) return [];
     return listDir(full)
       .filter(e => e.isFile() && e.name.endsWith('.md'))
-      .map(e => ({ name: e.name, path: `.rcode/memory/${subdir}/${e.name}` }));
+      .map(e => ({ name: e.name, path: `.orva/memory/${subdir}/${e.name}` }));
   }
 
   result.distillates = listMd('distillates')
@@ -905,11 +905,11 @@ function scanMemoryBankUncached(rcodeDir) {
   result.archive = listMd('milestones/archive');
   result.postMortems = listMd('incidents/post-mortems');
 
-  // #968 — same heuristics as `rcode-hooks drift` (rcode/bin/lib/memory-drift.cjs):
+  // #968 — same heuristics as `orva-hooks drift` (orva/bin/lib/memory-drift.cjs):
   // dependency contradictions, memory referencing paths that no longer exist,
   // and a stale INDEX.md "Last updated" stamp. Advisory only — never throws.
   try {
-    const { checkDrift } = require(path.join(__dirname, '..', '..', 'rcode', 'bin', 'lib', 'memory-drift.cjs'));
+    const { checkDrift } = require(path.join(__dirname, '..', '..', 'orva', 'bin', 'lib', 'memory-drift.cjs'));
     result.drift = checkDrift(projectRoot);
   } catch (err) {
     result.drift = { drifts: [], error: err.message };
@@ -922,16 +922,16 @@ function scanMemoryBankUncached(rcodeDir) {
 // calls), so an unthrottled /api/memory would re-run those on every request.
 // Mirrors scanState's cache (see below) at a coarser interval since memory
 // content changes far less often than sprint/task state.
-let _memoryCache = null; // { rcodeDir, result, ts }
+let _memoryCache = null; // { orvaDir, result, ts }
 const MEMORY_SCAN_TTL_MS = 5000;
 
-function scanMemoryBank(rcodeDir) {
+function scanMemoryBank(orvaDir) {
   const now = Date.now();
-  if (_memoryCache && _memoryCache.rcodeDir === rcodeDir && now - _memoryCache.ts < MEMORY_SCAN_TTL_MS) {
+  if (_memoryCache && _memoryCache.orvaDir === orvaDir && now - _memoryCache.ts < MEMORY_SCAN_TTL_MS) {
     return _memoryCache.result;
   }
-  const result = scanMemoryBankUncached(rcodeDir);
-  _memoryCache = { rcodeDir, result, ts: now };
+  const result = scanMemoryBankUncached(orvaDir);
+  _memoryCache = { orvaDir, result, ts: now };
   return result;
 }
 

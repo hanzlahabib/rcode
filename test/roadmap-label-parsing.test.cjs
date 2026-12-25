@@ -1,21 +1,21 @@
 /**
- * roadmap get-phase must read the roadmap shapes rcode's OWN roadmapper writes.
+ * roadmap get-phase must read the roadmap shapes orva's OWN roadmapper writes.
  *
  * Regression: the parser demanded `**Success Criteria**:` (colon outside the
- * bold) while rcode-roadmapper emits `**Success criteria:**` (colon inside), and
+ * bold) while orva-roadmapper emits `**Success criteria:**` (colon inside), and
  * it only recognised a following list block while roadmapper writes requirements
  * inline on the label line. Result: get-phase returned requirements: [] and
- * success_criteria: [] on files rcode itself had just produced.
+ * success_criteria: [] on files orva itself had just produced.
  */
 const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
-const roadmap = require(path.resolve(__dirname, '../rcode/bin/lib/roadmap.cjs'));
+const roadmap = require(path.resolve(__dirname, '../orva/bin/lib/roadmap.cjs'));
 const fs = require('node:fs');
 const os = require('node:os');
 
 function withRoadmap(body) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-roadmap-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-roadmap-'));
   fs.mkdirSync(path.join(dir, '.planning'), { recursive: true });
   fs.writeFileSync(path.join(dir, '.planning', 'ROADMAP.md'), body);
   return dir;

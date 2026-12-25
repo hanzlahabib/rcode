@@ -19,7 +19,7 @@ function probePython310() {
       return {
         label: 'Python ≥ 3.10',
         status: 'warn',
-        message: `${bin} ${ver} — workflows that call python3 / rcode_init.py need 3.10+`,
+        message: `${bin} ${ver} — workflows that call python3 / orva_init.py need 3.10+`,
       };
     }
     return { label: 'Python ≥ 3.10', status: 'ok', message: `${bin} ${ver}` };

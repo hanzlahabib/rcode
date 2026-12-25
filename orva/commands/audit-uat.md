@@ -1,0 +1,18 @@
+---
+name: orva-audit-uat
+description: "Cross-phase audit of UAT and verification files: lists every outstanding item and a human test plan."
+argument-hint: ""
+allowed-tools: Read, Write, Bash, Glob, Grep, AskUserQuestion, Agent
+---
+
+<objective>
+Cross-phase audit of all UAT and verification files. Finds every outstanding item (pending, skipped, blocked, human_need
+</objective>
+
+<execution_context>
+@.orva/workflows/audit-uat.md
+</execution_context>
+
+<process>
+Execute the audit-uat workflow from @.orva/workflows/audit-uat.md end-to-end.
+</process>

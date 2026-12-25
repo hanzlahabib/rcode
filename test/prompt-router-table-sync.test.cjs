@@ -1,6 +1,6 @@
 /**
  * Drift guard: assert every command in INTENT_TABLE exists as a route in
- * rcode/workflows/do.md's routing table.
+ * orva/workflows/do.md's routing table.
  *
  * If someone renames or removes a row in do.md without updating INTENT_TABLE
  * (or vice-versa), this test fails — turning silent drift into a loud failure.
@@ -18,8 +18,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const DO_MD = path.join(ROOT, 'rcode', 'workflows', 'do.md');
-const HOOKS = path.join(ROOT, 'rcode', 'bin', 'rcode-hooks.cjs');
+const DO_MD = path.join(ROOT, 'orva', 'workflows', 'do.md');
+const HOOKS = path.join(ROOT, 'orva', 'bin', 'orva-hooks.cjs');
 
 /**
  * Parse the routing table slice from do.md.
@@ -27,8 +27,8 @@ const HOOKS = path.join(ROOT, 'rcode', 'bin', 'rcode-hooks.cjs');
  * Strategy: find the header line ("| If the text describes..."), then collect
  * rows until the first line that starts with "If no rule matches" (the
  * boundary the sprint spec calls out). Extract every backtick-quoted
- * `/rcode-*` token from the middle (Route) column and strip flags/args so
- * `/rcode-review --karpathy` → `/rcode-review`.
+ * `/orva-*` token from the middle (Route) column and strip flags/args so
+ * `/orva-review --karpathy` → `/orva-review`.
  *
  * Returns a Set<string> of base command names.
  */
@@ -53,15 +53,15 @@ function parseDoMdRoutes(doMdText) {
     }
   }
 
-  // Extract all backtick-quoted `/rcode-*` tokens from each row.
-  // A row has the shape: | description | `/rcode-cmd [--flag]` | reason |
-  // We extract every `/rcode-[a-z-]+` from backtick spans in any column.
+  // Extract all backtick-quoted `/orva-*` tokens from each row.
+  // A row has the shape: | description | `/orva-cmd [--flag]` | reason |
+  // We extract every `/orva-[a-z-]+` from backtick spans in any column.
   const routeSet = new Set();
-  const tokenRe = /`(\/rcode-[a-z][a-z0-9-]*(?:\s+[^`]*)?)`/g;
+  const tokenRe = /`(\/orva-[a-z][a-z0-9-]*(?:\s+[^`]*)?)`/g;
   for (const row of tableLines) {
     let m;
     while ((m = tokenRe.exec(row)) !== null) {
-      // Strip flags/args: `/rcode-review --karpathy` → `/rcode-review`
+      // Strip flags/args: `/orva-review --karpathy` → `/orva-review`
       const base = m[1].trim().split(/\s+/)[0];
       routeSet.add(base);
     }
@@ -80,7 +80,7 @@ test('do.md routing table parser finds a non-empty command set (sanity)', () => 
   );
   assert.ok(
     routeSet.size >= 5,
-    `Only ${routeSet.size} /rcode-* commands found in do.md routing table — parser may have broken`
+    `Only ${routeSet.size} /orva-* commands found in do.md routing table — parser may have broken`
   );
 });
 
@@ -95,24 +95,24 @@ test('do.md routing table parser finds a non-empty command set (sanity)', () => 
 // To add a new do.md route: either add a matching INTENT_TABLE entry (preferred)
 // or add the route to KNOWN_UNCOVERED_ROUTES below with a justification comment.
 const KNOWN_UNCOVERED_ROUTES = new Set([
-  '/rcode-add-tests',          // targeted add — not a free-prompt trigger
-  '/rcode-autonomous',         // explicit command, no natural-language nudge needed
-  '/rcode-complete-milestone', // lifecycle event — user knows when to run it
-  '/rcode-council',            // routed to from classifier fallback, not keyword
-  '/rcode-create-story',       // granular — user reaches via epics-stories flow
-  '/rcode-dev-story',          // implementation detail — reached via story flow
-  '/rcode-do',                 // the router itself — never routes to itself
-  '/rcode-execute',            // explicit execution command
-  '/rcode-list-plans',         // status-query — user-driven, not prompt-triggered
-  '/rcode-note',               // single-word captures — too broad to keyword-match safely
-  '/rcode-phase',              // bare integer dispatch; handled by slash router
-  '/rcode-plan-milestone-gaps',// post-planning utility — user-driven
-  '/rcode-prfaq',              // ideation command — reaches via brainstorm or direct
-  '/rcode-progress',           // status-query — user-driven
-  '/rcode-quick',              // small-task shortcut — any prompt could qualify
-  '/rcode-resume-work',        // session-restore — explicit intent
-  '/rcode-sprint-status',      // status-query — user-driven
-  '/rcode-verify-work',        // post-build review — user-driven
+  '/orva-add-tests',          // targeted add — not a free-prompt trigger
+  '/orva-autonomous',         // explicit command, no natural-language nudge needed
+  '/orva-complete-milestone', // lifecycle event — user knows when to run it
+  '/orva-council',            // routed to from classifier fallback, not keyword
+  '/orva-create-story',       // granular — user reaches via epics-stories flow
+  '/orva-dev-story',          // implementation detail — reached via story flow
+  '/orva-do',                 // the router itself — never routes to itself
+  '/orva-execute',            // explicit execution command
+  '/orva-list-plans',         // status-query — user-driven, not prompt-triggered
+  '/orva-note',               // single-word captures — too broad to keyword-match safely
+  '/orva-phase',              // bare integer dispatch; handled by slash router
+  '/orva-plan-milestone-gaps',// post-planning utility — user-driven
+  '/orva-prfaq',              // ideation command — reaches via brainstorm or direct
+  '/orva-progress',           // status-query — user-driven
+  '/orva-quick',              // small-task shortcut — any prompt could qualify
+  '/orva-resume-work',        // session-restore — explicit intent
+  '/orva-sprint-status',      // status-query — user-driven
+  '/orva-verify-work',        // post-build review — user-driven
 ]);
 
 test('new do.md routes not in INTENT_TABLE must be in the known-uncovered allowlist', () => {
@@ -141,7 +141,7 @@ test('new do.md routes not in INTENT_TABLE must be in the known-uncovered allowl
       `KNOWN_UNCOVERED_ROUTES in test/prompt-router-table-sync.test.cjs:`,
       ...unaccounted.map((r) => `  ${r}`),
       '',
-      'Either add a matching INTENT_TABLE entry in rcode/bin/rcode-hooks.cjs',
+      'Either add a matching INTENT_TABLE entry in orva/bin/orva-hooks.cjs',
       'or add the route to KNOWN_UNCOVERED_ROUTES with a justification comment.',
     ].join('\n')
   );
@@ -161,7 +161,7 @@ test('every INTENT_TABLE command exists as a route in do.md routing table', () =
 
   const misses = [];
   for (const entry of INTENT_TABLE) {
-    // Strip flags/args: `/rcode-review --karpathy` → `/rcode-review`
+    // Strip flags/args: `/orva-review --karpathy` → `/orva-review`
     const base = entry.command.trim().split(/\s+/)[0];
     if (!routeSet.has(base)) {
       misses.push(`  ${base}  (intent: ${entry.intent})`);
@@ -172,11 +172,11 @@ test('every INTENT_TABLE command exists as a route in do.md routing table', () =
     misses.length,
     0,
     [
-      `${misses.length} INTENT_TABLE command(s) not found in rcode/workflows/do.md routing table:`,
+      `${misses.length} INTENT_TABLE command(s) not found in orva/workflows/do.md routing table:`,
       ...misses,
       '',
       'Either add the missing command to the do.md routing table (lines ~285-320)',
-      'or remove/rename it in INTENT_TABLE in rcode/bin/rcode-hooks.cjs.',
+      'or remove/rename it in INTENT_TABLE in orva/bin/orva-hooks.cjs.',
     ].join('\n')
   );
 });

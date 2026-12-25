@@ -19,7 +19,7 @@ const crypto = require('crypto');
  * Create a fresh temp directory for a single test. Returns its absolute
  * path. Pair with cleanup() or let the `after` hook handle it.
  */
-function makeTempDir(prefix = 'rcode-test-') {
+function makeTempDir(prefix = 'orva-test-') {
   const randomSuffix = crypto.randomBytes(4).toString('hex');
   const dir = path.join(os.tmpdir(), `${prefix}${randomSuffix}`);
   fs.mkdirSync(dir, { recursive: true });
@@ -39,13 +39,13 @@ function cleanup(dir) {
 }
 
 /**
- * Create a minimal .rcode/ scaffold in the temp dir. Just enough to let
- * the libraries under test work without failing on "no .rcode/" checks.
+ * Create a minimal .orva/ scaffold in the temp dir. Just enough to let
+ * the libraries under test work without failing on "no .orva/" checks.
  */
-function initRcodeDir(cwd) {
-  fs.mkdirSync(path.join(cwd, '.rcode', 'phases'), { recursive: true });
+function initOrvaDir(cwd) {
+  fs.mkdirSync(path.join(cwd, '.orva', 'phases'), { recursive: true });
   fs.writeFileSync(
-    path.join(cwd, '.rcode', 'state.json'),
+    path.join(cwd, '.orva', 'state.json'),
     JSON.stringify({ created: new Date().toISOString() }, null, 2),
   );
 }
@@ -55,7 +55,7 @@ function initRcodeDir(cwd) {
  * frontmatter writes without needing the full install scaffold.
  */
 function seedPhase(cwd, phaseId, briefContent = '# Phase brief\n') {
-  const dir = path.join(cwd, '.rcode', 'phases', phaseId);
+  const dir = path.join(cwd, '.orva', 'phases', phaseId);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'brief.md'), briefContent);
   return dir;
@@ -73,12 +73,12 @@ function registerCleanup(t, dir) {
  * Mirror the runtime global-precedence fallback that install.js uses
  * (#664/#666/#669 for agents/commands, #689 for skills). When the project
  * .claude/ dir is empty because globals shadow it (#679 dedup), tests that
- * count installed rcode-* artifacts should look at ~/.claude/ instead.
+ * count installed orva-* artifacts should look at ~/.claude/ instead.
  *
  * Returns the count from project first; falls back to global only if
  * project has 0. Returns 0 when neither has anything.
  */
-function countRcodeArtifacts(projectRoot, kind) {
+function countOrvaArtifacts(projectRoot, kind) {
   // kind: 'agents' (.md files) | 'skills' (dirs) | 'commands' (.md files)
   const projectDir = path.join(projectRoot, '.claude', kind);
   const globalDir = path.join(os.homedir(), '.claude', kind);
@@ -88,10 +88,10 @@ function countRcodeArtifacts(projectRoot, kind) {
     try {
       const entries = fs.readdirSync(dir, { withFileTypes: true });
       if (kind === 'skills') {
-        return entries.filter(e => e.isDirectory() && e.name.startsWith('rcode-')).length;
+        return entries.filter(e => e.isDirectory() && e.name.startsWith('orva-')).length;
       }
       return entries.filter(e =>
-        e.isFile() && e.name.startsWith('rcode-') && e.name.endsWith('.md'),
+        e.isFile() && e.name.startsWith('orva-') && e.name.endsWith('.md'),
       ).length;
     } catch {
       return 0;
@@ -106,8 +106,8 @@ function countRcodeArtifacts(projectRoot, kind) {
 module.exports = {
   makeTempDir,
   cleanup,
-  initRcodeDir,
+  initOrvaDir,
   seedPhase,
   registerCleanup,
-  countRcodeArtifacts,
+  countOrvaArtifacts,
 };

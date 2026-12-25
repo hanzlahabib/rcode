@@ -37,18 +37,18 @@ function createSpinner(text, opts = {}) {
 
 // Walk up to the nearest package.json instead of a fixed number of `..`: this
 // module lives at <package>/cli/lib from source but is inlined into
-// <package>/dist/rcode.js in the published bundle, where a fixed hop lands
-// outside the package and every rcode/ asset lookup fails.
+// <package>/dist/orva.js in the published bundle, where a fixed hop lands
+// outside the package and every orva/ asset lookup fails.
 function findPackageRoot(dir) {
   const { root } = path.parse(dir);
   while (dir !== root) {
     if (fs.existsSync(path.join(dir, 'package.json'))) return dir;
     dir = path.dirname(dir);
   }
-  throw new Error('rcode: could not locate package root from ' + __dirname);
+  throw new Error('orva: could not locate package root from ' + __dirname);
 }
 const PACKAGE_ROOT = findPackageRoot(__dirname);
-const SOURCE_ROOT = path.join(PACKAGE_ROOT, 'rcode');
+const SOURCE_ROOT = path.join(PACKAGE_ROOT, 'orva');
 
 module.exports = {
   ok,

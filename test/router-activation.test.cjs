@@ -1,11 +1,11 @@
 /**
- * The rcode-do router must be reachable from natural language, and only the
+ * The orva-do router must be reachable from natural language, and only the
  * router may claim conversational phrases.
  *
- * Regression: rcode shipped 117 commands, 91 with no skill at all, and the one
- * generated stub (`rcode-do`) triggered only on the literal word "rcode". Asked
- * to "raise PR" in a project with rcode installed, an agent matched nothing and
- * hand-rolled `gh pr create` — rcode's own pr-branch/ship workflows were
+ * Regression: orva shipped 117 commands, 91 with no skill at all, and the one
+ * generated stub (`orva-do`) triggered only on the literal word "orva". Asked
+ * to "raise PR" in a project with orva installed, an agent matched nothing and
+ * hand-rolled `gh pr create` — orva's own pr-branch/ship workflows were
  * unreachable.
  *
  * Second regression in the same file: parseFrontmatter could not read YAML
@@ -22,7 +22,7 @@ const { spawnSync } = require('node:child_process');
 const REPO = path.resolve(__dirname, '..');
 
 function install() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-router-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-router-'));
   spawnSync('git', ['init', '-q'], { cwd: dir });
   const home = path.join(dir, '_home');
   const r = spawnSync('node', [path.join(REPO, 'cli', 'install.js'),
@@ -37,21 +37,21 @@ function skillText(dir, name) {
 }
 
 test('the router carries natural-language lifecycle intents', () => {
-  const t = skillText(install(), 'rcode-do');
-  for (const phrase of ['raise a PR', 'plan this phase', 'audit this project', 'update rcode']) {
+  const t = skillText(install(), 'orva-do');
+  for (const phrase of ['raise a PR', 'plan this phase', 'audit this project', 'update orva']) {
     assert.ok(t.includes(`- "${phrase}"`), `router must trigger on "${phrase}"`);
   }
 });
 
 test('the router description survives the YAML folded block', () => {
-  const t = skillText(install(), 'rcode-do');
+  const t = skillText(install(), 'orva-do');
   assert.ok(t.includes('[ROUTER]'), 'the real description must reach the stub, not just the placeholder');
   assert.ok(t.includes('never acts on its own'),
     'the description must say the router only asks — that is what bounds a false positive');
 });
 
 test('router intents are multi-word, never a bare common verb', () => {
-  const t = skillText(install(), 'rcode-do');
+  const t = skillText(install(), 'orva-do');
   const triggers = [...t.matchAll(/^  - "([^"]+)"$/gm)].map((m) => m[1]);
   const bare = triggers.filter((x) => !x.includes(' ') && !x.includes('-') && !x.startsWith('/'));
   assert.deepStrictEqual(bare, [],

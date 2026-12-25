@@ -2,7 +2,7 @@
  * team.yaml ↔ agent files parity test.
  *
  * team.yaml is the canonical agent registry — its entries must each
- * resolve to either a source file (rcode/agents/<id>.md), the file_path
+ * resolve to either a source file (orva/agents/<id>.md), the file_path
  * field if specified, or an installed file (.claude/agents/<id>.md).
  *
  * Catches:
@@ -10,10 +10,10 @@
  *   - file_path fields pointing at moved/renamed files
  *   - source files orphaned from the registry (lower-priority warning)
  *
- * Schema reference: rcode/team.yaml entries look like
- *   - id: rcode-X
+ * Schema reference: orva/team.yaml entries look like
+ *   - id: orva-X
  *     name: ...
- *     file_path: rcode/agents/rcode-Y.md   (optional alias)
+ *     file_path: orva/agents/orva-Y.md   (optional alias)
  *
  * Run: node --test test/agent-team-parity.test.cjs
  */
@@ -24,10 +24,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const TEAM_YAML = path.join(PROJECT_ROOT, 'rcode', 'team.yaml');
-const SRC_AGENTS = path.join(PROJECT_ROOT, 'rcode', 'agents');
+const TEAM_YAML = path.join(PROJECT_ROOT, 'orva', 'team.yaml');
+const SRC_AGENTS = path.join(PROJECT_ROOT, 'orva', 'agents');
 const INSTALLED_AGENTS = path.join(PROJECT_ROOT, '.claude', 'agents');
-const RCODE_MIRROR = path.join(PROJECT_ROOT, '.rcode');
+const ORVA_MIRROR = path.join(PROJECT_ROOT, '.orva');
 
 function parseTeamEntries(text) {
   // Minimal parser — read sequential `- id: X` blocks, capture id +
@@ -96,13 +96,13 @@ function walkMd(dir, out = []) {
 }
 
 test('every workflow subagent_type= reference resolves to an agent file', () => {
-  const re = /subagent_type\s*[:=]\s*['"](rcode-[a-z0-9-]+)['"]/g;
+  const re = /subagent_type\s*[:=]\s*['"](orva-[a-z0-9-]+)['"]/g;
   const refs = new Set();
-  // Scan source tree (rcode/workflows) and install-mirror (.rcode/workflows + .rcode/skills)
+  // Scan source tree (orva/workflows) and install-mirror (.orva/workflows + .orva/skills)
   const scanDirs = [
-    path.join(PROJECT_ROOT, 'rcode', 'workflows'),
-    path.join(RCODE_MIRROR, 'workflows'),
-    path.join(RCODE_MIRROR, 'skills'),
+    path.join(PROJECT_ROOT, 'orva', 'workflows'),
+    path.join(ORVA_MIRROR, 'workflows'),
+    path.join(ORVA_MIRROR, 'skills'),
   ];
   for (const dir of scanDirs) {
     for (const f of walkMd(dir)) {

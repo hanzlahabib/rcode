@@ -33,9 +33,9 @@ function build(dir) {
   return root;
 }
 
-/** After the framework install: register phase 1 in state.json the way /rcode-plan would (so project-status is `real`). */
+/** After the framework install: register phase 1 in state.json the way /orva-plan would (so project-status is `real`). */
 function registerPhase(root) {
-  const sp = path.join(root, '.rcode', 'state.json');
+  const sp = path.join(root, '.orva', 'state.json');
   const st = JSON.parse(fs.readFileSync(sp, 'utf8'));
   st.phases = [{ number: '1', id: '1', name: 'Math utils', status: 'planned', sprints: [] }];
   st.current_phase = '1';

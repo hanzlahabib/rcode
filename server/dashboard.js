@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Majlis — rcode Dashboard Server
+ * Majlis — orva Dashboard Server
  *
- * View-only Node server that scans .rcode/ directory and renders
+ * View-only Node server that scans .orva/ directory and renders
  * a live HTML dashboard showing project state, phases, progress,
  * decisions, and artifacts.
  *
@@ -10,7 +10,7 @@
  *
  * Architecture:
  *   server/dashboard.js          - HTTP server + routing (this file)
- *   server/lib/scanner.js        - State scanning from .rcode/
+ *   server/lib/scanner.js        - State scanning from .orva/
  *   server/lib/api.js            - API route handlers
  *   server/lib/html/shell.js     - HTML page composition
  *   server/lib/html/css.js       - All CSS styles
@@ -45,20 +45,20 @@ let PORT = parseInt(process.env.PORT || '7717', 10);
 // NEVER default this to a constant like 7718: that constant may be another
 // project's dashboard's orchestrator.
 let orchPort = null;
-const RCODE_DIR = process.env.RCODE_DIR || path.join(process.cwd(), '.rcode');
-const PROJECT_ROOT = path.dirname(RCODE_DIR);
-// Fallback root for agent prompts when rcode is installed as a package (not run
-// from inside the rcode source repo). server/dashboard.js lives at <pkg>/server/,
+const ORVA_DIR = process.env.ORVA_DIR || path.join(process.cwd(), '.orva');
+const PROJECT_ROOT = path.dirname(ORVA_DIR);
+// Fallback root for agent prompts when orva is installed as a package (not run
+// from inside the orva source repo). server/dashboard.js lives at <pkg>/server/,
 // so <pkg> is one level up.
 const PACKAGE_ROOT = path.join(__dirname, '..');
 
 // Shared orchestrator token — passed to the orchestrator via env and embedded
-// in the HTML. Persisted to ~/.rcode/orch-token so it stays STABLE across
+// in the HTML. Persisted to ~/.orva/orch-token so it stays STABLE across
 // dashboard restarts; otherwise every restart invalidates the token baked
 // into already-open browser tabs and their API calls 401.
 function loadOrchToken() {
   if (process.env.ORCH_TOKEN) return process.env.ORCH_TOKEN;
-  const tokenFile = path.join(os.homedir(), '.rcode', 'orch-token');
+  const tokenFile = path.join(os.homedir(), '.orva', 'orch-token');
   try {
     const existing = fs.readFileSync(tokenFile, 'utf8').trim();
     if (existing) return existing;
@@ -121,12 +121,12 @@ function handleRequest(req, res) {
 
   if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status: 'ok', mode: 'live', rcode_dir: RCODE_DIR }));
+    res.end(JSON.stringify({ status: 'ok', mode: 'live', orva_dir: ORVA_DIR }));
     return;
   }
 
   if (url === '/api/state') {
-    handleApiState(req, res, RCODE_DIR);
+    handleApiState(req, res, ORVA_DIR);
     return;
   }
 
@@ -156,12 +156,12 @@ function handleRequest(req, res) {
   }
 
   if (url === '/api/hierarchy') {
-    handleApiHierarchy(req, res, RCODE_DIR);
+    handleApiHierarchy(req, res, ORVA_DIR);
     return;
   }
 
   if (url === '/api/memory') {
-    handleApiMemory(req, res, RCODE_DIR);
+    handleApiMemory(req, res, ORVA_DIR);
     return;
   }
 
@@ -211,7 +211,7 @@ function handleRequest(req, res) {
   }
 
   if (url === '/' || url === '/index.html') {
-    const state = scanState(RCODE_DIR);
+    const state = scanState(ORVA_DIR);
     // #967 — hide Run/Stop/Clean affordances in view-only mode. This is a UI
     // convenience only; the actual refusal happens server-side in
     // orchestrator.js's POST /api/run handler regardless of this flag.
@@ -251,17 +251,17 @@ server.listen(PORT, '127.0.0.1', () => {
   // agents. Hiding the UI buttons or 403'ing /api/run after the fact still
   // leaves the process reachable to anything that can read the token.
   const viewOnly = isViewOnly(PROJECT_ROOT);
-  console.log(`\n🕌 Majlis (مجلس) — rcode Dashboard`);
+  console.log(`\n🕌 Majlis (مجلس) — orva Dashboard`);
   console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
   console.log(`   👉 OPEN THIS:  http://localhost:${PORT}`);
   if (viewOnly) {
     console.log(`   Mode:          view-only (read only, the default) — orchestrator NOT started`);
-    console.log(`   Run agents:    opt in with  dashboard.view_only: false  in .rcode/config.yaml (or VIEW_ONLY=0), then restart`);
+    console.log(`   Run agents:    opt in with  dashboard.view_only: false  in .orva/config.yaml (or VIEW_ONLY=0), then restart`);
   } else {
     console.log(`   Mode:          live (read + orchestration) — starts a SECOND local process`);
     console.log(`   Disclosure:    orchestrator is an internal API on a separate port (not the URL above)`);
   }
-  console.log(`   Scanning:      ${RCODE_DIR}`);
+  console.log(`   Scanning:      ${ORVA_DIR}`);
   console.log(`   Refresh:       30s soft poll`);
   if (!viewOnly) {
     console.log(`   Orch scan:     will bind near ${PORT + 1} (watch for "[orch] orchestrator ready (port N)" below)`);
@@ -317,7 +317,7 @@ function spawnOrchestrator() {
       cwd: path.join(__dirname, '..'),
       env: {
         ...process.env,
-        ORCH_TOKEN, RCODE_DIR, PROJECT_ROOT,
+        ORCH_TOKEN, ORVA_DIR, PROJECT_ROOT,
         DASH_PORT: String(PORT),
         // Respect an explicit user override; otherwise start the orchestrator's
         // own scan right after this dashboard's actual port.

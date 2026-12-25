@@ -55,7 +55,7 @@ function SprintDetail({ sprint: s, S }) {
   function handleRun(e) {
     e.stopPropagation();
     openRunnerPicker(e.currentTarget, {
-      kind: 'session', storyId: 'sprint-' + s.id, cmd: '/rcode-execute-sprint ' + s.id, title: 'Sprint ' + s.id,
+      kind: 'session', storyId: 'sprint-' + s.id, cmd: '/orva-execute-sprint ' + s.id, title: 'Sprint ' + s.id,
     });
   }
   function handleTerm(e) {
@@ -105,7 +105,7 @@ function SprintDetail({ sprint: s, S }) {
           : html`
               <div class="empty">
                 No tasks in this sprint yet.
-                <${CmdHint} cmd=${'/rcode-create-story ' + s.id} desc="Add a task to this sprint"/>
+                <${CmdHint} cmd=${'/orva-create-story ' + s.id} desc="Add a task to this sprint"/>
               </div>
             `}
       </div>
@@ -167,12 +167,12 @@ export function SprintsView({ subId, filters }) {
 
   const curSp = sprints.find(sp => sp.id === S.currentSprint);
   const slHints = [
-    ['/rcode-sprint-planning','Plan a new sprint'],
-    ['/rcode-stats',          'Project statistics'],
+    ['/orva-sprint-planning','Plan a new sprint'],
+    ['/orva-stats',          'Project statistics'],
   ];
   if (curSp) {
-    slHints.push(['/rcode-execute',      'Execute current sprint ' + curSp.id]);
-    slHints.push(['/rcode-sprint-status','Status of Sprint ' + curSp.id]);
+    slHints.push(['/orva-execute',      'Execute current sprint ' + curSp.id]);
+    slHints.push(['/orva-sprint-status','Status of Sprint ' + curSp.id]);
   }
 
   const q = filter.toLowerCase();
@@ -210,7 +210,7 @@ export function SprintsView({ subId, filters }) {
           : html`
               <div class="empty">
                 No sprints yet.
-                <${CmdHint} cmd=${'/rcode-plan' + (currentPhaseId(S.currentPhase) ? ' ' + currentPhaseId(S.currentPhase) : '')} desc="Plan sprints for the current phase"/>
+                <${CmdHint} cmd=${'/orva-plan' + (currentPhaseId(S.currentPhase) ? ' ' + currentPhaseId(S.currentPhase) : '')} desc="Plan sprints for the current phase"/>
               </div>
             `}
       </div>

@@ -2,8 +2,8 @@
  * Internal-workflow parity (#939).
  *
  * A workflow with no same-named command is either:
- *   - an alias target (declared in rcode/command-aliases.yaml), or
- *   - internal-by-design (declared in rcode/internal-workflows.yaml).
+ *   - an alias target (declared in orva/command-aliases.yaml), or
+ *   - internal-by-design (declared in orva/internal-workflows.yaml).
  *
  * This test fails when a new command-less workflow appears undeclared (so a
  * genuinely-missing command can't hide), and when a declared internal workflow
@@ -18,8 +18,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const COMMANDS_DIR = path.join(PROJECT_ROOT, 'rcode', 'commands');
-const WORKFLOWS_DIR = path.join(PROJECT_ROOT, 'rcode', 'workflows');
+const COMMANDS_DIR = path.join(PROJECT_ROOT, 'orva', 'commands');
+const WORKFLOWS_DIR = path.join(PROJECT_ROOT, 'orva', 'workflows');
 
 function basenames(dir) {
   return new Set(
@@ -28,7 +28,7 @@ function basenames(dir) {
 }
 
 function listKey(file, key) {
-  const text = fs.readFileSync(path.join(PROJECT_ROOT, 'rcode', file), 'utf8');
+  const text = fs.readFileSync(path.join(PROJECT_ROOT, 'orva', file), 'utf8');
   const out = new Set();
   let inBlock = false;
   for (const raw of text.split('\n')) {
@@ -56,7 +56,7 @@ test('every command-less workflow is declared internal or an alias target', () =
   assert.deepEqual(
     undeclared, [],
     `Workflows with no command, not declared internal or as an alias target:\n  ${undeclared.join('\n  ')}\n` +
-      `Add to rcode/internal-workflows.yaml (internal) or create a command for it.`,
+      `Add to orva/internal-workflows.yaml (internal) or create a command for it.`,
   );
 });
 

@@ -19,34 +19,34 @@ function fixture() {
     codexAgents: '# my codex notes\nkeep me\n',
     codexSkill: '# my own skill\n',
     agSettings: JSON.stringify({ theme: 'dark', hooks: { UserPrompt: [{ hooks: [{ type: 'command', command: 'my-ag-hook.sh' }] }] } }, null, 2),
-    homeRcode: '{"keep":"me"}\n',
+    homeOrva: '{"keep":"me"}\n',
   };
   const w = (rel, text) => { const f = path.join(home, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   w('.codex/hooks.json', user.codexHooks); w('.codex/AGENTS.md', user.codexAgents); w('.codex/skills/my-own-skill/SKILL.md', user.codexSkill);
-  w('.gemini/antigravity/settings.json', user.agSettings); w('.rcode/decisions.jsonl', user.homeRcode);
+  w('.gemini/antigravity/settings.json', user.agSettings); w('.orva/decisions.jsonl', user.homeOrva);
   const run = (...a) => spawnSync(process.execPath, [CLI, ...a], { cwd: proj, env: { ...process.env, HOME: home }, encoding: 'utf8' });
   return { home, proj, user, run, read: (rel) => fs.readFileSync(path.join(home, rel), 'utf8') };
 }
 
-test('install then uninstall leaves no rcode file under ~/.codex or ~/.gemini and no router in ~/.rcode; user content is byte-identical', () => {
+test('install then uninstall leaves no orva file under ~/.codex or ~/.gemini and no router in ~/.orva; user content is byte-identical', () => {
   const f = fixture();
   for (const ide of ['codex', 'antigravity']) assert.strictEqual(f.run('install', f.proj, '--yes', '--global', '--ide', ide).status, 0, ide);
-  assert.ok(fs.readdirSync(path.join(f.home, '.codex', 'skills')).some((n) => n.startsWith('rcode-')), 'install put skills in place');
-  assert.match(f.read('.codex/hooks.json'), /rcode-slash-router/);
+  assert.ok(fs.readdirSync(path.join(f.home, '.codex', 'skills')).some((n) => n.startsWith('orva-')), 'install put skills in place');
+  assert.match(f.read('.codex/hooks.json'), /orva-slash-router/);
   const u = f.run('uninstall', '--yes'); assert.strictEqual(u.status, 0, u.stderr);
 
   // framework-owned things are gone
-  assert.deepStrictEqual(fs.readdirSync(path.join(f.home, '.codex', 'skills')).filter((n) => n.startsWith('rcode-')), []);
-  assert.doesNotMatch(f.read('.codex/hooks.json'), /rcode/);
-  assert.doesNotMatch(f.read('.gemini/antigravity/settings.json'), /rcode/);
-  assert.ok(!fs.existsSync(path.join(f.home, '.rcode', 'slash-commands')));
-  assert.ok(!fs.existsSync(path.join(f.home, '.rcode', 'bin')));
+  assert.deepStrictEqual(fs.readdirSync(path.join(f.home, '.codex', 'skills')).filter((n) => n.startsWith('orva-')), []);
+  assert.doesNotMatch(f.read('.codex/hooks.json'), /orva/);
+  assert.doesNotMatch(f.read('.gemini/antigravity/settings.json'), /orva/);
+  assert.ok(!fs.existsSync(path.join(f.home, '.orva', 'slash-commands')));
+  assert.ok(!fs.existsSync(path.join(f.home, '.orva', 'bin')));
 
   // everything the user wrote survives
   assert.deepStrictEqual(JSON.parse(f.read('.codex/hooks.json')), JSON.parse(f.user.codexHooks));
   assert.strictEqual(f.read('.codex/AGENTS.md'), f.user.codexAgents);
   assert.strictEqual(f.read('.codex/skills/my-own-skill/SKILL.md'), f.user.codexSkill);
-  assert.strictEqual(f.read('.rcode/decisions.jsonl'), f.user.homeRcode, 'unrelated ~/.rcode data is not swept');
+  assert.strictEqual(f.read('.orva/decisions.jsonl'), f.user.homeOrva, 'unrelated ~/.orva data is not swept');
   assert.deepStrictEqual(JSON.parse(f.read('.gemini/antigravity/settings.json')), JSON.parse(f.user.agSettings));
 });
 
@@ -62,5 +62,5 @@ test('Gemini CLI is honestly reported as not implemented, so there is nothing of
   const r = f.run('install', f.proj, '--yes', '--global', '--ide', 'gemini');
   assert.notStrictEqual(r.status, 0);
   assert.match(r.stdout + r.stderr, /Gemini CLI install not yet implemented/);
-  assert.ok(!fs.existsSync(path.join(f.home, '.gemini', 'rcode')));
+  assert.ok(!fs.existsSync(path.join(f.home, '.gemini', 'orva')));
 });

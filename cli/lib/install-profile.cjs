@@ -6,8 +6,8 @@
  * references, bin, data, templates and internal skills are never filtered, so
  * no @-include can dangle in a lean or minimal install.
  *
- * The manifest of record is rcode/profiles.yaml; the chosen profile is
- * persisted as `profile:` in .rcode/_config/manifest.yaml. An install whose
+ * The manifest of record is orva/profiles.yaml; the chosen profile is
+ * persisted as `profile:` in .orva/_config/manifest.yaml. An install whose
  * manifest has no `profile:` key predates profiles and is treated as `full`,
  * which is what keeps `update` and `--force` sweeps from shrinking it.
  */
@@ -39,7 +39,7 @@ function parseInlineList(raw) {
 }
 
 /**
- * Parse rcode/profiles.yaml (two-level, inline lists, `extends:`) into
+ * Parse orva/profiles.yaml (two-level, inline lists, `extends:`) into
  * { name: { commands, skills, agents, extends } }. Hand-rolled to match the
  * other manifest readers: the package ships zero YAML dependencies.
  */
@@ -96,13 +96,13 @@ function loadProfiles(sourceRoot = SOURCE_ROOT) {
  * install at all. A manifest without a `profile:` line is LEGACY_PROFILE.
  */
 function readPersistedProfile(target) {
-  const manifest = path.join(target, '.rcode', '_config', 'manifest.yaml');
+  const manifest = path.join(target, '.orva', '_config', 'manifest.yaml');
   if (fs.existsSync(manifest)) {
     const m = fs.readFileSync(manifest, 'utf8').match(/^profile:\s*(\S+)\s*$/m);
     return m && PROFILE_NAMES.includes(m[1]) ? m[1] : LEGACY_PROFILE;
   }
   // Installs older than manifest.yaml still left a files manifest behind.
-  if (fs.existsSync(path.join(target, '.rcode', '_config', 'files-manifest.csv'))) return LEGACY_PROFILE;
+  if (fs.existsSync(path.join(target, '.orva', '_config', 'files-manifest.csv'))) return LEGACY_PROFILE;
   return null;
 }
 
@@ -147,7 +147,7 @@ function filterPlanByProfile(plan, profile, profiles = loadProfiles()) {
 }
 
 /**
- * Predicate over skill destination names (always `rcode-*`), or null when the
+ * Predicate over skill destination names (always `orva-*`), or null when the
  * profile does not restrict skills.
  */
 function skillAllowList(profile, profiles = loadProfiles()) {
@@ -165,7 +165,7 @@ function removalsForSwitch(staleRels, profile, profiles = loadProfiles()) {
   const allowed = skillAllowList(profile, profiles);
   return staleRels.filter((raw) => {
     const rel = raw.split(path.sep).join('/'); // tracked paths are POSIX, sweep input may be native
-    if (rel.startsWith('.rcode/skills/')) return false;
+    if (rel.startsWith('.orva/skills/')) return false;
     const skill = rel.match(/^\.claude\/skills\/([^/]+)\//);
     if (skill && (!allowed || allowed.has(skill[1]))) return false;
     return true;

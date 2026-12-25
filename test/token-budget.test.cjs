@@ -17,7 +17,7 @@ const REPO = path.resolve(__dirname, '..');
 const gate = require(path.join(REPO, 'scripts', 'token-budget.cjs'));
 const CLI = path.join(REPO, 'cli', 'install.js');
 // Real installs rewrite nothing in descriptions, but frontmatter folding and
-// the generated rcode-do stub can differ by a few chars; 3% absorbs that
+// the generated orva-do stub can differ by a few chars; 3% absorbs that
 // without hiding a missing surface (a skipped file is >= 5% of minimal).
 const DRIFT_TOLERANCE = 0.03;
 
@@ -43,9 +43,9 @@ test('token budget: every purpose bundle is measured, bounded, and larger than m
 
 test('token budget: top commands stay under their direct-cost threshold', () => {
   for (const [id, limit] of Object.entries(gate.DIRECT_THRESHOLDS)) {
-    assert.notStrictEqual(result.direct[id], null, `rcode/commands/${id}.md is missing`);
+    assert.notStrictEqual(result.direct[id], null, `orva/commands/${id}.md is missing`);
     assert.ok(result.direct[id] <= limit,
-      `/rcode-${id} direct cost ${result.direct[id]} tokens > ${limit}\n${gate.formatTable(result)}`);
+      `/orva-${id} direct cost ${result.direct[id]} tokens > ${limit}\n${gate.formatTable(result)}`);
   }
 });
 
@@ -77,7 +77,7 @@ function installedListingTokens(dir) {
 
 for (const profile of Object.keys(gate.LISTING_THRESHOLDS)) {
   test(`token budget: source computation matches a real ${profile} install`, () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `rcode-tokens-${profile}-`));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `orva-tokens-${profile}-`));
     try {
       spawnSync('git', ['init', '-q'], { cwd: dir });
       const home = path.join(dir, '_home');
@@ -98,7 +98,7 @@ for (const profile of Object.keys(gate.LISTING_THRESHOLDS)) {
 
 for (const purpose of Object.keys(gate.PURPOSE_THRESHOLDS)) {
   test(`token budget: source computation matches a real --purpose ${purpose} install`, () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `rcode-tokens-${purpose}-`));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `orva-tokens-${purpose}-`));
     try {
       spawnSync('git', ['init', '-q'], { cwd: dir });
       const home = path.join(dir, '_home');

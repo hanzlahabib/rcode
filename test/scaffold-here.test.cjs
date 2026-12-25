@@ -13,14 +13,14 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const INSTALL_JS = path.join(REPO_ROOT, 'cli', 'install.js');
 const BROWNFIELD_STEP = path.join(
   REPO_ROOT,
-  'rcode/skills/actions/4-implementation/rcode-scaffold-project/steps/step-03-brownfield.md',
+  'orva/skills/actions/4-implementation/orva-scaffold-project/steps/step-03-brownfield.md',
 );
 const WORKFLOW = path.join(
   REPO_ROOT,
-  'rcode/skills/actions/4-implementation/rcode-scaffold-project/workflow.md',
+  'orva/skills/actions/4-implementation/orva-scaffold-project/workflow.md',
 );
 
-const FAKE_HOME = makeTempDir('rcode-fakehome-scaffold-');
+const FAKE_HOME = makeTempDir('orva-fakehome-scaffold-');
 after(() => cleanup(FAKE_HOME));
 
 function hasInstallDeps() {
@@ -45,12 +45,12 @@ test('scaffold skill has workflow.md so command find succeeds', () => {
   assert.ok(fs.existsSync(WORKFLOW), 'workflow.md must exist for scaffold-project.md find');
 });
 
-test('in-place install into non-empty dir preserves user files and seeds .rcode', (t) => {
+test('in-place install into non-empty dir preserves user files and seeds .orva', (t) => {
   if (!hasInstallDeps()) {
     t.skip('node_modules missing (picocolors) — run pnpm install to enable');
     return;
   }
-  const dir = makeTempDir('rcode-scaffold-here-');
+  const dir = makeTempDir('orva-scaffold-here-');
   t.after(() => cleanup(dir));
   spawnSync('git', ['init', '-q'], { cwd: dir });
   fs.writeFileSync(path.join(dir, 'README.md'), '# Existing App\n');
@@ -62,8 +62,8 @@ test('in-place install into non-empty dir preserves user files and seeds .rcode'
   });
   assert.strictEqual(r.status, 0, `install failed: ${r.stderr}\n${r.stdout}`);
 
-  assert.ok(fs.existsSync(path.join(dir, '.rcode', 'config.yaml')));
-  assert.ok(fs.existsSync(path.join(dir, '.rcode', 'state.json')));
+  assert.ok(fs.existsSync(path.join(dir, '.orva', 'config.yaml')));
+  assert.ok(fs.existsSync(path.join(dir, '.orva', 'state.json')));
   assert.strictEqual(fs.readFileSync(path.join(dir, 'README.md'), 'utf8'), '# Existing App\n');
   assert.strictEqual(fs.readFileSync(path.join(dir, 'app.js'), 'utf8'), 'console.log("hi")\n');
   const roadmap = fs.readFileSync(path.join(dir, '.planning', 'ROADMAP.md'), 'utf8');

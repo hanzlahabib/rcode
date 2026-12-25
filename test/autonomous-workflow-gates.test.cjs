@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const R = path.join(__dirname, '..', 'rcode', 'workflows');
+const R = path.join(__dirname, '..', 'orva', 'workflows');
 const read = (...p) => fs.readFileSync(path.join(R, ...p), 'utf8');
 
 test('no autonomous step spawns a Task whose prompt runs a Skill (nested spawn)', () => {

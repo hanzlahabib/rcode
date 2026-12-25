@@ -2,13 +2,13 @@
 /**
  * scripts/token-budget.cjs — deterministic token-budget gate.
  *
- * Computes, from the repo SOURCE and rcode/profiles.yaml (no install needed):
+ * Computes, from the repo SOURCE and orva/profiles.yaml (no install needed):
  *   1. the fixed listing cost per install profile: the name + description of
  *      every skill, slash command and subagent Claude Code lists on every turn
  *      (honoring `disable-model-invocation`, `internal`, and the profile
  *      allow-lists);
  *   2. the "direct" cost of the most-used commands: the command file plus the
- *      `@.rcode/...` files it inlines at invocation (one level; nested includes
+ *      `@.orva/...` files it inlines at invocation (one level; nested includes
  *      are an unverified upper bound and are not counted).
  *
  * Tokens are chars / 4: crude but stable, dependency-free and monotonic, which
@@ -26,7 +26,7 @@ const { loadPurposes, effectiveProfiles } = require('../cli/lib/install-purpose.
 const { CHARS_PER_TOKEN, tokens, lineChars, readFrontmatter } = require('../cli/lib/token-estimate.cjs');
 
 const REPO = path.resolve(__dirname, '..');
-const SOURCE = path.join(REPO, 'rcode');
+const SOURCE = path.join(REPO, 'orva');
 const SKILL_BUCKETS = ['agents', 'actions', 'core', 'seo', 'dev-practices'];
 // Commands that get a generated sidebar skill stub (cli/generate-command-skills.cjs).
 const SIDEBAR_STUB_COMMANDS = ['do'];
@@ -50,56 +50,56 @@ const DIRECT_THRESHOLDS = {
   status: 2370,
 };
 
-// Per-spawn prompt cost (OPT-20): the agent file plus the `@.rcode/...` files it inlines (one level),
+// Per-spawn prompt cost (OPT-20): the agent file plus the `@.orva/...` files it inlines (one level),
 // i.e. what every Task spawn of that agent loads before it starts work. Measured value + ~15% headroom
 // (rounded up to 10). A new agent must add its own line; a fat agent fails here, not in a bill.
 const SPAWN_THRESHOLDS = {
-  'rcode-advisor-researcher': 3210,
-  'rcode-ahmed': 3710,
-  'rcode-assumptions-analyzer': 2270,
-  'rcode-codebase-mapper': 6360,
-  'rcode-cross-platform-auditor': 2320,
-  'rcode-debugger': 9090,
-  'rcode-dep-auditor': 2240,
-  'rcode-deviation-analyzer': 3600,
-  'rcode-docs-auditor': 5460,
-  'rcode-edge-case-hunter': 4500,
-  'rcode-executor': 5680,
-  'rcode-fatima': 4530,
-  'rcode-fixer': 3410,
-  'rcode-haitham': 6980,
-  'rcode-hanzla': 5720,
-  'rcode-hussain-pm': 5100,
-  'rcode-i18n-auditor': 2310,
-  'rcode-integration-checker': 4790,
-  'rcode-khalid': 3300,
-  'rcode-layla': 3130,
-  'rcode-mariam': 5380,
-  'rcode-nasser': 3700,
-  'rcode-noor': 3310,
-  'rcode-nyquist-auditor': 4740,
-  'rcode-observability-auditor': 2330,
-  'rcode-omar': 4430,
-  'rcode-orchestrator': 3680,
-  'rcode-phase-researcher': 4410,
-  'rcode-planner': 8440,
-  'rcode-profiler': 4410,
-  'rcode-project-researcher': 5720,
-  'rcode-remediation-planner': 3550,
-  'rcode-research-synthesizer': 3050,
-  'rcode-reviewer': 3640,
-  'rcode-roadmapper': 7440,
-  'rcode-sadiq': 4800,
-  'rcode-security-adversary': 4690,
-  'rcode-security-auditor': 4490,
-  'rcode-sprint-checker': 4610,
-  'rcode-ui-auditor': 4510,
-  'rcode-ux-designer': 3970,
-  'rcode-verifier': 5290,
-  'rcode-waleed': 5500,
-  'rcode-yousef': 6790,
-  'rcode-zahra': 5120,
-  'rcode-zayd': 4660,
+  'orva-advisor-researcher': 3210,
+  'orva-ahmed': 3710,
+  'orva-assumptions-analyzer': 2270,
+  'orva-codebase-mapper': 6360,
+  'orva-cross-platform-auditor': 2320,
+  'orva-debugger': 9090,
+  'orva-dep-auditor': 2240,
+  'orva-deviation-analyzer': 3600,
+  'orva-docs-auditor': 5460,
+  'orva-edge-case-hunter': 4500,
+  'orva-executor': 5680,
+  'orva-fatima': 4530,
+  'orva-fixer': 3410,
+  'orva-haitham': 6980,
+  'orva-hanzla': 5720,
+  'orva-hussain-pm': 5100,
+  'orva-i18n-auditor': 2310,
+  'orva-integration-checker': 4790,
+  'orva-khalid': 3300,
+  'orva-layla': 3130,
+  'orva-mariam': 5380,
+  'orva-nasser': 3700,
+  'orva-noor': 3310,
+  'orva-nyquist-auditor': 4740,
+  'orva-observability-auditor': 2330,
+  'orva-omar': 4430,
+  'orva-orchestrator': 3680,
+  'orva-phase-researcher': 4410,
+  'orva-planner': 8440,
+  'orva-profiler': 4410,
+  'orva-project-researcher': 5720,
+  'orva-remediation-planner': 3550,
+  'orva-research-synthesizer': 3050,
+  'orva-reviewer': 3640,
+  'orva-roadmapper': 7440,
+  'orva-sadiq': 4800,
+  'orva-security-adversary': 4690,
+  'orva-security-auditor': 4490,
+  'orva-sprint-checker': 4610,
+  'orva-ui-auditor': 4510,
+  'orva-ux-designer': 3970,
+  'orva-verifier': 5290,
+  'orva-waleed': 5500,
+  'orva-yousef': 6790,
+  'orva-zahra': 5120,
+  'orva-zayd': 4660,
 };
 // Sum of every agent's spawn cost: catches broad creep that stays under each individual ceiling.
 const SPAWN_TOTAL_THRESHOLD = 201000;
@@ -123,7 +123,7 @@ function collectSkills() {
       // Same rule as cli/lib/install-skills.cjs: user-invocable wins over internal.
       if (isTrue(fm.internal) && !isTrue(fm['user-invocable'])) continue;
       skills.push({
-        name: e.name.startsWith('rcode-') ? e.name : `rcode-${e.name}`,
+        name: e.name.startsWith('orva-') ? e.name : `orva-${e.name}`,
         description: fm.description || '',
         hidden: isTrue(fm['disable-model-invocation']),
       });
@@ -137,7 +137,7 @@ function collectCommands() {
   const dir = path.join(SOURCE, 'commands');
   return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => {
     const id = f.slice(0, -3);
-    return { id, name: `rcode-${id}`, description: readFm(path.join(dir, f)).description || '' };
+    return { id, name: `orva-${id}`, description: readFm(path.join(dir, f)).description || '' };
   });
 }
 
@@ -154,7 +154,7 @@ const sumChars = (items) => items.reduce((n, item) => n + lineChars(item), 0);
 
 function listingForProfile(profileName, profiles, all) {
   const def = profiles[profileName];
-  if (!def) throw new Error(`profile "${profileName}" not found in rcode/profiles.yaml`);
+  if (!def) throw new Error(`profile "${profileName}" not found in orva/profiles.yaml`);
   const keep = (set, key) => (def.all ? true : set.has(key));
   const commands = all.commands.filter((c) => keep(def.commands, c.id));
   const agents = all.agents.filter((a) => keep(def.agents, a.id));
@@ -162,9 +162,9 @@ function listingForProfile(profileName, profiles, all) {
   // The sidebar stub exists only for commands the profile installs.
   for (const id of SIDEBAR_STUB_COMMANDS) {
     const cmd = commands.find((c) => c.id === id);
-    const real = skills.some((s) => s.name === `rcode-${id}`);
-    if (cmd && !real && (def.all || def.skills.has(`rcode-${id}`))) {
-      skills.push({ name: `rcode-${id}`, description: cmd.description, hidden: false });
+    const real = skills.some((s) => s.name === `orva-${id}`);
+    if (cmd && !real && (def.all || def.skills.has(`orva-${id}`))) {
+      skills.push({ name: `orva-${id}`, description: cmd.description, hidden: false });
     }
   }
   const visibleSkills = skills.filter((s) => !s.hidden);
@@ -176,7 +176,7 @@ function listingForProfile(profileName, profiles, all) {
   };
 }
 
-/** Agent file + the `@.rcode/...` files it inlines (one level), per agent id. */
+/** Agent file + the `@.orva/...` files it inlines (one level), per agent id. */
 function spawnTokens() {
   const dir = path.join(SOURCE, 'agents');
   const out = {};
@@ -184,7 +184,7 @@ function spawnTokens() {
     const text = readLf(path.join(dir, f));
     let chars = text.length;
     const seen = new Set();
-    for (const m of text.matchAll(/@\.rcode\/([\w./-]+\.md)/g)) {
+    for (const m of text.matchAll(/@\.orva\/([\w./-]+\.md)/g)) {
       if (seen.has(m[1])) continue;
       seen.add(m[1]);
       const inc = path.join(SOURCE, m[1]);
@@ -195,14 +195,14 @@ function spawnTokens() {
   return out;
 }
 
-/** Command file + the `@.rcode/...` files it inlines (one level). */
+/** Command file + the `@.orva/...` files it inlines (one level). */
 function directTokens(id) {
   const file = path.join(SOURCE, 'commands', `${id}.md`);
   if (!fs.existsSync(file)) return null;
   const text = readLf(file);
   let chars = text.length;
   const seen = new Set();
-  for (const m of text.matchAll(/@\.rcode\/([\w./-]+\.md)/g)) {
+  for (const m of text.matchAll(/@\.orva\/([\w./-]+\.md)/g)) {
     if (seen.has(m[1])) continue;
     seen.add(m[1]);
     const inc = path.join(SOURCE, m[1]);
@@ -268,7 +268,7 @@ function formatTable(result) {
   const out = rows.map((r) => `${pad(r[0], 24)}${r.slice(1).map((c) => pad(c, 14)).join('')}`);
   out.push('', `${pad('direct command cost', 24)}${pad('tokens', 14)}limit`);
   for (const [id, limit] of Object.entries(DIRECT_THRESHOLDS)) {
-    out.push(`${pad(`/rcode-${id}`, 24)}${pad(result.direct[id], 14)}${limit}`);
+    out.push(`${pad(`/orva-${id}`, 24)}${pad(result.direct[id], 14)}${limit}`);
   }
   if (result.spawn) {
     const top = Object.entries(result.spawn).sort((a, b) => b[1] - a[1]).slice(0, 5);

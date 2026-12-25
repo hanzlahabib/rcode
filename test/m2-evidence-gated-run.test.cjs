@@ -7,12 +7,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
+const lib = path.join(__dirname, '..', 'orva', 'bin', 'lib');
 const L = require(path.join(lib, 'run-ledger.cjs'));
 const Lease = require(path.join(lib, 'run-lease.cjs'));
 const G = require(path.join(lib, 'gate-runner.cjs'));
 const C = require(path.join(lib, 'completion.cjs'));
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 
 const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
 const NODE = process.execPath;
@@ -20,10 +20,10 @@ const NODE = process.execPath;
 function project(gates, { approve = true } = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-m2-')));
   git(root, 'init', '-q'); git(root, 'config', 'user.email', 't@e.t'); git(root, 'config', 'user.name', 'T'); git(root, 'config', 'commit.gpgsign', 'false');
-  fs.mkdirSync(path.join(root, '.rcode'));
+  fs.mkdirSync(path.join(root, '.orva'));
   fs.writeFileSync(path.join(root, 'app.txt'), 'ok\n');
   git(root, 'add', 'app.txt'); git(root, 'commit', '-qm', 'chore: seed');
-  if (gates) fs.writeFileSync(path.join(root, '.rcode', 'gates.json'), JSON.stringify({ gates }));
+  if (gates) fs.writeFileSync(path.join(root, '.orva', 'gates.json'), JSON.stringify({ gates }));
   if (gates && approve) G.approve(root);
   const { dir } = L.startRun(root, 'run1');
   return { root, dir };
@@ -36,7 +36,7 @@ function workerDone(dir, id, agent = 'w1') {
   Lease.report(dir, { task_id: id, agent, nonce: c.nonce, commit_sha: 'x' });
 }
 const cli = (root, ...args) => {
-  const r = spawnSync(NODE, [TOOLS, ...args], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
+  const r = spawnSync(NODE, [TOOLS, ...args], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' });
   return { code: r.status, env: JSON.parse(r.stdout) };
 };
 
@@ -47,7 +47,7 @@ test('gates do not run until a human approves the exact gates.json', async () =>
   const r = await G.runGate(root, dir, { gate_id: 'build', task_id: 'T1' });
   assert.strictEqual(r.status, 'passed');
   // editing gates.json after approval invalidates it
-  fs.writeFileSync(path.join(root, '.rcode', 'gates.json'), JSON.stringify({ gates: [{ ...BUILD, argv: [NODE, '-e', 'process.exit(0)'] }] }));
+  fs.writeFileSync(path.join(root, '.orva', 'gates.json'), JSON.stringify({ gates: [{ ...BUILD, argv: [NODE, '-e', 'process.exit(0)'] }] }));
   await assert.rejects(G.runGate(root, dir, { gate_id: 'build', task_id: 'T1' }), /not approved/);
 });
 

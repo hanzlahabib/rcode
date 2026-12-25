@@ -8,8 +8,8 @@ const path = require('node:path');
 
 const PKG = path.join(__dirname, '..');
 const { handleApiRuns } = require('../server/lib/api.js');
-const L = require('../rcode/bin/lib/run-ledger.cjs');
-const Lease = require('../rcode/bin/lib/run-lease.cjs');
+const L = require('../orva/bin/lib/run-ledger.cjs');
+const Lease = require('../orva/bin/lib/run-lease.cjs');
 
 function call(root, runId) {
   let code; let body;
@@ -35,7 +35,7 @@ test('run detail distinguishes reported from verified and never includes evidenc
   const root = proj();
   const { dir } = L.startRun(root, 'r1');
   Lease.declareTask(dir, { task_id: 'A' });
-  L.appendEvent(dir, { type: 'gate_recorded', task_id: 'A', gate_id: 'build', status: 'passed', exit_code: 0, git_head: 'h', tree_dirty: false, evidence_path: '.rcode/evidence/r1/x.json', evidence_sha256: 'f'.repeat(64) });
+  L.appendEvent(dir, { type: 'gate_recorded', task_id: 'A', gate_id: 'build', status: 'passed', exit_code: 0, git_head: 'h', tree_dirty: false, evidence_path: '.orva/evidence/r1/x.json', evidence_sha256: 'f'.repeat(64) });
   L.appendEvent(dir, { type: 'task_verified', task_id: 'A', evidence: [{ gate_id: 'build', evidence_sha256: 'f'.repeat(64) }] });
   const d = call(root, 'r1');
   assert.strictEqual(d.code, 200);
@@ -43,7 +43,7 @@ test('run detail distinguishes reported from verified and never includes evidenc
   assert.strictEqual(t.status, 'verified');
   assert.deepStrictEqual(t.verified.gates, ['build']);
   const json = JSON.stringify(d.body);
-  assert.ok(!json.includes('f'.repeat(64)) && !json.includes('evidence_path') && !json.includes('.rcode/evidence'));
+  assert.ok(!json.includes('f'.repeat(64)) && !json.includes('evidence_path') && !json.includes('.orva/evidence'));
 });
 
 test('invalid ids are 400, unknown runs 404 (no path traversal)', () => {

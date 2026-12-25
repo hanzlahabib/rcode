@@ -18,10 +18,10 @@ import { CmdHint } from '../components/shared.js';
 
 // ---- Command hints accordion ----
 const MEMORY_HINTS = [
-  ['/rcode-memory-init',    'Bootstrap the Memory Bank'],
-  ['/rcode-memory-update',  'Append a decision, issue, or stakeholder entry'],
-  ['/rcode-memory-distill', 'Regenerate fast-load distillates'],
-  ['/rcode-memory-audit',   'Find stale entries and gaps'],
+  ['/orva-memory-init',    'Bootstrap the Memory Bank'],
+  ['/orva-memory-update',  'Append a decision, issue, or stakeholder entry'],
+  ['/orva-memory-distill', 'Regenerate fast-load distillates'],
+  ['/orva-memory-audit',   'Find stale entries and gaps'],
 ];
 
 function CmdAccordion({ hints }) {
@@ -123,7 +123,7 @@ function DistillateGroup({ items, onOpen }) {
   `;
 }
 
-// ---- Drift — same heuristics as `rcode-hooks drift` (#968) ----
+// ---- Drift — same heuristics as `orva-hooks drift` (#968) ----
 function DriftSection({ drift }) {
   const drifts = (drift && drift.drifts) || [];
   if (!drifts.length) return null;
@@ -181,9 +181,9 @@ export function MemoryView() {
       <div class="view active" id="view-memory">
         <div class="view-title">Memory Bank</div>
         <div class="empty">
-          <h3 style="color:var(--rcode-gold);">Not initialised</h3>
-          <p>The Memory Bank is rcode's structured project context.</p>
-          <${CmdHint} cmd="/rcode-memory-init" desc="Bootstrap the Memory Bank"/>
+          <h3 style="color:var(--orva-gold);">Not initialised</h3>
+          <p>The Memory Bank is orva's structured project context.</p>
+          <${CmdHint} cmd="/orva-memory-init" desc="Bootstrap the Memory Bank"/>
         </div>
       </div>
     `;
@@ -194,7 +194,7 @@ export function MemoryView() {
       <div class="view active" id="view-memory">
         <div class="view-title">Memory Bank</div>
         <div class="empty">
-          <p>Directory exists but INDEX.md is missing — re-run <code>/rcode-memory-init</code></p>
+          <p>Directory exists but INDEX.md is missing — re-run <code>/orva-memory-init</code></p>
         </div>
       </div>
     `;

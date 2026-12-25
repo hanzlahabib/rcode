@@ -1,6 +1,6 @@
 # Numeric ID System
 
-rcode uses a hierarchical numeric ID system to organize work across milestones, phases, plans, and tasks.
+orva uses a hierarchical numeric ID system to organize work across milestones, phases, plans, and tasks.
 
 ---
 
@@ -32,9 +32,9 @@ Additionally:
 
 **Commands:**
 ```
-/rcode-new-milestone "M2: Scaling Phase"
-/rcode-complete-milestone M1
-/rcode-audit-milestone M2
+/orva-new-milestone "M2: Scaling Phase"
+/orva-complete-milestone M1
+/orva-audit-milestone M2
 ```
 
 **Files:**
@@ -78,9 +78,9 @@ M1
 
 **Commands:**
 ```
-/rcode-plan build auth module           # Creates 02/PLAN.md
-/rcode-insert-phase 02 "fix ssl bug"    # Creates 02.1, renumbers
-/rcode-next                              # Advances to next phase
+/orva-plan build auth module           # Creates 02/PLAN.md
+/orva-insert-phase 02 "fix ssl bug"    # Creates 02.1, renumbers
+/orva-next                              # Advances to next phase
 ```
 
 **Files:**
@@ -108,9 +108,9 @@ M1
 
 **Commands:**
 ```
-/rcode-plan 02.01 implement payment gateway   # Creates 02.01/PLAN.md
-/rcode-execute .planning/phases/02/02.01.PLAN.md
-/rcode-show 02.01                             # Display that plan
+/orva-plan 02.01 implement payment gateway   # Creates 02.01/PLAN.md
+/orva-execute .planning/phases/02/02.01.PLAN.md
+/orva-show 02.01                             # Display that plan
 ```
 
 **Files:**
@@ -156,8 +156,8 @@ M1
 
 **Commands:**
 ```
-/rcode-show 02.01.02              # Display that task
-/rcode-why 02.01.02               # Explain why task was created
+/orva-show 02.01.02              # Display that task
+/orva-why 02.01.02               # Explain why task was created
 ```
 
 ---
@@ -168,16 +168,16 @@ M1
 
 ```
 # Reference a phase
-/rcode-execute 02
-/rcode-plan 02                    # Plans in phase 02
-/rcode-show 02
+/orva-execute 02
+/orva-plan 02                    # Plans in phase 02
+/orva-show 02
 
 # Reference a specific plan
-/rcode-show 02.01
-/rcode-execute .planning/phases/02/02.01.PLAN.md
+/orva-show 02.01
+/orva-execute .planning/phases/02/02.01.PLAN.md
 
 # Reference a task (usually just in viewing/documentation)
-/rcode-show 02.01.02
+/orva-show 02.01.02
 ```
 
 ### In markdown
@@ -274,7 +274,7 @@ After:
 
 **Command:**
 ```
-/rcode-insert-phase 02 "fix database connection pooling"
+/orva-insert-phase 02 "fix database connection pooling"
 ```
 
 **Behavior:**
@@ -319,7 +319,7 @@ After:
 
 ## State tracking
 
-Your `.rcode/state.json` tracks:
+Your `.orva/state.json` tracks:
 ```json
 {
   "current_phase": "02",
@@ -337,8 +337,8 @@ Your `.rcode/state.json` tracks:
 
 View with:
 ```
-/rcode-status
-node .rcode/bin/rcode-tools.cjs state read
+/orva-status
+node .orva/bin/orva-tools.cjs state read
 ```
 
 ---
@@ -347,11 +347,11 @@ node .rcode/bin/rcode-tools.cjs state read
 
 | Level | When | Command |
 |-------|------|---------|
-| Milestone | Completing major cycle (1+ months) | `/rcode-new-milestone` |
-| Phase | Completing phase (1-2 weeks) | `/rcode-next` |
+| Milestone | Completing major cycle (1+ months) | `/orva-new-milestone` |
+| Phase | Completing phase (1-2 weeks) | `/orva-next` |
 | Plan | Breaking phase into work chunks | Automatic when planning |
 | Task | Within a plan | Automatic when executor runs |
-| Decimal | Emergency work mid-phase | `/rcode-insert-phase` |
+| Decimal | Emergency work mid-phase | `/orva-insert-phase` |
 
 ---
 
@@ -366,9 +366,9 @@ node .rcode/bin/rcode-tools.cjs state read
    ```
 5. **Query by ID** — Reference system supports:
    ```
-   /rcode-show 02.01.02
-   /rcode-why 02.01
-   /rcode-diff 01 02
+   /orva-show 02.01.02
+   /orva-why 02.01
+   /orva-diff 01 02
    ```
 
 ---

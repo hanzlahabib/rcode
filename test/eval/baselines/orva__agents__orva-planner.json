@@ -1,0 +1,16 @@
+{
+  "artifact": "orva/agents/orva-planner.md",
+  "negativeBoundaries": [],
+  "routingKeywords": [
+    "orva-tools"
+  ],
+  "tools": [
+    "Bash",
+    "Glob",
+    "Grep",
+    "Read",
+    "WebFetch",
+    "Write"
+  ],
+  "triggers": []
+}

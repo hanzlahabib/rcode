@@ -89,7 +89,7 @@ test('nizam config: the fixture really gets this branch installed, including the
   const settings = JSON.parse(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'));
   const cmds = JSON.stringify(settings.hooks);
   for (const h of ['task-gate', 'prompt-router', 'bash-guard', 'pre-edit']) assert.ok(cmds.includes(h), h);
-  assert.ok(fs.existsSync(path.join(dir, '.rcode', 'bin', 'lib', 'dispatch.cjs')));
+  assert.ok(fs.existsSync(path.join(dir, '.orva', 'bin', 'lib', 'dispatch.cjs')));
 });
 
 test('the harness refuses a seventh REAL run (the authorisation covers six)', () => {
@@ -109,7 +109,7 @@ test('summarize totals tokens only when usage exists', () => {
 
 test('records the dispatch level the framework hook wrote (evidence that hooks ran), null for the bare host', () => {
   const raw = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-br-')), 'raw.jsonl');
-  const asHook = fakeClaude(SUCCESS.replace("const out =", "require('fs').mkdirSync('.rcode/dispatch', { recursive: true }); require('fs').writeFileSync('.rcode/dispatch/current.json', JSON.stringify({ level: 'L0' }));\nconst out ="));
+  const asHook = fakeClaude(SUCCESS.replace("const out =", "require('fs').mkdirSync('.orva/dispatch', { recursive: true }); require('fs').writeFileSync('.orva/dispatch/current.json', JSON.stringify({ level: 'L0' }));\nconst out ="));
   assert.strictEqual(B.runOne({ config: 'nizam', task: 'T1', pilot: 'u', claudeBin: asHook, real: false, rawPath: raw }).dispatch_level_recorded, 'L0');
   assert.strictEqual(B.runOne({ config: 'native', task: 'T1', pilot: 'u', claudeBin: fakeClaude(SUCCESS), real: false, rawPath: raw }).dispatch_level_recorded, null);
 });

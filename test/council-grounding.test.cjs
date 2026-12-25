@@ -21,26 +21,26 @@ const path = require('node:path');
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 
 const COUNCIL_WORKFLOWS = [
-  path.join(PROJECT_ROOT, 'rcode', 'workflows', 'council.md'),
-  path.join(PROJECT_ROOT, '.rcode', 'workflows', 'council.md'),
+  path.join(PROJECT_ROOT, 'orva', 'workflows', 'council.md'),
+  path.join(PROJECT_ROOT, '.orva', 'workflows', 'council.md'),
 ];
 
 const GROUNDING_RULE_RE =
   /pricing, fee, rate, market-size, or regulation claim MUST be verified with\s+WebSearch\/WebFetch in-session.*explicitly tagged `\[unverified — training data\]`/s;
 
 const AGENT_DEFS = [
-  path.join(PROJECT_ROOT, 'rcode', 'agents', 'rcode-mariam.md'),
-  path.join(PROJECT_ROOT, 'rcode', 'agents', 'rcode-sadiq.md'),
-  path.join(PROJECT_ROOT, 'rcode', 'agents', 'rcode-waleed.md'),
-  path.join(PROJECT_ROOT, '.rcode', 'agents', 'rcode-mariam.md'),
-  path.join(PROJECT_ROOT, '.rcode', 'agents', 'rcode-sadiq.md'),
-  path.join(PROJECT_ROOT, '.rcode', 'agents', 'rcode-waleed.md'),
+  path.join(PROJECT_ROOT, 'orva', 'agents', 'orva-mariam.md'),
+  path.join(PROJECT_ROOT, 'orva', 'agents', 'orva-sadiq.md'),
+  path.join(PROJECT_ROOT, 'orva', 'agents', 'orva-waleed.md'),
+  path.join(PROJECT_ROOT, '.orva', 'agents', 'orva-mariam.md'),
+  path.join(PROJECT_ROOT, '.orva', 'agents', 'orva-sadiq.md'),
+  path.join(PROJECT_ROOT, '.orva', 'agents', 'orva-waleed.md'),
 ];
 
 const AGENT_SKILLS = [
-  path.join(PROJECT_ROOT, 'rcode', 'skills', 'agents', 'mariam-marketing', 'SKILL.md'),
-  path.join(PROJECT_ROOT, 'rcode', 'skills', 'agents', 'sadiq-analyst', 'SKILL.md'),
-  path.join(PROJECT_ROOT, 'rcode', 'skills', 'agents', 'waleed-architect', 'SKILL.md'),
+  path.join(PROJECT_ROOT, 'orva', 'skills', 'agents', 'mariam-marketing', 'SKILL.md'),
+  path.join(PROJECT_ROOT, 'orva', 'skills', 'agents', 'sadiq-analyst', 'SKILL.md'),
+  path.join(PROJECT_ROOT, 'orva', 'skills', 'agents', 'waleed-architect', 'SKILL.md'),
 ];
 
 function readFile(p) {

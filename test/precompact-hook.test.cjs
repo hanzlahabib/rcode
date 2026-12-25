@@ -1,5 +1,5 @@
 /**
- * Tests for the `pre-compact` subcommand in rcode/bin/rcode-hooks.cjs.
+ * Tests for the `pre-compact` subcommand in orva/bin/orva-hooks.cjs.
  *
  * pre-compact is a PreCompact hook (#743): it refreshes HANDOFF.json with the
  * active phase/plan pointer so a post-compaction agent can resume. It is a
@@ -15,14 +15,14 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 
-const HOOK = path.resolve(__dirname, '../rcode/bin/rcode-hooks.cjs');
+const HOOK = path.resolve(__dirname, '../orva/bin/orva-hooks.cjs');
 
 function makeTempCwd(state) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-precompact-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-precompact-'));
   if (state !== undefined) {
-    fs.mkdirSync(path.join(dir, '.rcode'), { recursive: true });
+    fs.mkdirSync(path.join(dir, '.orva'), { recursive: true });
     fs.writeFileSync(
-      path.join(dir, '.rcode', 'state.json'),
+      path.join(dir, '.orva', 'state.json'),
       JSON.stringify(state, null, 2)
     );
   }
@@ -67,7 +67,7 @@ test('active phase — writes HANDOFF.precompact.json with phase number and curr
   });
   const result = runHook(dir, { trigger: 'auto' });
   assert.strictEqual(result.status, 0);
-  const handoffPath = path.join(dir, '.rcode', 'HANDOFF.precompact.json');
+  const handoffPath = path.join(dir, '.orva', 'HANDOFF.precompact.json');
   assert.ok(fs.existsSync(handoffPath));
   const handoff = JSON.parse(fs.readFileSync(handoffPath, 'utf8'));
   assert.strictEqual(handoff.reason, 'pre-compact');

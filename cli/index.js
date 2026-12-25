@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * rcode CLI
+ * orva CLI
  *
  * Usage:
- *   npx @hanzlaa/rcode init          → scaffold .rcode/ in current project
- *   npx @hanzlaa/rcode dashboard     → start the Diwan view-only dashboard
- *   npx @hanzlaa/rcode serve         → alias for dashboard
- *   npx @hanzlaa/rcode digest        → print compact agent digests
- *   npx @hanzlaa/rcode team          → list the team roster
- *   npx @hanzlaa/rcode agent <name>    → launch a specialist agent directly
- *   npx @hanzlaa/rcode doctor        → compliance check
- *   npx @hanzlaa/rcode version       → print version
- *   npx @hanzlaa/rcode help          → this message
+ *   npx orva init          → scaffold .orva/ in current project
+ *   npx orva dashboard     → start the Diwan view-only dashboard
+ *   npx orva serve         → alias for dashboard
+ *   npx orva digest        → print compact agent digests
+ *   npx orva team          → list the team roster
+ *   npx orva agent <name>    → launch a specialist agent directly
+ *   npx orva doctor        → compliance check
+ *   npx orva version       → print version
+ *   npx orva help          → this message
  */
 
 const path = require('path');
@@ -35,7 +35,7 @@ const COMMANDS = {
   agent: require('./agent'),
   doctor: require('./doctor'),
   workflow: require('./workflow'),  // lifecycle bridge for non-Claude runtimes
-  worktree: require('./worktree'),  // repair a worktree's gitignored rcode runtime
+  worktree: require('./worktree'),  // repair a worktree's gitignored orva runtime
   // Thin lifecycle aliases — delegate to workflow show <name> (#883)
   plan:    (args, ctx) => lifecycleAlias('plan',           args, ctx),
   execute: (args, ctx) => lifecycleAlias('execute-sprint', args, ctx),
@@ -53,34 +53,34 @@ const COMMANDS = {
 
 function printHelp() {
   console.log(`
-🕌 rcode v${PACKAGE_JSON.version}
-    Context-aware AI team methodology. See tiers: \`rcode tiers\`
+🕌 orva v${PACKAGE_JSON.version}
+    Context-aware AI team methodology. See tiers: \`orva tiers\`
 
 Usage:
-  rcode <command>
+  orva <command>
 
 📦 PROJECT
-  install        Install rcode into the current project
-                 (sets up .rcode/, .claude/skills/, .claude/commands/,
+  install        Install orva into the current project
+                 (sets up .orva/, .claude/skills/, .claude/commands/,
                  .cursor/rules/, .windsurf/rules/, .antigravity/agents/, AGENTS.md)
   init           Alias for install
-  update         Refresh skill files (backs up .rcode/ state first)
-  uninstall      Remove rcode from the current project
+  update         Refresh skill files (backs up .orva/ state first)
+  uninstall      Remove orva from the current project
                  --yes      Skip confirmation prompts
-                 --purge    Remove everything: .rcode/ state, .planning/ scaffolds,
-                            .claude/agents/rules/, .cursor/ rcode files,
+                 --purge    Remove everything: .orva/ state, .planning/ scaffolds,
+                            .claude/agents/rules/, .cursor/ orva files,
                             .gitignore block, and .git/hooks/pre-commit
   remove         Alias for uninstall
-  nuke           Wipe ALL rcode/rcode installs everywhere (global packages,
-                 binaries, ~/.claude/* rcode artifacts, ~/.rcode/, project artifacts)
+  nuke           Wipe ALL orva/orva installs everywhere (global packages,
+                 binaries, ~/.claude/* orva artifacts, ~/.orva/, project artifacts)
                  Default = dry-run. Pass --yes to remove. Pass --include-planning
                  to also remove .planning/ in CWD.
   migrate-namespace  Back up + remove legacy rihal-* skills/commands whose
-                 rcode-* twin exists, plus unprefixed/cross-scope command dupes.
+                 orva-* twin exists, plus unprefixed/cross-scope command dupes.
                  Default = dry-run. Pass --yes to remove. Idempotent.
   config         Get/set project configuration (project_name, user_name, etc.)
   context        Memory bank freshness (--check | --refresh | --install-hook)
-  github-sync    Sync .rcode/ phases/epics/stories to GitHub (dry-run default)
+  github-sync    Sync .orva/ phases/epics/stories to GitHub (dry-run default)
 
 🔄 LIFECYCLE (Codex / Copilot / Grok bridge)
   plan                         Print the plan workflow (alias for workflow show plan)
@@ -98,14 +98,14 @@ Usage:
   workflow show ship           → deploy / release workflow
 
   Non-Claude agents: pipe to your agent instead of using slash commands.
-  Example: rcode plan | codex run -
-  Example: rcode workflow show plan | codex run -
+  Example: orva plan | codex run -
+  Example: orva workflow show plan | codex run -
 
 👥 TEAM
   team           List the team roster
   digest         Print compact digests for all agents
   agent <name>   Launch a specialist agent directly (bypasses orchestration)
-                 rcode agent --list   to see available agents
+                 orva agent --list   to see available agents
   show-model     Show which model each agent uses in the current profile
   dashboard      Start the Diwan view-only dashboard (port 7717)
                  Starts a view-only dashboard at http://localhost:7717. No write access.
@@ -121,9 +121,9 @@ Usage:
 
 Getting started:
   cd my-project
-  rcode install      # set up agents + slash commands
-  rcode tiers        # see the Golden Path
-  rcode set-profile  # choose model profile (quality | balanced | budget)
+  orva install      # set up agents + slash commands
+  orva tiers        # see the Golden Path
+  orva set-profile  # choose model profile (quality | balanced | budget)
 
 Documentation: https://github.com/hanzlahabib/rcode
   `.trim());
@@ -139,11 +139,11 @@ function lifecycleAlias(workflowName, args, ctx) {
   const hasAuto = args.includes('--auto') || args.includes('--run');
 
   console.log('\n─────────────────────────────────────────────');
-  console.log(`▶ To run: paste the above into Claude Code as  /${workflowName === 'execute-sprint' ? 'rcode-execute-sprint' : `rcode-${workflowName}`}`);
-  console.log('  or pipe it directly:  rcode ' + (workflowName === 'execute-sprint' ? 'execute' : workflowName) + ' | cld --model sonnet');
+  console.log(`▶ To run: paste the above into Claude Code as  /${workflowName === 'execute-sprint' ? 'orva-execute-sprint' : `orva-${workflowName}`}`);
+  console.log('  or pipe it directly:  orva ' + (workflowName === 'execute-sprint' ? 'execute' : workflowName) + ' | cld --model sonnet');
 
   if (hasAuto) {
-    console.log('\n  AUTO mode detected — in Claude Code run:  /rcode-' +
+    console.log('\n  AUTO mode detected — in Claude Code run:  /orva-' +
       (workflowName === 'execute-sprint' ? 'execute-sprint' : workflowName) +
       ' --auto  (applies yolo defaults, skips confirmation prompts)');
   }
@@ -151,34 +151,34 @@ function lifecycleAlias(workflowName, args, ctx) {
 
 /**
  * npm 10+ suppresses postinstall script output during global installs, so users
- * who run `npm install -g @hanzlaa/rcode` see only "added 1 package" with no
+ * who run `npm install -g orva` see only "added 1 package" with no
  * confirmation that 100+ commands and skills were installed. We detect a fresh
- * install on the first `rcode <anything>` invocation by checking for a marker
- * file under ~/.rcode/, print a one-time welcome banner, then drop the marker.
+ * install on the first `orva <anything>` invocation by checking for a marker
+ * file under ~/.orva/, print a one-time welcome banner, then drop the marker.
  */
 function maybeShowFirstRunBanner() {
   const os = require('os');
   const home = os.homedir();
-  const markerDir = path.join(home, '.rcode');
+  const markerDir = path.join(home, '.orva');
   const marker = path.join(markerDir, '.welcome-shown');
   if (fs.existsSync(marker)) return;
 
   // Only show banner if global install actually ran — i.e. ~/.claude/commands/
-  // has rcode-*.md files. Otherwise this is a developer running from source.
+  // has orva-*.md files. Otherwise this is a developer running from source.
   const globalCommands = path.join(home, '.claude', 'commands');
-  let hasGlobalrcode = false;
+  let hasGlobalOrva = false;
   try {
-    hasGlobalrcode = fs.existsSync(globalCommands) &&
-      fs.readdirSync(globalCommands).some(f => f.startsWith('rcode-') && f.endsWith('.md'));
+    hasGlobalOrva = fs.existsSync(globalCommands) &&
+      fs.readdirSync(globalCommands).some(f => f.startsWith('orva-') && f.endsWith('.md'));
   } catch { /* unreadable */ }
-  if (!hasGlobalrcode) return;
+  if (!hasGlobalOrva) return;
 
-  console.log(`\n🕌 rcode v${PACKAGE_JSON.version} — first run detected.\n`);
-  console.log(`   ✓ ${countGlobalRcode(globalCommands)} slash commands installed → ~/.claude/commands/`);
-  console.log(`   ✓ All /rcode-* commands available in every Claude Code project.`);
-  console.log(`\n   To set up a project:  cd my-project && rcode install`);
-  console.log(`   Show all commands:    rcode help`);
-  console.log(`   Diagnose issues:      rcode doctor\n`);
+  console.log(`\n🕌 orva v${PACKAGE_JSON.version} — first run detected.\n`);
+  console.log(`   ✓ ${countGlobalOrva(globalCommands)} slash commands installed → ~/.claude/commands/`);
+  console.log(`   ✓ All /orva-* commands available in every Claude Code project.`);
+  console.log(`\n   To set up a project:  cd my-project && orva install`);
+  console.log(`   Show all commands:    orva help`);
+  console.log(`   Diagnose issues:      orva doctor\n`);
 
   try {
     fs.mkdirSync(markerDir, { recursive: true });
@@ -186,9 +186,9 @@ function maybeShowFirstRunBanner() {
   } catch { /* if we can't write the marker, banner shows again next time — annoying but not broken */ }
 }
 
-function countGlobalRcode(dir) {
+function countGlobalOrva(dir) {
   try {
-    return fs.readdirSync(dir).filter(f => f.startsWith('rcode-') && f.endsWith('.md')).length;
+    return fs.readdirSync(dir).filter(f => f.startsWith('orva-') && f.endsWith('.md')).length;
   } catch { return 0; }
 }
 

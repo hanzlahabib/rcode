@@ -4,7 +4,7 @@
 /**
  * Agent-behavior regression harness — skill fingerprint snapshot + diff.
  *
- * Walks rcode/skills/agents and rcode/skills/actions (recursively), extracts
+ * Walks orva/skills/agents and orva/skills/actions (recursively), extracts
  * structural fingerprints from each SKILL.md, and diffs against a stored
  * snapshot to catch regressions.
  *
@@ -67,8 +67,8 @@ function fingerprint(filePath) {
 }
 
 function collectFingerprints() {
-  const agentsDir = path.join(ROOT, 'rcode', 'skills', 'agents');
-  const actionsDir = path.join(ROOT, 'rcode', 'skills', 'actions');
+  const agentsDir = path.join(ROOT, 'orva', 'skills', 'agents');
+  const actionsDir = path.join(ROOT, 'orva', 'skills', 'actions');
 
   const skillFiles = [
     ...findSkillFiles(agentsDir),

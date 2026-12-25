@@ -12,7 +12,7 @@ const os = require('node:os');
 const { seedStarterPlanning } = require('../cli/lib/install-scaffold.cjs');
 
 test('seedStarterPlanning banners have no issue URLs or rihal-code brand', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-stub-banner-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-stub-banner-'));
   assert.strictEqual(seedStarterPlanning(dir, 'Demo'), true);
   for (const name of ['PROJECT.md', 'ROADMAP.md', 'STATE.md']) {
     const text = fs.readFileSync(path.join(dir, '.planning', name), 'utf8');
@@ -23,7 +23,7 @@ test('seedStarterPlanning banners have no issue URLs or rihal-code brand', () =>
   }
 });
 
-test('dist banner source comment uses rcode, not rihal-code', () => {
+test('dist banner source comment uses orva, not rihal-code', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'build.cjs'), 'utf8');
   assert.match(src, /Source: github\.com\/hanzlahabib\/rcode/);
   assert.doesNotMatch(src, /Source: github\.com\/hanzlahabib\/rihal-code/);

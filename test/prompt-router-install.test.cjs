@@ -19,7 +19,7 @@ const os = require('os');
 const path = require('path');
 
 // Resolve the template path relative to this test file (test/ lives at repo root).
-const TEMPLATE_PATH = path.resolve(__dirname, '../rcode/templates/settings-hooks.json');
+const TEMPLATE_PATH = path.resolve(__dirname, '../orva/templates/settings-hooks.json');
 
 // ---------------------------------------------------------------------------
 // Inline merge logic — mirrors the rule described in enable-hooks.md Step 3:
@@ -108,7 +108,7 @@ test('merging UserPromptSubmit prompt-router group twice yields exactly one entr
         PreToolUse: [
           {
             matcher: 'Edit|Write',
-            hooks: [{ type: 'command', command: 'node .rcode/bin/rcode-hooks.cjs pre-edit' }],
+            hooks: [{ type: 'command', command: 'node .orva/bin/orva-hooks.cjs pre-edit' }],
           },
         ],
       },

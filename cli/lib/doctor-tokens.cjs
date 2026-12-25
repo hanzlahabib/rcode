@@ -1,9 +1,9 @@
 /**
- * cli/lib/doctor-tokens.cjs — `rcode doctor --tokens` (#1114).
+ * cli/lib/doctor-tokens.cjs — `orva doctor --tokens` (#1114).
  *
- * Measures the fixed per-turn context rcode adds, from what is ON DISK, per
- * install scope: the name + description of every rcode skill, slash command
- * and subagent the host lists each turn, plus the rcode-managed block in
+ * Measures the fixed per-turn context orva adds, from what is ON DISK, per
+ * install scope: the name + description of every orva skill, slash command
+ * and subagent the host lists each turn, plus the orva-managed block in
  * CLAUDE.md. Uses the same estimator as the CI gate (token-estimate.cjs).
  * Strictly read-only.
  */
@@ -19,11 +19,11 @@ const { readPersistedProfile } = require('./install-profile.cjs');
 // The minimal-profile gate in scripts/token-budget.cjs is 2450 for the listing
 // alone; 5.0k is the acceptance ceiling from #1114 for the whole fixed context.
 const MINIMAL_GATE_TOKENS = 5000;
-const SLIM_HINT = 'Slim it with `rcode install --global --profile minimal --force` '
-  + '(lists removals and backs up first; older rcode versions without --profile need an upgrade).';
+const SLIM_HINT = 'Slim it with `orva install --global --profile minimal --force` '
+  + '(lists removals and backs up first; older orva versions without --profile need an upgrade).';
 
-const BLOCK_BEGIN = '<!-- ===== rcode-managed rule block';
-const BLOCK_END = '<!-- ===== end rcode-managed rule block ===== -->';
+const BLOCK_BEGIN = '<!-- ===== orva-managed rule block';
+const BLOCK_END = '<!-- ===== end orva-managed rule block ===== -->';
 
 const readLf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const isTrue = (v) => String(v).trim() === 'true';
@@ -40,7 +40,7 @@ const summarize = (items) => ({
 function measureSkills(claudeDir) {
   const items = [];
   for (const e of listDir(path.join(claudeDir, 'skills'))) {
-    if (!e.name.startsWith('rcode-')) continue;
+    if (!e.name.startsWith('orva-')) continue;
     const file = path.join(claudeDir, 'skills', e.name, 'SKILL.md');
     if (!fs.existsSync(file)) continue;
     const fm = readFrontmatter(readLf(file));
@@ -54,7 +54,7 @@ function measureSkills(claudeDir) {
 function measureMarkdownDir(dir, nameFrom) {
   const items = [];
   for (const e of listDir(dir)) {
-    if (!e.isFile() || !e.name.startsWith('rcode-') || !e.name.endsWith('.md')) continue;
+    if (!e.isFile() || !e.name.startsWith('orva-') || !e.name.endsWith('.md')) continue;
     const id = e.name.slice(0, -3);
     const fm = readFrontmatter(readLf(path.join(dir, e.name)));
     items.push({ name: nameFrom(fm, id), description: fm.description || '' });
@@ -62,7 +62,7 @@ function measureMarkdownDir(dir, nameFrom) {
   return summarize(items);
 }
 
-/** Chars of the rcode-managed block in the first CLAUDE.md that has one. */
+/** Chars of the orva-managed block in the first CLAUDE.md that has one. */
 function measureClaudeBlock(candidates) {
   for (const file of candidates) {
     if (!fs.existsSync(file)) continue;
@@ -116,15 +116,15 @@ function measureTokens(cwd) {
 }
 
 function formatTokens(result) {
-  const lines = [`Fixed per-turn context added by rcode (estimated, ${result.estimator}):`];
+  const lines = [`Fixed per-turn context added by orva (estimated, ${result.estimator}):`];
   for (const s of result.scopes) {
     lines.push('', `${s.scope} (${s.root})  profile: ${s.profile ?? 'none'}`);
-    if (!s.installed) { lines.push('  no rcode install found'); continue; }
+    if (!s.installed) { lines.push('  no orva install found'); continue; }
     lines.push(
       `  skill descriptions    ${String(s.skills.count).padStart(4)}  ${String(s.skills.tokens).padStart(6)} tok`,
       `  command descriptions  ${String(s.commands.count).padStart(4)}  ${String(s.commands.tokens).padStart(6)} tok`,
       `  agent descriptions    ${String(s.agents.count).padStart(4)}  ${String(s.agents.tokens).padStart(6)} tok`,
-      `  CLAUDE.md rcode block ${s.claudeMd.file ? '   1' : '   0'}  ${String(s.claudeMd.tokens).padStart(6)} tok`,
+      `  CLAUDE.md orva block ${s.claudeMd.file ? '   1' : '   0'}  ${String(s.claudeMd.tokens).padStart(6)} tok`,
       `  scope total                 ${String(s.total).padStart(6)} tok`,
     );
   }

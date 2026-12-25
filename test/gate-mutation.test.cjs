@@ -6,20 +6,20 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const G = require('../rcode/bin/lib/gate-runner.cjs');
-const { mutationCheck } = require('../rcode/bin/lib/gate-mutation.cjs');
+const G = require('../orva/bin/lib/gate-runner.cjs');
+const { mutationCheck } = require('../orva/bin/lib/gate-mutation.cjs');
 
 function project(gates) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-gm-')));
   const sh = (...a) => spawnSync('git', a, { cwd: root });
   sh('init', '-q'); sh('config', 'user.email', 't@t'); sh('config', 'user.name', 't');
-  fs.mkdirSync(path.join(root, '.rcode')); fs.writeFileSync(path.join(root, '.gitignore'), '.rcode/\n');
+  fs.mkdirSync(path.join(root, '.orva')); fs.writeFileSync(path.join(root, '.gitignore'), '.orva/\n');
   fs.writeFileSync(path.join(root, 'app.js'), 'module.exports = 1;\n');
   fs.writeFileSync(path.join(root, 'check.js'), "require('./app.js');\n");
   sh('add', '-A'); sh('commit', '-qm', 'init');
-  fs.writeFileSync(path.join(root, '.rcode', 'gates.json'), JSON.stringify({ gates }));
+  fs.writeFileSync(path.join(root, '.orva', 'gates.json'), JSON.stringify({ gates }));
   G.approve(root);
-  const runDir = path.join(root, '.rcode', 'runs', 'r1'); fs.mkdirSync(runDir, { recursive: true });
+  const runDir = path.join(root, '.orva', 'runs', 'r1'); fs.mkdirSync(runDir, { recursive: true });
   return { root, runDir };
 }
 const node = process.execPath;
@@ -69,9 +69,9 @@ test('the file is restored even when the gate runner throws mid-check', async ()
 
 test('the CLI verb: an honest gate exits ok, a vacuous one returns GATE_VACUOUS, and the file is untouched', () => {
   const { root } = project([{ id: 'load', argv: [node, 'check.js'], cwd: '.', timeout_s: 30 }, { id: 'noop', argv: [node, '-e', 'process.exit(0)'], cwd: '.', timeout_s: 30 }]);
-  // rcode-tools resolves the project from its own install location, so run the tool from inside the fixture.
-  fs.cpSync(path.join(__dirname, '..', 'rcode', 'bin'), path.join(root, '.rcode', 'bin'), { recursive: true });
-  const T = path.join(root, '.rcode', 'bin', 'rcode-tools.cjs');
+  // orva-tools resolves the project from its own install location, so run the tool from inside the fixture.
+  fs.cpSync(path.join(__dirname, '..', 'orva', 'bin'), path.join(root, '.orva', 'bin'), { recursive: true });
+  const T = path.join(root, '.orva', 'bin', 'orva-tools.cjs');
   const run = (...a) => JSON.parse(spawnSync(node, [T, ...a], { cwd: root, encoding: 'utf8' }).stdout);
   const rid = run('run', 'start').data.run_id;
   const args = (g) => ['gate', 'mutation-check', g, '--run', rid, '--file', 'app.js', '--append', '\nthrow new Error("x");\n'];

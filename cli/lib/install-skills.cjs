@@ -13,14 +13,14 @@ const { homedir } = require('./homedir.cjs');
 const { copyDirRecursive } = require('./install-scaffold.cjs');
 
 /**
- * Install brain scaffold (sources.yaml + README.md) into .rcode/brain/ on target.
+ * Install brain scaffold (sources.yaml + README.md) into .orva/brain/ on target.
  * Actual brain content lands after `brain pull` runs.
- * Closes #188 — previously the package's rcode/brain/sources.yaml was never
+ * Closes #188 — previously the package's orva/brain/sources.yaml was never
  * copied to the target at all, leaving brain pull permanently broken.
  */
 function installBrainScaffold(packageRoot, target) {
-  const srcDir = path.join(packageRoot, 'rcode', 'brain');
-  const destDir = path.join(target, '.rcode', 'brain');
+  const srcDir = path.join(packageRoot, 'orva', 'brain');
+  const destDir = path.join(target, '.orva', 'brain');
   fs.mkdirSync(destDir, { recursive: true });
   let copied = 0;
   for (const name of ['sources.yaml', 'README.md']) {
@@ -32,16 +32,16 @@ function installBrainScaffold(packageRoot, target) {
     }
   }
   // Also pre-seed the best-practices subfolder from the package's
-  // rcode/skills/_shared/ so a fresh install has working brain content
+  // orva/skills/_shared/ so a fresh install has working brain content
   // immediately, even before brain pull runs against real upstream URLs.
-  // Both sources feed .rcode/brain/best-practices/: _shared holds the rules the
+  // Both sources feed .orva/brain/best-practices/: _shared holds the rules the
   // skills cite, brain/best-practices holds in-tree standards the agents
   // @-include (no-theoretical-suggestions.md has no _shared twin). First copy
   // wins, so _shared keeps precedence for names present in both.
   const bpDest = path.join(destDir, 'best-practices');
   for (const sharedSrc of [
-    path.join(packageRoot, 'rcode', 'skills', '_shared'),
-    path.join(packageRoot, 'rcode', 'brain', 'best-practices'),
+    path.join(packageRoot, 'orva', 'skills', '_shared'),
+    path.join(packageRoot, 'orva', 'brain', 'best-practices'),
   ]) {
     if (!fs.existsSync(sharedSrc)) continue;
     fs.mkdirSync(bpDest, { recursive: true });
@@ -61,31 +61,31 @@ function installBrainScaffold(packageRoot, target) {
 /**
  * Install v1-style skills into the target project.
  *
- * User-facing skills  → .claude/skills/rcode-{name}   (phrase-activated, visible as slash commands)
- * Internal skills     → .rcode/skills/rcode-{name}    (utility libs called by other skills, NOT in
+ * User-facing skills  → .claude/skills/orva-{name}   (phrase-activated, visible as slash commands)
+ * Internal skills     → .orva/skills/orva-{name}    (utility libs called by other skills, NOT in
  *                                                       .claude/skills/ so they don't pollute the menu)
  *
  * A skill is marked internal by adding `internal: true` to its SKILL.md frontmatter.
  */
 function installSkills(packageRoot, target, options = {}) {
-  const skillsSource = path.join(packageRoot, 'rcode/skills');
+  const skillsSource = path.join(packageRoot, 'orva/skills');
   const skillsDest = path.join(target, '.claude/skills');
-  const internalDest = path.join(target, '.rcode/skills');
+  const internalDest = path.join(target, '.orva/skills');
 
   if (!fs.existsSync(skillsSource)) return { count: 0, skippedGlobal: 0 };
   fs.mkdirSync(skillsDest, { recursive: true });
   fs.mkdirSync(internalDest, { recursive: true });
 
-  // Issue #679: when ~/.claude/skills/<name>/ already exists with the rcode-
+  // Issue #679: when ~/.claude/skills/<name>/ already exists with the orva-
   // prefix, Claude Code reads from BOTH global and project, showing every
-  // /rcode-* twice in the slash picker. Skip the project copy for any rcode-*
+  // /orva-* twice in the slash picker. Skip the project copy for any orva-*
   // skill that already lives in the global skills dir.
   const globalSkillsDir = path.join(homedir(), '.claude', 'skills');
-  const globalRcodeSkills = (options.skipGlobalDuplicates && fs.existsSync(globalSkillsDir))
-    ? new Set(fs.readdirSync(globalSkillsDir).filter(n => n.startsWith('rcode-')))
+  const globalOrvaSkills = (options.skipGlobalDuplicates && fs.existsSync(globalSkillsDir))
+    ? new Set(fs.readdirSync(globalSkillsDir).filter(n => n.startsWith('orva-')))
     : new Set();
 
-  // Profile allow-list (rcode/profiles.yaml). Only user-facing skills are
+  // Profile allow-list (orva/profiles.yaml). Only user-facing skills are
   // restricted: internal skills never reach the listing, so they always install.
   const allowedSkills = options.allowedSkills || null;
 
@@ -97,12 +97,12 @@ function installSkills(packageRoot, target, options = {}) {
   //
   // These two flags contradict each other and 36 of the 38 internal skills
   // declared both. The installer read only `internal`, so every one of those
-  // skills went to .rcode/skills/ instead of .claude/skills/ — which means the
+  // skills went to .orva/skills/ instead of .claude/skills/ — which means the
   // model never saw their descriptions and they could never auto-activate. They
   // worked only if the user typed the exact slash command.
   //
   // That is how "review this PR <url>" reached the built-in code-review skill
-  // instead of rcode's: rcode's reviewer was invisible, not out-competed.
+  // instead of orva's: orva's reviewer was invisible, not out-competed.
   //
   // A skill that declares user-invocable, writes its description for activation
   // ("Activates when the user says..."), and lists trigger phrases is user-facing
@@ -134,19 +134,19 @@ function installSkills(packageRoot, target, options = {}) {
       const src = path.join(dir, entry.name);
       const hasSkillMd = fs.existsSync(path.join(src, 'SKILL.md'));
       if (hasSkillMd) {
-        const destName = entry.name.startsWith('rcode-')
+        const destName = entry.name.startsWith('orva-')
           ? entry.name
-          : `rcode-${entry.name}`;
+          : `orva-${entry.name}`;
         const internal = isInternalSkill(src);
         if (!internal && allowedSkills && !allowedSkills.has(destName)) continue;
         const dest = internal
-          ? path.join(internalDest, destName)   // internal → .rcode/skills/
+          ? path.join(internalDest, destName)   // internal → .orva/skills/
           : path.join(skillsDest, destName);     // user-facing → .claude/skills/
 
-        // Skip user-facing (non-internal) rcode-* skills when the same name
+        // Skip user-facing (non-internal) orva-* skills when the same name
         // exists globally — UNLESS the user has a *.local.md override on the
         // project copy, in which case we always preserve their customization.
-        if (!internal && globalRcodeSkills.has(destName) && !hasLocalOverride(dest)) {
+        if (!internal && globalOrvaSkills.has(destName) && !hasLocalOverride(dest)) {
           // Also remove the existing project copy (left over from previous
           // installs that didn't dedup) so it stops showing in the picker.
           if (fs.existsSync(dest)) {

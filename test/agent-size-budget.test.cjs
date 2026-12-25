@@ -36,15 +36,15 @@ const M_WARN = 500;        // log
 /**
  * Resolve which agents directory to read from. After #679 dedup, the
  * project's .claude/agents/ may be empty when ~/.claude/agents/ already
- * has the rcode-* set (global precedence). Mirror the runtime fallback.
+ * has the orva-* set (global precedence). Mirror the runtime fallback.
  */
 function resolveAgentsDir() {
   if (fs.existsSync(PROJECT_AGENTS_DIR)) {
-    const has = fs.readdirSync(PROJECT_AGENTS_DIR).some(f => f.startsWith('rcode-') && f.endsWith('.md'));
+    const has = fs.readdirSync(PROJECT_AGENTS_DIR).some(f => f.startsWith('orva-') && f.endsWith('.md'));
     if (has) return PROJECT_AGENTS_DIR;
   }
   if (fs.existsSync(GLOBAL_AGENTS_DIR)) {
-    const has = fs.readdirSync(GLOBAL_AGENTS_DIR).some(f => f.startsWith('rcode-') && f.endsWith('.md'));
+    const has = fs.readdirSync(GLOBAL_AGENTS_DIR).some(f => f.startsWith('orva-') && f.endsWith('.md'));
     if (has) return GLOBAL_AGENTS_DIR;
   }
   return null;
@@ -56,7 +56,7 @@ function classify() {
   const entries = [];
   for (const f of fs.readdirSync(dir)) {
     if (!f.endsWith('.md')) continue;
-    if (!f.startsWith('rcode-')) continue; // skip non-rcode agents in global dir
+    if (!f.startsWith('orva-')) continue; // skip non-orva agents in global dir
     const text = fs.readFileSync(path.join(dir, f), 'utf8');
     const lines = text.split('\n').length;
     let tier = 'OK';
@@ -71,7 +71,7 @@ function classify() {
 test('installed agent count is non-trivial (sanity)', (t) => {
   const dir = resolveAgentsDir();
   if (!dir) {
-    t.skip('no installed agents found — run rcode install first');
+    t.skip('no installed agents found — run orva install first');
     return;
   }
   const { entries } = classify();
@@ -81,7 +81,7 @@ test('installed agent count is non-trivial (sanity)', (t) => {
 test('no agent exceeds the XL hard cap (1600 lines)', (t) => {
   const dir = resolveAgentsDir();
   if (!dir) {
-    t.skip('no installed agents found — run rcode install first');
+    t.skip('no installed agents found — run orva install first');
     return;
   }
   const { entries } = classify();

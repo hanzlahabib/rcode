@@ -1,11 +1,10 @@
 {
-  "name": "@hanzlaa/rcode",
-  "version": "4.19.1",
-  "description": "rcode — the AI team that never forgets. Persistent memory, specialist agents, and slash commands for AI IDEs. Works in Claude Code, Cursor, Gemini, VS Code, and Antigravity.",
+  "name": "orva",
+  "version": "5.0.0",
+  "description": "orva — the AI team that never forgets. Persistent memory, specialist agents, and slash commands for AI IDEs. Works in Claude Code, Cursor, Gemini, VS Code, and Antigravity.",
   "main": "cli/index.js",
   "bin": {
-    "rcode": "dist/rcode.js",
-    "nizamify": "dist/rcode.js"
+    "orva": "dist/orva.js"
   },
   "scripts": {
     "dashboard": "node server/dashboard.js",
@@ -22,7 +21,7 @@
   },
   "files": [
     "cli/",
-    "rcode/",
+    "orva/",
     "server/",
     "dist/",
     "README.md",
@@ -33,7 +32,7 @@
     "THIRD-PARTY-NOTICES.md"
   ],
   "keywords": [
-    "rcode",
+    "orva",
     "claude-code",
     "claude",
     "ai-agents",

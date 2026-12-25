@@ -1,5 +1,5 @@
 /**
- * Install purposes (frontend | seo | strategy | audits) — rcode/profiles.yaml
+ * Install purposes (frontend | seo | strategy | audits) — orva/profiles.yaml
  * `purposes:`, `--purpose`, persistence, update re-apply, the interactive
  * picker (stubbed prompt), and the removal gate. Real installs go into tmpdirs
  * with an isolated HOME so global-skill dedup never changes the result.
@@ -20,7 +20,7 @@ const installer = require(CLI);
 const PURPOSES = ['frontend', 'seo', 'strategy', 'audits'];
 
 function tmp() {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-purpose-')));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'orva-purpose-')));
   spawnSync('git', ['init', '-q'], { cwd: dir });
   return dir;
 }
@@ -34,8 +34,8 @@ function install(dir, args = []) {
 }
 
 const ls = (dir, sub) => fs.readdirSync(path.join(dir, sub)).sort();
-const manifest = (dir) => fs.readFileSync(path.join(dir, '.rcode', '_config', 'manifest.yaml'), 'utf8');
-const hasCommand = (dir, c) => fs.existsSync(path.join(dir, '.claude', 'commands', `rcode-${c}.md`));
+const manifest = (dir) => fs.readFileSync(path.join(dir, '.orva', '_config', 'manifest.yaml'), 'utf8');
+const hasCommand = (dir, c) => fs.existsSync(path.join(dir, '.claude', 'commands', `orva-${c}.md`));
 
 function sourceSkillNames() {
   const names = new Set();
@@ -43,10 +43,10 @@ function sourceSkillNames() {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       if (!e.isDirectory()) continue;
       const p = path.join(d, e.name);
-      if (fs.existsSync(path.join(p, 'SKILL.md'))) names.add(e.name.startsWith('rcode-') ? e.name : `rcode-${e.name}`);
+      if (fs.existsSync(path.join(p, 'SKILL.md'))) names.add(e.name.startsWith('orva-') ? e.name : `orva-${e.name}`);
       else walk(p);
     }
-  })(path.join(REPO, 'rcode', 'skills'));
+  })(path.join(REPO, 'orva', 'skills'));
   return names;
 }
 
@@ -67,11 +67,11 @@ test('every name in every purpose exists in the package and none repeats minimal
   const skills = sourceSkillNames();
   for (const [name, def] of Object.entries(defs)) {
     for (const c of def.commands) {
-      assert.ok(fs.existsSync(path.join(REPO, 'rcode', 'commands', `${c}.md`)), `${name}: command ${c}`);
+      assert.ok(fs.existsSync(path.join(REPO, 'orva', 'commands', `${c}.md`)), `${name}: command ${c}`);
       assert.ok(!minimal.commands.has(c), `${name}: command ${c} is already in minimal`);
     }
     for (const a of def.agents) {
-      assert.ok(fs.existsSync(path.join(REPO, 'rcode', 'agents', `${a}.md`)), `${name}: agent ${a}`);
+      assert.ok(fs.existsSync(path.join(REPO, 'orva', 'agents', `${a}.md`)), `${name}: agent ${a}`);
     }
     for (const s of def.skills) assert.ok(skills.has(s), `${name}: skill ${s}`);
     assert.ok(def.commands.length + def.skills.length + def.agents.length > 0, `${name} is empty`);
@@ -79,10 +79,10 @@ test('every name in every purpose exists in the package and none repeats minimal
 });
 
 // Agents spawned only behind an opt-in flag may be absent from a bundle.
-const FLAG_GATED_AGENTS = new Set(['rcode-edge-case-hunter', 'rcode-security-adversary']);
+const FLAG_GATED_AGENTS = new Set(['orva-edge-case-hunter', 'orva-security-adversary']);
 
 function workflowFiles(wf) {
-  const base = path.join(REPO, 'rcode', 'workflows');
+  const base = path.join(REPO, 'orva', 'workflows');
   const out = [path.join(base, `${wf}.md`)];
   const steps = path.join(base, wf, 'steps');
   if (fs.existsSync(steps)) for (const f of fs.readdirSync(steps)) if (f.endsWith('.md')) out.push(path.join(steps, f));
@@ -95,12 +95,12 @@ for (const purpose of PURPOSES) {
     // Agents register under their frontmatter `name` (pinned equal to the file name by agent-name-parity).
     const installed = new Set(def.agents);
     for (const a of def.agents) {
-      const fm = fs.readFileSync(path.join(REPO, 'rcode', 'agents', `${a}.md`), 'utf8').match(/^name:\s*(\S+)/m);
+      const fm = fs.readFileSync(path.join(REPO, 'orva', 'agents', `${a}.md`), 'utf8').match(/^name:\s*(\S+)/m);
       if (fm) installed.add(fm[1]);
     }
     const missing = [];
     for (const cmd of def.commands) {
-      const text = fs.readFileSync(path.join(REPO, 'rcode', 'commands', `${cmd}.md`), 'utf8');
+      const text = fs.readFileSync(path.join(REPO, 'orva', 'commands', `${cmd}.md`), 'utf8');
       const seen = new Set();
       const queue = [];
       const add = (wf) => { if (!seen.has(wf)) { seen.add(wf); queue.push(wf); } };
@@ -108,7 +108,7 @@ for (const purpose of PURPOSES) {
       while (queue.length) {
         for (const file of workflowFiles(queue.pop())) {
           const body = fs.readFileSync(file, 'utf8');
-          for (const m of body.matchAll(/subagent_type\s*[=:]?\s*["']?(rcode-[a-z0-9-]+)/g)) {
+          for (const m of body.matchAll(/subagent_type\s*[=:]?\s*["']?(orva-[a-z0-9-]+)/g)) {
             if (!installed.has(m[1]) && !FLAG_GATED_AGENTS.has(m[1])) missing.push(`${cmd} -> ${m[1]} (${path.basename(file)})`);
           }
           for (const m of body.matchAll(/workflows\/([a-z0-9-]+)\.md/g)) add(m[1]);
@@ -119,7 +119,7 @@ for (const purpose of PURPOSES) {
   });
 }
 
-// A bundle's skills recommend agents by name ("`rcode-mariam` agent"). The
+// A bundle's skills recommend agents by name ("`orva-mariam` agent"). The
 // workflow check above never sees those (a skill-only purpose such as seo has no
 // commands), so scan the skill docs themselves.
 function skillDirs() {
@@ -128,10 +128,10 @@ function skillDirs() {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       if (!e.isDirectory()) continue;
       const p = path.join(d, e.name);
-      if (fs.existsSync(path.join(p, 'SKILL.md'))) dirs.set(e.name.startsWith('rcode-') ? e.name : `rcode-${e.name}`, p);
+      if (fs.existsSync(path.join(p, 'SKILL.md'))) dirs.set(e.name.startsWith('orva-') ? e.name : `orva-${e.name}`, p);
       else walk(p);
     }
-  })(path.join(REPO, 'rcode', 'skills'));
+  })(path.join(REPO, 'orva', 'skills'));
   return dirs;
 }
 
@@ -146,13 +146,13 @@ function markdownFiles(dir) {
 for (const purpose of PURPOSES) {
   test(`minimal + ${purpose}: skills only recommend agents the bundle installs`, () => {
     const def = purposeLib.effectiveProfiles([purpose]).minimal;
-    const packageAgents = new Set(fs.readdirSync(path.join(REPO, 'rcode', 'agents')).map((f) => f.replace(/\.md$/, '')));
+    const packageAgents = new Set(fs.readdirSync(path.join(REPO, 'orva', 'agents')).map((f) => f.replace(/\.md$/, '')));
     const dirs = skillDirs();
     const missing = [];
     for (const skill of purposeLib.loadPurposes()[purpose].skills) {
       for (const file of markdownFiles(dirs.get(skill))) {
         const text = fs.readFileSync(file, 'utf8');
-        for (const m of text.matchAll(/`(rcode-[a-z0-9-]+)`\s+agent\b/g)) {
+        for (const m of text.matchAll(/`(orva-[a-z0-9-]+)`\s+agent\b/g)) {
           if (packageAgents.has(m[1]) && !def.agents.has(m[1])) missing.push(`${skill} -> ${m[1]} (${path.basename(file)})`);
         }
       }
@@ -172,8 +172,8 @@ test('parsePurposeFlag validates, de-duplicates and lists the valid names on err
 });
 
 function withManifest(dir, body) {
-  fs.mkdirSync(path.join(dir, '.rcode', '_config'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.rcode', '_config', 'manifest.yaml'), body);
+  fs.mkdirSync(path.join(dir, '.orva', '_config'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.orva', '_config', 'manifest.yaml'), body);
 }
 
 test('precedence: fresh install is lean, --purpose adds to minimal, --profile full wins', () => {
@@ -305,22 +305,22 @@ test('--purpose seo,frontend installs minimal + both bundles and persists them',
   assert.match(m, /^profile: minimal$/m);
   assert.match(m, /^purposes: \[seo, frontend\]$/m);
   const eff = purposeLib.effectiveProfiles(['seo', 'frontend']).minimal;
-  assert.deepStrictEqual(ls(dir, '.claude/commands'), [...eff.commands].map((c) => `rcode-${c}.md`).sort());
+  assert.deepStrictEqual(ls(dir, '.claude/commands'), [...eff.commands].map((c) => `orva-${c}.md`).sort());
   assert.deepStrictEqual(ls(dir, '.claude/agents').filter((f) => f.endsWith('.md')), [...eff.agents].map((a) => `${a}.md`).sort());
   const skills = ls(dir, '.claude/skills');
-  assert.ok(skills.includes('rcode-seo-os') && skills.includes('rcode-frontend-design'));
-  for (const s of skills) assert.ok(eff.skills.has(s) || s === 'rcode-do', `unexpected skill ${s}`);
-  assert.ok(!skills.includes('rcode-majlis-council'), 'strategy skills must not leak into seo+frontend');
+  assert.ok(skills.includes('orva-seo-os') && skills.includes('orva-frontend-design'));
+  for (const s of skills) assert.ok(eff.skills.has(s) || s === 'orva-do', `unexpected skill ${s}`);
+  assert.ok(!skills.includes('orva-majlis-council'), 'strategy skills must not leak into seo+frontend');
   assert.match(r.stdout, /Installed profile: .*minimal \+ seo, frontend/);
-  assert.match(r.stdout, /rcode install --purpose strategy/);
+  assert.match(r.stdout, /orva install --purpose strategy/);
 });
 
-test('every minimal @.rcode include still resolves in a purpose install', () => {
+test('every minimal @.orva include still resolves in a purpose install', () => {
   const dir = tmp();
   assert.strictEqual(install(dir, ['--purpose', 'audits,strategy']).status, 0);
   for (const f of ls(dir, '.claude/commands')) {
     const text = fs.readFileSync(path.join(dir, '.claude', 'commands', f), 'utf8');
-    for (const m of text.matchAll(/@(\.rcode\/[\w./-]+\.md)/g)) {
+    for (const m of text.matchAll(/@(\.orva\/[\w./-]+\.md)/g)) {
       assert.ok(fs.existsSync(path.join(dir, m[1])), `${f} includes missing ${m[1]}`);
     }
   }
@@ -332,13 +332,13 @@ test('re-install and update keep recorded purposes; --purpose adds without dropp
   const again = install(dir, ['--force']);
   assert.strictEqual(again.status, 0, again.stdout + again.stderr);
   assert.match(manifest(dir), /^purposes: \[seo\]$/m);
-  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'rcode-seo-os')));
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'orva-seo-os')));
 
   const add = install(dir, ['--purpose', 'audits']);
   assert.strictEqual(add.status, 0, add.stdout + add.stderr);
   assert.match(manifest(dir), /^purposes: \[seo, audits\]$/m);
   assert.ok(hasCommand(dir, 'lens-audit'));
-  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'rcode-seo-os')), 'seo survives the additive install');
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'orva-seo-os')), 'seo survives the additive install');
 });
 
 test('update (the programmatic path with no purpose flags) re-applies persisted purposes', async () => {
@@ -383,7 +383,7 @@ test('minimal+purposes -> full adds files and nothing is lost', () => {
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
   assert.match(manifest(dir), /^profile: full$/m);
   assert.doesNotMatch(manifest(dir), /^purposes:/m);
-  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'rcode-seo-os')));
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'orva-seo-os')));
 });
 
 test('an unknown purpose is rejected with the valid names', () => {
@@ -399,7 +399,7 @@ test('dropping a purpose is refused without --force and lists the removals', () 
   const r = install(dir, ['--profile', 'minimal', '--purpose', 'seo']);
   assert.notStrictEqual(r.status, 0);
   assert.match(r.stderr, /Dropping purpose audits would remove \d+ installed file/);
-  assert.match(r.stderr, /rcode-dep-auditor\.md/);
+  assert.match(r.stderr, /orva-dep-auditor\.md/);
   assert.match(r.stderr, /--force/);
   assert.strictEqual(ls(dir, '.claude/commands').length, before);
   assert.match(manifest(dir), /^purposes: \[seo, audits\]$/m);
@@ -411,11 +411,11 @@ test('dropping a purpose with --force backs up first, then removes only that bun
   const r = install(dir, ['--profile', 'minimal', '--purpose', 'seo', '--force']);
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /profile switch backup/);
-  assert.ok(fs.readdirSync(path.join(dir, '.rcode', 'backups')).some((f) => f.endsWith('.tgz')));
+  assert.ok(fs.readdirSync(path.join(dir, '.orva', 'backups')).some((f) => f.endsWith('.tgz')));
   assert.match(manifest(dir), /^purposes: \[seo\]$/m);
   assert.ok(!hasCommand(dir, 'lens-audit'));
-  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'rcode-seo-os')));
-  assert.ok(!fs.existsSync(path.join(dir, '.claude', 'agents', 'rcode-dep-auditor.md')));
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'orva-seo-os')));
+  assert.ok(!fs.existsSync(path.join(dir, '.claude', 'agents', 'orva-dep-auditor.md')));
 });
 
 test('full -> minimal + purpose still goes through the removal gate', () => {
@@ -455,7 +455,7 @@ test('spinner finishes when the TTY reports 0 columns', () => {
 test('--purpose=seo and --profile=minimal forms are honored, a bare --purpose is an error', () => {
   const eq = tmp();
   assert.strictEqual(install(eq, ['--profile=minimal', '--purpose=seo,audits']).status, 0);
-  assert.match(fs.readFileSync(path.join(eq, '.rcode', '_config', 'manifest.yaml'), 'utf8'), /^purposes: \[seo, audits\]$/m);
+  assert.match(fs.readFileSync(path.join(eq, '.orva', '_config', 'manifest.yaml'), 'utf8'), /^purposes: \[seo, audits\]$/m);
   const bare = install(tmp(), ['--purpose']);
   assert.strictEqual(bare.status, 1);
   assert.match(bare.stderr + bare.stdout, /Empty --purpose list.*frontend, seo, strategy, audits/);
@@ -480,12 +480,12 @@ test('manifest verification expects only the installed profile, so a minimal ins
   }
 });
 
-// dist/rcode.js inlines cli/lib/*, so __dirname there is <package>/dist, not
+// dist/orva.js inlines cli/lib/*, so __dirname there is <package>/dist, not
 // <package>/cli/lib; a fixed `..` hop resolved PACKAGE_ROOT outside the package
 // and every installer asset lookup failed in the published build.
 test('install-shared resolves the package root from inside a bundle', () => {
   const { buildSync } = require('esbuild');
-  const pkg = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-bundle-')));
+  const pkg = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'orva-bundle-')));
   fs.writeFileSync(path.join(pkg, 'package.json'), '{"name":"x"}');
   const out = path.join(pkg, 'dist', 'b.js');
   buildSync({

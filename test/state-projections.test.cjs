@@ -12,21 +12,21 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { makeTempDir, registerCleanup } = require('./helpers.cjs');
 
-const BIN_SRC = path.resolve(__dirname, '..', 'rcode', 'bin');
+const BIN_SRC = path.resolve(__dirname, '..', 'orva', 'bin');
 const CHARS_PER_TOKEN = 4;
 
 function setup(t, state) {
-  const cwd = makeTempDir('rcode-state-proj-');
+  const cwd = makeTempDir('orva-state-proj-');
   registerCleanup(t, cwd);
-  fs.mkdirSync(path.join(cwd, '.rcode'), { recursive: true });
-  fs.cpSync(BIN_SRC, path.join(cwd, '.rcode', 'bin'), { recursive: true });
-  fs.writeFileSync(path.join(cwd, '.rcode', 'config.yaml'), 'project_name: demo\n');
-  fs.writeFileSync(path.join(cwd, '.rcode', 'state.json'), JSON.stringify(state, null, 2));
+  fs.mkdirSync(path.join(cwd, '.orva'), { recursive: true });
+  fs.cpSync(BIN_SRC, path.join(cwd, '.orva', 'bin'), { recursive: true });
+  fs.writeFileSync(path.join(cwd, '.orva', 'config.yaml'), 'project_name: demo\n');
+  fs.writeFileSync(path.join(cwd, '.orva', 'state.json'), JSON.stringify(state, null, 2));
   return cwd;
 }
 
 function run(cwd, ...args) {
-  return execFileSync('node', [path.join(cwd, '.rcode', 'bin', 'rcode-tools.cjs'), 'state', ...args], {
+  return execFileSync('node', [path.join(cwd, '.orva', 'bin', 'orva-tools.cjs'), 'state', ...args], {
     cwd, encoding: 'utf8',
   }).trim();
 }

@@ -1,12 +1,12 @@
 /**
  * Unit tests for cli/lib/link-checks.cjs — the doctor extension covering
- * rcode/skills/seo/ (and, report-only, every other skill bucket) for:
+ * orva/skills/seo/ (and, report-only, every other skill bucket) for:
  *   1. local file references (markdown links + backtick paths)
  *   2. skill-name references (Related Skills / Delegate.../Next Best Skill)
  *   3. orphaned reference modules (unreachable from SKILL.md)
  *
  * Fixtures are built fresh per test under a temp dir shaped like a real
- * package root (`rcode/skills/<bucket>/<skill>/...`, `rcode/agents/*.md`)
+ * package root (`orva/skills/<bucket>/<skill>/...`, `orva/agents/*.md`)
  * so the checks run against real files on disk, not mocked fs calls.
  */
 
@@ -59,7 +59,7 @@ test('extractLocalFileRefs: ignores external URLs, anchors, and non-md/cjs exten
 test('extractLocalFileRefs: ignores paths outside this package\'s own conventions (consumer project layout)', () => {
   const content = [
     'Consumer output: `research/01-competitor-analysis.md`.',
-    'Consumer runtime: `.rcode/seo/STATE.md` and `memory/decisions.md`.',
+    'Consumer runtime: `.orva/seo/STATE.md` and `memory/decisions.md`.',
   ].join('\n');
   const refs = extractLocalFileRefs(content);
   assert.strictEqual(refs.length, 0);
@@ -83,11 +83,11 @@ test('extractLocalFileRefs: bare filenames and sibling-skill-prefixed internal p
 test('resolveLocalRef: resolves alongside the referencing file and under references/rules/templates/scripts', (t) => {
   const root = makeTempDir();
   t.after(() => cleanup(root));
-  const skillDir = path.join(root, 'rcode/skills/seo/my-skill');
-  const skillMd = write(root, 'rcode/skills/seo/my-skill/SKILL.md', '# My Skill');
-  write(root, 'rcode/skills/seo/my-skill/references/foo.md', '# Foo');
-  write(root, 'rcode/skills/seo/my-skill/rules/bar.md', '# Bar');
-  write(root, 'rcode/skills/seo/my-skill/scripts/build.cjs', '// noop');
+  const skillDir = path.join(root, 'orva/skills/seo/my-skill');
+  const skillMd = write(root, 'orva/skills/seo/my-skill/SKILL.md', '# My Skill');
+  write(root, 'orva/skills/seo/my-skill/references/foo.md', '# Foo');
+  write(root, 'orva/skills/seo/my-skill/rules/bar.md', '# Bar');
+  write(root, 'orva/skills/seo/my-skill/scripts/build.cjs', '// noop');
 
   assert.ok(resolveLocalRef('references/foo.md', skillMd, skillDir, root));
   assert.ok(resolveLocalRef('rules/bar.md', skillMd, skillDir, root));
@@ -98,26 +98,26 @@ test('resolveLocalRef: resolves alongside the referencing file and under referen
 test('resolveLocalRef: falls back to a bucket-wide basename search for a cross-skill bare filename', (t) => {
   const root = makeTempDir();
   t.after(() => cleanup(root));
-  const skillA = path.join(root, 'rcode/skills/seo/skill-a');
-  const skillAMd = write(root, 'rcode/skills/seo/skill-a/SKILL.md', '# A');
+  const skillA = path.join(root, 'orva/skills/seo/skill-a');
+  const skillAMd = write(root, 'orva/skills/seo/skill-a/SKILL.md', '# A');
   // TOOL-ACCURACY.md actually lives in a sibling skill's references/.
-  write(root, 'rcode/skills/seo/skill-b/references/TOOL-ACCURACY.md', '# Tool accuracy');
+  write(root, 'orva/skills/seo/skill-b/references/TOOL-ACCURACY.md', '# Tool accuracy');
 
   const resolved = resolveLocalRef('TOOL-ACCURACY.md', skillAMd, skillA, root);
   assert.ok(resolved);
   assert.match(resolved, /skill-b[/\\]references[/\\]TOOL-ACCURACY\.md$/);
 });
 
-test('resolveLocalRef: falls back to rcode/templates/<bucket>/ for project-memory template names', (t) => {
+test('resolveLocalRef: falls back to orva/templates/<bucket>/ for project-memory template names', (t) => {
   const root = makeTempDir();
   t.after(() => cleanup(root));
-  const skillDir = path.join(root, 'rcode/skills/seo/my-skill');
-  const skillMd = write(root, 'rcode/skills/seo/my-skill/SKILL.md', '# My Skill');
-  write(root, 'rcode/templates/seo/STATE.md', '# State template');
+  const skillDir = path.join(root, 'orva/skills/seo/my-skill');
+  const skillMd = write(root, 'orva/skills/seo/my-skill/SKILL.md', '# My Skill');
+  write(root, 'orva/templates/seo/STATE.md', '# State template');
 
   const resolved = resolveLocalRef('STATE.md', skillMd, skillDir, root);
   assert.ok(resolved);
-  assert.match(resolved, /rcode[/\\]templates[/\\]seo[/\\]STATE\.md$/);
+  assert.match(resolved, /orva[/\\]templates[/\\]seo[/\\]STATE\.md$/);
 });
 
 // ---------- extractSkillRefCandidates + resolveSkillRef ----------
@@ -169,10 +169,10 @@ test('extractSkillRefCandidates: Plugin/Browser/Data/Tools-labeled bullets are e
   assert.ok(!found.includes('some-external-tool'));
 });
 
-test('resolveSkillRef: matches with or without the rcode- prefix', () => {
-  const known = new Set(['seo-audit', 'rcode-seo-audit']);
+test('resolveSkillRef: matches with or without the orva- prefix', () => {
+  const known = new Set(['seo-audit', 'orva-seo-audit']);
   assert.ok(resolveSkillRef('seo-audit', known));
-  assert.ok(resolveSkillRef('rcode-seo-audit', known));
+  assert.ok(resolveSkillRef('orva-seo-audit', known));
   assert.ok(!resolveSkillRef('nonexistent-skill', known));
 });
 
@@ -183,10 +183,10 @@ test('buildKnownIdentifiers: registers skill dir names, frontmatter names, and n
   t.after(() => cleanup(root));
   write(
     root,
-    'rcode/skills/seo/my-skill/SKILL.md',
+    'orva/skills/seo/my-skill/SKILL.md',
     [
       '---',
-      'name: rcode-my-skill',
+      'name: orva-my-skill',
       'metadata:',
       '  composes_with: ["herdr-orchestration", "autonomous-fix-campaign"]',
       '---',
@@ -196,7 +196,7 @@ test('buildKnownIdentifiers: registers skill dir names, frontmatter names, and n
 
   const known = buildKnownIdentifiers(root);
   assert.ok(known.has('my-skill'));
-  assert.ok(known.has('rcode-my-skill'));
+  assert.ok(known.has('orva-my-skill'));
   assert.ok(known.has('herdr-orchestration'));
   assert.ok(known.has('autonomous-fix-campaign'));
 });
@@ -208,18 +208,18 @@ test('checkSkillDir: a clean skill (all refs resolve, all references/ reachable)
   t.after(() => cleanup(root));
   write(
     root,
-    'rcode/skills/seo/good-skill/SKILL.md',
+    'orva/skills/seo/good-skill/SKILL.md',
     [
       '# Good Skill',
       'See [references/foo.md](references/foo.md).',
       '- **Related Skills**: `good-skill-2`',
     ].join('\n'),
   );
-  write(root, 'rcode/skills/seo/good-skill/references/foo.md', '# Foo');
-  write(root, 'rcode/skills/seo/good-skill-2/SKILL.md', '# Good Skill 2');
+  write(root, 'orva/skills/seo/good-skill/references/foo.md', '# Foo');
+  write(root, 'orva/skills/seo/good-skill-2/SKILL.md', '# Good Skill 2');
 
   const knownIdentifiers = buildKnownIdentifiers(root);
-  const result = checkSkillDir(path.join(root, 'rcode/skills/seo/good-skill'), { knownIdentifiers, packageRoot: root });
+  const result = checkSkillDir(path.join(root, 'orva/skills/seo/good-skill'), { knownIdentifiers, packageRoot: root });
   assert.deepStrictEqual(result.brokenFileRefs, []);
   assert.deepStrictEqual(result.brokenSkillRefs, []);
   assert.deepStrictEqual(result.orphanedReferences, []);
@@ -230,7 +230,7 @@ test('checkSkillDir: flags a broken file ref, a broken skill ref, and an orphane
   t.after(() => cleanup(root));
   write(
     root,
-    'rcode/skills/seo/bad-skill/SKILL.md',
+    'orva/skills/seo/bad-skill/SKILL.md',
     [
       '# Bad Skill',
       'See [references/missing.md](references/missing.md).',
@@ -238,10 +238,10 @@ test('checkSkillDir: flags a broken file ref, a broken skill ref, and an orphane
     ].join('\n'),
   );
   // A references/ file that exists on disk but nothing links to.
-  write(root, 'rcode/skills/seo/bad-skill/references/orphan.md', '# Orphan');
+  write(root, 'orva/skills/seo/bad-skill/references/orphan.md', '# Orphan');
 
   const knownIdentifiers = buildKnownIdentifiers(root);
-  const result = checkSkillDir(path.join(root, 'rcode/skills/seo/bad-skill'), { knownIdentifiers, packageRoot: root });
+  const result = checkSkillDir(path.join(root, 'orva/skills/seo/bad-skill'), { knownIdentifiers, packageRoot: root });
 
   assert.strictEqual(result.brokenFileRefs.length, 1);
   assert.strictEqual(result.brokenFileRefs[0].ref, 'references/missing.md');
@@ -256,12 +256,12 @@ test('checkSkillDir: flags a broken file ref, a broken skill ref, and an orphane
 test('checkSkillDir: transitive reachability — SKILL.md -> references.md -> references/deep.md', (t) => {
   const root = makeTempDir();
   t.after(() => cleanup(root));
-  write(root, 'rcode/skills/seo/chain-skill/SKILL.md', 'See [references.md](references.md).');
-  write(root, 'rcode/skills/seo/chain-skill/references.md', 'See [references/deep.md](references/deep.md).');
-  write(root, 'rcode/skills/seo/chain-skill/references/deep.md', '# Deep');
+  write(root, 'orva/skills/seo/chain-skill/SKILL.md', 'See [references.md](references.md).');
+  write(root, 'orva/skills/seo/chain-skill/references.md', 'See [references/deep.md](references/deep.md).');
+  write(root, 'orva/skills/seo/chain-skill/references/deep.md', '# Deep');
 
   const knownIdentifiers = buildKnownIdentifiers(root);
-  const result = checkSkillDir(path.join(root, 'rcode/skills/seo/chain-skill'), { knownIdentifiers, packageRoot: root });
+  const result = checkSkillDir(path.join(root, 'orva/skills/seo/chain-skill'), { knownIdentifiers, packageRoot: root });
   assert.deepStrictEqual(result.orphanedReferences, []);
 });
 
@@ -271,9 +271,9 @@ test('runLinkChecks: enforced buckets return per-skill detail; report-only bucke
   const root = makeTempDir();
   t.after(() => cleanup(root));
   // Broken skill in the enforced bucket.
-  write(root, 'rcode/skills/seo/broken-skill/SKILL.md', '- **Related Skills**: `missing-skill`');
+  write(root, 'orva/skills/seo/broken-skill/SKILL.md', '- **Related Skills**: `missing-skill`');
   // An equally broken skill in a report-only bucket.
-  write(root, 'rcode/skills/agents/other-broken/SKILL.md', '- **Related Skills**: `also-missing`');
+  write(root, 'orva/skills/agents/other-broken/SKILL.md', '- **Related Skills**: `also-missing`');
 
   const { enforced, reportOnlyCount } = runLinkChecks(root, {
     enforce: ['seo'],
@@ -281,14 +281,14 @@ test('runLinkChecks: enforced buckets return per-skill detail; report-only bucke
   });
 
   assert.strictEqual(enforced.length, 1);
-  assert.strictEqual(enforced[0].skill, 'rcode/skills/seo/broken-skill');
+  assert.strictEqual(enforced[0].skill, 'orva/skills/seo/broken-skill');
   assert.strictEqual(reportOnlyCount, 1);
 });
 
 test('runLinkChecks: a fully clean enforced bucket returns no findings', (t) => {
   const root = makeTempDir();
   t.after(() => cleanup(root));
-  write(root, 'rcode/skills/seo/clean-skill/SKILL.md', '# Clean Skill\nNothing to see here.');
+  write(root, 'orva/skills/seo/clean-skill/SKILL.md', '# Clean Skill\nNothing to see here.');
 
   const { enforced } = runLinkChecks(root, { enforce: ['seo'], reportOnly: [] });
   assert.deepStrictEqual(enforced, []);
@@ -296,25 +296,25 @@ test('runLinkChecks: a fully clean enforced bucket returns no findings', (t) => 
 
 // ---------- installed-layout includes, command names, brace placeholders ----------
 
-test('resolveLocalRef: an @.rcode/<dir>/x include resolves to rcode/<dir>/x in the package', (t) => {
+test('resolveLocalRef: an @.orva/<dir>/x include resolves to orva/<dir>/x in the package', (t) => {
   const root = makeTempDir();
   t.after(() => cleanup(root));
-  const skillDir = path.join(root, 'rcode/skills/agents/my-skill');
-  const skillMd = write(root, 'rcode/skills/agents/my-skill/SKILL.md', '# My Skill');
-  write(root, 'rcode/references/design-tokens.md', '# Tokens');
-  write(root, 'rcode/agents/rules/executor/scan.md', '# Scan');
+  const skillDir = path.join(root, 'orva/skills/agents/my-skill');
+  const skillMd = write(root, 'orva/skills/agents/my-skill/SKILL.md', '# My Skill');
+  write(root, 'orva/references/design-tokens.md', '# Tokens');
+  write(root, 'orva/agents/rules/executor/scan.md', '# Scan');
 
-  assert.ok(resolveLocalRef('@.rcode/references/design-tokens.md', skillMd, skillDir, root));
-  assert.ok(resolveLocalRef('@.rcode/agents-rules/executor/scan.md', skillMd, skillDir, root));
-  assert.strictEqual(resolveLocalRef('@.rcode/references/missing.md', skillMd, skillDir, root), null);
+  assert.ok(resolveLocalRef('@.orva/references/design-tokens.md', skillMd, skillDir, root));
+  assert.ok(resolveLocalRef('@.orva/agents-rules/executor/scan.md', skillMd, skillDir, root));
+  assert.strictEqual(resolveLocalRef('@.orva/references/missing.md', skillMd, skillDir, root), null);
 });
 
 test('buildKnownIdentifiers: slash command names are valid skill-ref targets', (t) => {
   const root = makeTempDir();
   t.after(() => cleanup(root));
-  write(root, 'rcode/commands/new-milestone.md', '---\nname: rcode-new-milestone\n---\n');
+  write(root, 'orva/commands/new-milestone.md', '---\nname: orva-new-milestone\n---\n');
   const known = buildKnownIdentifiers(root);
-  assert.ok(known.has('rcode-new-milestone'));
+  assert.ok(known.has('orva-new-milestone'));
 });
 
 test('extractLocalFileRefs: brace placeholders like {base-name}-distillate.md are not concrete paths', () => {

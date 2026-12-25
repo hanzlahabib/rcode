@@ -5,7 +5,7 @@
  * sparkline drawn only from real recorded `velocity_history` + the real
  * open-blocker count. Without one, the dead space becomes a "Milestone
  * outlook": current milestone name, phases done/total, latest recorded
- * velocity, and a hint that launch_date in .rcode/config.yaml enables the
+ * velocity, and a hint that launch_date in .orva/config.yaml enables the
  * countdown — never a projected/invented date.
  *
  * Reads the `timeline { launchDate, onTrack, points[] }` slice plus
@@ -123,7 +123,7 @@ export function Timeline() {
           </li>
         </ul>
         ${chart}
-        <p class="tl-outlook-hint">Set <code>launch_date</code> in <code>.rcode/config.yaml</code> to track a launch countdown</p>
+        <p class="tl-outlook-hint">Set <code>launch_date</code> in <code>.orva/config.yaml</code> to track a launch countdown</p>
         ${footer}
       </section>
     `;

@@ -1,5 +1,5 @@
 /**
- * Tests for rcode/bin/lib/council-panel.cjs and rcode/bin/lib/roadmap.cjs.
+ * Tests for orva/bin/lib/council-panel.cjs and orva/bin/lib/roadmap.cjs.
  *
  * council-panel: detectDomain(), validateAgents(), loadTeamConfig(), selectPanel()
  * roadmap: cmdGetPhase(), cmdListPhases(), cmdSummary(), cmdClear()
@@ -23,7 +23,7 @@ const {
   loadTeamConfig,
   selectPanel,
   normalize,
-} = require(path.join(PROJECT_ROOT, 'rcode/bin/lib/council-panel.cjs'));
+} = require(path.join(PROJECT_ROOT, 'orva/bin/lib/council-panel.cjs'));
 
 const {
   cmdGetPhase,
@@ -31,14 +31,14 @@ const {
   cmdSummary,
   cmdClear,
   cmdUpdatePlanProgress,
-} = require(path.join(PROJECT_ROOT, 'rcode/bin/lib/roadmap.cjs'));
+} = require(path.join(PROJECT_ROOT, 'orva/bin/lib/roadmap.cjs'));
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
 function makeTmpDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'orva-test-'));
 }
 
 function writeRoadmap(dir, content) {
@@ -122,7 +122,7 @@ test('council-panel: loadTeamConfig returns null on any parse error (does not th
   const tmp = makeTmpDir();
   try {
     // Create an invalid / empty team.yaml so the parser can run
-    const v2Dir = path.join(tmp, 'rcode', 'v2');
+    const v2Dir = path.join(tmp, 'orva', 'v2');
     fs.mkdirSync(v2Dir, { recursive: true });
     fs.writeFileSync(path.join(v2Dir, 'team.yaml'), 'not: valid: yaml: content:\n  garbage', 'utf8');
     let result;

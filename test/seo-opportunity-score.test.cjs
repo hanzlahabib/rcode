@@ -1,7 +1,7 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-opportunity-score.cjs —
+ * Tests for orva/skills/seo/seo-os/scripts/seo-opportunity-score.cjs —
  * the deterministic implementation of the weighted rubric documented in
- * rcode/skills/seo/seo-os/references/OPPORTUNITY-SCORING.md.
+ * orva/skills/seo/seo-os/references/OPPORTUNITY-SCORING.md.
  *
  * Fixtures cover the spec's three headline scenarios (a 75+ strong
  * candidate, a 45-59 weak/experimental candidate, and a YMYL-penalty
@@ -20,7 +20,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-opportunity-score.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-opportunity-score.cjs');
 const { scoreOpportunity, DEFAULT_WEIGHTS, DEFAULT_PENALTIES } = require(SCRIPT);
 
 const FULL_MAX_SCORES = {

@@ -1,5 +1,5 @@
 /**
- * rcode/modules/*.yaml entries must name things that exist, under the right key.
+ * orva/modules/*.yaml entries must name things that exist, under the right key.
  * filterPlanByModules keeps plan entries by their installed path, so an entry
  * for a missing file (or a skill listed under `commands:`) silently matches
  * nothing and the module installs less than it advertises.
@@ -11,7 +11,7 @@ const path = require('node:path');
 
 const REPO = path.resolve(__dirname, '..');
 const { readModuleManifest, listAvailableModules } = require(path.join(REPO, 'cli', 'lib', 'install-plan.cjs'));
-const SRC = path.join(REPO, 'rcode');
+const SRC = path.join(REPO, 'orva');
 
 function skillNames() {
   const names = new Set();
@@ -19,7 +19,7 @@ function skillNames() {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       if (!e.isDirectory()) continue;
       const p = path.join(d, e.name);
-      if (fs.existsSync(path.join(p, 'SKILL.md'))) names.add(e.name.startsWith('rcode-') ? e.name : `rcode-${e.name}`);
+      if (fs.existsSync(path.join(p, 'SKILL.md'))) names.add(e.name.startsWith('orva-') ? e.name : `orva-${e.name}`);
       else walk(p);
     }
   })(path.join(SRC, 'skills'));
@@ -60,13 +60,13 @@ test('seo and dev-practices list their skills under skills:, not commands:', () 
     assert.ok(mod.skills.length > 0, `${name} lists skills`);
   }
   const seo = readModuleManifest('seo').skills;
-  for (const s of ['rcode-seo-audit', 'rcode-seo-content-factory', 'rcode-seo-aeo-geo']) assert.ok(seo.includes(s), s);
+  for (const s of ['orva-seo-audit', 'orva-seo-content-factory', 'orva-seo-aeo-geo']) assert.ok(seo.includes(s), s);
 });
 
-test('the seo module lists every skill shipped under rcode/skills/seo', () => {
+test('the seo module lists every skill shipped under orva/skills/seo', () => {
   const dir = path.join(SRC, 'skills', 'seo');
   const shipped = fs.readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && fs.existsSync(path.join(dir, e.name, 'SKILL.md')))
-    .map((e) => (e.name.startsWith('rcode-') ? e.name : `rcode-${e.name}`));
+    .map((e) => (e.name.startsWith('orva-') ? e.name : `orva-${e.name}`));
   assert.deepStrictEqual(shipped.sort(), [...readModuleManifest('seo').skills].sort());
 });

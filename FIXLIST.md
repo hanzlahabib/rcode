@@ -1,39 +1,39 @@
-# rcode 4.1.0 Harness Fix List
+# orva 4.1.0 Harness Fix List
 
 Source audits:
-- `/home/hanzla/development/rcode-harness-demos/codex/AUDIT-cld.md`
-- `/home/hanzla/development/rcode-harness-demos/grok/AUDIT-codex.md`
-- `/home/hanzla/development/rcode-harness-demos/copilot/AUDIT-grok.md`
-- `/home/hanzla/development/rcode-harness-demos/cld/AUDIT-copilot.md`
+- `/home/hanzla/development/orva-harness-demos/codex/AUDIT-cld.md`
+- `/home/hanzla/development/orva-harness-demos/grok/AUDIT-codex.md`
+- `/home/hanzla/development/orva-harness-demos/copilot/AUDIT-grok.md`
+- `/home/hanzla/development/orva-harness-demos/cld/AUDIT-copilot.md`
 
 ## P0 - First-Use Breakage
 
 1. ✅ FIXED (ce1c5e0) — Broken installed skill path resolution across multiple workflows.
-   - Workflows for `create-prd`, `create-architecture`, `sprint-planning`, and `retrospective` search `.rcode/skills/actions/...` or `.claude/skills/...` even though project installs flatten skills under `.rcode/skills/<name>/`.
+   - Workflows for `create-prd`, `create-architecture`, `sprint-planning`, and `retrospective` search `.orva/skills/actions/...` or `.claude/skills/...` even though project installs flatten skills under `.orva/skills/<name>/`.
 
 2. ✅ FIXED (09e1a81) — Dashboard command does not resolve local npm installs.
-   - Resolver now checks `./node_modules/@hanzlaa/rcode/server/dashboard.js`.
+   - Resolver now checks `./node_modules/orva/server/dashboard.js`.
 
 3. ✅ FIXED (this branch) — Agent namespace fails on first use after install.
-   - council.md and execute-sprint.md now document `rihal-{id}` fallback when `rcode-{id}` is not yet registered (pre-reload state).
+   - council.md and execute-sprint.md now document `rihal-{id}` fallback when `orva-{id}` is not yet registered (pre-reload state).
 
 4. ✅ FIXED (328facb) — State sync wipes sprint state and velocity history.
    - `state sync --from-disk` now preserves existing sprint/story data.
 
 5. ✅ FIXED (this branch) — CLI lifecycle bridge missing for Codex/Copilot/Grok.
-   - Added `rcode workflow list|show <name>` command and updated help text.
+   - Added `orva workflow list|show <name>` command and updated help text.
 
 6. ✅ FIXED (this branch, partial) — Workflow/template path mismatches.
-   - `brainstorm.md`: `rcode/references/` → `.rcode/references/`
+   - `brainstorm.md`: `orva/references/` → `.orva/references/`
    - `execute-sprint.md`: `config.json` → `config.yaml`
    - `retrospective/workflow.md`: `config.json` → `config.yaml`
-   - NOTE: `verify-phase` `.rcode/phases` vs `.planning/phases` discrepancy not confirmed in current code; investigate separately.
+   - NOTE: `verify-phase` `.orva/phases` vs `.planning/phases` discrepancy not confirmed in current code; investigate separately.
 
 ## P1 - Workflow/State Consistency
 
 7. ✅ FIXED (this branch) — Golden paths skip required project initialization.
    - Install still seeds INSTALL STUB planning + `_seeded_stub` state (intentional).
-   - `project-status` classifies stub vs real; plan/execute/sprint-planning/autonomous/status refuse stubs and point at `/rcode-new-project`.
+   - `project-status` classifies stub vs real; plan/execute/sprint-planning/autonomous/status refuse stubs and point at `/orva-new-project`.
 
 8. ✅ FIXED (this branch) — Phase and sprint helpers are inconsistent.
    - `padded_phase` is unpadded by design (#652); `1-`/`01-`/`001-` dirs resolve via phase resolver.
@@ -50,7 +50,7 @@ Source audits:
 
 10. ✅ FIXED (this branch) — Scaffold-project cannot initialize an existing working directory.
     - `--here` / brownfield path runs real `cli/install.js --target … --yes` (not a solo config.json stub).
-    - Skill `workflow.md` restored so `/rcode-scaffold-project` can locate the flow.
+    - Skill `workflow.md` restored so `/orva-scaffold-project` can locate the flow.
 
 ## P2 - Token Waste and Output Quality
 
@@ -60,19 +60,19 @@ Source audits:
     - `discuss-phase.md`: condensed <philosophy> block (17→3 lines).
 
 12. ✅ FIXED (this branch, discoverability slice) — Duplicate global namespace bloat.
-    - Cleanup already shipped: `rcode doctor` warns, `rcode migrate-namespace [--yes]` backs up + removes legacy twins, `rcode update` auto-migrates.
+    - Cleanup already shipped: `orva doctor` warns, `orva migrate-namespace [--yes]` backs up + removes legacy twins, `orva update` auto-migrates.
     - Install warning + getting-started/install docs now point at that path so users find it without hunting (#954 tooling).
 
 13. ✅ FIXED (this branch, disclosure + opt-out slice) — Installer has surprising global side effects and high footprint.
-    - Help/docs now separate project vs `--global` / npm `-g` postinstall footprint; `RCODE_NO_POSTINSTALL` + `uninstall`/`nuke` called out; `--dry-run` / `--profile minimal` recommended.
+    - Help/docs now separate project vs `--global` / npm `-g` postinstall footprint; `ORVA_NO_POSTINSTALL` + `uninstall`/`nuke` called out; `--dry-run` / `--profile minimal` recommended.
     - Remaining product choice: whether postinstall should default off — not flipped here.
 
 14. ✅ FIXED (this branch, messaging slice) — Install and docs remain Claude-centric despite cross-IDE claims.
-    - `rcode install --help` + install/getting-started docs no longer list Gemini as a live peer; VS Code→`.claude/` and Codex/Grok surfaces are stated honestly.
+    - `orva install --help` + install/getting-started docs no longer list Gemini as a live peer; VS Code→`.claude/` and Codex/Grok surfaces are stated honestly.
     - Remaining: deeper native surfaces (true VS Code UX, Gemini implementation) are product work — not claimed as done.
 
 15. ✅ FIXED (this branch) — Generated artifacts leak internal references.
-    - INSTALL STUB banner no longer embeds GitHub issue URLs; `scripts/build.cjs` banner uses `rcode` not `rihal-code`.
+    - INSTALL STUB banner no longer embeds GitHub issue URLs; `scripts/build.cjs` banner uses `orva` not `rihal-code`.
     - NOTE: `package.json` / nuke legacy `@hanzlahabib/rihal-code` refs stay for package metadata / cleanup compat.
     - Impact was: user-facing planning stubs looked unfinished.
 
@@ -86,7 +86,7 @@ Source audits:
 
 18. ✅ FIXED (this branch) — Dashboard "view-only" starts an additional orchestrator port without clear disclosure.
     - Default view-only still does **not** spawn the orchestrator; live mode banner + `[orch] ready` log disclose the second internal port vs browser URL.
-    - `/rcode-dashboard` workflow + command description document the two-process model.
+    - `/orva-dashboard` workflow + command description document the two-process model.
 
 19. ✅ FIXED (this branch) — Python/mixed-language workflows lack interpreter/version guidance.
     - `docs/getting-started.md` Runtimes table (Node 18+ / Python 3.10+).

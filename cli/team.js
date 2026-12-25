@@ -1,12 +1,12 @@
 /**
- * rcode team — list the team roster
+ * orva team — list the team roster
  */
 
 const fs = require('fs');
 const path = require('path');
 
 module.exports = function team(args, { packageRoot }) {
-  const digestDir = path.join(packageRoot, 'rcode/digests');
+  const digestDir = path.join(packageRoot, 'orva/digests');
 
   if (!fs.existsSync(digestDir)) {
     console.error('Agent digests not found. Is the package installed correctly?');
@@ -15,7 +15,7 @@ module.exports = function team(args, { packageRoot }) {
 
   const files = fs.readdirSync(digestDir).filter((f) => f.endsWith('.md') && f !== 'README.md');
 
-  console.log(`\n🕌 rcode Team Roster (${files.length} agents)\n`);
+  console.log(`\n🕌 orva Team Roster (${files.length} agents)\n`);
   console.log('─'.repeat(80));
 
   for (const file of files.sort()) {
@@ -30,6 +30,6 @@ module.exports = function team(args, { packageRoot }) {
   }
 
   console.log('─'.repeat(80));
-  console.log(`\nFor full agent details: cat rcode/digests/{agent}.md`);
-  console.log(`For full skill: rcode/skills/agents/{agent-dir}/SKILL.md\n`);
+  console.log(`\nFor full agent details: cat orva/digests/{agent}.md`);
+  console.log(`For full skill: orva/skills/agents/{agent-dir}/SKILL.md\n`);
 };

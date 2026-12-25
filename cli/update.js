@@ -1,28 +1,28 @@
 /**
- * rcode update — refresh an existing install without losing state.
+ * orva update — refresh an existing install without losing state.
  *
  * What it does:
- *   1. Verifies rcode is actually installed (.rcode/config.json present)
+ *   1. Verifies orva is actually installed (.orva/config.json present)
  *   2. Reads the stored installed_version vs current package version
  *   3. If same → confirms user wants to refresh anyway (files might have
  *      drifted from the package), or exit with --yes
- *   4. Backs up current editor-dir skill files to .rcode/backups/update-{ts}.tgz
+ *   4. Backs up current editor-dir skill files to .orva/backups/update-{ts}.tgz
  *   5. Delegates file refresh to cli/install.js (single source of truth)
- *   6. Updates installed_version in .rcode/config.json atomically
+ *   6. Updates installed_version in .orva/config.json atomically
  *   7. Runs manifest verification to catch drift
  *
  * What it preserves (never touched):
- *   - .rcode/config.json (only installed_version field is updated)
- *   - .rcode/state.json, phases/, plans/, decisions/, artifacts/, progress/, context/
+ *   - .orva/config.json (only installed_version field is updated)
+ *   - .orva/state.json, phases/, plans/, decisions/, artifacts/, progress/, context/
  *   - Project data — user's phase briefs, stories, bugs, research
  *
  * What it refreshes:
- *   - .claude/skills/rcode-* (agent + action skills)
- *   - .claude/commands/rcode/ (slash commands)
- *   - .cursor/rules/rcode-*.mdc
- *   - .windsurf/rules/rcode-*.mdc
- *   - .antigravity/agents/rcode-*
- *   - rcode section in AGENTS.md (re-appended fresh)
+ *   - .claude/skills/orva-* (agent + action skills)
+ *   - .claude/commands/orva/ (slash commands)
+ *   - .cursor/rules/orva-*.mdc
+ *   - .windsurf/rules/orva-*.mdc
+ *   - .antigravity/agents/orva-*
+ *   - orva section in AGENTS.md (re-appended fresh)
  *
  * Flags:
  *   --yes / -y   skip confirmation prompts
@@ -40,8 +40,8 @@ const { verifyInstall, formatReport } = require('./lib/manifest.cjs');
 const install = require('./install');
 
 /**
- * Issue #701: update.js used to read .rcode/config.json with JSON.parse, but
- * the installer writes .rcode/config.yaml. So `rcode update` errored on
+ * Issue #701: update.js used to read .orva/config.json with JSON.parse, but
+ * the installer writes .orva/config.yaml. So `orva update` errored on
  * every real install. Read config.yaml with the same minimal parser the
  * installer uses, and write it back as YAML preserving every other field.
  */
@@ -93,50 +93,50 @@ function parseArgs(args) {
 }
 
 /**
- * Detect which editors have rcode files installed. Anything we detect
+ * Detect which editors have orva files installed. Anything we detect
  * will be refreshed on update.
  */
 function detectInstalledEditors(cwd) {
   const editors = [];
 
   // Issue #701: post-#679 dedup leaves .claude/skills/ empty when ~/.claude/
-  // already has the rcode-* set. Detect "claude install" by looking at
-  // .rcode/config.yaml as the canonical signal — if config exists, the
-  // project ran rcode install at least once for claude. The presence of
+  // already has the orva-* set. Detect "claude install" by looking at
+  // .orva/config.yaml as the canonical signal — if config exists, the
+  // project ran orva install at least once for claude. The presence of
   // any commands/agents/skills then becomes secondary evidence.
   const homeSkills = path.join(homedir(), '.claude/skills');
   const projectClaude = (
     (fs.existsSync(path.join(cwd, '.claude/skills')) &&
-      fs.readdirSync(path.join(cwd, '.claude/skills')).some(n => n.startsWith('rcode-'))) ||
+      fs.readdirSync(path.join(cwd, '.claude/skills')).some(n => n.startsWith('orva-'))) ||
     (fs.existsSync(path.join(cwd, '.claude/agents')) &&
-      fs.readdirSync(path.join(cwd, '.claude/agents')).some(n => n.startsWith('rcode-'))) ||
+      fs.readdirSync(path.join(cwd, '.claude/agents')).some(n => n.startsWith('orva-'))) ||
     (fs.existsSync(path.join(cwd, '.claude/commands')) &&
-      fs.readdirSync(path.join(cwd, '.claude/commands')).some(n => n.startsWith('rcode-')))
+      fs.readdirSync(path.join(cwd, '.claude/commands')).some(n => n.startsWith('orva-')))
   );
   const globalClaude = (
     fs.existsSync(homeSkills) &&
-    fs.readdirSync(homeSkills).some(n => n.startsWith('rcode-'))
+    fs.readdirSync(homeSkills).some(n => n.startsWith('orva-'))
   );
-  const configIndicatesClaude = fs.existsSync(path.join(cwd, '.rcode/config.yaml'));
+  const configIndicatesClaude = fs.existsSync(path.join(cwd, '.orva/config.yaml'));
   if (projectClaude || (configIndicatesClaude && globalClaude)) editors.push('claude');
 
   if (fs.existsSync(path.join(cwd, '.cursor/rules'))) {
-    const hasrcode = fs
+    const hasOrva = fs
       .readdirSync(path.join(cwd, '.cursor/rules'))
-      .some((n) => n.startsWith('rcode-') && n.endsWith('.mdc'));
-    if (hasrcode) editors.push('cursor');
+      .some((n) => n.startsWith('orva-') && n.endsWith('.mdc'));
+    if (hasOrva) editors.push('cursor');
   }
   if (fs.existsSync(path.join(cwd, '.windsurf/rules'))) {
-    const hasrcode = fs
+    const hasOrva = fs
       .readdirSync(path.join(cwd, '.windsurf/rules'))
-      .some((n) => n.startsWith('rcode-') && n.endsWith('.mdc'));
-    if (hasrcode) editors.push('windsurf');
+      .some((n) => n.startsWith('orva-') && n.endsWith('.mdc'));
+    if (hasOrva) editors.push('windsurf');
   }
   if (fs.existsSync(path.join(cwd, '.antigravity/agents'))) {
-    const hasrcode = fs
+    const hasOrva = fs
       .readdirSync(path.join(cwd, '.antigravity/agents'))
-      .some((n) => n.startsWith('rcode-'));
-    if (hasrcode) editors.push('antigravity');
+      .some((n) => n.startsWith('orva-'));
+    if (hasOrva) editors.push('antigravity');
   }
   return editors;
 }
@@ -148,7 +148,7 @@ function detectInstalledEditors(cwd) {
 function createBackup(cwd, editors) {
   const paths = [];
   if (editors.includes('claude')) {
-    paths.push('.claude/skills', '.claude/commands/rcode');
+    paths.push('.claude/skills', '.claude/commands/orva');
   }
   if (editors.includes('cursor')) paths.push('.cursor/rules');
   if (editors.includes('windsurf')) paths.push('.windsurf/rules');
@@ -164,7 +164,7 @@ function createBackup(cwd, editors) {
     return { ok: false, warning: 'tar not available' };
   }
 
-  const backupsDir = path.join(cwd, '.rcode/backups');
+  const backupsDir = path.join(cwd, '.orva/backups');
   try {
     fs.mkdirSync(backupsDir, { recursive: true });
   } catch (err) {
@@ -188,7 +188,7 @@ function createBackup(cwd, editors) {
 }
 
 /**
- * Remove existing rcode-* files from the install target before re-copying.
+ * Remove existing orva-* files from the install target before re-copying.
  * Skill files have version-specific content, so overwriting on top of old
  * files can leave stale bits. Clean before overlay.
  */
@@ -199,22 +199,22 @@ function removeOldSkillFiles(cwd, editors) {
     const skillsDir = path.join(cwd, '.claude/skills');
     if (fs.existsSync(skillsDir)) {
       for (const name of fs.readdirSync(skillsDir)) {
-        if (name.startsWith('rcode-')) {
+        if (name.startsWith('orva-')) {
           fs.rmSync(path.join(skillsDir, name), { recursive: true, force: true });
           removed.claude++;
         }
       }
     }
-    // Remove vscode-style subdir .claude/commands/rcode/
-    const commandsSubdir = path.join(cwd, '.claude/commands/rcode');
+    // Remove vscode-style subdir .claude/commands/orva/
+    const commandsSubdir = path.join(cwd, '.claude/commands/orva');
     if (fs.existsSync(commandsSubdir)) {
       fs.rmSync(commandsSubdir, { recursive: true, force: true });
     }
-    // Remove claude-style root-level .claude/commands/rcode-*.md files
+    // Remove claude-style root-level .claude/commands/orva-*.md files
     const commandsRoot = path.join(cwd, '.claude/commands');
     if (fs.existsSync(commandsRoot)) {
       for (const f of fs.readdirSync(commandsRoot)) {
-        if (f.startsWith('rcode-') && (f.endsWith('.md') || f.endsWith('.mdc'))) {
+        if (f.startsWith('orva-') && (f.endsWith('.md') || f.endsWith('.mdc'))) {
           fs.unlinkSync(path.join(commandsRoot, f));
         }
       }
@@ -225,7 +225,7 @@ function removeOldSkillFiles(cwd, editors) {
     const rulesDir = path.join(cwd, '.cursor/rules');
     if (fs.existsSync(rulesDir)) {
       for (const name of fs.readdirSync(rulesDir)) {
-        if (name.startsWith('rcode-') && name.endsWith('.mdc')) {
+        if (name.startsWith('orva-') && name.endsWith('.mdc')) {
           fs.rmSync(path.join(rulesDir, name));
           removed.cursor++;
         }
@@ -237,7 +237,7 @@ function removeOldSkillFiles(cwd, editors) {
     const rulesDir = path.join(cwd, '.windsurf/rules');
     if (fs.existsSync(rulesDir)) {
       for (const name of fs.readdirSync(rulesDir)) {
-        if (name.startsWith('rcode-') && name.endsWith('.mdc')) {
+        if (name.startsWith('orva-') && name.endsWith('.mdc')) {
           fs.rmSync(path.join(rulesDir, name));
           removed.windsurf++;
         }
@@ -249,7 +249,7 @@ function removeOldSkillFiles(cwd, editors) {
     const agDir = path.join(cwd, '.antigravity/agents');
     if (fs.existsSync(agDir)) {
       for (const name of fs.readdirSync(agDir)) {
-        if (name.startsWith('rcode-')) {
+        if (name.startsWith('orva-')) {
           fs.rmSync(path.join(agDir, name));
           removed.antigravity++;
         }
@@ -261,7 +261,7 @@ function removeOldSkillFiles(cwd, editors) {
 }
 
 /**
- * Strip the rcode section from AGENTS.md so the install function can
+ * Strip the orva section from AGENTS.md so the install function can
  * re-append a fresh one. Uses the same regex patterns as uninstall.js.
  */
 function stripAgentsMdSection(cwd) {
@@ -269,8 +269,8 @@ function stripAgentsMdSection(cwd) {
   if (!fs.existsSync(agentsMdPath)) return;
   let content = fs.readFileSync(agentsMdPath, 'utf8');
   const patterns = [
-    /\n*---\n+## rcode Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
-    /\n*## rcode Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
+    /\n*---\n+## orva Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
+    /\n*## orva Agents \(installed\)[\s\S]*?(?=\n## |\n*$)/,
   ];
   let changed = false;
   for (const pattern of patterns) {
@@ -304,16 +304,16 @@ async function runUpdate(args, { packageRoot, packageJson }) {
   const packageVersion = packageJson?.version || '0.0.0';
 
   // ------ Sanity: must be installed ------
-  // Issue #701: installer writes .rcode/config.yaml, not config.json.
+  // Issue #701: installer writes .orva/config.yaml, not config.json.
   // Tolerate both shapes for users who upgrade across the rename window,
   // but the canonical path is YAML.
-  const configYamlPath = path.join(cwd, '.rcode/config.yaml');
-  const configJsonPath = path.join(cwd, '.rcode/config.json');
+  const configYamlPath = path.join(cwd, '.orva/config.yaml');
+  const configJsonPath = path.join(cwd, '.orva/config.json');
   const configPath = fs.existsSync(configYamlPath) ? configYamlPath : configJsonPath;
 
   if (!fs.existsSync(configPath)) {
-    console.error(`\n❌ rcode is not installed in this directory.`);
-    console.error(`   To install: rcode install\n`);
+    console.error(`\n❌ orva is not installed in this directory.`);
+    console.error(`   To install: orva install\n`);
     process.exit(1);
   }
 
@@ -339,11 +339,11 @@ async function runUpdate(args, { packageRoot, packageJson }) {
   const editors = detectInstalledEditors(cwd);
   if (editors.length === 0) {
     console.error(`\n❌ No editor install detected.`);
-    console.error(`   Run 'rcode install' to set up at least one editor first.\n`);
+    console.error(`   Run 'orva install' to set up at least one editor first.\n`);
     process.exit(1);
   }
 
-  console.log(`\n🕌 rcode — Update\n`);
+  console.log(`\n🕌 orva — Update\n`);
   console.log(`   Installed: ${installedVersion}`);
   console.log(`   Package:   ${packageVersion}`);
   console.log(`   Editors:   ${editors.join(', ')}`);
@@ -447,7 +447,7 @@ async function runUpdate(args, { packageRoot, packageJson }) {
   console.log(`   ✓ ${path.relative(cwd, configPath)} → installed_version: ${packageVersion}`);
 
   // ------ Legacy namespace cleanup (#954) ------
-  // Backs up + removes legacy rihal-* skills/commands whose rcode-* twin
+  // Backs up + removes legacy rihal-* skills/commands whose orva-* twin
   // already exists, plus unprefixed/cross-scope command dupes. Idempotent —
   // safe to run on every update even when there's nothing to migrate.
   try {
@@ -471,7 +471,7 @@ async function runUpdate(args, { packageRoot, packageJson }) {
   if (hasDrift) {
     console.log(`⚠ Post-update verification found drift:`);
     console.log(formatReport(reports));
-    console.log(`\n   Run 'rcode doctor' for details, or re-run update to retry.`);
+    console.log(`\n   Run 'orva doctor' for details, or re-run update to retry.`);
   } else {
     console.log(`   ✓ Post-update verification passed.`);
   }
@@ -479,8 +479,8 @@ async function runUpdate(args, { packageRoot, packageJson }) {
   console.log();
   console.log(
     installedVersion === packageVersion
-      ? `✅ rcode ${packageVersion} refreshed.`
-      : `✅ rcode updated: ${installedVersion} → ${packageVersion}`,
+      ? `✅ orva ${packageVersion} refreshed.`
+      : `✅ orva updated: ${installedVersion} → ${packageVersion}`,
   );
   if (backup.ok) {
     console.log(`   Rollback: tar -xzf ${backup.path}`);

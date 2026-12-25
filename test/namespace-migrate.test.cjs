@@ -40,49 +40,49 @@ function writeAgent(claudeDir, name, content = '# agent\n') {
 }
 
 function writeCodexSlashCommand(homeDir, name, content = '# codex command\n') {
-  const dir = path.join(homeDir, '.rcode', 'slash-commands');
+  const dir = path.join(homeDir, '.orva', 'slash-commands');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, name), content);
 }
 
 // ---- findLegacyRihalArtifacts ----
 
-test('findLegacyRihalArtifacts: flags rihal-* skill only when rcode-* twin exists', (t) => {
+test('findLegacyRihalArtifacts: flags rihal-* skill only when orva-* twin exists', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
   writeSkill(dir, 'rihal-do');
   writeSkill(dir, 'rihal-orphan'); // no twin — must NOT be flagged
-  writeSkill(dir, 'rcode-do');
+  writeSkill(dir, 'orva-do');
 
   const { skills } = findLegacyRihalArtifacts(dir);
   assert.strictEqual(skills.length, 1);
   assert.strictEqual(skills[0].name, 'rihal-do');
-  assert.strictEqual(skills[0].twin, 'rcode-do');
+  assert.strictEqual(skills[0].twin, 'orva-do');
 });
 
-test('findLegacyRihalArtifacts: flags rihal-* command only when rcode-* twin exists', (t) => {
+test('findLegacyRihalArtifacts: flags rihal-* command only when orva-* twin exists', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
   writeCommand(dir, 'rihal-status.md');
   writeCommand(dir, 'rihal-lonely.md'); // no twin
-  writeCommand(dir, 'rcode-status.md');
+  writeCommand(dir, 'orva-status.md');
 
   const { commands } = findLegacyRihalArtifacts(dir);
   assert.strictEqual(commands.length, 1);
   assert.strictEqual(commands[0].name, 'rihal-status.md');
 });
 
-test('findLegacyRihalArtifacts: flags rihal-* agent only when rcode-* twin exists (#991)', (t) => {
+test('findLegacyRihalArtifacts: flags rihal-* agent only when orva-* twin exists (#991)', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
   writeAgent(dir, 'rihal-hanzla.md');
   writeAgent(dir, 'rihal-orphan.md'); // no twin — must NOT be flagged
-  writeAgent(dir, 'rcode-hanzla.md');
+  writeAgent(dir, 'orva-hanzla.md');
 
   const { agents } = findLegacyRihalArtifacts(dir);
   assert.strictEqual(agents.length, 1);
   assert.strictEqual(agents[0].name, 'rihal-hanzla.md');
-  assert.strictEqual(agents[0].twin, 'rcode-hanzla.md');
+  assert.strictEqual(agents[0].twin, 'orva-hanzla.md');
 });
 
 test('findLegacyRihalArtifacts: empty on a dir with no skills/commands', (t) => {
@@ -94,23 +94,23 @@ test('findLegacyRihalArtifacts: empty on a dir with no skills/commands', (t) => 
 
 // ---- findUnprefixedTwinDupes ----
 
-test('findUnprefixedTwinDupes: flags unprefixed command with an rcode- twin', (t) => {
+test('findUnprefixedTwinDupes: flags unprefixed command with an orva- twin', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
   writeCommand(dir, 'do.md');
-  writeCommand(dir, 'rcode-do.md');
+  writeCommand(dir, 'orva-do.md');
   writeCommand(dir, 'standalone.md'); // no twin
 
   const dupes = findUnprefixedTwinDupes(dir);
   assert.strictEqual(dupes.length, 1);
   assert.strictEqual(dupes[0].name, 'do.md');
-  assert.strictEqual(dupes[0].twin, 'rcode-do.md');
+  assert.strictEqual(dupes[0].twin, 'orva-do.md');
 });
 
-test('findUnprefixedTwinDupes: ignores rcode-* and rihal-* prefixed files themselves', (t) => {
+test('findUnprefixedTwinDupes: ignores orva-* and rihal-* prefixed files themselves', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  writeCommand(dir, 'rcode-do.md');
+  writeCommand(dir, 'orva-do.md');
   writeCommand(dir, 'rihal-do.md');
   const dupes = findUnprefixedTwinDupes(dir);
   assert.strictEqual(dupes.length, 0);
@@ -118,21 +118,21 @@ test('findUnprefixedTwinDupes: ignores rcode-* and rihal-* prefixed files themse
 
 // ---- findLegacyCodexSlashCommands (#1024) ----
 
-test('findLegacyCodexSlashCommands: flags rihal-* flat command file only when rcode-* twin exists', (t) => {
+test('findLegacyCodexSlashCommands: flags rihal-* flat command file only when orva-* twin exists', (t) => {
   const homeDir = makeTempDir();
   t.after(() => cleanup(homeDir));
   writeCodexSlashCommand(homeDir, 'rihal-status.md');
   writeCodexSlashCommand(homeDir, 'rihal-lonely.md'); // no twin — must NOT be flagged
-  writeCodexSlashCommand(homeDir, 'rcode-status.md');
+  writeCodexSlashCommand(homeDir, 'orva-status.md');
 
   const dupes = findLegacyCodexSlashCommands(homeDir);
   assert.strictEqual(dupes.length, 1);
   assert.strictEqual(dupes[0].name, 'rihal-status.md');
-  assert.strictEqual(dupes[0].twin, 'rcode-status.md');
-  assert.strictEqual(dupes[0].srcPath, path.join(homeDir, '.rcode', 'slash-commands', 'rihal-status.md'));
+  assert.strictEqual(dupes[0].twin, 'orva-status.md');
+  assert.strictEqual(dupes[0].srcPath, path.join(homeDir, '.orva', 'slash-commands', 'rihal-status.md'));
 });
 
-test('findLegacyCodexSlashCommands: empty when ~/.rcode/slash-commands does not exist', (t) => {
+test('findLegacyCodexSlashCommands: empty when ~/.orva/slash-commands does not exist', (t) => {
   const homeDir = makeTempDir();
   t.after(() => cleanup(homeDir));
   assert.deepStrictEqual(findLegacyCodexSlashCommands(homeDir), []);
@@ -171,15 +171,15 @@ test('scanNamespaceDuplication: aggregates counts across project + global scope'
   t.after(() => { cleanup(projectDir); cleanup(homeDir); });
 
   writeSkill(path.join(homeDir, '.claude'), 'rihal-do');
-  writeSkill(path.join(homeDir, '.claude'), 'rcode-do');
+  writeSkill(path.join(homeDir, '.claude'), 'orva-do');
   writeCommand(path.join(homeDir, '.claude'), 'plan.md');
-  writeCommand(path.join(homeDir, '.claude'), 'rcode-plan.md');
+  writeCommand(path.join(homeDir, '.claude'), 'orva-plan.md');
   writeCommand(path.join(projectDir, '.claude'), 'ship.md');
   writeCommand(path.join(homeDir, '.claude'), 'ship.md');
   writeAgent(path.join(homeDir, '.claude'), 'rihal-hanzla.md');
-  writeAgent(path.join(homeDir, '.claude'), 'rcode-hanzla.md');
+  writeAgent(path.join(homeDir, '.claude'), 'orva-hanzla.md');
   writeCodexSlashCommand(homeDir, 'rihal-status.md');
-  writeCodexSlashCommand(homeDir, 'rcode-status.md');
+  writeCodexSlashCommand(homeDir, 'orva-status.md');
 
   const scan = scanNamespaceDuplication(projectDir, homeDir);
   assert.strictEqual(scan.legacySkillCount, 1);
@@ -195,8 +195,8 @@ test('scanNamespaceDuplication: zero on a clean install', (t) => {
   const homeDir = makeTempDir();
   t.after(() => { cleanup(projectDir); cleanup(homeDir); });
 
-  writeSkill(path.join(homeDir, '.claude'), 'rcode-do');
-  writeCommand(path.join(homeDir, '.claude'), 'rcode-do.md');
+  writeSkill(path.join(homeDir, '.claude'), 'orva-do');
+  writeCommand(path.join(homeDir, '.claude'), 'orva-do.md');
 
   const scan = scanNamespaceDuplication(projectDir, homeDir);
   assert.strictEqual(scan.totalCount, 0);
@@ -204,36 +204,36 @@ test('scanNamespaceDuplication: zero on a clean install', (t) => {
 
 // ---- migrateNamespace ----
 
-test('migrateNamespace: removes legacy rihal-* skill and backs it up under ~/.claude/.rcode-backup/', (t) => {
+test('migrateNamespace: removes legacy rihal-* skill and backs it up under ~/.claude/.orva-backup/', (t) => {
   const projectDir = makeTempDir();
   const homeDir = makeTempDir();
   t.after(() => { cleanup(projectDir); cleanup(homeDir); });
 
   writeSkill(path.join(homeDir, '.claude'), 'rihal-do', '# legacy content\n');
-  writeSkill(path.join(homeDir, '.claude'), 'rcode-do');
+  writeSkill(path.join(homeDir, '.claude'), 'orva-do');
 
   const summary = migrateNamespace(projectDir, homeDir);
   assert.strictEqual(summary.removed.legacySkills, 1);
   assert.ok(summary.backupDir);
-  assert.ok(summary.backupDir.startsWith(path.join(homeDir, '.claude', '.rcode-backup')));
+  assert.ok(summary.backupDir.startsWith(path.join(homeDir, '.claude', '.orva-backup')));
 
   // Original removed
   assert.strictEqual(fs.existsSync(path.join(homeDir, '.claude', 'skills', 'rihal-do')), false);
   // Twin untouched
-  assert.strictEqual(fs.existsSync(path.join(homeDir, '.claude', 'skills', 'rcode-do')), true);
+  assert.strictEqual(fs.existsSync(path.join(homeDir, '.claude', 'skills', 'orva-do')), true);
   // Backup preserved with original content
   const backedUp = path.join(summary.backupDir, 'global', 'skills', 'rihal-do', 'SKILL.md');
   assert.strictEqual(fs.existsSync(backedUp), true);
   assert.strictEqual(fs.readFileSync(backedUp, 'utf8'), '# legacy content\n');
 });
 
-test('migrateNamespace: removes legacy rihal-* agent and backs it up under ~/.claude/.rcode-backup/ (#1023)', (t) => {
+test('migrateNamespace: removes legacy rihal-* agent and backs it up under ~/.claude/.orva-backup/ (#1023)', (t) => {
   const projectDir = makeTempDir();
   const homeDir = makeTempDir();
   t.after(() => { cleanup(projectDir); cleanup(homeDir); });
 
   writeAgent(path.join(homeDir, '.claude'), 'rihal-hanzla.md', '# legacy agent\n');
-  writeAgent(path.join(homeDir, '.claude'), 'rcode-hanzla.md');
+  writeAgent(path.join(homeDir, '.claude'), 'orva-hanzla.md');
 
   const summary = migrateNamespace(projectDir, homeDir);
   assert.strictEqual(summary.removed.legacyAgents, 1);
@@ -242,7 +242,7 @@ test('migrateNamespace: removes legacy rihal-* agent and backs it up under ~/.cl
   // Original removed
   assert.strictEqual(fs.existsSync(path.join(homeDir, '.claude', 'agents', 'rihal-hanzla.md')), false);
   // Twin untouched
-  assert.strictEqual(fs.existsSync(path.join(homeDir, '.claude', 'agents', 'rcode-hanzla.md')), true);
+  assert.strictEqual(fs.existsSync(path.join(homeDir, '.claude', 'agents', 'orva-hanzla.md')), true);
   // Backup preserved with original content, in its own agents/ bucket (not commands/)
   const backedUp = path.join(summary.backupDir, 'global', 'agents', 'rihal-hanzla.md');
   assert.strictEqual(fs.existsSync(backedUp), true);
@@ -255,16 +255,16 @@ test('migrateNamespace: removes legacy rihal-* Codex slash command and backs it 
   t.after(() => { cleanup(projectDir); cleanup(homeDir); });
 
   writeCodexSlashCommand(homeDir, 'rihal-status.md', '# legacy codex command\n');
-  writeCodexSlashCommand(homeDir, 'rcode-status.md');
+  writeCodexSlashCommand(homeDir, 'orva-status.md');
   writeCodexSlashCommand(homeDir, 'rihal-orphan.md'); // no twin — must survive
 
   const summary = migrateNamespace(projectDir, homeDir);
   assert.strictEqual(summary.removed.legacyCodexCommands, 1);
   assert.ok(summary.backupDir);
 
-  const slashDir = path.join(homeDir, '.rcode', 'slash-commands');
+  const slashDir = path.join(homeDir, '.orva', 'slash-commands');
   assert.strictEqual(fs.existsSync(path.join(slashDir, 'rihal-status.md')), false);
-  assert.strictEqual(fs.existsSync(path.join(slashDir, 'rcode-status.md')), true);
+  assert.strictEqual(fs.existsSync(path.join(slashDir, 'orva-status.md')), true);
   assert.strictEqual(fs.existsSync(path.join(slashDir, 'rihal-orphan.md')), true);
 
   const backedUp = path.join(summary.backupDir, 'global', 'commands', 'rihal-status.md');
@@ -292,9 +292,9 @@ test('migrateNamespace: idempotent — second run removes nothing and creates no
   t.after(() => { cleanup(projectDir); cleanup(homeDir); });
 
   writeSkill(path.join(homeDir, '.claude'), 'rihal-do');
-  writeSkill(path.join(homeDir, '.claude'), 'rcode-do');
+  writeSkill(path.join(homeDir, '.claude'), 'orva-do');
   writeCommand(path.join(homeDir, '.claude'), 'rihal-plan.md');
-  writeCommand(path.join(homeDir, '.claude'), 'rcode-plan.md');
+  writeCommand(path.join(homeDir, '.claude'), 'orva-plan.md');
 
   const first = migrateNamespace(projectDir, homeDir);
   const totalFirst = Object.values(first.removed).reduce((a, b) => a + b, 0);
@@ -313,5 +313,5 @@ test('migrateNamespace: no-op run creates no backup directory at all', (t) => {
 
   const summary = migrateNamespace(projectDir, homeDir);
   assert.strictEqual(summary.backupDir, null);
-  assert.strictEqual(fs.existsSync(path.join(homeDir, '.claude', '.rcode-backup')), false);
+  assert.strictEqual(fs.existsSync(path.join(homeDir, '.claude', '.orva-backup')), false);
 });

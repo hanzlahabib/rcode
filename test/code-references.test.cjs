@@ -1,5 +1,5 @@
 /**
- * Tests for extractReferences() in rcode/bin/lib/code-references.cjs.
+ * Tests for extractReferences() in orva/bin/lib/code-references.cjs.
  *
  * Covers all four detection patterns:
  *   1. File paths with known extensions
@@ -18,7 +18,7 @@ const assert = require('node:assert');
 const path = require('node:path');
 
 const { extractReferences, verifyReferences } = require(
-  path.resolve(__dirname, '../rcode/bin/lib/code-references.cjs')
+  path.resolve(__dirname, '../orva/bin/lib/code-references.cjs')
 );
 
 // ---------------------------------------------------------------------------
@@ -58,8 +58,8 @@ describe('Pattern 1: file path detection', () => {
   });
 
   test('detects a .cjs module', () => {
-    const refs = extractReferences('rcode/bin/rcode-tools.cjs handles subcommands');
-    assert.ok(hasFile(refs, 'rcode/bin/rcode-tools.cjs'));
+    const refs = extractReferences('orva/bin/orva-tools.cjs handles subcommands');
+    assert.ok(hasFile(refs, 'orva/bin/orva-tools.cjs'));
   });
 
   test('detects a YAML file', () => {
@@ -97,8 +97,8 @@ describe('Pattern 1: file path detection', () => {
 
 describe('Pattern 2: file:line references', () => {
   test('parses a basic file:line reference', () => {
-    const refs = extractReferences('see rcode/bin/rcode-tools.cjs:7081 for the call');
-    assert.ok(hasFileLine(refs, 'rcode/bin/rcode-tools.cjs', 7081));
+    const refs = extractReferences('see orva/bin/orva-tools.cjs:7081 for the call');
+    assert.ok(hasFileLine(refs, 'orva/bin/orva-tools.cjs', 7081));
   });
 
   test('file from file:line is also added to files list', () => {

@@ -30,7 +30,7 @@ test('parseArgs: empty args returns defaults', () => {
 
 test('parseArgs: unknown args are silently ignored (does not throw)', () => {
   // Documents lenient behavior — update never errors on stray flags so
-  // users running `rcode update --debug` get the same default behavior.
+  // users running `orva update --debug` get the same default behavior.
   assert.deepStrictEqual(update.parseArgs(['--unknown', 'positional']), { yes: false });
 });
 
@@ -46,58 +46,58 @@ test('detectInstalledEditors: empty cwd returns []', (t) => {
   assert.deepStrictEqual(update.detectInstalledEditors(dir), []);
 });
 
-test('detectInstalledEditors: detects claude when .claude/skills/rcode-* exists', (t) => {
+test('detectInstalledEditors: detects claude when .claude/skills/orva-* exists', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  fs.mkdirSync(path.join(dir, '.claude/skills/rcode-do'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.claude/skills/rcode-do/SKILL.md'), '# do\n');
+  fs.mkdirSync(path.join(dir, '.claude/skills/orva-do'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude/skills/orva-do/SKILL.md'), '# do\n');
   const editors = update.detectInstalledEditors(dir);
   assert.ok(editors.includes('claude'), 'claude should be detected');
 });
 
-test('detectInstalledEditors: ignores .claude/skills without rcode- prefix', (t) => {
+test('detectInstalledEditors: ignores .claude/skills without orva- prefix', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
   fs.mkdirSync(path.join(dir, '.claude/skills/some-other-skill'), { recursive: true });
   const editors = update.detectInstalledEditors(dir);
-  assert.ok(!editors.includes('claude'), 'claude should NOT be detected without rcode- prefix');
+  assert.ok(!editors.includes('claude'), 'claude should NOT be detected without orva- prefix');
 });
 
-test('detectInstalledEditors: detects cursor only with rcode-*.mdc files', (t) => {
+test('detectInstalledEditors: detects cursor only with orva-*.mdc files', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
 
   // Wrong extension → not detected
   fs.mkdirSync(path.join(dir, '.cursor/rules'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.cursor/rules/rcode-foo.md'), 'x');
+  fs.writeFileSync(path.join(dir, '.cursor/rules/orva-foo.md'), 'x');
   assert.ok(!update.detectInstalledEditors(dir).includes('cursor'));
 
   // Correct extension → detected
-  fs.writeFileSync(path.join(dir, '.cursor/rules/rcode-foo.mdc'), 'x');
+  fs.writeFileSync(path.join(dir, '.cursor/rules/orva-foo.mdc'), 'x');
   assert.ok(update.detectInstalledEditors(dir).includes('cursor'));
 });
 
-test('detectInstalledEditors: detects windsurf only with rcode-*.mdc', (t) => {
+test('detectInstalledEditors: detects windsurf only with orva-*.mdc', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
   fs.mkdirSync(path.join(dir, '.windsurf/rules'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.windsurf/rules/rcode-x.mdc'), 'x');
+  fs.writeFileSync(path.join(dir, '.windsurf/rules/orva-x.mdc'), 'x');
   assert.ok(update.detectInstalledEditors(dir).includes('windsurf'));
 });
 
 test('detectInstalledEditors: detects antigravity', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  fs.mkdirSync(path.join(dir, '.antigravity/agents/rcode-x'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.antigravity/agents/orva-x'), { recursive: true });
   assert.ok(update.detectInstalledEditors(dir).includes('antigravity'));
 });
 
 test('detectInstalledEditors: returns multiple editors when multiple are installed', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
-  fs.mkdirSync(path.join(dir, '.claude/skills/rcode-do'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.claude/skills/orva-do'), { recursive: true });
   fs.mkdirSync(path.join(dir, '.cursor/rules'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.cursor/rules/rcode-x.mdc'), 'x');
+  fs.writeFileSync(path.join(dir, '.cursor/rules/orva-x.mdc'), 'x');
   const editors = update.detectInstalledEditors(dir);
   assert.ok(editors.includes('claude'));
   assert.ok(editors.includes('cursor'));

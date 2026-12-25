@@ -1,6 +1,6 @@
 /**
  * Frontmatter validity for the three Claude Code listing surfaces
- * (rcode/skills/**, rcode/commands/*, rcode/agents/*) — token diet T1 (#1102).
+ * (orva/skills/**, orva/commands/*, orva/agents/*) — token diet T1 (#1102).
  *
  * Claude Code's frontmatter parser is stricter than the installer's. A skill
  * whose frontmatter it rejects falls back to the first body line in the listing
@@ -20,7 +20,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const RCODE = path.resolve(__dirname, '..', 'rcode');
+const ORVA = path.resolve(__dirname, '..', 'orva');
 
 function walkSkills(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -36,9 +36,9 @@ function listMd(dir) {
 }
 
 const FILES = [
-  ...walkSkills(path.join(RCODE, 'skills')),
-  ...listMd(path.join(RCODE, 'commands')),
-  ...listMd(path.join(RCODE, 'agents')),
+  ...walkSkills(path.join(ORVA, 'skills')),
+  ...listMd(path.join(ORVA, 'commands')),
+  ...listMd(path.join(ORVA, 'agents')),
 ];
 
 function frontmatter(text) {
@@ -50,7 +50,7 @@ test('every listing-surface file has frontmatter with a quoted single-line descr
   assert.ok(FILES.length > 250, `expected >250 files, got ${FILES.length}`);
   const problems = [];
   for (const f of FILES) {
-    const rel = path.relative(RCODE, f);
+    const rel = path.relative(ORVA, f);
     const fm = frontmatter(fs.readFileSync(f, 'utf8'));
     if (fm === null) { problems.push(`${rel}: no frontmatter`); continue; }
     const m = fm.match(/^description:[ \t]*(.*)$/m);
@@ -72,7 +72,7 @@ test('no double-quoted frontmatter list item is wrapped across lines', () => {
     if (fm === null) continue;
     fm.split('\n').forEach((line, i) => {
       if (/^\s*-\s*"(?:[^"\\]|\\.)*$/.test(line)) {
-        problems.push(`${path.relative(RCODE, f)}:${i + 2}: ${line.trim().slice(0, 50)}`);
+        problems.push(`${path.relative(ORVA, f)}:${i + 2}: ${line.trim().slice(0, 50)}`);
       }
     });
   }
@@ -80,8 +80,8 @@ test('no double-quoted frontmatter list item is wrapped across lines', () => {
 });
 
 test('skill bodies carry no leaked Bridge status comment', () => {
-  const leaked = walkSkills(path.join(RCODE, 'skills'))
+  const leaked = walkSkills(path.join(ORVA, 'skills'))
     .filter((f) => fs.readFileSync(f, 'utf8').includes('<!-- Bridge status'))
-    .map((f) => path.relative(RCODE, f));
+    .map((f) => path.relative(ORVA, f));
   assert.deepStrictEqual(leaked, []);
 });

@@ -31,9 +31,9 @@ test('isLocalOverride matches *.local.<ext> for known extensions', () => {
   }
 });
 
-test('isLocalOverride does NOT match plain rcode files', () => {
+test('isLocalOverride does NOT match plain orva files', () => {
   for (const name of [
-    'rcode-waleed.md',
+    'orva-waleed.md',
     'foo.md',
     'foo.local.txt',          // unsupported extension
     'foo.localmd',             // missing dot
@@ -44,74 +44,74 @@ test('isLocalOverride does NOT match plain rcode files', () => {
   }
 });
 
-// ---- stripRcodeGitignoreBlock — issue #684 ----
+// ---- stripOrvaGitignoreBlock — issue #684 ----
 
-test('stripRcodeGitignoreBlock removes the current sentinel block', () => {
+test('stripOrvaGitignoreBlock removes the current sentinel block', () => {
   const before = `node_modules/
 *.tmp
 
-# ===== rcode-managed gitignore block =====
-.rcode/state.json
+# ===== orva-managed gitignore block =====
+.orva/state.json
 .planning/_backup/
-# ===== end rcode-managed gitignore block =====
+# ===== end orva-managed gitignore block =====
 
 other-stuff
 `;
-  const after = uninstall.stripRcodeGitignoreBlock(before);
-  assert.doesNotMatch(after, /rcode-managed/);
+  const after = uninstall.stripOrvaGitignoreBlock(before);
+  assert.doesNotMatch(after, /orva-managed/);
   assert.match(after, /node_modules\//);
   assert.match(after, /\*\.tmp/);
   assert.match(after, /other-stuff/);
 });
 
-test('stripRcodeGitignoreBlock removes legacy >>>/<<< fenced shape', () => {
+test('stripOrvaGitignoreBlock removes legacy >>>/<<< fenced shape', () => {
   const before = `keep-me
 
-# >>> rcode >>>
-.rcode/
-# <<< rcode <<<
+# >>> orva >>>
+.orva/
+# <<< orva <<<
 
 keep-me-too
 `;
-  const after = uninstall.stripRcodeGitignoreBlock(before);
-  assert.doesNotMatch(after, />>> rcode >>>/);
-  assert.doesNotMatch(after, /<<< rcode <<</);
+  const after = uninstall.stripOrvaGitignoreBlock(before);
+  assert.doesNotMatch(after, />>> orva >>>/);
+  assert.doesNotMatch(after, /<<< orva <<</);
   assert.match(after, /keep-me/);
   assert.match(after, /keep-me-too/);
 });
 
-test('stripRcodeGitignoreBlock preserves user comments starting with "# rcode"', () => {
+test('stripOrvaGitignoreBlock preserves user comments starting with "# orva"', () => {
   // The very bug #684 fixed — make sure we don't regress.
   const before = `node_modules/
 
-# ===== rcode-managed gitignore block =====
-.rcode/state.json
-# ===== end rcode-managed gitignore block =====
+# ===== orva-managed gitignore block =====
+.orva/state.json
+# ===== end orva-managed gitignore block =====
 
-# rcode is great — this is MY note
+# orva is great — this is MY note
 my-secret.txt
-# rcode-related thoughts
+# orva-related thoughts
 keep-me.txt
 `;
-  const after = uninstall.stripRcodeGitignoreBlock(before);
-  // rcode block is gone
-  assert.doesNotMatch(after, /rcode-managed/);
+  const after = uninstall.stripOrvaGitignoreBlock(before);
+  // orva block is gone
+  assert.doesNotMatch(after, /orva-managed/);
   // User content is preserved
-  assert.match(after, /# rcode is great/);
+  assert.match(after, /# orva is great/);
   assert.match(after, /my-secret\.txt/);
-  assert.match(after, /# rcode-related thoughts/);
+  assert.match(after, /# orva-related thoughts/);
   assert.match(after, /keep-me\.txt/);
 });
 
-test('stripRcodeGitignoreBlock is a no-op when no rcode block is present', () => {
-  const before = '# rcode is mentioned here but no block exists\nfoo.txt\n';
-  const after = uninstall.stripRcodeGitignoreBlock(before);
+test('stripOrvaGitignoreBlock is a no-op when no orva block is present', () => {
+  const before = '# orva is mentioned here but no block exists\nfoo.txt\n';
+  const after = uninstall.stripOrvaGitignoreBlock(before);
   assert.strictEqual(after, before);
 });
 
-test('stripRcodeGitignoreBlock collapses 3+ blank lines down to 2', () => {
+test('stripOrvaGitignoreBlock collapses 3+ blank lines down to 2', () => {
   const before = 'a\n\n\n\n\nb\n';
-  const after = uninstall.stripRcodeGitignoreBlock(before);
+  const after = uninstall.stripOrvaGitignoreBlock(before);
   assert.strictEqual(after, 'a\n\nb\n');
 });
 
@@ -127,24 +127,24 @@ function emptyPlan() {
   };
 }
 
-test('planToPathList without --purge: claude flat layout pushes individual rcode-*.md paths (#704)', () => {
+test('planToPathList without --purge: claude flat layout pushes individual orva-*.md paths (#704)', () => {
   const dir = makeTempDir();
   const plan = emptyPlan();
-  plan.claude.skills = ['rcode-do', 'rcode-noor'];
-  // Flat (claude) layout: command names start with rcode-
-  plan.claude.commands = ['rcode-status.md'];
-  plan.claude.agents = ['rcode-waleed.md'];
+  plan.claude.skills = ['orva-do', 'orva-noor'];
+  // Flat (claude) layout: command names start with orva-
+  plan.claude.commands = ['orva-status.md'];
+  plan.claude.agents = ['orva-waleed.md'];
 
   const paths = uninstall.planToPathList(plan, dir, { purge: false });
 
-  assert.ok(paths.includes(path.join('.claude/skills', 'rcode-do')));
-  assert.ok(paths.includes(path.join('.claude/skills', 'rcode-noor')));
+  assert.ok(paths.includes(path.join('.claude/skills', 'orva-do')));
+  assert.ok(paths.includes(path.join('.claude/skills', 'orva-noor')));
   // Each flat file pushed individually; legacy subdir NOT added.
-  assert.ok(paths.includes(path.join('.claude/commands', 'rcode-status.md')));
-  assert.ok(!paths.includes('.claude/commands/rcode'));
-  assert.ok(paths.includes(path.join('.claude/agents', 'rcode-waleed.md')));
+  assert.ok(paths.includes(path.join('.claude/commands', 'orva-status.md')));
+  assert.ok(!paths.includes('.claude/commands/orva'));
+  assert.ok(paths.includes(path.join('.claude/agents', 'orva-waleed.md')));
   // No purge → no state dirs
-  assert.ok(!paths.some(p => p.startsWith('.rcode')));
+  assert.ok(!paths.some(p => p.startsWith('.orva')));
   assert.ok(!paths.includes('.planning'));
 
   cleanup(dir);
@@ -153,37 +153,37 @@ test('planToPathList without --purge: claude flat layout pushes individual rcode
 test('planToPathList without --purge: vscode subdir layout pushes parent dir once (#704)', () => {
   const dir = makeTempDir();
   const plan = emptyPlan();
-  // Subdir (vscode) layout: command names lack rcode- prefix
+  // Subdir (vscode) layout: command names lack orva- prefix
   plan.claude.commands = ['status.md', 'do.md'];
 
   const paths = uninstall.planToPathList(plan, dir, { purge: false });
 
   // Subdir pushed once; no individual files.
-  assert.ok(paths.includes('.claude/commands/rcode'));
+  assert.ok(paths.includes('.claude/commands/orva'));
   assert.ok(!paths.includes(path.join('.claude/commands', 'status.md')));
 
   cleanup(dir);
 });
 
-test('planToPathList with --purge includes .rcode/<children> AND .planning/', (t) => {
+test('planToPathList with --purge includes .orva/<children> AND .planning/', (t) => {
   const dir = makeTempDir();
   t.after(() => cleanup(dir));
 
-  // Seed a fake .rcode/ with three subdirs and one file. Backups dir must
+  // Seed a fake .orva/ with three subdirs and one file. Backups dir must
   // be excluded so the tarball doesn't try to read itself.
-  fs.mkdirSync(path.join(dir, '.rcode', 'context'), { recursive: true });
-  fs.mkdirSync(path.join(dir, '.rcode', 'backups'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.rcode', 'state.json'), '{}');
-  fs.writeFileSync(path.join(dir, '.rcode', 'config.yaml'), '');
+  fs.mkdirSync(path.join(dir, '.orva', 'context'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.orva', 'backups'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.orva', 'state.json'), '{}');
+  fs.writeFileSync(path.join(dir, '.orva', 'config.yaml'), '');
   fs.mkdirSync(path.join(dir, '.planning'), { recursive: true });
 
   const paths = uninstall.planToPathList(emptyPlan(), dir, { purge: true });
 
-  // Each .rcode/ entry except backups/ shows up.
-  assert.ok(paths.includes(path.join('.rcode', 'context')), '.rcode/context missing');
-  assert.ok(paths.includes(path.join('.rcode', 'state.json')), '.rcode/state.json missing');
-  assert.ok(paths.includes(path.join('.rcode', 'config.yaml')), '.rcode/config.yaml missing');
-  assert.ok(!paths.includes(path.join('.rcode', 'backups')), 'backups dir should be excluded');
+  // Each .orva/ entry except backups/ shows up.
+  assert.ok(paths.includes(path.join('.orva', 'context')), '.orva/context missing');
+  assert.ok(paths.includes(path.join('.orva', 'state.json')), '.orva/state.json missing');
+  assert.ok(paths.includes(path.join('.orva', 'config.yaml')), '.orva/config.yaml missing');
+  assert.ok(!paths.includes(path.join('.orva', 'backups')), 'backups dir should be excluded');
   // .planning/ included as a single dir.
   assert.ok(paths.includes('.planning'), '.planning missing');
 });
@@ -211,9 +211,9 @@ test('discoverKnownActionSkills returns the actions from the package manifest', 
   // Must be an array and include a known stable skill name.
   assert.ok(Array.isArray(skills));
   assert.ok(skills.length > 0, 'expected at least one action skill discovered');
-  // Names should all start with rcode- after the manifest normalisation
+  // Names should all start with orva- after the manifest normalisation
   // (cli/lib/manifest.cjs:50 prefixes the bareId).
   for (const s of skills) {
-    assert.ok(s.startsWith('rcode-'), `expected rcode- prefix on ${s}`);
+    assert.ok(s.startsWith('orva-'), `expected orva- prefix on ${s}`);
   }
 });

@@ -26,7 +26,7 @@ function statusLabel(status) {
 }
 
 // Subtitle derived from the real phase status — never claims "active" for a
-// phase that isn't. "executing" is what /rcode-execute writes mid-phase.
+// phase that isn't. "executing" is what /orva-execute writes mid-phase.
 function statusSubtitle(status) {
   const s = String(status || '').toLowerCase();
   if (/complete|done/.test(s)) return 'Completed phase';
@@ -46,7 +46,7 @@ export function CurrentPhase() {
         <p class="dash-card-title">Current Phase</p>
         <div class="dash-empty">
           <span>No active phase</span>
-          <code class="dash-empty-hint">/rcode-plan</code>
+          <code class="dash-empty-hint">/orva-plan</code>
         </div>
       </section>
     `;
@@ -99,7 +99,7 @@ export function CurrentPhase() {
         : html`
           <div class="dash-empty">
             <span>No sprints planned yet</span>
-            <code class="dash-empty-hint">/rcode-sprint-planning</code>
+            <code class="dash-empty-hint">/orva-sprint-planning</code>
           </div>
         `}
     </section>

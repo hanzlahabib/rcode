@@ -1,5 +1,5 @@
 /**
- * Unit tests for resolveActivePhase() in rcode/bin/lib/state-reader.cjs (#955).
+ * Unit tests for resolveActivePhase() in orva/bin/lib/state-reader.cjs (#955).
  *
  * Covers the bug: a stale 'executing' phase earlier in the roadmap must never
  * shadow the real current phase (current_phase match, or the highest-numbered
@@ -12,17 +12,17 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 
-const { resolveActivePhase } = require('../rcode/bin/lib/state-reader.cjs');
+const { resolveActivePhase } = require('../orva/bin/lib/state-reader.cjs');
 
 test('prefers current_phase name match over a stale earlier executing phase', () => {
   const state = {
-    current_phase: 'Ship rcode/data to consumers (#952)',
+    current_phase: 'Ship orva/data to consumers (#952)',
     phases: [
       { number: '35', name: 'Old work A', status: 'executing' },
       { number: '36', name: 'Old work B', status: 'executing' },
       { number: '37', name: 'Old work C', status: 'executing' },
       { number: '42', name: 'Ambient adoption hooks', status: 'executed' },
-      { number: '43', name: 'Ship rcode/data to consumers (#952)', status: 'executed' },
+      { number: '43', name: 'Ship orva/data to consumers (#952)', status: 'executed' },
     ],
   };
   const { activePhase, phaseLabel } = resolveActivePhase(state);
@@ -99,5 +99,5 @@ test('when every phase is complete, falls back to null (no non-complete candidat
 
 test('module path sanity — resolveActivePhase is exported as a function', () => {
   assert.strictEqual(typeof resolveActivePhase, 'function');
-  assert.ok(path.basename(require.resolve('../rcode/bin/lib/state-reader.cjs')) === 'state-reader.cjs');
+  assert.ok(path.basename(require.resolve('../orva/bin/lib/state-reader.cjs')) === 'state-reader.cjs');
 });

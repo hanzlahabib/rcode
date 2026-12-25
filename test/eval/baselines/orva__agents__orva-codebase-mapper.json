@@ -1,0 +1,21 @@
+{
+  "artifact": "orva/agents/orva-codebase-mapper.md",
+  "negativeBoundaries": [],
+  "routingKeywords": [
+    "Timeout Strategy",
+    "dispatches",
+    "orva-execute",
+    "orva-map-codebase",
+    "orva-plan",
+    "orva-scan",
+    "spawned by"
+  ],
+  "tools": [
+    "Bash",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+  ],
+  "triggers": []
+}

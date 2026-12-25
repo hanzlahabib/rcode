@@ -15,7 +15,7 @@ const { ok, fail, dim, bold, PACKAGE_ROOT } = require('./install-shared.cjs');
 /**
  * Create a tar.gz backup of every file the install plan would touch BEFORE
  * --force-overwrite clobbers them. Closes #381 — without this, customized
- * .claude/agents/rcode-*.md and similar files were silently lost.
+ * .claude/agents/orva-*.md and similar files were silently lost.
  *
  * `extraRels` adds paths outside the plan (profile-switch removals).
  *
@@ -47,10 +47,10 @@ function createInstallBackup(target, plan, extraRels = []) {
   // explicitly preserves them — defensive: if install regresses and starts
   // touching them, the backup catches it.
   for (const stateFile of [
-    '.rcode/config.yaml',
-    '.rcode/state.json',
-    '.rcode/_config/manifest.yaml',
-    '.rcode/_config/files-manifest.csv',
+    '.orva/config.yaml',
+    '.orva/state.json',
+    '.orva/_config/manifest.yaml',
+    '.orva/_config/files-manifest.csv',
   ]) {
     if (fs.existsSync(path.join(target, stateFile))) {
       paths.push(stateFile);
@@ -61,11 +61,11 @@ function createInstallBackup(target, plan, extraRels = []) {
     return { ok: false, warning: 'no existing files to back up — fresh install', fileCount: 0 };
   }
 
-  const backupsDir = path.join(target, '.rcode/backups');
+  const backupsDir = path.join(target, '.orva/backups');
   try {
     fs.mkdirSync(backupsDir, { recursive: true });
   } catch (err) {
-    return { ok: false, warning: `could not create .rcode/backups/: ${err.message}`, fileCount: 0 };
+    return { ok: false, warning: `could not create .orva/backups/: ${err.message}`, fileCount: 0 };
   }
 
   const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -106,7 +106,7 @@ function createInstallBackup(target, plan, extraRels = []) {
  *
  * Returns { ok: false, message } when:
  *   - package.json exists in a pnpm project (pnpm-lock.yaml present) but
- *     @hanzlaa/rcode is absent from both dep sections — strongly suggests
+ *     orva is absent from both dep sections — strongly suggests
  *     a silent pnpm add failure due to a broken lockfile.
  */
 function verifyPnpmAddDevDep(target) {
@@ -116,15 +116,15 @@ function verifyPnpmAddDevDep(target) {
   if (!fs.existsSync(pkgPath) || !fs.existsSync(lockPath)) return { ok: true };
   try {
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-    const inDeps = Object.prototype.hasOwnProperty.call(pkg.dependencies || {}, '@hanzlaa/rcode');
-    const inDevDeps = Object.prototype.hasOwnProperty.call(pkg.devDependencies || {}, '@hanzlaa/rcode');
+    const inDeps = Object.prototype.hasOwnProperty.call(pkg.dependencies || {}, 'orva');
+    const inDevDeps = Object.prototype.hasOwnProperty.call(pkg.devDependencies || {}, 'orva');
     if (!inDeps && !inDevDeps) {
       return {
         ok: false,
         message:
-          '@hanzlaa/rcode not found in package.json — if you ran `pnpm add -D @hanzlaa/rcode` ' +
+          'orva not found in package.json — if you ran `pnpm add -D orva` ' +
           'and it reported success, your lockfile may be corrupted.\n' +
-          '  Fix: pnpm install --fix-lockfile && pnpm add -D @hanzlaa/rcode',
+          '  Fix: pnpm install --fix-lockfile && pnpm add -D orva',
       };
     }
     return { ok: true };
@@ -163,9 +163,9 @@ function runInstallHealthCheck(target, counts) {
       const tolerate = (n) => Math.max(1, Math.floor(n * 0.9));
       expected.agents = tolerate(pkgManifest.agents.size);
       expected.skills = tolerate(pkgManifest.actions.size);
-      // Commands count comes from rcode/commands/. No bundled enumerator
+      // Commands count comes from orva/commands/. No bundled enumerator
       // exists; reuse the agents threshold as a proxy floor.
-      const commandsDir = path.join(PACKAGE_ROOT, 'rcode', 'commands');
+      const commandsDir = path.join(PACKAGE_ROOT, 'orva', 'commands');
       if (fs.existsSync(commandsDir)) {
         const cmdCount = fs.readdirSync(commandsDir).filter(f => f.endsWith('.md') && !f.startsWith('_')).length;
         expected.commands = tolerate(cmdCount);
@@ -199,23 +199,23 @@ function runInstallHealthCheck(target, counts) {
     }
   }
 
-  check('rcode-tools.cjs runs', () => {
-    const toolsPath = path.join(target, '.rcode', 'bin', 'rcode-tools.cjs');
-    if (!fs.existsSync(toolsPath)) throw new Error('bin/rcode-tools.cjs not installed');
+  check('orva-tools.cjs runs', () => {
+    const toolsPath = path.join(target, '.orva', 'bin', 'orva-tools.cjs');
+    if (!fs.existsSync(toolsPath)) throw new Error('bin/orva-tools.cjs not installed');
     execFileSync('node', ['-c', toolsPath], { stdio: 'pipe' });
     return 'syntax ok';
   });
 
-  check('.rcode/config.yaml present', () => {
-    const p = path.join(target, '.rcode', 'config.yaml');
+  check('.orva/config.yaml present', () => {
+    const p = path.join(target, '.orva', 'config.yaml');
     if (!fs.existsSync(p)) throw new Error('missing');
     const text = fs.readFileSync(p, 'utf8');
     if (!/user_name:|project_name:/.test(text)) throw new Error('config.yaml incomplete');
     return `${fs.statSync(p).size} bytes`;
   });
 
-  check('.rcode/state.json parses', () => {
-    const p = path.join(target, '.rcode', 'state.json');
+  check('.orva/state.json parses', () => {
+    const p = path.join(target, '.orva', 'state.json');
     if (!fs.existsSync(p)) throw new Error('missing');
     JSON.parse(fs.readFileSync(p, 'utf8'));
     return 'valid JSON';
@@ -235,7 +235,7 @@ function runInstallHealthCheck(target, counts) {
     // install, which is a false alarm that teaches users to ignore this check.
     // Count what the user can actually reach: project + global.
     const globalCount = (dir) => {
-      try { return fs.readdirSync(dir).filter((f) => f.startsWith('rcode-')).length; }
+      try { return fs.readdirSync(dir).filter((f) => f.startsWith('orva-')).length; }
       catch { return 0; }
     };
     const reachableCommands = (counts.commandCount || 0)
@@ -253,8 +253,8 @@ function runInstallHealthCheck(target, counts) {
   if (fails > 0) {
     console.log('');
     console.log('  ' + fail(`${fails} health check${fails === 1 ? '' : 's'} failed — install may be broken.`));
-    console.log(dim('     Debug: node .rcode/bin/rcode-tools.cjs state read && ls -la .rcode/'));
-    console.log(dim('     Reinstall: rcode install . --force'));
+    console.log(dim('     Debug: node .orva/bin/orva-tools.cjs state read && ls -la .orva/'));
+    console.log(dim('     Reinstall: orva install . --force'));
     console.log('');
     return false;
   }

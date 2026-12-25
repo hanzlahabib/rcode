@@ -6,7 +6,7 @@
  * agent against the real repo. Hiding the button is not a fix — anything
  * that can POST /api/run directly (a script, a misdirected sub-agent, a
  * stale bookmark) bypasses a UI-only gate. This locks the server-side
- * refusal: with `dashboard.view_only: true` in .rcode/config.yaml (or
+ * refusal: with `dashboard.view_only: true` in .orva/config.yaml (or
  * VIEW_ONLY=1 in the environment), POST /api/run must 403 regardless of
  * what the client does.
  *
@@ -38,10 +38,10 @@ function request(port, opts, body) {
 }
 
 function makeProjectRoot(configYaml) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-view-only-'));
-  fs.mkdirSync(path.join(root, '.rcode'), { recursive: true });
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-view-only-'));
+  fs.mkdirSync(path.join(root, '.orva'), { recursive: true });
   if (configYaml !== null) {
-    fs.writeFileSync(path.join(root, '.rcode', 'config.yaml'), configYaml);
+    fs.writeFileSync(path.join(root, '.orva', 'config.yaml'), configYaml);
   }
   return root;
 }
@@ -109,7 +109,7 @@ test('POST /api/run with dashboard.view_only: true in config.yaml → 403', asyn
     // #1037 — the orchestrator now rejects any request that does not declare a
     // matching PROJECT_ROOT, so every request here must carry the header.
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json', 'X-Project-Root': viewOnlyRoot },
-  }, JSON.stringify({ storyId: 'good-1', cmd: '/rcode-init' }));
+  }, JSON.stringify({ storyId: 'good-1', cmd: '/orva-init' }));
   assert.strictEqual(r.status, 403);
   const parsed = JSON.parse(r.body);
   assert.match(parsed.error, /view.only/i);
@@ -119,7 +119,7 @@ test('POST /api/run with VIEW_ONLY=1 env var → 403', async () => {
   const r = await request(portEnvViewOnly, {
     method: 'POST', path: '/api/run',
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json', 'X-Project-Root': envViewOnlyRoot },
-  }, JSON.stringify({ storyId: 'good-1', cmd: '/rcode-init' }));
+  }, JSON.stringify({ storyId: 'good-1', cmd: '/orva-init' }));
   assert.strictEqual(r.status, 403);
 });
 
@@ -127,6 +127,6 @@ test('POST /api/run with dashboard.view_only: false → not 403 (normal operatio
   const r = await request(portNormal, {
     method: 'POST', path: '/api/run',
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json', 'X-Project-Root': normalRoot },
-  }, JSON.stringify({ storyId: 'good-1', cmd: '/rcode-init' }));
+  }, JSON.stringify({ storyId: 'good-1', cmd: '/orva-init' }));
   assert.notStrictEqual(r.status, 403);
 });

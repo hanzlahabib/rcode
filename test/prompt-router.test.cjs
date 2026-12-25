@@ -1,8 +1,8 @@
 /**
- * Tests for the `prompt-router` subcommand in rcode/bin/rcode-hooks.cjs.
+ * Tests for the `prompt-router` subcommand in orva/bin/orva-hooks.cjs.
  *
  * prompt-router is a UserPromptSubmit hook (#892): it keyword-matches the
- * user's prompt against an INTENT_TABLE derived from rcode/workflows/do.md
+ * user's prompt against an INTENT_TABLE derived from orva/workflows/do.md
  * and emits a memory-framed advisory via hookSpecificOutput.additionalContext.
  * It must always exit 0 and never block or error on any input.
  *
@@ -16,7 +16,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 
-const HOOK = path.resolve(__dirname, '../rcode/bin/rcode-hooks.cjs');
+const HOOK = path.resolve(__dirname, '../orva/bin/orva-hooks.cjs');
 
 function uniqueSession() {
   return 'test-pr-' + process.pid + '-' + Math.random().toString(36).slice(2);
@@ -24,7 +24,7 @@ function uniqueSession() {
 
 /**
  * Spawn the prompt-router subcommand.
- * cwd defaults to os.tmpdir() to avoid the real repo's .rcode/config.yaml
+ * cwd defaults to os.tmpdir() to avoid the real repo's .orva/config.yaml
  * interfering with tests that need a clean environment.
  */
 function runRouter(payload, options) {
@@ -39,15 +39,15 @@ function runRouter(payload, options) {
 
 /** Clean up per-session dedupe files written to os.tmpdir() */
 function cleanupDedupe(sessionId) {
-  const dedupeFile = path.join(os.tmpdir(), 'rcode-prompt-nudge-' + sessionId + '.json');
+  const dedupeFile = path.join(os.tmpdir(), 'orva-prompt-nudge-' + sessionId + '.json');
   if (fs.existsSync(dedupeFile)) fs.unlinkSync(dedupeFile);
 }
 
-/** Create a temp project dir with a .rcode/config.yaml */
+/** Create a temp project dir with a .orva/config.yaml */
 function makeTempProject(configContent) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-pr-test-'));
-  fs.mkdirSync(path.join(dir, '.rcode'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.rcode', 'config.yaml'), configContent);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-pr-test-'));
+  fs.mkdirSync(path.join(dir, '.orva'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.orva', 'config.yaml'), configContent);
   return dir;
 }
 
@@ -62,18 +62,18 @@ test('matching prompt emits memory-framed advisory with correct fields', () => {
   const out = JSON.parse(result.stdout);
   const ctx = out.hookSpecificOutput.additionalContext;
 
-  assert.ok(/\/rcode-memory-update/.test(ctx), 'advisory must mention /rcode-memory-update');
-  assert.ok(/\/rcode-/.test(ctx), 'advisory must name a /rcode- command');
+  assert.ok(/\/orva-memory-update/.test(ctx), 'advisory must mention /orva-memory-update');
+  assert.ok(/\/orva-/.test(ctx), 'advisory must name a /orva- command');
   assert.strictEqual(out.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
 });
 
 // ─── 2. Audit prompts route to the right entry point ────────────────────────
 // #956: "audit"/"code review" (generic) must land on the disambiguating
-// /rcode-audit router, not the karpathy lens. Karpathy-specific phrasing
+// /orva-audit router, not the karpathy lens. Karpathy-specific phrasing
 // ("too complex", "complexity", "karpathy") routes to the real karpathy
-// entry point, /rcode-karpathy-audit — review.md has no --karpathy flag.
+// entry point, /orva-karpathy-audit — review.md has no --karpathy flag.
 
-test('bare "audit" prompt routes to /rcode-audit', () => {
+test('bare "audit" prompt routes to /orva-audit', () => {
   const result = runRouter({ prompt: 'can you audit this for me' });
 
   assert.strictEqual(result.status, 0);
@@ -81,10 +81,10 @@ test('bare "audit" prompt routes to /rcode-audit', () => {
 
   const out = JSON.parse(result.stdout);
   const ctx = out.hookSpecificOutput.additionalContext;
-  assert.ok(/\/rcode-audit\b/.test(ctx), 'advisory must route to /rcode-audit');
+  assert.ok(/\/orva-audit\b/.test(ctx), 'advisory must route to /orva-audit');
 });
 
-test('karpathy-flavored prompt routes to /rcode-karpathy-audit', () => {
+test('karpathy-flavored prompt routes to /orva-karpathy-audit', () => {
   const result = runRouter({ prompt: 'this diff is too complex, check for karpathy violations' });
 
   assert.strictEqual(result.status, 0);
@@ -92,12 +92,12 @@ test('karpathy-flavored prompt routes to /rcode-karpathy-audit', () => {
 
   const out = JSON.parse(result.stdout);
   const ctx = out.hookSpecificOutput.additionalContext;
-  assert.ok(/\/rcode-karpathy-audit\b/.test(ctx), 'advisory must route to /rcode-karpathy-audit');
+  assert.ok(/\/orva-karpathy-audit\b/.test(ctx), 'advisory must route to /orva-karpathy-audit');
 });
 
 // ─── 2b. Roman-Urdu / Arabic prompts match too (#957) ────────────────────────
 
-test('Roman-Urdu debug prompt routes to /rcode-debug', () => {
+test('Roman-Urdu debug prompt routes to /orva-debug', () => {
   const result = runRouter({ prompt: 'yar yeh kaam nahi kar raha, fix karo', session_id: uniqueSession() });
 
   assert.strictEqual(result.status, 0);
@@ -105,10 +105,10 @@ test('Roman-Urdu debug prompt routes to /rcode-debug', () => {
 
   const out = JSON.parse(result.stdout);
   const ctx = out.hookSpecificOutput.additionalContext;
-  assert.ok(/\/rcode-debug\b/.test(ctx), 'advisory must route to /rcode-debug');
+  assert.ok(/\/orva-debug\b/.test(ctx), 'advisory must route to /orva-debug');
 });
 
-test('Arabic debug prompt routes to /rcode-debug', () => {
+test('Arabic debug prompt routes to /orva-debug', () => {
   const result = runRouter({ prompt: 'هذا الكود لا يعمل، من فضلك أصلح الخطأ', session_id: uniqueSession() });
 
   assert.strictEqual(result.status, 0);
@@ -116,7 +116,7 @@ test('Arabic debug prompt routes to /rcode-debug', () => {
 
   const out = JSON.parse(result.stdout);
   const ctx = out.hookSpecificOutput.additionalContext;
-  assert.ok(/\/rcode-debug\b/.test(ctx), 'advisory must route to /rcode-debug');
+  assert.ok(/\/orva-debug\b/.test(ctx), 'advisory must route to /orva-debug');
 });
 
 // ─── 3. Non-match is silent ───────────────────────────────────────────────────
@@ -154,14 +154,14 @@ test('"how do I format a string in JS?" must not nudge (M3: how-do removed)', ()
   assert.strictEqual(result.stdout, '', '"how do" factual question must not trigger explore nudge');
 });
 
-test('"getting an error when I deploy" must nudge to /rcode-debug (M3: multi-word match)', () => {
+test('"getting an error when I deploy" must nudge to /orva-debug (M3: multi-word match)', () => {
   // Multi-word debug phrase should still route correctly.
   const result = runRouter({ prompt: 'I am getting an error when I deploy the service', session_id: uniqueSession() });
 
   assert.strictEqual(result.status, 0);
   assert.ok(result.stdout.length > 0, '"getting an error" must still emit debug nudge');
   const out = JSON.parse(result.stdout);
-  assert.ok(/rcode-debug/.test(out.hookSpecificOutput.additionalContext));
+  assert.ok(/orva-debug/.test(out.hookSpecificOutput.additionalContext));
 });
 
 // ─── 3c. Pasted paths/filenames must not false-positive on their keyword
@@ -169,11 +169,11 @@ test('"getting an error when I deploy" must nudge to /rcode-debug (M3: multi-wor
 
 test('pasted filename containing "karpathy" as a fragment must not nudge', () => {
   // Real failure: pasting a transcript that mentions
-  // ".rcode/references/karpathy-guidelines.md" false-matched the bare
+  // ".orva/references/karpathy-guidelines.md" false-matched the bare
   // "karpathy" keyword even though the prompt has nothing to do with a
   // karpathy-style audit.
   const result = runRouter({
-    prompt: 'find rcode issues why we facing this: Read .rcode/references/karpathy-guidelines.md (12 lines)',
+    prompt: 'find orva issues why we facing this: Read .orva/references/karpathy-guidelines.md (12 lines)',
   });
 
   assert.strictEqual(result.status, 0);
@@ -192,20 +192,20 @@ test('pasted URL/path containing a keyword fragment must not nudge', () => {
 test('genuine karpathy-flavored prompt still routes correctly alongside a pasted path', () => {
   // Masking must only blank the path token, not swallow the rest of the prompt.
   const result = runRouter({
-    prompt: 'check .rcode/references/karpathy-guidelines.md but also this diff is too complex, karpathy violations everywhere',
+    prompt: 'check .orva/references/karpathy-guidelines.md but also this diff is too complex, karpathy violations everywhere',
     session_id: uniqueSession(),
   });
 
   assert.strictEqual(result.status, 0);
   assert.ok(result.stdout.length > 0, 'real karpathy-audit phrasing elsewhere in the prompt must still nudge');
   const out = JSON.parse(result.stdout);
-  assert.ok(/\/rcode-karpathy-audit\b/.test(out.hookSpecificOutput.additionalContext));
+  assert.ok(/\/orva-karpathy-audit\b/.test(out.hookSpecificOutput.additionalContext));
 });
 
-// ─── 4. Leading /rcode- is silent (slash router handles it) ──────────────────
+// ─── 4. Leading /orva- is silent (slash router handles it) ──────────────────
 
-test('prompt starting with /rcode- is silent', () => {
-  const result = runRouter({ prompt: '/rcode-plan phase 38' });
+test('prompt starting with /orva- is silent', () => {
+  const result = runRouter({ prompt: '/orva-plan phase 38' });
 
   assert.strictEqual(result.status, 0);
   assert.strictEqual(result.stdout, '', 'already a command — must produce no output');
@@ -290,32 +290,32 @@ test('hookEventName from input is forwarded in output', () => {
 
 // ─── 10. Missing data file warns once instead of a silent permanent no-op (#952) ──
 //
-// Runs the hook against a standalone copy of rcode-hooks.cjs (+ its lib/
-// dependency) in a scratch directory with NO rcode/data/intent-table.json,
+// Runs the hook against a standalone copy of orva-hooks.cjs (+ its lib/
+// dependency) in a scratch directory with NO orva/data/intent-table.json,
 // instead of renaming the real repo file — mutating the shared data file
 // in-place would race with every other test file that also spawns this hook.
 
 function makeHookCopyWithoutDataFile() {
-  const scratchRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-hook-nodata-'));
+  const scratchRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-hook-nodata-'));
   const binDir = path.join(scratchRoot, 'bin');
   fs.mkdirSync(path.join(binDir, 'lib'), { recursive: true });
-  fs.copyFileSync(HOOK, path.join(binDir, 'rcode-hooks.cjs'));
+  fs.copyFileSync(HOOK, path.join(binDir, 'orva-hooks.cjs'));
   for (const lib of ['state-reader.cjs', 'memory-select.cjs', 'config.cjs']) {
     fs.copyFileSync(
-      path.resolve(__dirname, '../rcode/bin/lib/', lib),
+      path.resolve(__dirname, '../orva/bin/lib/', lib),
       path.join(binDir, 'lib', lib)
     );
   }
   // scratchRoot/data/ intentionally does not exist — simulates a consumer
-  // install missing rcode/data/ (#952).
-  return { scratchRoot, hookCopy: path.join(binDir, 'rcode-hooks.cjs') };
+  // install missing orva/data/ (#952).
+  return { scratchRoot, hookCopy: path.join(binDir, 'orva-hooks.cjs') };
 }
 
 test('missing intent-table.json warns once, then goes silent', () => {
   const { scratchRoot, hookCopy } = makeHookCopyWithoutDataFile();
-  const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-pr-missing-data-'));
+  const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-pr-missing-data-'));
   const warnKey = projectDir.replace(/[^a-zA-Z0-9]/g, '_');
-  const warnFile = path.join(os.tmpdir(), 'rcode-intent-table-missing-warned-' + warnKey);
+  const warnFile = path.join(os.tmpdir(), 'orva-intent-table-missing-warned-' + warnKey);
 
   function runCopy(payload) {
     return spawnSync(process.execPath, [hookCopy, 'prompt-router'], {
@@ -336,7 +336,7 @@ test('missing intent-table.json warns once, then goes silent', () => {
     const out = JSON.parse(first.stdout);
     assert.match(
       out.hookSpecificOutput.additionalContext,
-      /npx @hanzlaa\/rcode update/,
+      /npx orva update/,
       'warning must tell the user how to fix the missing install'
     );
 

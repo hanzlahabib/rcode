@@ -1,10 +1,10 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-action-queue.cjs.
+ * Tests for orva/skills/seo/seo-os/scripts/seo-action-queue.cjs.
  *
  * Covers table parse/render round-tripping, required-field validation,
  * priority/effort/status enum validation, dedupe by normalized
  * (project, url, issue), and the CLI add/list flow against a temp file
- * (never touches a real project's .rcode/seo/actions/ACTIONS.md).
+ * (never touches a real project's .orva/seo/actions/ACTIONS.md).
  *
  * Run: node --test test/seo-action-queue.test.cjs
  */
@@ -19,10 +19,10 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-action-queue.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-action-queue.cjs');
 const { parseActionsTable, renderActionsTable, normalizeDedupeKey, addActionRow, ensureActionsFile } = require(SCRIPT);
 
-const TEMPLATE_PATH = path.join(PROJECT_ROOT, 'rcode', 'templates', 'seo', 'ACTIONS.md');
+const TEMPLATE_PATH = path.join(PROJECT_ROOT, 'orva', 'templates', 'seo', 'ACTIONS.md');
 
 function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));

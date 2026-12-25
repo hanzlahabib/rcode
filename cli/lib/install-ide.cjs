@@ -96,7 +96,7 @@ async function resolveIde(opts) {
 
   // Use @clack/prompts multiselect for multi-editor support. Closes #449 / #450.
   const choices = await clack.multiselect({
-    message: '🎯 Which editor(s) will you use rcode with?',
+    message: '🎯 Which editor(s) will you use orva with?',
     initialValues,
     options: [
       { value: 'claude',     label: 'Claude Code',  hint: signals.claude ? '(detected)' : undefined },
@@ -128,68 +128,68 @@ function getPathsForIde(ide, target) {
       return {
         agentsDir: path.join(target, '.claude', 'agents'),
         commandsDir: path.join(target, '.claude', 'commands'),
-        workflowsDir: path.join(target, '.rcode', 'workflows'),
-        referencesDir: path.join(target, '.rcode', 'references'),
-        binDir: path.join(target, '.rcode', 'bin'),
+        workflowsDir: path.join(target, '.orva', 'workflows'),
+        referencesDir: path.join(target, '.orva', 'references'),
+        binDir: path.join(target, '.orva', 'bin'),
       };
     case 'cursor':
       return {
-        agentsDir: path.join(target, '.cursor', 'rules', 'rcode', 'agents'),
-        commandsDir: path.join(target, '.cursor', 'rules', 'rcode', 'commands'),
-        workflowsDir: path.join(target, '.rcode', 'workflows'),
-        referencesDir: path.join(target, '.rcode', 'references'),
-        binDir: path.join(target, '.rcode', 'bin'),
+        agentsDir: path.join(target, '.cursor', 'rules', 'orva', 'agents'),
+        commandsDir: path.join(target, '.cursor', 'rules', 'orva', 'commands'),
+        workflowsDir: path.join(target, '.orva', 'workflows'),
+        referencesDir: path.join(target, '.orva', 'references'),
+        binDir: path.join(target, '.orva', 'bin'),
       };
     case 'gemini':
       return {
-        agentsDir: path.join(target, '.gemini', 'rcode', 'agents'),
-        commandsDir: path.join(target, '.gemini', 'rcode', 'commands'),
-        workflowsDir: path.join(target, '.rcode', 'workflows'),
-        referencesDir: path.join(target, '.rcode', 'references'),
-        binDir: path.join(target, '.rcode', 'bin'),
+        agentsDir: path.join(target, '.gemini', 'orva', 'agents'),
+        commandsDir: path.join(target, '.gemini', 'orva', 'commands'),
+        workflowsDir: path.join(target, '.orva', 'workflows'),
+        referencesDir: path.join(target, '.orva', 'references'),
+        binDir: path.join(target, '.orva', 'bin'),
       };
     case 'vscode':
       // VS Code's Claude Code / Continue / Copilot extensions all read from
       // .claude/ (Claude Code's canonical paths). We install there directly
       // using the SAME layout as the claude case (prefixed-root form) so
       // multi-IDE installs don't double up — see #723 / #635-#643 / #646.
-      // The .vscode/rcode/ marker is preserved for workspace settings.
+      // The .vscode/orva/ marker is preserved for workspace settings.
       return {
         agentsDir: path.join(target, '.claude', 'agents'),
         commandsDir: path.join(target, '.claude', 'commands'),
-        workflowsDir: path.join(target, '.rcode', 'workflows'),
-        referencesDir: path.join(target, '.rcode', 'references'),
-        binDir: path.join(target, '.rcode', 'bin'),
-        markerDir: path.join(target, '.vscode', 'rcode'),
+        workflowsDir: path.join(target, '.orva', 'workflows'),
+        referencesDir: path.join(target, '.orva', 'references'),
+        binDir: path.join(target, '.orva', 'bin'),
+        markerDir: path.join(target, '.vscode', 'orva'),
       };
     case 'antigravity':
       // Antigravity (Google's agentic IDE) — install to .antigravity/ mirroring
       // the .gemini/ structure. Antigravity's plugin protocol is still firming
-      // up; the user can adjust paths via .rcode/config.yaml's `extra_install_paths`
+      // up; the user can adjust paths via .orva/config.yaml's `extra_install_paths`
       // if Antigravity expects different routing.
       return {
-        agentsDir: path.join(target, '.antigravity', 'rcode', 'agents'),
-        commandsDir: path.join(target, '.antigravity', 'rcode', 'commands'),
-        workflowsDir: path.join(target, '.rcode', 'workflows'),
-        referencesDir: path.join(target, '.rcode', 'references'),
-        binDir: path.join(target, '.rcode', 'bin'),
+        agentsDir: path.join(target, '.antigravity', 'orva', 'agents'),
+        commandsDir: path.join(target, '.antigravity', 'orva', 'commands'),
+        workflowsDir: path.join(target, '.orva', 'workflows'),
+        referencesDir: path.join(target, '.orva', 'references'),
+        binDir: path.join(target, '.orva', 'bin'),
       };
     case 'windsurf':
       // Windsurf (Codeium's agentic IDE) — uses .windsurf/rules/ for .mdc rule
       // files, parallel to cursor's .cursor/rules/. cli/lib/manifest.cjs already
       // handles the rules-install verify path (#723 closes the install-side gap).
       return {
-        agentsDir: path.join(target, '.windsurf', 'rules', 'rcode', 'agents'),
-        commandsDir: path.join(target, '.windsurf', 'rules', 'rcode', 'commands'),
-        workflowsDir: path.join(target, '.rcode', 'workflows'),
-        referencesDir: path.join(target, '.rcode', 'references'),
-        binDir: path.join(target, '.rcode', 'bin'),
+        agentsDir: path.join(target, '.windsurf', 'rules', 'orva', 'agents'),
+        commandsDir: path.join(target, '.windsurf', 'rules', 'orva', 'commands'),
+        workflowsDir: path.join(target, '.orva', 'workflows'),
+        referencesDir: path.join(target, '.orva', 'references'),
+        binDir: path.join(target, '.orva', 'bin'),
       };
     case 'codex':
       // OpenAI Codex CLI reads AGENTS.md from the project root (written by the
       // claude/vscode install paths). We install agent + command files to .claude/
-      // so multi-IDE installs share files, and the rcode workflow bridge gives
-      // Codex access to lifecycle workflows via `rcode workflow show <name>` (#883).
+      // so multi-IDE installs share files, and the orva workflow bridge gives
+      // Codex access to lifecycle workflows via `orva workflow show <name>` (#883).
       //
       // What Codex actually reads — verified live against Codex CLI 0.150.1:
       //   AGENTS.md              → project instructions  ✅ written here
@@ -198,27 +198,27 @@ function getPathsForIde(ide, target) {
       //   (no agents surface)    → Codex has NO subagent concept at all
       //
       // The agentsDir below is therefore written for MULTI-IDE SHARING ONLY.
-      // Codex itself never reads it, and rcode's agents cannot appear in Codex
+      // Codex itself never reads it, and orva's agents cannot appear in Codex
       // in any form — not a bug to fix, an absent surface. Skills are the only
-      // place rcode's capabilities can surface there.
+      // place orva's capabilities can surface there.
       return {
         agentsDir: path.join(target, '.claude', 'agents'),
         commandsDir: path.join(target, '.claude', 'commands'),
-        workflowsDir: path.join(target, '.rcode', 'workflows'),
-        referencesDir: path.join(target, '.rcode', 'references'),
-        binDir: path.join(target, '.rcode', 'bin'),
+        workflowsDir: path.join(target, '.orva', 'workflows'),
+        referencesDir: path.join(target, '.orva', 'references'),
+        binDir: path.join(target, '.orva', 'bin'),
       };
     case 'grok':
       // Grok Build (xAI CLI) is Claude-Code-compatible: it reads slash commands
       // from .claude/commands/*.md (project) and ~/.claude/commands (global), same
       // as Claude Code. So grok maps to the identical .claude/ layout — verified
-      // live: `/rcode-add-phase` surfaces in grok from these dirs.
+      // live: `/orva-add-phase` surfaces in grok from these dirs.
       return {
         agentsDir: path.join(target, '.claude', 'agents'),
         commandsDir: path.join(target, '.claude', 'commands'),
-        workflowsDir: path.join(target, '.rcode', 'workflows'),
-        referencesDir: path.join(target, '.rcode', 'references'),
-        binDir: path.join(target, '.rcode', 'bin'),
+        workflowsDir: path.join(target, '.orva', 'workflows'),
+        referencesDir: path.join(target, '.orva', 'references'),
+        binDir: path.join(target, '.orva', 'bin'),
       };
     default:
       throw new Error(`Unknown IDE: ${ide}. Supported: ${SUPPORTED_IDES.join(', ')}`);
@@ -226,18 +226,18 @@ function getPathsForIde(ide, target) {
 }
 
 /**
- * Migrate legacy vscode-layout commands (.claude/commands/rcode/{name}.md)
- * to the unified prefixed-root form (.claude/commands/rcode-{name}.md).
+ * Migrate legacy vscode-layout commands (.claude/commands/orva/{name}.md)
+ * to the unified prefixed-root form (.claude/commands/orva-{name}.md).
  *
  * Idempotent. Safe to run on every install/update — no-op when no legacy
- * dir exists. After move, removes the now-empty rcode/ subdir.
+ * dir exists. After move, removes the now-empty orva/ subdir.
  *
  * Returns { moved, removed_dir } so callers can log the migration count.
  * Designed by Waleed for #723; closes the dual-layout cause of #635, #637,
  * #638, #639, #640, #641, #642, #643, #646.
  */
 function migrateVscodeCommandsLayout(target) {
-  const legacyDir = path.join(target, '.claude', 'commands', 'rcode');
+  const legacyDir = path.join(target, '.claude', 'commands', 'orva');
   const newRoot = path.join(target, '.claude', 'commands');
   if (!fs.existsSync(legacyDir) || !fs.statSync(legacyDir).isDirectory()) {
     return { moved: 0, removed_dir: false };
@@ -247,8 +247,8 @@ function migrateVscodeCommandsLayout(target) {
     const src = path.join(legacyDir, entry);
     if (!fs.statSync(src).isFile() || !entry.endsWith('.md')) continue;
     const baseName = path.basename(entry, '.md');
-    // Don't double-prefix if someone already had rcode-foo.md inside rcode/.
-    const targetName = baseName.startsWith('rcode-') ? entry : `rcode-${entry}`;
+    // Don't double-prefix if someone already had orva-foo.md inside orva/.
+    const targetName = baseName.startsWith('orva-') ? entry : `orva-${entry}`;
     const dst = path.join(newRoot, targetName);
     if (fs.existsSync(dst)) {
       // Already migrated by an earlier pass — remove the duplicate at source.

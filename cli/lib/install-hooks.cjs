@@ -24,14 +24,14 @@ async function resolveCommitPlanning(opts) {
   if (opts.global) return false; // global install: no planning artifacts
   if (opts.noPrompt) return true; // non-interactive project install: commit planning by default (#936)
 
-  // Issue #685: on re-install, read the existing .rcode/config.yaml and use
+  // Issue #685: on re-install, read the existing .orva/config.yaml and use
   // its commit_planning value as the default. Otherwise the new prompt
   // answer overwrites .gitignore but NOT config.yaml, leaving two sources of
   // truth that silently diverge. Users on re-install almost always want to
   // KEEP their existing setting unless they explicitly pass --commit-planning.
   let existingValue = null;
   try {
-    const cfgPath = path.join(opts.target, '.rcode', 'config.yaml');
+    const cfgPath = path.join(opts.target, '.orva', 'config.yaml');
     if (fs.existsSync(cfgPath)) {
       const cfg = fs.readFileSync(cfgPath, 'utf8');
       const m = cfg.match(/^commit_planning:\s*(true|false)\s*$/m);
@@ -64,11 +64,11 @@ async function resolveCommitPlanning(opts) {
 }
 
 /**
- * Resolve whether to merge rcode's guardrail hooks (pre-edit, bash-guard,
+ * Resolve whether to merge orva's guardrail hooks (pre-edit, bash-guard,
  * prompt-router, etc.) into .claude/settings.json at install time. Default
  * is ON — flag wins, else interactive confirm (Y default) on TTY installs,
  * else default-on for --yes/--no-prompt/non-TTY runs so hooks work out of
- * the box without requiring a separate /rcode-enable-hooks step.
+ * the box without requiring a separate /orva-enable-hooks step.
  */
 async function resolveEnableHooks(opts) {
   if (opts.enableHooks !== null) return opts.enableHooks;
@@ -77,7 +77,7 @@ async function resolveEnableHooks(opts) {
   if (opts.noPrompt || opts.yes || !process.stdin.isTTY) return true;
 
   const enable = await clack.confirm({
-    message: '🛡️  Enable rcode guardrail hooks in .claude/settings.json? (pre-edit checks, bash-guard, prompt-router, etc.)',
+    message: '🛡️  Enable orva guardrail hooks in .claude/settings.json? (pre-edit checks, bash-guard, prompt-router, etc.)',
     initialValue: true,
   });
 
@@ -90,17 +90,17 @@ async function resolveEnableHooks(opts) {
 }
 
 /**
- * Merge rcode's opt-in guardrail hooks (rcode/templates/settings-hooks.json)
+ * Merge orva's opt-in guardrail hooks (orva/templates/settings-hooks.json)
  * into .claude/settings.json. Idempotent — skips matcher+command pairs that
- * already exist. Mirrors the /rcode-enable-hooks workflow so a fresh install
+ * already exist. Mirrors the /orva-enable-hooks workflow so a fresh install
  * doesn't require running that command separately.
  *
  * Returns: { action: 'merged' | 'skipped-flag' | 'skipped-template-missing' | 'skipped-error' }
  */
-function ensureRcodeSettingsHooks(target, options = {}) {
+function ensureOrvaSettingsHooks(target, options = {}) {
   if (options.enableHooks !== true) return { action: 'skipped-flag' };
 
-  const templatePath = path.join(PACKAGE_ROOT, 'rcode', 'templates', 'settings-hooks.json');
+  const templatePath = path.join(PACKAGE_ROOT, 'orva', 'templates', 'settings-hooks.json');
   if (!fs.existsSync(templatePath)) return { action: 'skipped-template-missing' };
 
   let template;
@@ -124,13 +124,13 @@ function ensureRcodeSettingsHooks(target, options = {}) {
 
   settings.hooks = settings.hooks || {};
 
-  // An rcode-owned hook entry is any command that runs rcode-hooks.cjs. Match on
+  // An orva-owned hook entry is any command that runs orva-hooks.cjs. Match on
   // the subcommand it dispatches (pre-edit, stop, bash-guard, …) so a superseded
   // form of the SAME hook is replaced rather than accumulated beside the new one.
   // Two command shapes exist in the wild and both must resolve to the same
   // subcommand, or a superseded entry is never recognised as superseded:
-  //   pre-v4.12.1:  node .rcode/bin/rcode-hooks.cjs stop
-  //   current:      sh -c 'H=".rcode/bin/rcode-hooks.cjs"; … exec node "$H" stop || exit 0'
+  //   pre-v4.12.1:  node .orva/bin/orva-hooks.cjs stop
+  //   current:      sh -c 'H=".orva/bin/orva-hooks.cjs"; … exec node "$H" stop || exit 0'
   // In the current form the path and the subcommand are far apart, so a pattern
   // anchored on the filename finds nothing.
   const VALID_SUBS = new Set([
@@ -138,9 +138,9 @@ function ensureRcodeSettingsHooks(target, options = {}) {
     'stop-verify', 'cost-track', 'stop', 'compact-nudge', 'pre-tool-use',
     'prompt-router', 'session-start', 'drift', 'task-gate', 'read-guard',
   ]);
-  const rcodeHookSub = (cmd) => {
-    if (typeof cmd !== 'string' || !cmd.includes('rcode-hooks.cjs')) return null;
-    const direct = cmd.match(/rcode-hooks\.cjs["']?\s+([a-z-]+)/);
+  const orvaHookSub = (cmd) => {
+    if (typeof cmd !== 'string' || !cmd.includes('orva-hooks.cjs')) return null;
+    const direct = cmd.match(/orva-hooks\.cjs["']?\s+([a-z-]+)/);
     if (direct && VALID_SUBS.has(direct[1])) return direct[1];
     const viaVar = cmd.match(/\$H["']?\s+([a-z-]+)/);
     if (viaVar && VALID_SUBS.has(viaVar[1])) return viaVar[1];
@@ -157,16 +157,16 @@ function ensureRcodeSettingsHooks(target, options = {}) {
         settings.hooks[hookType].push(existingMatcher);
       }
       for (const hook of incoming.hooks) {
-        const sub = rcodeHookSub(hook.command);
+        const sub = orvaHookSub(hook.command);
 
-        // Drop any rcode-owned entry for the same subcommand whose command text
+        // Drop any orva-owned entry for the same subcommand whose command text
         // differs from what we are installing. Purely additive merging is how a
         // project ends up running BOTH the pre-v4.12.1 bare
-        // `node .rcode/bin/rcode-hooks.cjs stop` and its worktree-safe
+        // `node .orva/bin/orva-hooks.cjs stop` and its worktree-safe
         // replacement — the old one then throws MODULE_NOT_FOUND on every event
         // inside a worktree, forever, and no amount of reinstalling removes it.
-        // Only rcode's own entries are touched; a user's or another tool's hooks
-        // never match rcodeHookSub().
+        // Only orva's own entries are touched; a user's or another tool's hooks
+        // never match orvaHookSub().
         if (sub) {
           // Sweep EVERY matcher block for this hook type, not just the one we
           // matched. A stale entry commonly sits under a different matcher than
@@ -176,7 +176,7 @@ function ensureRcodeSettingsHooks(target, options = {}) {
             if (!Array.isArray(block.hooks)) continue;
             const before = block.hooks.length;
             block.hooks = block.hooks.filter((h) =>
-              !(rcodeHookSub(h.command) === sub && h.command !== hook.command));
+              !(orvaHookSub(h.command) === sub && h.command !== hook.command));
             replaced += before - block.hooks.length;
           }
         }
@@ -197,7 +197,7 @@ function ensureRcodeSettingsHooks(target, options = {}) {
 }
 
 /**
- * Ensure the target project's .gitignore has the rcode-managed block.
+ * Ensure the target project's .gitignore has the orva-managed block.
  *
  * Idempotent via a sentinel comment line. On first install, appends a block
  * that separates:
@@ -210,41 +210,41 @@ function ensureRcodeSettingsHooks(target, options = {}) {
  *
  * Returns: { action: 'created' | 'appended' | 'already-present' | 'skipped-error' }
  */
-function ensureRcodeGitignore(target, options = {}) {
+function ensureOrvaGitignore(target, options = {}) {
   const commitPlanning = options.commitPlanning !== false; // default true
-  const BEGIN = '# ===== rcode-managed gitignore block (npx @hanzlaa/rcode install) =====';
-  const END   = '# ===== end rcode-managed gitignore block =====';
+  const BEGIN = '# ===== orva-managed gitignore block (npx orva install) =====';
+  const END   = '# ===== end orva-managed gitignore block =====';
 
   const lines = [
     '',
     BEGIN,
-    '# Added automatically on first rcode install. Idempotent — safe to re-run.',
-    '# Edit `commit_planning` in .rcode/config.yaml to flip planning-artifact tracking.',
+    '# Added automatically on first orva install. Idempotent — safe to re-run.',
+    '# Edit `commit_planning` in .orva/config.yaml to flip planning-artifact tracking.',
     '',
-    '# Installed methodology files (regenerate with: npx @hanzlaa/rcode install)',
+    '# Installed methodology files (regenerate with: npx orva install)',
     '.claude/',
-    '.rcode/bin/',
-    '.rcode/data/',
-    '.rcode/workflows/',
-    '.rcode/references/',
-    '.rcode/commands/',
-    '.rcode/skills/',
+    '.orva/bin/',
+    '.orva/data/',
+    '.orva/workflows/',
+    '.orva/references/',
+    '.orva/commands/',
+    '.orva/skills/',
     '',
-    '# Pulled rcode brain content (refresh with: rcode brain pull)',
-    '.rcode/brain/rcode-github/',
-    '.rcode/brain/rcode-docs/',
-    '.rcode/brain/best-practices/',
+    '# Pulled orva brain content (refresh with: orva brain pull)',
+    '.orva/brain/orva-github/',
+    '.orva/brain/orva-docs/',
+    '.orva/brain/best-practices/',
     '',
-    '# Personal customization layer — team overrides (.rcode/custom/<name>.md)',
+    '# Personal customization layer — team overrides (.orva/custom/<name>.md)',
     '# ARE committed; the .user.md layer is per-developer and is not.',
-    '.rcode/custom/*.user.md',
+    '.orva/custom/*.user.md',
     '',
     '# Runtime noise',
     'node_modules/',
-    '.rcode/state.json.lock',
-    '.rcode/HANDOFF.json',
-    '.rcode/backups/',
-    '.rcode/HANDOFF.precompact.json',
+    '.orva/state.json.lock',
+    '.orva/HANDOFF.json',
+    '.orva/backups/',
+    '.orva/HANDOFF.precompact.json',
     '.planning/debug/',
     '.planning/_backup/',
   ];
@@ -260,9 +260,9 @@ function ensureRcodeGitignore(target, options = {}) {
   lines.push(
     '',
     '# What you DO commit:',
-    '#   .rcode/config.yaml        - project mode/language/profile/commit_planning',
-    '#   .rcode/state.json         - decisions, roadmap pointer, blockers',
-    '#   .rcode/brain/sources.yaml - brain source manifest',
+    '#   .orva/config.yaml        - project mode/language/profile/commit_planning',
+    '#   .orva/state.json         - decisions, roadmap pointer, blockers',
+    '#   .orva/brain/sources.yaml - brain source manifest',
     commitPlanning
       ? '#   .planning/                - PRD, roadmap, sprints, SUMMARY.md files'
       : '#   (planning artifacts are NOT committed — see commit_planning in config)',
@@ -278,7 +278,7 @@ function ensureRcodeGitignore(target, options = {}) {
       return { action: 'created' };
     }
     const existing = fs.readFileSync(gitignorePath, 'utf8');
-    // Replace existing rcode block using indexOf (regex escaping on the
+    // Replace existing orva block using indexOf (regex escaping on the
     // sentinel is fiddly — indexOf is deterministic and easier to audit).
     function spliceBlock(text, newBlock) {
       const start = text.indexOf(BEGIN);
@@ -364,62 +364,62 @@ function spliceMarkedBlockIntoFile(filePath, begin, end, block) {
 }
 
 /**
- * Ensure every installed IDE's rule file carries a short, rcode-owned block
- * naming the rcode core loop and `/rcode-do` as the fallback router. This is
- * NOT a full CLAUDE.md/AGENTS.md rewrite — it only owns its own marked section (or, for cursor/windsurf, a dedicated rcode-* rule file) so
+ * Ensure every installed IDE's rule file carries a short, orva-owned block
+ * naming the orva core loop and `/orva-do` as the fallback router. This is
+ * NOT a full CLAUDE.md/AGENTS.md rewrite — it only owns its own marked section (or, for cursor/windsurf, a dedicated orva-* rule file) so
  * a project's existing rule content is never touched or reordered.
  *
  * - claude / vscode → root CLAUDE.md (splice, file created if missing)
  * - codex           → root AGENTS.md (splice, file created if missing)
- * - cursor          → .cursor/rules/rcode-prefer-do.mdc (dedicated, always rewritten)
- * - windsurf        → .windsurf/rules/rcode-prefer-do.mdc (dedicated, always rewritten)
+ * - cursor          → .cursor/rules/orva-prefer-do.mdc (dedicated, always rewritten)
+ * - windsurf        → .windsurf/rules/orva-prefer-do.mdc (dedicated, always rewritten)
  * - gemini / antigravity / grok → skipped (no single canonical project rule file yet)
  *
  * Returns: { [ide]: { action, error? } } per IDE actually written.
  */
-function ensureRcodePreferredCommandRule(target, ides) {
+function ensureOrvaPreferredCommandRule(target, ides) {
   const results = {};
   const idSet = new Set(ides || []);
 
   // Kept to ~60 words: this block is in context on every turn. It names the
-  // core loop and makes /rcode-do the fallback, not the gate — routing every
+  // core loop and makes /orva-do the fallback, not the gate — routing every
   // task through the picker costs a workflow load plus a question per task.
   const md = (heading) => [
     `## ${heading}`,
     '',
-    'This project uses rcode (`.rcode/`, `.planning/`). Core loop: /rcode-plan -> /rcode-execute ->',
-    '/rcode-verify-phase -> /rcode-ship. /rcode-status shows state, /rcode-next advances,',
-    '/rcode-quick does a small task end-to-end, /rcode-help lists the rest. Use the command that',
-    'matches the task directly; use /rcode-do only if unsure which command fits. Trivial',
+    'This project uses orva (`.orva/`, `.planning/`). Core loop: /orva-plan -> /orva-execute ->',
+    '/orva-verify-phase -> /orva-ship. /orva-status shows state, /orva-next advances,',
+    '/orva-quick does a small task end-to-end, /orva-help lists the rest. Use the command that',
+    'matches the task directly; use /orva-do only if unsure which command fits. Trivial',
     'single-file edits need none of this.',
   ].join('\n');
 
   if (idSet.has('claude') || idSet.has('vscode')) {
-    const BEGIN = '<!-- ===== rcode-managed rule block (npx @hanzlaa/rcode install) ===== -->';
-    const END = '<!-- ===== end rcode-managed rule block ===== -->';
-    const block = `${BEGIN}\n\n${md('rcode')}\n\n${END}\n`;
+    const BEGIN = '<!-- ===== orva-managed rule block (npx orva install) ===== -->';
+    const END = '<!-- ===== end orva-managed rule block ===== -->';
+    const block = `${BEGIN}\n\n${md('orva')}\n\n${END}\n`;
     results.claude = spliceMarkedBlockIntoFile(path.join(target, 'CLAUDE.md'), BEGIN, END, block);
   }
 
   if (idSet.has('codex')) {
-    const BEGIN = '<!-- ===== rcode-managed rule block (npx @hanzlaa/rcode install) ===== -->';
-    const END = '<!-- ===== end rcode-managed rule block ===== -->';
-    const block = `${BEGIN}\n\n${md('rcode')}\n\n${END}\n`;
+    const BEGIN = '<!-- ===== orva-managed rule block (npx orva install) ===== -->';
+    const END = '<!-- ===== end orva-managed rule block ===== -->';
+    const block = `${BEGIN}\n\n${md('orva')}\n\n${END}\n`;
     results.codex = spliceMarkedBlockIntoFile(path.join(target, 'AGENTS.md'), BEGIN, END, block);
   }
 
   if (idSet.has('cursor')) {
     const content = [
       '---',
-      'description: rcode core loop and when to use /rcode-do',
+      'description: orva core loop and when to use /orva-do',
       'alwaysApply: true',
       '---',
       '',
-      md('rcode'),
+      md('orva'),
       '',
     ].join('\n');
     try {
-      const p = path.join(target, '.cursor', 'rules', 'rcode-prefer-do.mdc');
+      const p = path.join(target, '.cursor', 'rules', 'orva-prefer-do.mdc');
       fs.mkdirSync(path.dirname(p), { recursive: true });
       writeFileAtomic(p, content);
       results.cursor = { action: 'written' };
@@ -431,15 +431,15 @@ function ensureRcodePreferredCommandRule(target, ides) {
   if (idSet.has('windsurf')) {
     const content = [
       '---',
-      'description: rcode core loop and when to use /rcode-do',
+      'description: orva core loop and when to use /orva-do',
       'trigger: always_on',
       '---',
       '',
-      md('rcode'),
+      md('orva'),
       '',
     ].join('\n');
     try {
-      const p = path.join(target, '.windsurf', 'rules', 'rcode-prefer-do.mdc');
+      const p = path.join(target, '.windsurf', 'rules', 'orva-prefer-do.mdc');
       fs.mkdirSync(path.dirname(p), { recursive: true });
       writeFileAtomic(p, content);
       results.windsurf = { action: 'written' };
@@ -452,15 +452,15 @@ function ensureRcodePreferredCommandRule(target, ides) {
 }
 
 /**
- * Ensure .git/hooks/pre-commit includes the rcode-managed block that auto-syncs
- * state.json when .planning/ or .rcode/brain/sources.yaml files change.
+ * Ensure .git/hooks/pre-commit includes the orva-managed block that auto-syncs
+ * state.json when .planning/ or .orva/brain/sources.yaml files change.
  *
  * Idempotent via sentinels — existing user hook content is preserved.
  * Respects opts.gitHooks: false → skip entirely (--no-git-hooks flag).
  *
  * Returns: { action: 'created' | 'appended' | 'already-present' | 'skipped-no-git' | 'skipped-flag' | 'skipped-error' }
  */
-function ensureRcodePreCommitHook(target, options = {}) {
+function ensureOrvaPreCommitHook(target, options = {}) {
   if (options.gitHooks === false) return { action: 'skipped-flag' };
 
   const gitDir = path.join(target, '.git');
@@ -468,23 +468,23 @@ function ensureRcodePreCommitHook(target, options = {}) {
     return { action: 'skipped-no-git' };
   }
 
-  const BEGIN = '# ===== rcode-managed pre-commit block =====';
-  const END   = '# ===== end rcode pre-commit block =====';
+  const BEGIN = '# ===== orva-managed pre-commit block =====';
+  const END   = '# ===== end orva pre-commit block =====';
 
   const BLOCK = [
     '',
     BEGIN,
-    '# Auto-syncs .rcode/state.json when planning files change.',
-    '# Added by rcode install — safe to re-run (idempotent).',
-    'if git diff --cached --name-only | grep -qE "^\\.planning/|^\\.rcode/brain/sources\\.yaml$"; then',
-    '  if [ -x .rcode/bin/rcode-tools.cjs ]; then',
+    '# Auto-syncs .orva/state.json when planning files change.',
+    '# Added by orva install — safe to re-run (idempotent).',
+    'if git diff --cached --name-only | grep -qE "^\\.planning/|^\\.orva/brain/sources\\.yaml$"; then',
+    '  if [ -x .orva/bin/orva-tools.cjs ]; then',
     '    # Never silence this. A swallowed sync is how a project reaches 35',
     '    # executed sprints with executions:0 and nobody is told.',
-    '    if ! _rcode_sync=$(node .rcode/bin/rcode-tools.cjs state sync --from-disk 2>&1); then',
-    '      echo "rcode: state sync --from-disk failed (commit continues):" >&2',
-    '      echo "$_rcode_sync" | tail -3 >&2',
+    '    if ! _orva_sync=$(node .orva/bin/orva-tools.cjs state sync --from-disk 2>&1); then',
+    '      echo "orva: state sync --from-disk failed (commit continues):" >&2',
+    '      echo "$_orva_sync" | tail -3 >&2',
     '    fi',
-    '    git add .rcode/state.json 2>/dev/null || true',
+    '    git add .orva/state.json 2>/dev/null || true',
     '  fi',
     'fi',
     END,
@@ -538,27 +538,27 @@ function ensureRcodePreCommitHook(target, options = {}) {
 }
 
 /**
- * P0-04/P0-06: install the rcode-managed pre-push block into .git/hooks/pre-push. A push then needs a
- * human-created approval bound to this branch and commit (`rcode-hooks approve-push`). Same marker/splice
+ * P0-04/P0-06: install the orva-managed pre-push block into .git/hooks/pre-push. A push then needs a
+ * human-created approval bound to this branch and commit (`orva-hooks approve-push`). Same marker/splice
  * conventions as the pre-commit block; idempotent; an existing user hook is appended to, never replaced.
- * The block fails OPEN when rcode or node is missing so it can never brick `git push`. A human who really
+ * The block fails OPEN when orva or node is missing so it can never brick `git push`. A human who really
  * wants to bypass uses `git push --no-verify`; the bash-guard forbids that for agents.
  */
-function ensureRcodePrePushHook(target, options = {}) {
+function ensureOrvaPrePushHook(target, options = {}) {
   if (options.gitHooks === false) return { action: 'skipped-flag' };
   const gitDir = path.join(target, '.git');
   if (!fs.existsSync(gitDir) || !fs.statSync(gitDir).isDirectory()) return { action: 'skipped-no-git' };
 
-  const BEGIN = '# ===== rcode-managed pre-push block =====';
-  const END = '# ===== end rcode pre-push block =====';
+  const BEGIN = '# ===== orva-managed pre-push block =====';
+  const END = '# ===== end orva pre-push block =====';
   const BLOCK = [
     '',
     BEGIN,
     '# A push needs a human-created approval bound to this branch + commit:',
-    '#   node .rcode/bin/rcode-hooks.cjs approve-push',
-    '# Added by rcode install; safe to re-run. Skipped silently if rcode/node is not present.',
-    'if [ -f .rcode/bin/rcode-hooks.cjs ] && command -v node >/dev/null 2>&1; then',
-    '  node .rcode/bin/rcode-hooks.cjs pre-push || exit 1',
+    '#   node .orva/bin/orva-hooks.cjs approve-push',
+    '# Added by orva install; safe to re-run. Skipped silently if orva/node is not present.',
+    'if [ -f .orva/bin/orva-hooks.cjs ] && command -v node >/dev/null 2>&1; then',
+    '  node .orva/bin/orva-hooks.cjs pre-push || exit 1',
     'fi',
     END,
     '',
@@ -585,15 +585,15 @@ function ensureRcodePrePushHook(target, options = {}) {
 }
 
 /**
- * Remove the rcode-managed pre-push block. Deletes the file only when nothing but a shebang remains.
+ * Remove the orva-managed pre-push block. Deletes the file only when nothing but a shebang remains.
  * Returns 'removed' | 'stripped' | 'unchanged' | 'skipped'.
  */
-function removeRcodePrePushHook(cwd) {
+function removeOrvaPrePushHook(cwd) {
   const hookPath = path.join(cwd, '.git', 'hooks', 'pre-push');
   let content;
   try { content = fs.readFileSync(hookPath, 'utf8'); } catch { return 'skipped'; }
-  const BEGIN = '# ===== rcode-managed pre-push block =====';
-  const END = '# ===== end rcode pre-push block =====';
+  const BEGIN = '# ===== orva-managed pre-push block =====';
+  const END = '# ===== end orva pre-push block =====';
   const startIdx = content.indexOf(BEGIN);
   if (startIdx < 0) return 'unchanged';
   const endIdx = content.indexOf(END, startIdx);
@@ -610,13 +610,13 @@ function removeRcodePrePushHook(cwd) {
 }
 
 /**
- * P0-06 (uninstall): remove ONLY rcode-owned hook entries (any command that runs rcode-hooks.cjs, the
+ * P0-06 (uninstall): remove ONLY orva-owned hook entries (any command that runs orva-hooks.cjs, the
  * same test install uses) from <target>/.claude/settings.json. Everything else (the user's hooks,
  * permissions, other keys, key order) is preserved. Containers that BECOME empty because of the
  * removal are dropped; containers that were already empty are left alone. The file is backed up next
  * to itself first. Returns { action, removed }.
  */
-function removeRcodeSettingsHooks(target) {
+function removeOrvaSettingsHooks(target) {
   const settingsPath = path.join(target, '.claude', 'settings.json');
   let raw;
   try { raw = fs.readFileSync(settingsPath, 'utf8'); } catch { return { action: 'absent', removed: 0 }; }
@@ -624,7 +624,7 @@ function removeRcodeSettingsHooks(target) {
   try { settings = JSON.parse(raw); } catch { return { action: 'skipped-unparseable', removed: 0 }; }
   if (!settings || typeof settings !== 'object' || !settings.hooks || typeof settings.hooks !== 'object') return { action: 'no-hooks', removed: 0 };
 
-  const isRcode = (h) => h && typeof h.command === 'string' && h.command.includes('rcode-hooks.cjs');
+  const isOrva = (h) => h && typeof h.command === 'string' && h.command.includes('orva-hooks.cjs');
   let removed = 0;
   for (const [type, blocks] of Object.entries(settings.hooks)) {
     if (!Array.isArray(blocks)) continue;
@@ -632,7 +632,7 @@ function removeRcodeSettingsHooks(target) {
     for (const block of blocks) {
       if (!block || !Array.isArray(block.hooks)) { kept.push(block); continue; }
       const before = block.hooks.length;
-      block.hooks = block.hooks.filter((h) => !isRcode(h));
+      block.hooks = block.hooks.filter((h) => !isOrva(h));
       const n = before - block.hooks.length;
       removed += n;
       if (n > 0 && block.hooks.length === 0) continue; // emptied by us: drop the container
@@ -644,19 +644,19 @@ function removeRcodeSettingsHooks(target) {
   if (Object.keys(settings.hooks).length === 0) delete settings.hooks;
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  fs.writeFileSync(`${settingsPath}.rcode-uninstall-${stamp}.bak`, raw);
+  fs.writeFileSync(`${settingsPath}.orva-uninstall-${stamp}.bak`, raw);
   writeFileAtomic(settingsPath, JSON.stringify(settings, null, 2) + '\n');
-  return { action: 'removed', removed, backup: `.claude/settings.json.rcode-uninstall-${stamp}.bak` };
+  return { action: 'removed', removed, backup: `.claude/settings.json.orva-uninstall-${stamp}.bak` };
 }
 
 /**
- * P0-06 (uninstall): remove the rcode-managed rule block (BEGIN..END markers) from a markdown file,
+ * P0-06 (uninstall): remove the orva-managed rule block (BEGIN..END markers) from a markdown file,
  * keeping every other byte. A file that held nothing else is deleted; otherwise it is backed up next to
  * itself first. Returns { action }.
  */
 function removeManagedRuleBlock(file) {
-  const BEGIN = '<!-- ===== rcode-managed rule block';
-  const END = '<!-- ===== end rcode-managed rule block ===== -->';
+  const BEGIN = '<!-- ===== orva-managed rule block';
+  const END = '<!-- ===== end orva-managed rule block ===== -->';
   let text;
   try { text = fs.readFileSync(file, 'utf8'); } catch { return { action: 'absent' }; }
   const start = text.indexOf(BEGIN);
@@ -671,21 +671,21 @@ function removeManagedRuleBlock(file) {
   const next = before + text.slice(sliceEnd);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   if (next.trim() === '') { fs.unlinkSync(file); return { action: 'deleted-empty' }; }
-  fs.writeFileSync(`${file}.rcode-uninstall-${stamp}.bak`, text);
+  fs.writeFileSync(`${file}.orva-uninstall-${stamp}.bak`, text);
   writeFileAtomic(file, next);
-  return { action: 'removed', backup: `${path.basename(file)}.rcode-uninstall-${stamp}.bak` };
+  return { action: 'removed', backup: `${path.basename(file)}.orva-uninstall-${stamp}.bak` };
 }
 
 module.exports = {
   resolveCommitPlanning,
   resolveEnableHooks,
-  ensureRcodeSettingsHooks,
-  ensureRcodeGitignore,
+  ensureOrvaSettingsHooks,
+  ensureOrvaGitignore,
   spliceMarkedBlockIntoFile,
-  ensureRcodePreferredCommandRule,
-  ensureRcodePreCommitHook,
-  removeRcodeSettingsHooks,
+  ensureOrvaPreferredCommandRule,
+  ensureOrvaPreCommitHook,
+  removeOrvaSettingsHooks,
   removeManagedRuleBlock,
-  ensureRcodePrePushHook,
-  removeRcodePrePushHook,
+  ensureOrvaPrePushHook,
+  removeOrvaPrePushHook,
 };

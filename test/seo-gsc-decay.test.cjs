@@ -1,5 +1,5 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-gsc-decay.cjs.
+ * Tests for orva/skills/seo/seo-os/scripts/seo-gsc-decay.cjs.
  *
  * Covers period-over-period join-by-page, decline-threshold edges, the
  * zero-baseline and missing-baseline skip cases, metric switching, and that
@@ -18,7 +18,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-gsc-decay.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-gsc-decay.cjs');
 const { analyzeDecay, HYPOTHESIS_FIELDS } = require(SCRIPT);
 
 function makeTempFile(name, obj) {

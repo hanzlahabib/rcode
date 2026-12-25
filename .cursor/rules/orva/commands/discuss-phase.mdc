@@ -1,0 +1,19 @@
+---
+name: orva-discuss-phase
+description: "Gather phase context through adaptive questioning and write CONTEXT.md before planning."
+argument-hint: "<phase-number> [--auto] [--chain]"
+allowed-tools: Read, Write, Bash, Glob, Grep, AskUserQuestion
+---
+
+<objective>
+Gather phase context through adaptive questioning before planning. Produces CONTEXT.md that locks decisions and boundaries for the planner. Use --auto to skip questions, --chain for discuss→plan→execute pipeline.
+</objective>
+
+<execution_context>
+@.orva/workflows/discuss-phase.md
+</execution_context>
+
+<process>
+Execute the discuss-phase workflow from @.orva/workflows/discuss-phase.md end-to-end.
+Ask adaptive questions, produce CONTEXT.md with locked decisions and deferred ideas.
+</process>

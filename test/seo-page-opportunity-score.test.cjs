@@ -1,5 +1,5 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-page-opportunity-score.cjs —
+ * Tests for orva/skills/seo/seo-os/scripts/seo-page-opportunity-score.cjs —
  * the post-launch page opportunity score (spec §43), mirroring the shape of
  * seo-opportunity-score.cjs's tests.
  *
@@ -16,7 +16,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-page-opportunity-score.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-page-opportunity-score.cjs');
 const { scorePageOpportunity, DEFAULT_WEIGHTS } = require(SCRIPT);
 
 const FULL_MAX_SCORES = {

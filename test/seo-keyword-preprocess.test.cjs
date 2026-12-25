@@ -1,5 +1,5 @@
 /**
- * Tests for rcode/skills/seo/seo-os/scripts/seo-keyword-preprocess.cjs.
+ * Tests for orva/skills/seo/seo-os/scripts/seo-keyword-preprocess.cjs.
  *
  * Covers exact/variant duplicate removal, candidate grouping (shared URL +
  * token overlap), the intent-divergence hard boundary (flagged, not
@@ -20,7 +20,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(PROJECT_ROOT, 'rcode', 'skills', 'seo', 'seo-os', 'scripts', 'seo-keyword-preprocess.cjs');
+const SCRIPT = path.join(PROJECT_ROOT, 'orva', 'skills', 'seo', 'seo-os', 'scripts', 'seo-keyword-preprocess.cjs');
 const {
   preprocessKeywords,
   dedupeKeywords,

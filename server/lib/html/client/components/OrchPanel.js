@@ -50,7 +50,7 @@ function closeStream(storyId) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = 'rcode-orch-panel-w';
+const STORAGE_KEY = 'orva-orch-panel-w';
 const MIN_W = 360;
 
 export function OrchPanel() {

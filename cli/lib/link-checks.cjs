@@ -1,8 +1,8 @@
 /**
- * Generic local-reference and skill-reference validators for rcode skill
+ * Generic local-reference and skill-reference validators for orva skill
  * documentation.
  *
- * Extends `rcode doctor`'s package-compliance pass with three checks, run
+ * Extends `orva doctor`'s package-compliance pass with three checks, run
  * per skill directory (any directory containing a SKILL.md):
  *
  *   1. Local file references — markdown links (`[text](path)`) and
@@ -31,10 +31,10 @@
  *     filename, a path whose directory is (or contains, once any leading
  *     sibling-skill-name segment is stripped) one of this package's own
  *     `references/`, `rules/`, `templates/`, `scripts/` conventions, or an
- *     explicit repo-relative path starting with `rcode/`. Every genuine
+ *     explicit repo-relative path starting with `orva/`. Every genuine
  *     cross-doc reference in this tree already takes one of those shapes.
  *     A path whose directory is anything else (`research/`, `docs/`,
- *     `content/`, `src/`, `.rcode/`, `.planning/`, `memory/`, `.agents/`,
+ *     `content/`, `src/`, `.orva/`, `.planning/`, `memory/`, `.agents/`,
  *     `.claude/`, …) is the CONSUMER project's own file layout — a folder
  *     these skills scaffold or read INSIDE whatever project they run in,
  *     never a file that exists in this repo — so it is out of scope for a
@@ -55,9 +55,9 @@
  *
  * An internal-shaped `.md`/`.cjs` reference that doesn't resolve next to
  * the referencing file gets one more chance: a basename search across the
- * whole bucket's skill tree AND `rcode/templates/<bucket>/` (this
+ * whole bucket's skill tree AND `orva/templates/<bucket>/` (this
  * package's convention for consumer-project memory-bank templates, e.g.
- * `rcode/templates/seo/STATE.md`) — this is what makes a cross-skill
+ * `orva/templates/seo/STATE.md`) — this is what makes a cross-skill
  * reference like seo-os's `` `TOOL-ACCURACY.md` `` (which actually lives
  * under `seo-astro-implementation`'s sibling `seo-os` skill) resolve
  * correctly. Only if that also fails is it broken.
@@ -76,7 +76,7 @@ const { parseFrontmatter } = require('./schemas.cjs');
  * `path.relative()` returns `\`-separated segments on Windows, but every
  * identifier this module emits (skill dirs, broken-ref file paths,
  * orphaned-reference paths) is displayed in `doctor` output and compared
- * against the `rcode/skills/<bucket>/<skill>` spelling used everywhere else
+ * against the `orva/skills/<bucket>/<skill>` spelling used everywhere else
  * in this repo's docs and tests — so it must be posix-styled on every OS.
  */
 function toRepoRelative(from, to) {
@@ -131,8 +131,8 @@ function findMarkdownFiles(dir) {
 /**
  * Build the set of valid skill/agent identifiers this package ships, so a
  * skill-name reference can be checked without guessing. Each identifier is
- * stored lowercased, both with and without its `rcode-` prefix, because the
- * docs use both forms interchangeably (`seo-audit` vs `rcode-seo-audit`).
+ * stored lowercased, both with and without its `orva-` prefix, because the
+ * docs use both forms interchangeably (`seo-audit` vs `orva-seo-audit`).
  * Also registers every skill's self-declared `composes_with:` dependencies
  * (see module doc) as acknowledged, whether or not they resolve to a skill
  * this package ships.
@@ -144,7 +144,7 @@ function buildKnownIdentifiers(packageRoot) {
     const n = name.trim().toLowerCase();
     if (!n) return;
     known.add(n);
-    known.add(n.startsWith('rcode-') ? n.slice('rcode-'.length) : `rcode-${n}`);
+    known.add(n.startsWith('orva-') ? n.slice('orva-'.length) : `orva-${n}`);
   };
 
   // `parseFrontmatter` is a flat parser and doesn't descend into nested
@@ -166,7 +166,7 @@ function buildKnownIdentifiers(packageRoot) {
     registerComposesWith(content);
   };
 
-  const skillsRoot = path.join(packageRoot, 'rcode/skills');
+  const skillsRoot = path.join(packageRoot, 'orva/skills');
   for (const dir of findSkillDirs(skillsRoot)) {
     add(path.basename(dir));
     try {
@@ -176,15 +176,15 @@ function buildKnownIdentifiers(packageRoot) {
     } catch { /* unreadable frontmatter — dir-name form still registered */ }
   }
 
-  // Slash commands are valid skill-ref targets too (`rcode-new-milestone`).
-  const commandsRoot = path.join(packageRoot, 'rcode/commands');
+  // Slash commands are valid skill-ref targets too (`orva-new-milestone`).
+  const commandsRoot = path.join(packageRoot, 'orva/commands');
   if (fs.existsSync(commandsRoot)) {
     for (const f of fs.readdirSync(commandsRoot)) {
       if (f.endsWith('.md')) add(path.basename(f, '.md'));
     }
   }
 
-  const agentsRoot = path.join(packageRoot, 'rcode/agents');
+  const agentsRoot = path.join(packageRoot, 'orva/agents');
   if (fs.existsSync(agentsRoot)) {
     for (const f of fs.readdirSync(agentsRoot)) {
       if (!f.endsWith('.md')) continue;
@@ -222,11 +222,11 @@ const INTERNAL_DIRS = new Set(['references', 'rules', 'templates', 'scripts']);
  * conventions (see module doc) rather than the consumer project's file
  * layout. A bare filename always qualifies; a path qualifies if any of its
  * directory segments is a known internal dir, or if it's spelled fully
- * repo-relative from `rcode/`.
+ * repo-relative from `orva/`.
  */
 function looksInternal(ref) {
   if (!ref.includes('/')) return true;
-  if (ref.startsWith('rcode/')) return true;
+  if (ref.startsWith('orva/')) return true;
   const dirSegments = ref.split('/').slice(0, -1);
   return dirSegments.some((seg) => INTERNAL_DIRS.has(seg));
 }
@@ -268,15 +268,15 @@ function extractLocalFileRefs(content) {
  * legitimately points: alongside the referencing file, under the skill's
  * own references/rules/templates/scripts, at the skill root, repo-relative
  * from packageRoot, or — as a last resort, by basename only — anywhere else
- * in the same bucket's skill tree or its `rcode/templates/<bucket>/` memory
+ * in the same bucket's skill tree or its `orva/templates/<bucket>/` memory
  * templates (covers a cross-skill mention like seo-os's `rules/backlinks.md`,
  * which actually lives under the sibling `seo-growth-orchestrator` skill).
  * @returns {string|null} the resolved absolute path, or null if none exist
  */
 function resolveLocalRef(refPath, sourceFile, skillDir, packageRoot) {
-  // `@.rcode/<dir>/x` is the @-include spelling of the INSTALLED layout; the
-  // same file lives at rcode/<dir>/x (agents-rules is rcode/agents/rules) in the package.
-  const installed = refPath.replace(/^@/, '').replace(/^\.rcode\/agents-rules\//, 'rcode/agents/rules/').replace(/^\.rcode\//, 'rcode/');
+  // `@.orva/<dir>/x` is the @-include spelling of the INSTALLED layout; the
+  // same file lives at orva/<dir>/x (agents-rules is orva/agents/rules) in the package.
+  const installed = refPath.replace(/^@/, '').replace(/^\.orva\/agents-rules\//, 'orva/agents/rules/').replace(/^\.orva\//, 'orva/');
   const candidates = [
     path.resolve(packageRoot, installed),
     path.resolve(path.dirname(sourceFile), refPath),
@@ -291,11 +291,11 @@ function resolveLocalRef(refPath, sourceFile, skillDir, packageRoot) {
   if (direct) return direct;
 
   const basename = path.basename(refPath);
-  const skillsRoot = path.join(packageRoot, 'rcode/skills');
+  const skillsRoot = path.join(packageRoot, 'orva/skills');
   const bucket = path.relative(skillsRoot, skillDir).split(path.sep)[0];
   const searchRoots = [
     path.join(skillsRoot, bucket),
-    path.join(packageRoot, 'rcode/templates', bucket),
+    path.join(packageRoot, 'orva/templates', bucket),
   ];
   const basenameRe = new RegExp(`^${basename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
   for (const root of searchRoots) {
@@ -308,7 +308,7 @@ function resolveLocalRef(refPath, sourceFile, skillDir, packageRoot) {
 // ---------- Skill-name references ----------
 
 const KEBAB_RE = /^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)+$/;
-// Labels that mark a bullet as naming something OTHER than an rcode skill
+// Labels that mark a bullet as naming something OTHER than an orva skill
 // (an external tool, a plugin, a data source) even inside a section whose
 // heading otherwise talks about "skills". Matches both `**Data**:` and
 // `**Data:**` (docs in this tree use both colon placements).
@@ -402,7 +402,7 @@ function extractSkillRefCandidates(content) {
 
 function resolveSkillRef(token, knownIdentifiers) {
   const n = token.trim().toLowerCase();
-  return knownIdentifiers.has(n) || knownIdentifiers.has(n.startsWith('rcode-') ? n.slice(6) : `rcode-${n}`);
+  return knownIdentifiers.has(n) || knownIdentifiers.has(n.startsWith('orva-') ? n.slice(6) : `orva-${n}`);
 }
 
 // ---------- Per-skill check ----------
@@ -468,7 +468,7 @@ function checkSkillDir(skillDir, { knownIdentifiers, packageRoot }) {
  *
  * @param {string} packageRoot
  * @param {{ enforce: string[], reportOnly: string[] }} buckets bucket dir
- *   names under rcode/skills/ (e.g. 'seo', 'agents'). `enforce` buckets
+ *   names under orva/skills/ (e.g. 'seo', 'agents'). `enforce` buckets
  *   return per-skill detail and count toward failures; `reportOnly` buckets
  *   are scanned too but only contribute an aggregate count, so pre-existing
  *   debt elsewhere never blocks `doctor` on the seo tree.
@@ -479,7 +479,7 @@ function runLinkChecks(packageRoot, { enforce = [], reportOnly = [] } = {}) {
   let reportOnlyCount = 0;
 
   for (const bucket of enforce) {
-    const bucketDir = path.join(packageRoot, 'rcode/skills', bucket);
+    const bucketDir = path.join(packageRoot, 'orva/skills', bucket);
     for (const skillDir of findSkillDirs(bucketDir)) {
       const result = checkSkillDir(skillDir, { knownIdentifiers, packageRoot });
       const total = result.brokenFileRefs.length + result.brokenSkillRefs.length + result.orphanedReferences.length;
@@ -490,7 +490,7 @@ function runLinkChecks(packageRoot, { enforce = [], reportOnly = [] } = {}) {
   }
 
   for (const bucket of reportOnly) {
-    const bucketDir = path.join(packageRoot, 'rcode/skills', bucket);
+    const bucketDir = path.join(packageRoot, 'orva/skills', bucket);
     for (const skillDir of findSkillDirs(bucketDir)) {
       const result = checkSkillDir(skillDir, { knownIdentifiers, packageRoot });
       reportOnlyCount += result.brokenFileRefs.length + result.brokenSkillRefs.length + result.orphanedReferences.length;

@@ -1,5 +1,5 @@
 /**
- * rcode agent <name> — launch a specialist agent via claude --agent rcode-<name>
+ * orva agent <name> — launch a specialist agent via claude --agent orva-<name>
  */
 
 const { spawnSync } = require('child_process');
@@ -7,33 +7,33 @@ const fs = require('fs');
 const path = require('path');
 
 module.exports = function agent(args, { packageRoot }) {
-  const agentDir = path.join(packageRoot, 'rcode/agents');
+  const agentDir = path.join(packageRoot, 'orva/agents');
 
   // --list or zero args: enumerate available agents
   if (args.includes('--list') || args.length === 0) {
     const names = fs.readdirSync(agentDir)
-      .filter(f => f.startsWith('rcode-') && f.endsWith('.md'))
-      .map(f => f.replace(/^rcode-/, '').replace(/\.md$/, ''))
+      .filter(f => f.startsWith('orva-') && f.endsWith('.md'))
+      .map(f => f.replace(/^orva-/, '').replace(/\.md$/, ''))
       .sort();
     if (args.length === 0) {
-      console.log('Usage: rcode agent <name> [-- extra args]\n');
+      console.log('Usage: orva agent <name> [-- extra args]\n');
     }
     console.log(`Available agents (${names.length}):\n`);
-    names.forEach(n => console.log(`  rcode agent ${n}`));
+    names.forEach(n => console.log(`  orva agent ${n}`));
     return;
   }
 
   const name = args[0];
-  // Strip rcode- prefix if already provided so rcode agent rcode-executor works (#882)
-  const bare = name.startsWith('rcode-') ? name.slice('rcode-'.length) : name;
-  const agentName = `rcode-${bare}`;
+  // Strip orva- prefix if already provided so orva agent orva-executor works (#882)
+  const bare = name.startsWith('orva-') ? name.slice('orva-'.length) : name;
+  const agentName = `orva-${bare}`;
 
   // Validate agent file exists
   const agentFile = path.join(agentDir, `${agentName}.md`);
   if (!fs.existsSync(agentFile)) {
     const available = fs.readdirSync(agentDir)
-      .filter(f => f.startsWith('rcode-') && f.endsWith('.md'))
-      .map(f => f.replace(/^rcode-/, '').replace(/\.md$/, ''))
+      .filter(f => f.startsWith('orva-') && f.endsWith('.md'))
+      .map(f => f.replace(/^orva-/, '').replace(/\.md$/, ''))
       .sort()
       .join(', ');
     console.error(`Error: No agent named '${agentName}' found.`);
@@ -53,7 +53,7 @@ module.exports = function agent(args, { packageRoot }) {
   const dashIdx = args.indexOf('--');
   const extra = dashIdx !== -1 ? args.slice(dashIdx + 1) : [];
 
-  // Spawn claude --agent rcode-<name> [extra...]
+  // Spawn claude --agent orva-<name> [extra...]
   const result = spawnSync('claude', ['--agent', agentName, ...extra], { stdio: 'inherit' });
   process.exit(result.status ?? 0);
 };

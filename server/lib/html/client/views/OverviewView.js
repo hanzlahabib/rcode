@@ -12,9 +12,9 @@
  * State is read via useStore() and flows down to the slot components as they
  * are filled in; none of them fetch (see DATA-CONTRACT.md).
  *
- * First run: when the server scanned and found no .rcode directory
+ * First run: when the server scanned and found no .orva directory
  * (store.initialized === false) the card grid is replaced by an honest
- * get-started state pointing at /rcode-init — no fabricated dashboard.
+ * get-started state pointing at /orva-init — no fabricated dashboard.
  */
 
 import { html } from '../preact.js';
@@ -40,11 +40,11 @@ export function OverviewView() {
           <div class="firstrun-badge" aria-hidden="true">r</div>
           <h2 class="firstrun-title">No project initialized</h2>
           <p class="firstrun-sub">
-            This directory has no <code>.rcode</code> project yet, so there is
+            This directory has no <code>.orva</code> project yet, so there is
             no data to show. Initialize one to start tracking phases, sprints,
             and decisions.
           </p>
-          <code class="firstrun-cmd">/rcode-init</code>
+          <code class="firstrun-cmd">/orva-init</code>
         </div>
       </div>
     `;

@@ -7,13 +7,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
-const shadow = require('../rcode/bin/lib/shadow.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
+const shadow = require('../orva/bin/lib/shadow.cjs');
 
 function project(plans, done = []) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-sh-'));
-  fs.mkdirSync(path.join(root, '.rcode'));
-  fs.writeFileSync(path.join(root, '.rcode', 'state.json'), JSON.stringify({ schema_version: 2, project: 'fx', phases: [{ number: '7', name: 'p', status: 'executing' }] }));
+  fs.mkdirSync(path.join(root, '.orva'));
+  fs.writeFileSync(path.join(root, '.orva', 'state.json'), JSON.stringify({ schema_version: 2, project: 'fx', phases: [{ number: '7', name: 'p', status: 'executing' }] }));
   const dir = path.join(root, '.planning', 'phases', '7-demo'); fs.mkdirSync(dir, { recursive: true });
   for (const [id, { deps = [], files = [] }] of Object.entries(plans)) {
     fs.writeFileSync(path.join(dir, `${id}-SPRINT.md`), ['---', `sprint: ${id}`, `plan: ${id}`, ...(deps.length ? ['depends_on:', ...deps.map((d) => `  - ${d}`)] : []), ...(files.length ? ['files_modified:', ...files.map((f) => `  - ${f}`)] : []), '---', '', '### Story x — y', ''].join('\n'));
@@ -21,7 +21,7 @@ function project(plans, done = []) {
   }
   return root;
 }
-const run = (root, ...a) => { const r = spawnSync(process.execPath, [TOOLS, ...a], { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' }); return { code: r.status, j: r.stdout ? JSON.parse(r.stdout) : null, err: r.stderr }; };
+const run = (root, ...a) => { const r = spawnSync(process.execPath, [TOOLS, ...a], { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' }); return { code: r.status, j: r.stdout ? JSON.parse(r.stdout) : null, err: r.stderr }; };
 const PLANS = { '7.1': { files: ['a/'] }, '7.2': { files: ['b/'] }, '7.3': { deps: ['7.1', '7.2'], files: ['c/'] } };
 
 test('agreement: orchestrator and scheduler start the same independent plans', () => {
@@ -40,8 +40,8 @@ test('disagreement: orchestrator starts a plan whose dependencies are not done -
   assert.deepStrictEqual(r.j.only_scheduler, ['7.2']);
   assert.match(r.j.scheduler_reasons['7.3'], /waiting on/);
   // no behaviour change: nothing but the shadow log was written
-  assert.ok(!fs.existsSync(path.join(root, '.rcode', 'runs')));
-  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(root, '.rcode', 'state.json'), 'utf8')).phases[0].status, 'executing');
+  assert.ok(!fs.existsSync(path.join(root, '.orva', 'runs')));
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(root, '.orva', 'state.json'), 'utf8')).phases[0].status, 'executing');
 });
 
 test('plans with a SUMMARY count as done, unblocking dependents', () => {
@@ -62,12 +62,12 @@ test('shadow failure (unknown phase) exits 0, reports ok:false, records an error
   assert.strictEqual(r.code, 0);
   assert.strictEqual(r.j.ok, false);
   assert.strictEqual(shadow.report(root).errors, 1);
-  assert.ok(!fs.existsSync(path.join(root, '.rcode', 'runs')));
+  assert.ok(!fs.existsSync(path.join(root, '.orva', 'runs')));
 });
 
 test('a logging failure is visible (recorded:false), never silently treated as success', () => {
   const root = project(PLANS);
-  fs.writeFileSync(path.join(root, '.rcode', 'shadow'), 'a file where the directory should be');
+  fs.writeFileSync(path.join(root, '.orva', 'shadow'), 'a file where the directory should be');
   const r = run(root, 'shadow', 'compare', '7', '--actual=7.1,7.2');
   assert.strictEqual(r.code, 0);
   assert.strictEqual(r.j.recorded, false);

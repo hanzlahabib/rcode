@@ -1,4 +1,4 @@
-# rcode — Multi-Agent Council Example
+# orva — Multi-Agent Council Example
 
 This example shows how to use the Majlis (council) for a cross-domain decision.
 
@@ -9,7 +9,7 @@ You're deciding whether to build a mobile app or a PWA for your product.
 ## Invoke the council
 
 ```
-/rcode-council Should we build a native mobile app or a PWA for our leave tracker?
+/orva-council Should we build a native mobile app or a PWA for our leave tracker?
 ```
 
 ## What happens
@@ -27,7 +27,7 @@ You're deciding whether to build a mobile app or a PWA for your product.
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
- RCODE ► COUNCIL SESSION
+ ORVA ► COUNCIL SESSION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 🎯 Sadiq: For an Omani government ministry, mobile-first is expected.
@@ -50,4 +50,4 @@ Dissent: Mariam notes perception risk with government stakeholders
 
 ## Decision logged
 
-The council decision is automatically saved to `.rcode/decisions.jsonl` and can be browsed with `/rcode-decisions`.
+The council decision is automatically saved to `.orva/decisions.jsonl` and can be browsed with `/orva-decisions`.

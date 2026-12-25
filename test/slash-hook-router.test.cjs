@@ -2,11 +2,11 @@
  * Slash hook-router tests.
  *
  * Covers:
- *   1. The router script (cli/rcode-slash-router.cjs) — stdin → injection JSON.
+ *   1. The router script (cli/orva-slash-router.cjs) — stdin → injection JSON.
  *   2. Installer wiring — copies command bodies + router, merges the
  *      UserPromptSubmit / UserPrompt hook into codex/antigravity JSON while
  *      PRESERVING a pre-existing (herdr) entry, idempotently.
- *   3. Uninstall — removes only the rcode router entry, leaving herdr intact.
+ *   3. Uninstall — removes only the orva router entry, leaving herdr intact.
  */
 
 const { test } = require('node:test');
@@ -17,13 +17,13 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const ROUTER = path.join(PROJECT_ROOT, 'cli', 'rcode-slash-router.cjs');
+const ROUTER = path.join(PROJECT_ROOT, 'cli', 'orva-slash-router.cjs');
 
 const installMod = require(path.join(PROJECT_ROOT, 'cli', 'install.js'));
 const uninstallMod = require(path.join(PROJECT_ROOT, 'cli', 'uninstall.js'));
 
 function mkTempHome() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-slash-router-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'orva-slash-router-'));
 }
 
 function runRouter(stdinObj, home) {
@@ -40,14 +40,14 @@ function runRouter(stdinObj, home) {
 
 test('router injects the matching command body + args', () => {
   const home = mkTempHome();
-  const cmdDir = path.join(home, '.rcode', 'slash-commands');
+  const cmdDir = path.join(home, '.orva', 'slash-commands');
   fs.mkdirSync(cmdDir, { recursive: true });
   fs.writeFileSync(
     path.join(cmdDir, 'add-phase.md'),
-    '---\nname: rcode-add-phase\nallowed-tools: Read\n---\n\nExecute the add-phase workflow.\n',
+    '---\nname: orva-add-phase\nallowed-tools: Read\n---\n\nExecute the add-phase workflow.\n',
   );
 
-  const res = runRouter({ prompt: '/rcode-add-phase foo', hook_event_name: 'UserPromptSubmit' }, home);
+  const res = runRouter({ prompt: '/orva-add-phase foo', hook_event_name: 'UserPromptSubmit' }, home);
   assert.strictEqual(res.status, 0);
   const out = JSON.parse(res.stdout);
   assert.strictEqual(out.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
@@ -58,28 +58,28 @@ test('router injects the matching command body + args', () => {
   assert.doesNotMatch(ctx, /allowed-tools/);
 });
 
-test('router emits nothing for a non-rcode prompt', () => {
+test('router emits nothing for a non-orva prompt', () => {
   const home = mkTempHome();
   const res = runRouter({ prompt: 'just a normal question' }, home);
   assert.strictEqual(res.status, 0);
   assert.strictEqual(res.stdout.trim(), '');
 });
 
-test('router notes an unknown rcode command', () => {
+test('router notes an unknown orva command', () => {
   const home = mkTempHome();
-  fs.mkdirSync(path.join(home, '.rcode', 'slash-commands'), { recursive: true });
-  const res = runRouter({ prompt: '/rcode-does-not-exist' }, home);
+  fs.mkdirSync(path.join(home, '.orva', 'slash-commands'), { recursive: true });
+  const res = runRouter({ prompt: '/orva-does-not-exist' }, home);
   assert.strictEqual(res.status, 0);
   const out = JSON.parse(res.stdout);
-  assert.match(out.hookSpecificOutput.additionalContext, /Unknown rcode command/);
+  assert.match(out.hookSpecificOutput.additionalContext, /Unknown orva command/);
 });
 
 test('router preserves the hook event name from stdin', () => {
   const home = mkTempHome();
-  const cmdDir = path.join(home, '.rcode', 'slash-commands');
+  const cmdDir = path.join(home, '.orva', 'slash-commands');
   fs.mkdirSync(cmdDir, { recursive: true });
   fs.writeFileSync(path.join(cmdDir, 'status.md'), 'Show status.');
-  const res = runRouter({ prompt: '/rcode-status', hook_event_name: 'UserPrompt' }, home);
+  const res = runRouter({ prompt: '/orva-status', hook_event_name: 'UserPrompt' }, home);
   const out = JSON.parse(res.stdout);
   assert.strictEqual(out.hookSpecificOutput.hookEventName, 'UserPrompt');
 });
@@ -106,16 +106,16 @@ test('codex install copies bodies + router and merges the hook, preserving herdr
     installMod.installCodexSlashRouterHook({ global: 'silent' });
 
     // Command bodies + router copied.
-    assert.ok(fs.existsSync(path.join(home, '.rcode', 'bin', 'rcode-slash-router.cjs')));
-    assert.ok(fs.existsSync(path.join(home, '.rcode', 'slash-commands', 'add-phase.md')));
+    assert.ok(fs.existsSync(path.join(home, '.orva', 'bin', 'orva-slash-router.cjs')));
+    assert.ok(fs.existsSync(path.join(home, '.orva', 'slash-commands', 'add-phase.md')));
 
     // Hook merged; herdr preserved.
     const json = JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
     const entries = json.hooks.UserPromptSubmit;
-    assert.strictEqual(entries.length, 2, 'herdr + rcode = 2 entries');
+    assert.strictEqual(entries.length, 2, 'herdr + orva = 2 entries');
     const cmds = entries.flatMap(e => e.hooks.map(h => h.command));
     assert.ok(cmds.some(c => c.includes('herdr-agent-state.sh')), 'herdr preserved');
-    assert.ok(cmds.some(c => c.includes('rcode-slash-router.cjs')), 'rcode added');
+    assert.ok(cmds.some(c => c.includes('orva-slash-router.cjs')), 'orva added');
 
     // Idempotent: a second run does not duplicate.
     installMod.installCodexSlashRouterHook({ global: 'silent' });
@@ -145,7 +145,7 @@ test('antigravity install merges a UserPrompt hook, preserving existing hooks', 
     const json = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
     assert.ok(Array.isArray(json.hooks.UserPrompt), 'UserPrompt event added');
     const cmds = json.hooks.UserPrompt.flatMap(e => e.hooks.map(h => h.command));
-    assert.ok(cmds.some(c => c.includes('rcode-slash-router.cjs')), 'rcode router wired');
+    assert.ok(cmds.some(c => c.includes('orva-slash-router.cjs')), 'orva router wired');
     // Pre-existing SessionStart untouched.
     assert.ok(json.hooks.SessionStart[0].hooks[0].command.includes('gsd-check.js'), 'existing hook preserved');
 
@@ -164,7 +164,7 @@ test('installNativeHomeSlashCommands is a no-op without --global', () => {
   process.env.HOME = home;
   try {
     installMod.installNativeHomeSlashCommands({ ides: ['codex'] }); // no global flag
-    assert.ok(!fs.existsSync(path.join(home, '.rcode', 'bin')), 'nothing written without --global');
+    assert.ok(!fs.existsSync(path.join(home, '.orva', 'bin')), 'nothing written without --global');
   } finally {
     process.env.HOME = prevHome;
   }
@@ -172,7 +172,7 @@ test('installNativeHomeSlashCommands is a no-op without --global', () => {
 
 // ── 3. Uninstall ──────────────────────────────────────────────────────────────
 
-test('uninstall removes only the rcode router hook, leaving herdr intact', () => {
+test('uninstall removes only the orva router hook, leaving herdr intact', () => {
   const home = mkTempHome();
   const hooksPath = path.join(home, '.codex', 'hooks.json');
   fs.mkdirSync(path.dirname(hooksPath), { recursive: true });
@@ -180,7 +180,7 @@ test('uninstall removes only the rcode router hook, leaving herdr intact', () =>
     hooks: {
       UserPromptSubmit: [
         { hooks: [{ type: 'command', command: "bash '/x/herdr-agent-state.sh' working", timeout: 10 }] },
-        { hooks: [{ type: 'command', command: 'node "/h/.rcode/bin/rcode-slash-router.cjs"', timeout: 10 }] },
+        { hooks: [{ type: 'command', command: 'node "/h/.orva/bin/orva-slash-router.cjs"', timeout: 10 }] },
       ],
     },
   }, null, 2));
@@ -195,14 +195,14 @@ test('uninstall removes only the rcode router hook, leaving herdr intact', () =>
   assert.strictEqual(uninstallMod.removeSlashRouterHook(hooksPath, 'UserPromptSubmit'), 'unchanged');
 });
 
-test('uninstall drops the event key entirely when only rcode was present', () => {
+test('uninstall drops the event key entirely when only orva was present', () => {
   const home = mkTempHome();
   const settingsPath = path.join(home, '.gemini', 'antigravity', 'settings.json');
   fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
   fs.writeFileSync(settingsPath, JSON.stringify({
     hooks: {
       SessionStart: [{ hooks: [{ type: 'command', command: 'node /x/gsd.js' }] }],
-      UserPrompt: [{ hooks: [{ type: 'command', command: 'node "/h/.rcode/bin/rcode-slash-router.cjs"' }] }],
+      UserPrompt: [{ hooks: [{ type: 'command', command: 'node "/h/.orva/bin/orva-slash-router.cjs"' }] }],
     },
   }, null, 2));
 

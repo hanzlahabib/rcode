@@ -24,7 +24,7 @@ function req(p, opts, body) {
     r.on('error', reject); r.on('timeout', () => r.destroy(new Error('timeout'))); if (body) r.write(body); r.end();
   });
 }
-const project = (cfg) => { const r = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-dh-')); fs.mkdirSync(path.join(r, '.rcode')); if (cfg != null) fs.writeFileSync(path.join(r, '.rcode', 'config.yaml'), cfg); return r; };
+const project = (cfg) => { const r = fs.mkdtempSync(path.join(os.tmpdir(), 'nizam-dh-')); fs.mkdirSync(path.join(r, '.orva')); if (cfg != null) fs.writeFileSync(path.join(r, '.orva', 'config.yaml'), cfg); return r; };
 const envWithout = (...keys) => { const e = { ...process.env }; for (const k of keys) delete e[k]; return e; };
 
 // ---- pure units -------------------------------------------------------------
@@ -72,7 +72,7 @@ test('permission mode: acceptEdits by default, never bypass unless explicitly co
 
 test('claude argv carries --permission-mode and NEVER --dangerously-skip-permissions (even in bypass mode)', () => {
   for (const cfg of [null, 'dashboard:\n  permission_mode: bypassPermissions\n']) {
-    const args = claudeArgs(project(cfg), 'sonnet', '/rcode-status', {});
+    const args = claudeArgs(project(cfg), 'sonnet', '/orva-status', {});
     assert.ok(args.includes('--permission-mode'));
     assert.ok(!args.includes('--dangerously-skip-permissions'));
     assert.deepStrictEqual(args.slice(-2), ['--model', 'sonnet']);
@@ -145,7 +145,7 @@ test('dashboard: rebound Host refused; /api/orch-token needs same-origin proof',
   const p = port();
   const proc = spawn(process.execPath, [DASH], { cwd: ROOT, env: { ...envWithout('VIEW_ONLY'), PORT: String(p) }, stdio: ['ignore', 'pipe', 'pipe'] });
   try {
-    await new Promise((resolve, reject) => { const t = setTimeout(() => reject(new Error('dashboard did not start')), 15000); proc.stdout.on('data', (b) => { if (String(b).includes('rcode Dashboard')) { clearTimeout(t); setTimeout(resolve, 150); } }); proc.on('exit', (c) => reject(new Error(`exited ${c}`))); });
+    await new Promise((resolve, reject) => { const t = setTimeout(() => reject(new Error('dashboard did not start')), 15000); proc.stdout.on('data', (b) => { if (String(b).includes('orva Dashboard')) { clearTimeout(t); setTimeout(resolve, 150); } }); proc.on('exit', (c) => reject(new Error(`exited ${c}`))); });
     assert.strictEqual((await req(p, { path: '/health', headers: { host: `evil.example:${p}` } })).status, 403, 'rebound Host');
     assert.strictEqual((await req(p, { path: '/health', headers: { host: `localhost:${p}` } })).status, 200);
     assert.strictEqual((await req(p, { path: '/api/orch-token', headers: { host: `localhost:${p}` } })).status, 403, 'no Origin / Sec-Fetch-Site: no token');
@@ -159,7 +159,7 @@ test('the view-only messages tell the user exactly how to opt in to running agen
   const dash = fs.readFileSync(path.join(ROOT, 'server', 'dashboard.js'), 'utf8');
   assert.match(dash, /dashboard\.view_only: false/);
   const client = fs.readFileSync(path.join(ROOT, 'server', 'lib', 'html', 'client', 'orchestrator.js'), 'utf8');
-  assert.match(client, /dashboard\.view_only: false in \.rcode\/config\.yaml/);
+  assert.match(client, /dashboard\.view_only: false in \.orva\/config\.yaml/);
   assert.doesNotMatch(client, /View-only mode — runs are disabled'/);
 });
 
@@ -174,7 +174,7 @@ test('FIXLIST #18: live-mode banner discloses the second orchestrator port is no
 
 // ---- read-only execution policy (directive §12) -------------------------------------------------------------------
 const { handleApiExecPolicy } = require('../server/lib/api.js');
-const DispatchLib = require('../rcode/bin/lib/dispatch.cjs');
+const DispatchLib = require('../orva/bin/lib/dispatch.cjs');
 function policyOf(root) { let body; handleApiExecPolicy({}, { writeHead: () => {}, end: (b) => { body = JSON.parse(b); } }, root, ROOT); return body; }
 
 test('exec-policy: view-only by default, tells the user exactly how to opt in, no active dispatch', () => {
@@ -203,7 +203,7 @@ test('exec-policy: the live dashboard serves the endpoint and the new client mod
   const p = port();
   const proc = spawn(process.execPath, [DASH], { cwd: ROOT, env: { ...envWithout('VIEW_ONLY'), PORT: String(p) }, stdio: ['ignore', 'pipe', 'pipe'] });
   try {
-    await new Promise((resolve, reject) => { const t = setTimeout(() => reject(new Error('dashboard did not start')), 15000); proc.stdout.on('data', (b) => { if (String(b).includes('rcode Dashboard')) { clearTimeout(t); setTimeout(resolve, 150); } }); proc.on('exit', (c) => reject(new Error(`exited ${c}`))); });
+    await new Promise((resolve, reject) => { const t = setTimeout(() => reject(new Error('dashboard did not start')), 15000); proc.stdout.on('data', (b) => { if (String(b).includes('orva Dashboard')) { clearTimeout(t); setTimeout(resolve, 150); } }); proc.on('exit', (c) => reject(new Error(`exited ${c}`))); });
     const host = { host: `localhost:${p}` };
     const pol = await req(p, { path: '/api/exec-policy', headers: host });
     assert.strictEqual(pol.status, 200); assert.strictEqual(JSON.parse(pol.body).view_only, true);

@@ -78,7 +78,7 @@ function parseFrontmatter(text) {
  */
 function runBuild(skillDefs) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsc-test-'));
-  const skillsDir = path.join(tmpDir, 'rcode', 'skills');
+  const skillsDir = path.join(tmpDir, 'orva', 'skills');
   const outputFile = path.join(tmpDir, 'catalog.md');
 
   for (const def of skillDefs) {
@@ -111,7 +111,7 @@ function runBuild(skillDefs) {
     '  "const PROJECT_ROOT = " + JSON.stringify(_tmpDir) + ";"',
     ');',
     'src = src.replace(',
-    "  \"const SKILLS_DIR = path.join(PROJECT_ROOT, 'rcode', 'skills');\",",
+    "  \"const SKILLS_DIR = path.join(PROJECT_ROOT, 'orva', 'skills');\",",
     '  "const SKILLS_DIR = " + JSON.stringify(_skillsDir) + ";"',
     ');',
     'src = src.replace(',

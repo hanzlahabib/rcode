@@ -1,6 +1,6 @@
 /**
  * cli/lib/install-plan.cjs — install-plan construction: build the file list
- * for a target IDE, parse rcode/modules/*.yaml manifests, and filter a plan
+ * for a target IDE, parse orva/modules/*.yaml manifests, and filter a plan
  * to a module subset.
  *
  * Split out of cli/install.js (#1066 Phase 1) — mechanical move, no
@@ -13,13 +13,13 @@ const fg = require('fast-glob');
 const { SOURCE_ROOT } = require('./install-shared.cjs');
 const { getPathsForIde } = require('./install-ide.cjs');
 
-// `@.rcode/skills/agents/<dir>/SKILL.md` as written in an agent definition.
-const PERSONA_INCLUDE_RE = /^@\.rcode\/skills\/agents\/([\w-]+)\/SKILL\.md\s*$/gm;
+// `@.orva/skills/agents/<dir>/SKILL.md` as written in an agent definition.
+const PERSONA_INCLUDE_RE = /^@\.orva\/skills\/agents\/([\w-]+)\/SKILL\.md\s*$/gm;
 
 /**
  * Walk a directory and return absolute file paths. Uses fast-glob so
  * symlink cycles are never followed and patterns can be excluded via
- * .rcodeignore files (#249).
+ * .orvaignore files (#249).
  */
 function walkFiles(dir, extraIgnore = []) {
   if (!fs.existsSync(dir)) return [];
@@ -33,11 +33,11 @@ function walkFiles(dir, extraIgnore = []) {
 }
 
 /**
- * Read .rcodeignore patterns from a given root directory.
+ * Read .orvaignore patterns from a given root directory.
  * Returns an array of glob-style ignore patterns (same syntax as .gitignore).
  */
-function readRcodeIgnore(root) {
-  const ignoreFile = path.join(root, '.rcodeignore');
+function readOrvaIgnore(root) {
+  const ignoreFile = path.join(root, '.orvaignore');
   if (!fs.existsSync(ignoreFile)) return [];
   return fs.readFileSync(ignoreFile, 'utf8')
     .split('\n')
@@ -69,7 +69,7 @@ function buildInstallPlan(ide = 'claude', target = process.cwd()) {
     }
     // Note: pre-#723 we had a dual-layout workaround here that filtered
     // vscode subdir entries when claude+vscode were both selected. After
-    // Waleed's unification (vscode now writes the same rcode-{name}.md root
+    // Waleed's unification (vscode now writes the same orva-{name}.md root
     // form as claude), the seen-by-rel dedup above already covers it — both
     // IDEs emit identical `rel` values and only one wins. Layout drift will
     // resurface this filter; it's intentionally deleted, not commented out.
@@ -86,47 +86,47 @@ function buildInstallPlan(ide = 'claude', target = process.cwd()) {
   const relAgents = path.relative(target, paths.agentsDir);
   const relCommands = path.relative(target, paths.commandsDir);
 
-  // .rcode/workflows/
+  // .orva/workflows/
   for (const f of walkFiles(path.join(SOURCE_ROOT, 'workflows'))) {
     const rel = path.relative(path.join(SOURCE_ROOT, 'workflows'), f);
     plan.push({ src: f, rel: path.join(relWorkflows, rel) });
   }
 
-  // .rcode/references/
+  // .orva/references/
   for (const f of walkFiles(path.join(SOURCE_ROOT, 'references'))) {
     const rel = path.relative(path.join(SOURCE_ROOT, 'references'), f);
     plan.push({ src: f, rel: path.join(relReferences, rel) });
   }
 
-  // .rcode/bin/
+  // .orva/bin/
   for (const f of walkFiles(path.join(SOURCE_ROOT, 'bin'))) {
     const rel = path.relative(path.join(SOURCE_ROOT, 'bin'), f);
     plan.push({ src: f, rel: path.join(relBin, rel), executable: f.endsWith('.cjs') });
   }
 
-  // .rcode/data/
+  // .orva/data/
   for (const f of walkFiles(path.join(SOURCE_ROOT, 'data'))) {
     const rel = path.relative(path.join(SOURCE_ROOT, 'data'), f);
-    plan.push({ src: f, rel: path.join('.rcode', 'data', rel) });
+    plan.push({ src: f, rel: path.join('.orva', 'data', rel) });
   }
 
-  // .rcode/templates/ — every template, not just the starter projects.
+  // .orva/templates/ — every template, not just the starter projects.
   //
   // Only `templates/projects/` was ever copied, so a fresh install had NO
   // .md templates at all while workflows went on reading them:
   // plan-research-validation.md and validate-phase.md both read
-  // `.rcode/templates/VALIDATION.md`, which never existed. Any templates found
+  // `.orva/templates/VALIDATION.md`, which never existed. Any templates found
   // in an older project were leftovers from a version that did copy them, which
   // is why this stayed invisible — it only broke on FRESH installs.
   for (const f of walkFiles(path.join(SOURCE_ROOT, 'templates'))) {
     const rel = path.relative(path.join(SOURCE_ROOT, 'templates'), f);
     if (rel.startsWith('projects' + path.sep) || rel === 'projects') continue; // handled below
-    plan.push({ src: f, rel: path.join('.rcode', 'templates', rel) });
+    plan.push({ src: f, rel: path.join('.orva', 'templates', rel) });
   }
 
-  // .rcode/templates/projects/  — starter templates consumed by /rcode-from-template
+  // .orva/templates/projects/  — starter templates consumed by /orva-from-template
   const projectTemplatesSrc = path.join(SOURCE_ROOT, 'templates', 'projects');
-  const relProjectTemplates = path.relative(target, path.join(target, '.rcode', 'templates', 'projects'));
+  const relProjectTemplates = path.relative(target, path.join(target, '.orva', 'templates', 'projects'));
   for (const f of walkFiles(projectTemplatesSrc)) {
     const rel = path.relative(projectTemplatesSrc, f);
     plan.push({ src: f, rel: path.join(relProjectTemplates, rel) });
@@ -141,23 +141,23 @@ function buildInstallPlan(ide = 'claude', target = process.cwd()) {
   }
 
   // Commands — IDE-specific
-  // Claude AND VSCode: output as .claude/commands/rcode-{name}.md (prefixed root).
+  // Claude AND VSCode: output as .claude/commands/orva-{name}.md (prefixed root).
   // Both target the same commands dir (#723 / Waleed unification) so multi-IDE
-  // installs never duplicate. Cursor/Gemini keep the bare-name-in-rcode/-subdir form.
+  // installs never duplicate. Cursor/Gemini keep the bare-name-in-orva/-subdir form.
   for (const f of walkFiles(path.join(SOURCE_ROOT, 'commands'))) {
     const rel = path.relative(path.join(SOURCE_ROOT, 'commands'), f);
     const ext = ide === 'cursor' ? '.mdc' : '.md';
     const baseName = path.basename(f, '.md');
     const outName = (ide === 'claude' || ide === 'vscode' || ide === 'grok')
-      ? `rcode-${baseName}${ext}`
+      ? `orva-${baseName}${ext}`
       : baseName + ext;
     plan.push({ src: f, rel: path.join(relCommands, path.dirname(rel), outName), ide, cursor: ide === 'cursor' });
   }
 
   // Persona skills an agent @-includes. The skill itself installs as
-  // .claude/skills/rcode-<name>/, which a global install can skip and a profile
+  // .claude/skills/orva-<name>/, which a global install can skip and a profile
   // can omit, so the agent's include points at a copy that always travels with
-  // the agent: .rcode/skills/agents/<dir>/SKILL.md. `personaOf` ties the entry
+  // the agent: .orva/skills/agents/<dir>/SKILL.md. `personaOf` ties the entry
   // to its agent so a profile that drops the agent drops the persona too.
   for (const f of walkFiles(path.join(SOURCE_ROOT, 'agents'))) {
     if (!f.endsWith('.md') || f.startsWith(path.join(SOURCE_ROOT, 'agents', 'rules') + path.sep)) continue;
@@ -165,26 +165,26 @@ function buildInstallPlan(ide = 'claude', target = process.cwd()) {
     for (const m of text.matchAll(PERSONA_INCLUDE_RE)) {
       plan.push({
         src: path.join(SOURCE_ROOT, 'skills', 'agents', m[1], 'SKILL.md'),
-        rel: path.join('.rcode', 'skills', 'agents', m[1], 'SKILL.md'),
+        rel: path.join('.orva', 'skills', 'agents', m[1], 'SKILL.md'),
         personaOf: f,
       });
     }
   }
 
-  // Agent rules (on-demand reference files) — copied to .rcode/agents-rules/
-  const agentRulesDir = path.join(target, '.rcode', 'agents-rules');
+  // Agent rules (on-demand reference files) — copied to .orva/agents-rules/
+  const agentRulesDir = path.join(target, '.orva', 'agents-rules');
   for (const f of walkFiles(path.join(SOURCE_ROOT, 'agents', 'rules'))) {
     const rel = path.relative(path.join(SOURCE_ROOT, 'agents', 'rules'), f);
-    plan.push({ src: f, rel: path.join('.rcode', 'agents-rules', rel) });
+    plan.push({ src: f, rel: path.join('.orva', 'agents-rules', rel) });
   }
 
   return plan;
 }
 
 /**
- * Parse a module YAML manifest (rcode/modules/{name}.yaml).
+ * Parse a module YAML manifest (orva/modules/{name}.yaml).
  * Returns { name, requires[], agents[], workflows[], commands[], skills[], references[] }.
- * `skills` names skills (rcode-<dir>); install-skills does not filter by module yet, so
+ * `skills` names skills (orva-<dir>); install-skills does not filter by module yet, so
  * the list documents the module's skills and is validated by test/module-manifests.
  */
 function readModuleManifest(moduleName) {
@@ -223,7 +223,7 @@ function readModuleManifest(moduleName) {
 }
 
 /**
- * List available module names by scanning rcode/modules/*.yaml
+ * List available module names by scanning orva/modules/*.yaml
  */
 function listAvailableModules() {
   const modulesDir = path.join(SOURCE_ROOT, 'modules');
@@ -246,19 +246,19 @@ function filterPlanByModules(plan, moduleNames) {
     if (!mod) { console.warn(`  ⚠ Unknown module: ${modName}`); continue; }
     for (const a of mod.agents) allowed.add(path.join('.claude', 'agents', a));
     for (const w of mod.workflows) {
-      allowed.add(path.join('.rcode', 'workflows', w));
+      allowed.add(path.join('.orva', 'workflows', w));
       // Split workflows keep their step files in workflows/<name>/steps/; a
       // module that lists <name>.md must carry them or the orchestrator's
       // "Read the step file" instructions dangle.
-      if (w.endsWith('.md')) allowedWorkflowStepDirs.push(path.join('.rcode', 'workflows', w.slice(0, -3)) + path.sep);
+      if (w.endsWith('.md')) allowedWorkflowStepDirs.push(path.join('.orva', 'workflows', w.slice(0, -3)) + path.sep);
     }
-    for (const c of mod.commands) allowed.add(path.join('.claude', 'commands', `rcode-${c}`));
-    for (const r of mod.references) allowed.add(path.join('.rcode', 'references', r));
+    for (const c of mod.commands) allowed.add(path.join('.claude', 'commands', `orva-${c}`));
+    for (const r of mod.references) allowed.add(path.join('.orva', 'references', r));
   }
   // Always include bin/ (shared infrastructure, not module-specific)
   return plan.filter((entry) => {
-    if (entry.rel.startsWith(path.join('.rcode', 'bin'))) return true;
-    if (entry.rel.startsWith(path.join('.rcode', 'data'))) return true;
+    if (entry.rel.startsWith(path.join('.orva', 'bin'))) return true;
+    if (entry.rel.startsWith(path.join('.orva', 'data'))) return true;
     if (allowedWorkflowStepDirs.some((dir) => entry.rel.startsWith(dir))) return true;
     return allowed.has(entry.rel);
   });
@@ -266,7 +266,7 @@ function filterPlanByModules(plan, moduleNames) {
 
 module.exports = {
   walkFiles,
-  readRcodeIgnore,
+  readOrvaIgnore,
   buildInstallPlan,
   readModuleManifest,
   listAvailableModules,

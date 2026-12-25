@@ -10,10 +10,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO = path.resolve(__dirname, '..');
-const AGENTS = path.join(REPO, 'rcode', 'agents');
+const AGENTS = path.join(REPO, 'orva', 'agents');
 const agentFiles = fs.readdirSync(AGENTS).filter((f) => f.endsWith('.md'));
 
-test('every rcode/agents/*.md registers under its own file name', () => {
+test('every orva/agents/*.md registers under its own file name', () => {
   const mismatched = [];
   for (const f of agentFiles) {
     const name = fs.readFileSync(path.join(AGENTS, f), 'utf8').match(/^name:\s*(\S+)/m)?.[1];
@@ -25,14 +25,14 @@ test('every rcode/agents/*.md registers under its own file name', () => {
 test('every agent id in profiles.yaml and team.yaml is a real agent file', () => {
   const stems = new Set(agentFiles.map((f) => f.replace(/\.md$/, '')));
   const missing = [];
-  const profiles = fs.readFileSync(path.join(REPO, 'rcode', 'profiles.yaml'), 'utf8');
+  const profiles = fs.readFileSync(path.join(REPO, 'orva', 'profiles.yaml'), 'utf8');
   for (const m of profiles.matchAll(/agents:\s*\[([^\]]*)\]/g)) {
     for (const id of m[1].split(',').map((s) => s.trim()).filter(Boolean)) {
       if (!stems.has(id)) missing.push(`profiles.yaml: ${id}`);
     }
   }
-  const team = fs.readFileSync(path.join(REPO, 'rcode', 'team.yaml'), 'utf8');
-  for (const m of team.matchAll(/file_path:\s*rcode\/agents\/(\S+?)\.md/g)) {
+  const team = fs.readFileSync(path.join(REPO, 'orva', 'team.yaml'), 'utf8');
+  for (const m of team.matchAll(/file_path:\s*orva\/agents\/(\S+?)\.md/g)) {
     if (!stems.has(m[1])) missing.push(`team.yaml: ${m[1]}`);
   }
   assert.deepEqual(missing, []);
@@ -40,7 +40,7 @@ test('every agent id in profiles.yaml and team.yaml is a real agent file', () =>
 
 test('every subagent_type spawned by shipped workflows/commands/skills is a registered agent', () => {
   const names = new Set(agentFiles.map((f) => f.replace(/\.md$/, '')));
-  // Built-in Claude Code agent types, not shipped by rcode.
+  // Built-in Claude Code agent types, not shipped by orva.
   for (const b of ['general-purpose', 'Explore', 'Plan', 'claude']) names.add(b);
   const unknown = [];
   const walk = (dir) => {
@@ -49,21 +49,21 @@ test('every subagent_type spawned by shipped workflows/commands/skills is a regi
       if (e.isDirectory()) walk(p);
       else if (e.name.endsWith('.md')) {
         const t = fs.readFileSync(p, 'utf8');
-        for (const m of t.matchAll(/subagent_type\s*=\s*"(rcode-[\w-]+)"/g)) {
+        for (const m of t.matchAll(/subagent_type\s*=\s*"(orva-[\w-]+)"/g)) {
           if (!names.has(m[1])) unknown.push(`${path.relative(REPO, p)}: ${m[1]}`);
         }
       }
     }
   };
-  for (const d of ['workflows', 'commands', 'skills', 'references', 'agents']) walk(path.join(REPO, 'rcode', d));
+  for (const d of ['workflows', 'commands', 'skills', 'references', 'agents']) walk(path.join(REPO, 'orva', d));
   assert.deepEqual(unknown, []);
 });
 
-test('the tracked .cursor dogfood mirror carries exactly the agents in rcode/agents (doctor drift)', () => {
-  // `rcode doctor` run in this repo compares .cursor/rules/rcode/agents with rcode/agents; a mirror
+test('the tracked .cursor dogfood mirror carries exactly the agents in orva/agents (doctor drift)', () => {
+  // `orva doctor` run in this repo compares .cursor/rules/orva/agents with orva/agents; a mirror
   // refreshed before an agent was added reports "missing: <agent>" although the installer is fine.
-  const mirror = path.join(REPO, '.cursor', 'rules', 'rcode', 'agents');
-  const have = fs.readdirSync(mirror).filter((f) => /^rcode-.*\.mdc$/.test(f)).map((f) => f.replace(/\.mdc$/, ''));
+  const mirror = path.join(REPO, '.cursor', 'rules', 'orva', 'agents');
+  const have = fs.readdirSync(mirror).filter((f) => /^orva-.*\.mdc$/.test(f)).map((f) => f.replace(/\.mdc$/, ''));
   const want = agentFiles.map((f) => f.replace(/\.md$/, ''));
   assert.deepStrictEqual(have.sort(), want.sort());
 });

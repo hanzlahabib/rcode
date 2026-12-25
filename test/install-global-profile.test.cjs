@@ -18,7 +18,7 @@ const { loadProfiles } = require(path.join(REPO, 'cli', 'lib', 'install-profile.
 const CORE_LOOP = ['init', 'plan', 'execute', 'verify-phase', 'status', 'next', 'quick', 'do', 'review', 'ship', 'help', 'memory-init', 'memory-update', 'memory-audit', 'memory-distill'];
 
 function makeHome() {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-global-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-global-'));
   return { home, claude: path.join(home, '.claude') };
 }
 
@@ -31,7 +31,7 @@ function installGlobal(home, args = []) {
 }
 
 const ls = (dir) => fs.readdirSync(dir).sort();
-const manifest = (claude) => fs.readFileSync(path.join(path.dirname(claude), '.rcode', '_config', 'manifest.yaml'), 'utf8');
+const manifest = (claude) => fs.readFileSync(path.join(path.dirname(claude), '.orva', '_config', 'manifest.yaml'), 'utf8');
 
 test('a fresh bare --global install is lean', () => {
   const { home, claude } = makeHome();
@@ -39,8 +39,8 @@ test('a fresh bare --global install is lean', () => {
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
   assert.match(manifest(claude), /^profile: lean$/m);
   const { lean: minimal } = loadProfiles();
-  assert.deepStrictEqual(ls(path.join(claude, 'commands')), [...minimal.commands].map((c) => `rcode-${c}.md`).sort());
-  // Global installs skip a few project-scoped skills (e.g. rcode-init), so the
+  assert.deepStrictEqual(ls(path.join(claude, 'commands')), [...minimal.commands].map((c) => `orva-${c}.md`).sort());
+  // Global installs skip a few project-scoped skills (e.g. orva-init), so the
   // listed skills must be a subset of minimal, never beyond it.
   const skills = ls(path.join(claude, 'skills'));
   assert.ok(skills.length > 0);
@@ -87,11 +87,11 @@ test('slimming a full global install keeps the core loop and leaves user files a
   assert.match(manifest(claude), /^profile: minimal$/m);
 
   const { minimal } = loadProfiles();
-  const commands = ls(path.join(claude, 'commands')).filter((f) => f.startsWith('rcode-'));
-  assert.deepStrictEqual(commands, [...minimal.commands].map((c) => `rcode-${c}.md`).sort());
-  for (const c of CORE_LOOP) assert.ok(fs.existsSync(path.join(claude, 'commands', `rcode-${c}.md`)), `core command ${c}`);
-  for (const s of ls(path.join(claude, 'skills')).filter((n) => n.startsWith('rcode-'))) assert.ok(minimal.skills.has(s), `unexpected skill ${s}`);
-  assert.ok(fs.existsSync(path.join(claude, 'skills', 'rcode-do', 'SKILL.md')));
+  const commands = ls(path.join(claude, 'commands')).filter((f) => f.startsWith('orva-'));
+  assert.deepStrictEqual(commands, [...minimal.commands].map((c) => `orva-${c}.md`).sort());
+  for (const c of CORE_LOOP) assert.ok(fs.existsSync(path.join(claude, 'commands', `orva-${c}.md`)), `core command ${c}`);
+  for (const s of ls(path.join(claude, 'skills')).filter((n) => n.startsWith('orva-'))) assert.ok(minimal.skills.has(s), `unexpected skill ${s}`);
+  assert.ok(fs.existsSync(path.join(claude, 'skills', 'orva-do', 'SKILL.md')));
 
   for (const f of [userCommand, userSkill, userAgent]) {
     assert.strictEqual(fs.readFileSync(f, 'utf8'), 'mine\n', `${f} must survive`);
@@ -106,10 +106,10 @@ test('slimming with backups enabled writes a tarball before removing files', () 
   assert.match(r.stdout, /profile switch backup: .*\.tgz/);
 });
 
-test('slimming a pre-4.20 full global install (no files-manifest.csv) still prunes only rcode files', () => {
+test('slimming a pre-4.20 full global install (no files-manifest.csv) still prunes only orva files', () => {
   const { home, claude } = makeHome();
   assert.strictEqual(installGlobal(home, ['--profile', 'full']).status, 0);
-  fs.rmSync(path.join(home, '.rcode', '_config', 'files-manifest.csv'));
+  fs.rmSync(path.join(home, '.orva', '_config', 'files-manifest.csv'));
   const userSkill = path.join(claude, 'skills', 'my-own-skill', 'SKILL.md');
   const userCommand = path.join(claude, 'commands', 'my-own-command.md');
   fs.mkdirSync(path.dirname(userSkill), { recursive: true });
@@ -120,8 +120,8 @@ test('slimming a pre-4.20 full global install (no files-manifest.csv) still prun
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
   const { minimal } = loadProfiles();
   assert.deepStrictEqual(
-    ls(path.join(claude, 'commands')).filter((f) => f.startsWith('rcode-')),
-    [...minimal.commands].map((c) => `rcode-${c}.md`).sort(),
+    ls(path.join(claude, 'commands')).filter((f) => f.startsWith('orva-')),
+    [...minimal.commands].map((c) => `orva-${c}.md`).sort(),
   );
   assert.strictEqual(fs.readFileSync(userSkill, 'utf8'), 'mine\n');
   assert.strictEqual(fs.readFileSync(userCommand, 'utf8'), 'mine\n');

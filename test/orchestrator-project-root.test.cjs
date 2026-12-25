@@ -85,6 +85,6 @@ test('POST /api/run with mismatched X-Project-Root → 403 (not routed to storyI
   const r = await request({
     method: 'POST', path: '/api/run',
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json', 'X-Project-Root': WRONG_ROOT },
-  }, JSON.stringify({ storyId: 'good-1', cmd: '/rcode-status' }));
+  }, JSON.stringify({ storyId: 'good-1', cmd: '/orva-status' }));
   assert.strictEqual(r.status, 403);
 });

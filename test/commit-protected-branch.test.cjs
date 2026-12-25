@@ -1,5 +1,5 @@
 'use strict';
-// P0-05: `rcode-tools commit` refuses protected branches and detached HEAD itself.
+// P0-05: `orva-tools commit` refuses protected branches and detached HEAD itself.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const TOOLS = path.join(__dirname, '..', 'rcode', 'bin', 'rcode-tools.cjs');
+const TOOLS = path.join(__dirname, '..', 'orva', 'bin', 'orva-tools.cjs');
 const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
 
 function repo(branch) {
@@ -17,7 +17,7 @@ function repo(branch) {
   git(root, 'config', 'user.email', 't@example.test');
   git(root, 'config', 'user.name', 'T');
   git(root, 'config', 'commit.gpgsign', 'false');
-  fs.mkdirSync(path.join(root, '.rcode'));
+  fs.mkdirSync(path.join(root, '.orva'));
   fs.writeFileSync(path.join(root, 'a.txt'), '1\n');
   git(root, 'add', 'a.txt');
   git(root, 'commit', '-q', '-m', 'chore: seed');
@@ -26,7 +26,7 @@ function repo(branch) {
 }
 const commit = (root, ...extra) => spawnSync(process.execPath,
   [TOOLS, 'commit', 'fix(test): change a', ...extra, '--files', 'a.txt'],
-  { env: { ...process.env, RCODE_PROJECT_ROOT: root }, encoding: 'utf8' });
+  { env: { ...process.env, ORVA_PROJECT_ROOT: root }, encoding: 'utf8' });
 
 test('P0-05-C01: commit on main is refused and nothing is committed', () => {
   const root = repo('main');
@@ -47,7 +47,7 @@ test('explicit consent records an event', () => {
   const root = repo('master');
   const r = commit(root, '--allow-protected-branch');
   assert.strictEqual(r.status, 0, r.stderr);
-  const ev = fs.readFileSync(path.join(root, '.rcode', 'consent-events.jsonl'), 'utf8');
+  const ev = fs.readFileSync(path.join(root, '.orva', 'consent-events.jsonl'), 'utf8');
   assert.match(ev, /protected-branch-commit/);
 });
 
@@ -59,6 +59,6 @@ test('P0-05-C06: detached HEAD is refused', () => {
 
 test('workflow.protected_branches override is honoured', () => {
   const root = repo('release');
-  fs.writeFileSync(path.join(root, '.rcode', 'config.yaml'), 'workflow:\n  protected_branches: release,prod\n');
+  fs.writeFileSync(path.join(root, '.orva', 'config.yaml'), 'workflow:\n  protected_branches: release,prod\n');
   assert.notStrictEqual(commit(root).status, 0);
 });

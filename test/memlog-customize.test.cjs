@@ -4,7 +4,7 @@
  *
  * memlog: decisions were recorded manually at the end of a session, so anything
  * decided in between vanished on the next /clear or resume.
- * customize: customising rcode meant editing installed files, which the
+ * customize: customising orva meant editing installed files, which the
  * installer regenerates — the edit worked until the next update, silently.
  */
 const { test } = require('node:test');
@@ -13,11 +13,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const memlog = require(path.resolve(__dirname, '../rcode/bin/lib/memlog.cjs'));
-const customize = require(path.resolve(__dirname, '../rcode/bin/lib/customize.cjs'));
+const memlog = require(path.resolve(__dirname, '../orva/bin/lib/memlog.cjs'));
+const customize = require(path.resolve(__dirname, '../orva/bin/lib/customize.cjs'));
 
 function tmp(sub) {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rcode-mc-'));
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'orva-mc-'));
   const p = path.join(d, sub);
   fs.mkdirSync(p, { recursive: true });
   return p;
@@ -57,29 +57,29 @@ test('a pipe in the text cannot break the memlog table', () => {
 });
 
 test('customize returns an empty block when nothing is overridden', () => {
-  const rcodeDir = tmp('.rcode');
-  const r = customize.resolve(rcodeDir, 'plan');
+  const orvaDir = tmp('.orva');
+  const r = customize.resolve(orvaDir, 'plan');
   assert.equal(r.has_overrides, false);
   assert.equal(r.block, '', 'callers must never special-case the empty result');
 });
 
 test('customize layers team before user', () => {
-  const rcodeDir = tmp('.rcode');
-  fs.mkdirSync(path.join(rcodeDir, 'custom'), { recursive: true });
-  fs.writeFileSync(path.join(rcodeDir, 'custom', 'plan.md'), 'team rule');
-  fs.writeFileSync(path.join(rcodeDir, 'custom', 'plan.user.md'), 'personal rule');
-  const r = customize.resolve(rcodeDir, 'plan');
+  const orvaDir = tmp('.orva');
+  fs.mkdirSync(path.join(orvaDir, 'custom'), { recursive: true });
+  fs.writeFileSync(path.join(orvaDir, 'custom', 'plan.md'), 'team rule');
+  fs.writeFileSync(path.join(orvaDir, 'custom', 'plan.user.md'), 'personal rule');
+  const r = customize.resolve(orvaDir, 'plan');
   assert.deepEqual(r.layers.map(l => l.kind), ['team', 'user']);
   assert.ok(r.block.indexOf('team rule') < r.block.indexOf('personal rule'), 'team first, user last');
 });
 
 test('customize list distinguishes team-only from both layers', () => {
-  const rcodeDir = tmp('.rcode');
-  fs.mkdirSync(path.join(rcodeDir, 'custom'), { recursive: true });
-  fs.writeFileSync(path.join(rcodeDir, 'custom', 'plan.md'), 'x');
-  fs.writeFileSync(path.join(rcodeDir, 'custom', 'execute.md'), 'x');
-  fs.writeFileSync(path.join(rcodeDir, 'custom', 'execute.user.md'), 'x');
-  const l = customize.list(rcodeDir);
+  const orvaDir = tmp('.orva');
+  fs.mkdirSync(path.join(orvaDir, 'custom'), { recursive: true });
+  fs.writeFileSync(path.join(orvaDir, 'custom', 'plan.md'), 'x');
+  fs.writeFileSync(path.join(orvaDir, 'custom', 'execute.md'), 'x');
+  fs.writeFileSync(path.join(orvaDir, 'custom', 'execute.user.md'), 'x');
+  const l = customize.list(orvaDir);
   const byName = Object.fromEntries(l.overrides.map(o => [o.name, o.kinds]));
   assert.deepEqual(byName.plan, ['team']);
   assert.deepEqual(byName.execute, ['team', 'user']);

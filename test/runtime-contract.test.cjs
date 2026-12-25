@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const lib = path.join(__dirname, '..', 'rcode', 'bin', 'lib');
+const lib = path.join(__dirname, '..', 'orva', 'bin', 'lib');
 const L = require(path.join(lib, 'run-ledger.cjs'));
 const Lease = require(path.join(lib, 'run-lease.cjs'));
 const R = require(path.join(lib, 'runtime-contract.cjs'));

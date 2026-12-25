@@ -1,65 +1,65 @@
-# rcode — Code Owners
+# orva — Code Owners
 #
 # Routes PR reviews to the right person automatically. Each rule matches
 # a path pattern; only listed owners can approve changes to those paths.
 #
-# When rcode GitHub teams are created, replace @hanzlahabib with
-# @rcode-org/<team> (e.g. @rcode-org/pm-team for rcode-hussain-pm).
+# When orva GitHub teams are created, replace @hanzlahabib with
+# @orva-org/<team> (e.g. @orva-org/pm-team for orva-hussain-pm).
 #
 # Catch-all fallback (last rule) points to the repo maintainer.
 
 # -------- Role-specific agent skills --------
 
-/rcode/skills/agents/hussain-pm/         @hanzlahabib
-/rcode/skills/agents/hussain-sm/         @hanzlahabib
-/rcode/skills/agents/raees-orchestrator/ @hanzlahabib
+/orva/skills/agents/hussain-pm/         @hanzlahabib
+/orva/skills/agents/hussain-sm/         @hanzlahabib
+/orva/skills/agents/raees-orchestrator/ @hanzlahabib
 
-/rcode/skills/agents/waleed-architect/   @hanzlahabib
-/rcode/skills/agents/ahmed-hassani-director/ @hanzlahabib
-/rcode/skills/agents/nasser-eng-manager/ @hanzlahabib
+/orva/skills/agents/waleed-architect/   @hanzlahabib
+/orva/skills/agents/ahmed-hassani-director/ @hanzlahabib
+/orva/skills/agents/nasser-eng-manager/ @hanzlahabib
 
-/rcode/skills/agents/layla-designer/     @hanzlahabib
-/rcode/skills/agents/zahra-branding/     @hanzlahabib
+/orva/skills/agents/layla-designer/     @hanzlahabib
+/orva/skills/agents/zahra-branding/     @hanzlahabib
 
-/rcode/skills/agents/yousef-backend/     @hanzlahabib
-/rcode/skills/agents/haitham-frontend/   @hanzlahabib
-/rcode/skills/agents/hanzla-engineer/    @hanzlahabib
-/rcode/skills/agents/zayd-ml/            @hanzlahabib
+/orva/skills/agents/yousef-backend/     @hanzlahabib
+/orva/skills/agents/haitham-frontend/   @hanzlahabib
+/orva/skills/agents/hanzla-engineer/    @hanzlahabib
+/orva/skills/agents/zayd-ml/            @hanzlahabib
 
-/rcode/skills/agents/fatima-qa/          @hanzlahabib
-/rcode/skills/agents/noor-writer/        @hanzlahabib
+/orva/skills/agents/fatima-qa/          @hanzlahabib
+/orva/skills/agents/noor-writer/        @hanzlahabib
 
-/rcode/skills/agents/sadiq-analyst/      @hanzlahabib
-/rcode/skills/agents/mariam-marketing/   @hanzlahabib
-/rcode/skills/agents/majlis-council/     @hanzlahabib
+/orva/skills/agents/sadiq-analyst/      @hanzlahabib
+/orva/skills/agents/mariam-marketing/   @hanzlahabib
+/orva/skills/agents/majlis-council/     @hanzlahabib
 
 # -------- Action skills by stage (PRDs, architecture, sprint, dev) --------
 
 # 1-analysis — discovery, research, market, PRFAQ, product-brief
-/rcode/skills/actions/1-analysis/        @hanzlahabib
+/orva/skills/actions/1-analysis/        @hanzlahabib
 
 # 2-plan — PRD, epics/stories, milestone, UX design, architecture
-/rcode/skills/actions/2-plan/            @hanzlahabib
+/orva/skills/actions/2-plan/            @hanzlahabib
 
 # 3-solutioning — architecture decisions, research phase, solution design
-/rcode/skills/actions/3-solutioning/     @hanzlahabib
+/orva/skills/actions/3-solutioning/     @hanzlahabib
 
 # 4-implementation — dev-story, sprint-planning, code review, QA
-/rcode/skills/actions/4-implementation/  @hanzlahabib
+/orva/skills/actions/4-implementation/  @hanzlahabib
 
 # -------- Shared rules (cross-cutting) --------
 # Changes here affect ALL skills; require extra scrutiny.
-/rcode/skills/_shared/                   @hanzlahabib
+/orva/skills/_shared/                   @hanzlahabib
 
 # -------- Core infrastructure --------
-/rcode/bin/                              @hanzlahabib
+/orva/bin/                              @hanzlahabib
 /cli/                                    @hanzlahabib
 /.github/                                @hanzlahabib
-/rcode/workflows/                        @hanzlahabib
-/rcode/commands/                         @hanzlahabib
+/orva/workflows/                        @hanzlahabib
+/orva/commands/                         @hanzlahabib
 
 # -------- Brain content layer (v2.0) --------
-/rcode/brain/                            @hanzlahabib
+/orva/brain/                            @hanzlahabib
 
 # -------- Catch-all --------
 *                                         @hanzlahabib

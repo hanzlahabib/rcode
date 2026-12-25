@@ -1,24 +1,24 @@
-# rcode Brand Guide
+# orva Brand Guide
 
-This document defines the voice, naming, and brand vocabulary for rcode. It is the single source of truth for tone and convention across skills, commands, agents, and docs.
+This document defines the voice, naming, and brand vocabulary for orva. It is the single source of truth for tone and convention across skills, commands, agents, and docs.
 
 ---
 
-## What rcode is
+## What orva is
 
-> **rcode is the memory bank for AI-driven SaaS teams — your project's context, structured, visible, and never lost.**
+> **orva is the memory bank for AI-driven SaaS teams — your project's context, structured, visible, and never lost.**
 
-Built by rcode. Designed for solo devs, startup teams, and SaaS builders who have lived the pain of:
+Built by orva. Designed for solo devs, startup teams, and SaaS builders who have lived the pain of:
 - AI agents losing context mid-project
 - Onboarding a teammate who has no idea what was decided three sprints ago
 - Late client requirements derailing delivery
 - MVPs that work but can't be revamped without rewriting from scratch
 
-## What rcode is not
+## What orva is not
 
-- It is not a methodology. Use rcode alongside whatever planning approach fits your team.
-- It is not rcode-only. The named primitives (Memory Bank, Majlis, Diwan, Dalil, Distillate) are brand vocabulary, like Linear's "Cycles" or Notion's "Blocks". Anyone can use them.
-- It is not a generic agentic toolkit. rcode is opinionated about persistent memory, distinctive personas, and phase clarity.
+- It is not a methodology. Use orva alongside whatever planning approach fits your team.
+- It is not orva-only. The named primitives (Memory Bank, Majlis, Diwan, Dalil, Distillate) are brand vocabulary, like Linear's "Cycles" or Notion's "Blocks". Anyone can use them.
+- It is not a generic agentic toolkit. orva is opinionated about persistent memory, distinctive personas, and phase clarity.
 
 ---
 
@@ -38,14 +38,14 @@ Built by rcode. Designed for solo devs, startup teams, and SaaS builders who hav
 
 | Surface | Pattern | Example |
 |---|---|---|
-| Skill name (folder + frontmatter) | `rcode-<verb>-<noun>` | `rcode-auth-audit`, `rcode-deploy-unify` |
-| Slash command | `/rcode-<name>` | `/rcode-plan`, `/rcode-council` |
-| Persona ID (in `team.yaml`) | Distinctive name with `rcode-` prefix retained for compatibility | `rcode-sadiq`, `rcode-waleed`, `rcode-fatima` |
+| Skill name (folder + frontmatter) | `orva-<verb>-<noun>` | `orva-auth-audit`, `orva-deploy-unify` |
+| Slash command | `/orva-<name>` | `/orva-plan`, `/orva-council` |
+| Persona ID (in `team.yaml`) | Distinctive name with `orva-` prefix retained for compatibility | `orva-sadiq`, `orva-waleed`, `orva-fatima` |
 | Persona display name | Original Arabic + Latin | "Sadiq (صادق)", "Dalil (دليل)" |
 | Concept / primitive | TitleCase brand term | Memory Bank, Distillate, Majlis, Diwan |
 | Doc files | `kebab-case.md` | `BRAND.md`, `MEMORY_BANK.md`, `MIGRATIONS.md` |
 
-**Why personas keep `rcode-` prefix in IDs:** the dashboard scanner reads `team.yaml` and renders persona pages by ID. Renaming IDs would break the dashboard. Display names and skill folders use the new vocabulary; IDs stay for compatibility.
+**Why personas keep `orva-` prefix in IDs:** the dashboard scanner reads `team.yaml` and renders persona pages by ID. Renaming IDs would break the dashboard. Display names and skill folders use the new vocabulary; IDs stay for compatibility.
 
 ---
 
@@ -53,13 +53,13 @@ Built by rcode. Designed for solo devs, startup teams, and SaaS builders who hav
 
 | Term | Meaning |
 |---|---|
-| **Memory Bank** | The structured, checked-in `.rcode/memory/` directory that stores project context, decisions, incidents, and people. The differentiator. |
+| **Memory Bank** | The structured, checked-in `.orva/memory/` directory that stores project context, decisions, incidents, and people. The differentiator. |
 | **Distillate** | A token-optimised, lossless compression of one or more documents, suitable for fast LLM context loading. |
 | **Majlis** (مجلس) | The multi-perspective consulting council. Convenes specialists, surfaces dissent, synthesises a recommendation. |
 | **Diwan** (ديوان) | The view-only dashboard that visualises Memory Bank, phases, decisions, and project state. |
 | **Dalil** (دليل) | The codebase scout. Reports honestly on what's in the repo, with explicit scan-scope disclosure. |
 | **Phase** | A unit of work in `1-analysis / 2-plan / 3-solutioning / 4-implementation` flow. |
-| **Persona** | A named character with a defined engineering role. Personas have voice; rcode skills underneath are universal. |
+| **Persona** | A named character with a defined engineering role. Personas have voice; orva skills underneath are universal. |
 
 ---
 
@@ -111,9 +111,9 @@ All personas stay. None are dropped. Each has a clear engineering or org-pattern
 | **Dalil (دليل)** | Codebase Scout | Repo discovery, structured codebase audits |
 | **Raees (رئيس)** | Project Orchestrator | Dispatching work to specialists, sequencing phases |
 
-Majlis, Dalil, and Raees are not registered as first-class agents — they live as skills (`rcode-majlis-council`, `rcode-dalil-scout`, `rcode-raees-orchestrator`) that compose the 16 named personas above.
+Majlis, Dalil, and Raees are not registered as first-class agents — they live as skills (`orva-majlis-council`, `orva-dalil-scout`, `orva-raees-orchestrator`) that compose the 16 named personas above.
 
-The 16 named personas above plus 29 functional sub-agents (planner, executor, verifier, debugger, code-fixer, the auditor family, etc.) make up the 45 entries in `team.yaml`. Functional sub-agents are utility, not personas — they have no Arabic name and are invoked by workflows, not by `/rcode-discuss` or `/rcode-council`.
+The 16 named personas above plus 29 functional sub-agents (planner, executor, verifier, debugger, code-fixer, the auditor family, etc.) make up the 45 entries in `team.yaml`. Functional sub-agents are utility, not personas — they have no Arabic name and are invoked by workflows, not by `/orva-discuss` or `/orva-council`.
 
 ---
 

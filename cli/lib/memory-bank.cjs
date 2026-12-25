@@ -1,18 +1,18 @@
 /**
  * Memory bank freshness detection.
  *
- * The .rcode/context/ directory is the project's "memory bank" — a lean
- * brief and a fuller project-brief that every rcode workflow reads at
+ * The .orva/context/ directory is the project's "memory bank" — a lean
+ * brief and a fuller project-brief that every orva workflow reads at
  * runtime. If these files go stale (code changed, deps updated, new
  * directories appeared), every agent gets outdated context and their
  * answers degrade silently.
  *
  * This module detects staleness programmatically by comparing a project
  * fingerprint (git HEAD, package manifest hash, top-level structure hash)
- * against one stored in .rcode/state.json at the last /rcode-init run.
+ * against one stored in .orva/state.json at the last /orva-init run.
  *
  * It is intentionally READ-ONLY + write-fingerprint. The actual scan and
- * rewrite of the memory bank is done by Claude when /rcode-init runs —
+ * rewrite of the memory bank is done by Claude when /orva-init runs —
  * this library only tells callers WHEN to refresh, not HOW.
  */
 
@@ -175,7 +175,7 @@ function computeFingerprint(cwd) {
 // ---------- State.json I/O ----------
 
 function stateFilePath(cwd) {
-  return path.join(cwd, '.rcode', 'state.json');
+  return path.join(cwd, '.orva', 'state.json');
 }
 
 function readState(cwd) {
@@ -190,8 +190,8 @@ function readState(cwd) {
 }
 
 /**
- * Persist the init fingerprint into .rcode/state.json under `memory_bank`.
- * Called by /rcode-init (via rcode context --refresh) after a scan
+ * Persist the init fingerprint into .orva/state.json under `memory_bank`.
+ * Called by /orva-init (via orva context --refresh) after a scan
  * rewrites context/active.md + context/project-brief.md.
  */
 function writeFingerprint(cwd) {
@@ -232,8 +232,8 @@ function checkStaleness(cwd) {
   const current = computeFingerprint(cwd);
   const stored = readFingerprint(cwd);
 
-  const activePath = path.join(cwd, '.rcode/context/active.md');
-  const briefPath = path.join(cwd, '.rcode/context/project-brief.md');
+  const activePath = path.join(cwd, '.orva/context/active.md');
+  const briefPath = path.join(cwd, '.orva/context/project-brief.md');
   const context_files = {
     active: fs.existsSync(activePath),
     brief: fs.existsSync(briefPath),
@@ -243,7 +243,7 @@ function checkStaleness(cwd) {
   if (!context_files.active && !context_files.brief) {
     return {
       status: 'never',
-      reasons: ['memory bank has never been initialized — run /rcode-init'],
+      reasons: ['memory bank has never been initialized — run /orva-init'],
       current,
       stored,
       context_files,
@@ -253,8 +253,8 @@ function checkStaleness(cwd) {
   // Partially-present: one file exists but not the other.
   if (!context_files.active || !context_files.brief) {
     const missing = [];
-    if (!context_files.active) missing.push('.rcode/context/active.md');
-    if (!context_files.brief) missing.push('.rcode/context/project-brief.md');
+    if (!context_files.active) missing.push('.orva/context/active.md');
+    if (!context_files.brief) missing.push('.orva/context/project-brief.md');
     return {
       status: 'stale',
       reasons: [`incomplete memory bank — missing: ${missing.join(', ')}`],
@@ -269,7 +269,7 @@ function checkStaleness(cwd) {
   if (!stored) {
     return {
       status: 'stale',
-      reasons: ['run /rcode-init in your editor to populate project context'],
+      reasons: ['run /orva-init in your editor to populate project context'],
       current,
       stored,
       context_files,

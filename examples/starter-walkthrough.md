@@ -1,4 +1,4 @@
-# rcode — Starter Example
+# orva — Starter Example
 
 This walkthrough takes you from an empty directory to a planned sprint in ~10 minutes.
 
@@ -8,21 +8,21 @@ This walkthrough takes you from an empty directory to a planned sprint in ~10 mi
 - Git
 - Claude Code (or compatible agent)
 
-## 1. Install rcode
+## 1. Install orva
 
 ```bash
-npx @hanzlaa/rcode install
+npx orva install
 ```
 
 ## 2. Initialize the project
 
-Always start with `/rcode-init` — it is the single entry point:
+Always start with `/orva-init` — it is the single entry point:
 
 ```
-/rcode-init employee leave tracker for an Omani government ministry
+/orva-init employee leave tracker for an Omani government ministry
 ```
 
-`/rcode-init` detects this is a fresh project and routes into `/rcode-new-project` for you. The agent asks 5–10 questions about scope, users, constraints, then produces:
+`/orva-init` detects this is a fresh project and routes into `/orva-new-project` for you. The agent asks 5–10 questions about scope, users, constraints, then produces:
 - `.planning/PROJECT.md` — project definition
 - `.planning/REQUIREMENTS.md` — categorized requirements
 - `.planning/ROADMAP.md` — phased execution plan
@@ -30,7 +30,7 @@ Always start with `/rcode-init` — it is the single entry point:
 ## 3. Plan the first sprint
 
 ```
-/rcode-plan 01
+/orva-plan 01
 ```
 
 Produces `.planning/phases/01-*/SPRINT.md` with stories, acceptance criteria, and dependency waves.
@@ -38,7 +38,7 @@ Produces `.planning/phases/01-*/SPRINT.md` with stories, acceptance criteria, an
 ## 4. Execute the sprint
 
 ```
-/rcode-execute 01
+/orva-execute 01
 ```
 
 The executor agent works through each story — writes code, runs tests, commits atomically.
@@ -46,13 +46,13 @@ The executor agent works through each story — writes code, runs tests, commits
 ## 5. Check status
 
 ```
-/rcode-status
+/orva-status
 ```
 
 Shows progress, blockers, and next actions.
 
 ## What's next?
 
-- `/rcode-review` — review changes before merging
-- `/rcode-sprint-status` — detailed sprint progress
-- `/rcode-retrospective` — run a retro after the sprint
+- `/orva-review` — review changes before merging
+- `/orva-sprint-status` — detailed sprint progress
+- `/orva-retrospective` — run a retro after the sprint

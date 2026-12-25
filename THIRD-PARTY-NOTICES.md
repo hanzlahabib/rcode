@@ -1,6 +1,6 @@
 # Third-party notices
 
-The published CLI (`dist/rcode.js`) inlines the packages below. Their licence texts are reproduced verbatim from the installed package versions, as their licences require. Generated from the exact bundled set (esbuild metafile); regenerate when dependencies change.
+The published CLI (`dist/orva.js`) inlines the packages below. Their licence texts are reproduced verbatim from the installed package versions, as their licences require. Generated from the exact bundled set (esbuild metafile); regenerate when dependencies change.
 
 ## @clack/core@0.4.1
 
@@ -711,7 +711,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Methodology ported into rcode skills (MIT)
+## Methodology ported into orva skills (MIT)
 
 See ATTRIBUTION.md for the list of ported skills. The upstream MIT licence requires its copyright and permission notice to accompany copies and substantial portions. The text below was compared on 2026-11-27 with the upstream repository's LICENSE file (raw file, HTTP 200): the copyright line matches and the body is the standard MIT text. That comparison was relayed by a fetch tool, not diffed byte-for-byte, so re-check against the upstream file before a public release. The upstream file also carries a short contributors pointer and a trademark notice, reproduced here.
 

@@ -28,7 +28,7 @@ function systemNotify(storyId) {
   try {
     new window.Notification('Agent waiting for input', {
       body: 'Session ' + storyId + ' is blocked on a question.',
-      tag: 'rcode-blocked-' + storyId, // dedupe: re-fires replace, not stack
+      tag: 'orva-blocked-' + storyId, // dedupe: re-fires replace, not stack
     });
   } catch { /* notification constructor can throw in some embeds — ignore */ }
 }

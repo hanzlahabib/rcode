@@ -1,7 +1,7 @@
 /**
  * Parity test: do.md persona-alias table vs team.yaml agent registry.
  *
- * Every rcode-* agent ID referenced in the do.md alias table must exist in
+ * Every orva-* agent ID referenced in the do.md alias table must exist in
  * team.yaml. Catches the "added agent to team.yaml but forgot do.md" drift
  * described in issue #552.
  *
@@ -17,22 +17,22 @@ const ROOT = path.resolve(__dirname, '..');
 // The persona alias table moved out of the router (do.md) into a reference that
 // is read on demand, so the parity check follows it there. The table content is
 // unchanged; only its location moved (token diet, #1103).
-const DO_MD = path.join(ROOT, 'rcode', 'references', 'do-persona.md');
-const TEAM_YAML = path.join(ROOT, 'rcode', 'team.yaml');
+const DO_MD = path.join(ROOT, 'orva', 'references', 'do-persona.md');
+const TEAM_YAML = path.join(ROOT, 'orva', 'team.yaml');
 
 function teamAgentIds(text) {
   const ids = new Set();
   for (const line of text.split('\n')) {
-    const m = line.match(/^\s*-\s+id:\s*(rcode-\S+)/);
+    const m = line.match(/^\s*-\s+id:\s*(orva-\S+)/);
     if (m) ids.add(m[1].trim());
   }
   return ids;
 }
 
 function doMdAgentRefs(text) {
-  // Match table rows like: | ... | rcode-sadiq |
+  // Match table rows like: | ... | orva-sadiq |
   const ids = new Set();
-  const re = /\|\s*(rcode-[\w-]+)\s*\|/g;
+  const re = /\|\s*(orva-[\w-]+)\s*\|/g;
   let m;
   while ((m = re.exec(text)) !== null) {
     ids.add(m[1].trim());
@@ -45,7 +45,7 @@ test('do.md and team.yaml both exist', () => {
   assert.ok(fs.existsSync(TEAM_YAML), `Missing: ${TEAM_YAML}`);
 });
 
-test('every rcode-* agent in do.md persona table exists in team.yaml', () => {
+test('every orva-* agent in do.md persona table exists in team.yaml', () => {
   const doText = fs.readFileSync(DO_MD, 'utf8');
   const teamText = fs.readFileSync(TEAM_YAML, 'utf8');
 
@@ -57,6 +57,6 @@ test('every rcode-* agent in do.md persona table exists in team.yaml', () => {
     missing,
     [],
     `do.md references agents not in team.yaml:\n  ${missing.join('\n  ')}\n` +
-    `Add them to rcode/team.yaml or fix the do.md alias table.`
+    `Add them to orva/team.yaml or fix the do.md alias table.`
   );
 });

@@ -1,0 +1,9 @@
+# orva v2 install manifest
+version: 4.0.0
+installDate: 2026-05-25T07:24:54.993Z
+modules:
+  - core
+  - discovery
+  - execution
+ides:
+  - claude-code

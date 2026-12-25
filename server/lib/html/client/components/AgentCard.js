@@ -69,7 +69,7 @@ export function AgentCard({ agent, meta, onOpen }) {
 
 // ---- Detail drawer ----
 export function AgentDrawer({ agent, meta, prompt, onClose }) {
-  const filePath = agent.file ? 'rcode/agents/' + agent.file : null;
+  const filePath = agent.file ? 'orva/agents/' + agent.file : null;
 
   function copyPath() {
     navigator.clipboard.writeText(filePath).then(() => {

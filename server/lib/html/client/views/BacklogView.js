@@ -23,7 +23,7 @@ export function BacklogView() {
         ? html`
           <div class="empty">
             No phases waiting in the backlog.
-            <${CmdHint} cmd="/rcode-add-phase" desc="Queue up new work"/>
+            <${CmdHint} cmd="/orva-add-phase" desc="Queue up new work"/>
           </div>
         `
         : html`

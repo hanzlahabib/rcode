@@ -18,7 +18,7 @@ test('install help lists gemini as planned/not implemented, not as a live Instal
   );
   assert.doesNotMatch(
     helpBlock,
-    /^\s*gemini:\s+target\/\.gemini\/rcode\/\s+Gemini CLI commands/m,
+    /^\s*gemini:\s+target\/\.gemini\/orva\/\s+Gemini CLI commands/m,
   );
 });
 

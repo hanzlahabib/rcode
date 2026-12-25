@@ -120,7 +120,7 @@ test('POST /api/run non-cmd session with slash command → not 403', async () =>
   const r = await request({
     method: 'POST', path: '/api/run',
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
-  }, JSON.stringify({ storyId: 'phase-3', cmd: '/rcode-dev-story phase-3' }));
+  }, JSON.stringify({ storyId: 'phase-3', cmd: '/orva-dev-story phase-3' }));
   assert.notStrictEqual(r.status, 403);
 });
 

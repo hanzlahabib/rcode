@@ -1,21 +1,21 @@
 /**
- * rcode set-mode — toggle the communication mode.
+ * orva set-mode — toggle the communication mode.
  *
- * Thin wrapper over `rcode config communication_mode <value>` with
+ * Thin wrapper over `orva config communication_mode <value>` with
  * inline explanations of what each mode changes. Supports the same
  * typo suggestions as the underlying config setter.
  *
  * Usage:
- *   rcode set-mode                show current mode + explanation
- *   rcode set-mode guided         switch to guided (ask at gates)
- *   rcode set-mode yolo           switch to yolo (skip menus, trust defaults)
+ *   orva set-mode                show current mode + explanation
+ *   orva set-mode guided         switch to guided (ask at gates)
+ *   orva set-mode yolo           switch to yolo (skip menus, trust defaults)
  *
  * Affects:
  *   - Workflow step files ("halt at menu" vs "pick default and continue")
- *   - /rcode-kickoff next-step menu (interactive vs auto-continue)
+ *   - /orva-kickoff next-step menu (interactive vs auto-continue)
  *   - github-sync confirmation prompts (yolo still requires --force-yolo
  *     for github mutations — see docs/adr/0001-github-sync-as-cli.md)
- *   - /rcode-pause and /rcode-resume (yolo skips the confirmation prompt
+ *   - /orva-pause and /orva-resume (yolo skips the confirmation prompt
  *     on resume; guided always asks)
  *   - All agent skill files that read communication_mode from config
  */
@@ -41,21 +41,21 @@ const MODE_DESCRIPTIONS = {
 
 module.exports = function setMode(args) {
   const cwd = process.cwd();
-  const rcodeDir = path.join(cwd, '.rcode');
+  const orvaDir = path.join(cwd, '.orva');
 
-  if (!fs.existsSync(rcodeDir)) {
-    console.error(`❌ No .rcode/ directory found in ${cwd}`);
-    console.error(`   Run 'rcode install' first.`);
+  if (!fs.existsSync(orvaDir)) {
+    console.error(`❌ No .orva/ directory found in ${cwd}`);
+    console.error(`   Run 'orva install' first.`);
     process.exit(1);
   }
 
   const requested = args[0];
 
   if (requested === '--help' || requested === '-h') {
-    console.log(`Usage: rcode set-mode [<mode>]`);
+    console.log(`Usage: orva set-mode [<mode>]`);
     console.log();
-    console.log(`  rcode set-mode               show current mode + explanation`);
-    console.log(`  rcode set-mode <mode>        switch to mode <mode>`);
+    console.log(`  orva set-mode               show current mode + explanation`);
+    console.log(`  orva set-mode <mode>        switch to mode <mode>`);
     console.log();
     console.log(`Available modes: ${[...VALID_COMMUNICATION_MODES].join(', ')}`);
     process.exit(0);
@@ -72,7 +72,7 @@ module.exports = function setMode(args) {
       console.log(`     ${MODE_DESCRIPTIONS[mode]}`);
       console.log();
     }
-    console.log(`Usage: rcode set-mode <${[...VALID_COMMUNICATION_MODES].join('|')}>`);
+    console.log(`Usage: orva set-mode <${[...VALID_COMMUNICATION_MODES].join('|')}>`);
     console.log();
     return;
   }

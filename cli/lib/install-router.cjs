@@ -1,6 +1,6 @@
 /**
  * cli/lib/install-router.cjs — global slash-router install: copies command
- * bodies + router script to ~/.rcode/, wires per-CLI prompt-submit hooks
+ * bodies + router script to ~/.orva/, wires per-CLI prompt-submit hooks
  * (Codex, Antigravity), and installs Codex-native skills.
  *
  * Split out of cli/install.js (#1066 Phase 1) — mechanical move, no
@@ -14,13 +14,13 @@ const { ok, warn, PACKAGE_ROOT, SOURCE_ROOT } = require('./install-shared.cjs');
 const { ensureDir } = require('./install-scaffold.cjs');
 const { walkFiles } = require('./install-plan.cjs');
 
-// Shared: copy every command body to ~/.rcode/slash-commands/<name>.md and the
-// router script to ~/.rcode/bin/. A fixed home-dir location lets the hook read
+// Shared: copy every command body to ~/.orva/slash-commands/<name>.md and the
+// router script to ~/.orva/bin/. A fixed home-dir location lets the hook read
 // commands regardless of the user's cwd. Idempotent (plain overwrite).
 function installSlashRouterCommands(opts) {
   const home = homedir();
-  const cmdDestDir = path.join(home, '.rcode', 'slash-commands');
-  const binDestDir = path.join(home, '.rcode', 'bin');
+  const cmdDestDir = path.join(home, '.orva', 'slash-commands');
+  const binDestDir = path.join(home, '.orva', 'bin');
   ensureDir(cmdDestDir);
   ensureDir(binDestDir);
 
@@ -32,12 +32,12 @@ function installSlashRouterCommands(opts) {
     copied++;
   }
 
-  const routerSrc = path.join(PACKAGE_ROOT, 'cli', 'rcode-slash-router.cjs');
-  const routerDest = path.join(binDestDir, 'rcode-slash-router.cjs');
+  const routerSrc = path.join(PACKAGE_ROOT, 'cli', 'orva-slash-router.cjs');
+  const routerDest = path.join(binDestDir, 'orva-slash-router.cjs');
   fs.copyFileSync(routerSrc, routerDest);
 
   if (opts && opts.global !== 'silent') {
-    console.log('  ' + ok(`Slash-router: ${copied} command bodies → ~/.rcode/slash-commands/ + router → ~/.rcode/bin/`));
+    console.log('  ' + ok(`Slash-router: ${copied} command bodies → ~/.orva/slash-commands/ + router → ~/.orva/bin/`));
   }
   return routerDest;
 }
@@ -45,7 +45,7 @@ function installSlashRouterCommands(opts) {
 // The absolute command a hook entry runs. Matched by substring for idempotency
 // and for removal on uninstall — keep the basename stable.
 function slashRouterHookCommand() {
-  return `node "${path.join(homedir(), '.rcode', 'bin', 'rcode-slash-router.cjs')}"`;
+  return `node "${path.join(homedir(), '.orva', 'bin', 'orva-slash-router.cjs')}"`;
 }
 
 // Merge a prompt-submit hook entry into an existing CLI hooks JSON file without
@@ -68,7 +68,7 @@ function mergeSlashRouterHook(jsonPath, eventKey, command, label) {
 
   const already = root.hooks[eventKey].some(group =>
     Array.isArray(group?.hooks) &&
-    group.hooks.some(h => typeof h?.command === 'string' && h.command.includes('rcode-slash-router.cjs')),
+    group.hooks.some(h => typeof h?.command === 'string' && h.command.includes('orva-slash-router.cjs')),
   );
   if (already) {
     console.log('  ' + ok(`${label}: slash-router hook already present (idempotent).`));
@@ -87,17 +87,17 @@ function mergeSlashRouterHook(jsonPath, eventKey, command, label) {
 // `/skills`. Entries there are commonly symlinks into a shared ~/.agents/skills.
 //
 // This is a DIFFERENT surface from ~/.codex/prompts (slash commands) and from
-// AGENTS.md (instructions), and rcode targeted neither of the first two for
-// skills — so none of rcode's skills appeared in Codex at all. Codex has no
-// subagent concept, so rcode's agents cannot surface there in any form; skills
+// AGENTS.md (instructions), and orva targeted neither of the first two for
+// skills — so none of orva's skills appeared in Codex at all. Codex has no
+// subagent concept, so orva's agents cannot surface there in any form; skills
 // are the only place its capabilities can show up.
 function installCodexSkills(opts) {
   const home = homedir();
   const destRoot = path.join(home, '.codex', 'skills');
   ensureDir(destRoot);
 
-  // Source: every SKILL.md under rcode/skills/, installed as rcode-<name>/ to
-  // stay inside rcode's namespace and never collide with a user's own skills.
+  // Source: every SKILL.md under orva/skills/, installed as orva-<name>/ to
+  // stay inside orva's namespace and never collide with a user's own skills.
   const srcRoot = path.join(SOURCE_ROOT, 'skills');
   if (!fs.existsSync(srcRoot)) return 0;
 
@@ -106,7 +106,7 @@ function installCodexSkills(opts) {
     if (path.basename(skillFile) !== 'SKILL.md') continue;
     const skillDir = path.dirname(skillFile);
     const bare = path.basename(skillDir);
-    const name = bare.startsWith('rcode-') ? bare : `rcode-${bare}`;
+    const name = bare.startsWith('orva-') ? bare : `orva-${bare}`;
     const destDir = path.join(destRoot, name);
     ensureDir(destDir);
     // Copy the whole skill folder — references/, steps/, templates/ and the
@@ -121,7 +121,7 @@ function installCodexSkills(opts) {
   }
 
   if (opts && opts.global !== 'silent') {
-    console.log('  ' + ok(`Codex skills: ${written} → ~/.codex/skills/rcode-*/`));
+    console.log('  ' + ok(`Codex skills: ${written} → ~/.codex/skills/orva-*/`));
   }
   return written;
 }

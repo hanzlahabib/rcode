@@ -2,7 +2,7 @@
  * State digest (#948) + folded init fields (#949).
  *
  * #948 — plan-spawn-planner.md, research-phase.md, and plan-research-validation.md
- * instructed the researcher/planner subagents to Read the full .rcode/state.json
+ * instructed the researcher/planner subagents to Read the full .orva/state.json
  * via `{state_path}` in <files_to_read>. On a mature project that file carries
  * every completed phase's full sprint/story history (verified: 20/26 phases
  * complete in this repo's own state.json, ~91% of the file's bytes trimmed by
@@ -11,7 +11,7 @@
  * workflow prompts actually stopped requesting the raw file.
  *
  * Proof this guard is real (not tautological): before the fix, `git show
- * HEAD~1:rcode/workflows/plan-spawn-planner.md` (etc.) contains
+ * HEAD~1:orva/workflows/plan-spawn-planner.md` (etc.) contains
  * `- {state_path} (Project State)` in <files_to_read> — the exact pattern
  * FILES_TO_READ_STATE_RE matches. Running these assertions against that
  * content fails; run `git show <pre-fix-sha>:<path> | grep state_path` to
@@ -33,9 +33,9 @@ const { execFileSync } = require('node:child_process');
 const { makeTempDir, registerCleanup } = require('./helpers.cjs');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const WORKFLOWS_DIR = path.join(PROJECT_ROOT, 'rcode', 'workflows');
-const CLI_SRC = path.join(PROJECT_ROOT, 'rcode', 'bin', 'rcode-tools.cjs');
-const LIB_SRC = path.join(PROJECT_ROOT, 'rcode', 'bin', 'lib');
+const WORKFLOWS_DIR = path.join(PROJECT_ROOT, 'orva', 'workflows');
+const CLI_SRC = path.join(PROJECT_ROOT, 'orva', 'bin', 'orva-tools.cjs');
+const LIB_SRC = path.join(PROJECT_ROOT, 'orva', 'bin', 'lib');
 
 const { buildStateDigest } = require(path.join(LIB_SRC, 'state-digest.cjs'));
 
@@ -109,7 +109,7 @@ test('buildStateDigest caps recent_decisions and filters resolved blockers', () 
 });
 
 test('buildStateDigest is dramatically smaller than the raw file on this repo\'s own state.json', () => {
-  const raw = fs.readFileSync(path.join(PROJECT_ROOT, '.rcode', 'state.json'), 'utf8');
+  const raw = fs.readFileSync(path.join(PROJECT_ROOT, '.orva', 'state.json'), 'utf8');
   const state = JSON.parse(raw);
   const digest = buildStateDigest(state, state.current_plan ? undefined : undefined);
   // Use whatever the resolved active phase number is, matching cmdInit's own lookup.
@@ -157,12 +157,12 @@ test('plan.md Initialize step does not shell out to agent-skills or config-get c
   const initSection = text.slice(text.indexOf('## 1. Initialize'), text.indexOf('## 2.'));
   assert.doesNotMatch(
     initSection,
-    /rcode-tools\.cjs"\s+agent-skills/,
+    /orva-tools\.cjs"\s+agent-skills/,
     'plan.md Step 1 must not shell out to agent-skills — use agent_skills.* from init',
   );
   assert.doesNotMatch(
     initSection,
-    /rcode-tools\.cjs"\s+config-get\s+context_window/,
+    /orva-tools\.cjs"\s+config-get\s+context_window/,
     'plan.md Step 1 must not shell out to config-get context_window — use context_window from init',
   );
 });
@@ -171,7 +171,7 @@ test('research-phase.md does not shell out to agent-skills separately (#949)', (
   const text = readWorkflow('research-phase.md');
   assert.doesNotMatch(
     text,
-    /rcode-tools\.cjs"\s+agent-skills/,
+    /orva-tools\.cjs"\s+agent-skills/,
     'research-phase.md must use agent_skills.researcher from init instead of a separate agent-skills call',
   );
 });
@@ -181,27 +181,27 @@ test('research-phase.md does not shell out to agent-skills separately (#949)', (
 // ---------------------------------------------------------------------------
 
 function setupProject(t) {
-  const cwd = makeTempDir('rcode-state-digest-');
+  const cwd = makeTempDir('orva-state-digest-');
   registerCleanup(t, cwd);
 
-  fs.mkdirSync(path.join(cwd, '.rcode', 'bin', 'lib'), { recursive: true });
-  fs.mkdirSync(path.join(cwd, '.rcode', '_config'), { recursive: true });
-  fs.copyFileSync(CLI_SRC, path.join(cwd, '.rcode', 'bin', 'rcode-tools.cjs'));
+  fs.mkdirSync(path.join(cwd, '.orva', 'bin', 'lib'), { recursive: true });
+  fs.mkdirSync(path.join(cwd, '.orva', '_config'), { recursive: true });
+  fs.copyFileSync(CLI_SRC, path.join(cwd, '.orva', 'bin', 'orva-tools.cjs'));
   for (const file of fs.readdirSync(LIB_SRC)) {
-    fs.copyFileSync(path.join(LIB_SRC, file), path.join(cwd, '.rcode', 'bin', 'lib', file));
+    fs.copyFileSync(path.join(LIB_SRC, file), path.join(cwd, '.orva', 'bin', 'lib', file));
   }
 
   fs.writeFileSync(
-    path.join(cwd, '.rcode', '_config', 'agent-manifest.csv'),
+    path.join(cwd, '.orva', '_config', 'agent-manifest.csv'),
     'id,file,name,description,color\n'
-    + 'phase-researcher,.claude/agents/rcode-phase-researcher.md,rcode-phase-researcher,"Researcher",cyan\n'
-    + 'planner,.claude/agents/rcode-planner.md,rcode-planner,"Planner",cyan\n'
-    + 'sprint-checker,.claude/agents/rcode-sprint-checker.md,rcode-sprint-checker,"Checker",cyan\n',
+    + 'phase-researcher,.claude/agents/orva-phase-researcher.md,orva-phase-researcher,"Researcher",cyan\n'
+    + 'planner,.claude/agents/orva-planner.md,orva-planner,"Planner",cyan\n'
+    + 'sprint-checker,.claude/agents/orva-sprint-checker.md,orva-sprint-checker,"Checker",cyan\n',
   );
 
   fs.mkdirSync(path.join(cwd, '.planning', 'phases', '1-setup'), { recursive: true });
   fs.writeFileSync(
-    path.join(cwd, '.rcode', 'state.json'),
+    path.join(cwd, '.orva', 'state.json'),
     JSON.stringify({
       version: '1', project: 'demo', current_phase: 'Setup', current_plan: 1,
       phases: [{ number: '1', name: 'Setup', status: 'planned', sprints: [] }],
@@ -217,7 +217,7 @@ function setupProject(t) {
 }
 
 function runInit(cwd, args) {
-  const localCli = path.join(cwd, '.rcode', 'bin', 'rcode-tools.cjs');
+  const localCli = path.join(cwd, '.orva', 'bin', 'orva-tools.cjs');
   const raw = execFileSync('node', [localCli, ...args], { cwd, encoding: 'utf8' });
   return JSON.parse(raw);
 }
@@ -242,6 +242,6 @@ test('init sprint-plan returns agent_skills, context_window, and state_digest (#
 test('init sprint-plan agent_skills.planner matches standalone agent-skills output exactly', (t) => {
   const cwd = setupProject(t);
   const fromInit = runInit(cwd, ['init', 'sprint-plan', '1 build the setup phase']);
-  const standalone = runInit(cwd, ['agent-skills', 'rcode-planner']);
+  const standalone = runInit(cwd, ['agent-skills', 'orva-planner']);
   assert.deepStrictEqual(fromInit.agent_skills.planner, standalone);
 });
