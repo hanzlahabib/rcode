@@ -930,6 +930,20 @@ function writeInstallConfigAndState(opts, plan, configDir) {
   return { existedBefore };
 }
 
+// Upgrade from rcode, the name this tool had before orva: bring its state over and
+// retire the parts orva now replaces, so the roster is not loaded twice.
+function reportRcodeUpgrade(target) {
+  try {
+    const upgraded = upgradeFromRcode(target);
+    if (upgraded.state.length) console.log(ok(`Copied from .rcode/: ${upgraded.state.join(', ')} (originals kept)`));
+    if (upgraded.retired) console.log(ok(`Retired ${upgraded.retired} rcode-* files replaced by orva-*, backup in ${upgraded.backupDir}`));
+    if (upgraded.blocks.length) console.log(ok(`Removed old rcode sections from ${upgraded.blocks.join(', ')}`));
+    if (upgraded.overrides) console.log(ok(`Kept ${upgraded.overrides} skill on/off choices from settings.json under the new names`));
+  } catch (err) {
+    process.stderr.write(pc.yellow(`WARNING: upgrade from rcode incomplete: ${err?.message || err}`) + '\n');
+  }
+}
+
 /**
  * Print the post-install summary: swept/preserved counters, gitignore/
  * pre-commit-hook/guardrail-hooks/preferred-command-rule action lines,
@@ -1093,16 +1107,7 @@ function printInstallSummary(opts, report) {
     console.error('[install] installInner: failed to count installed agents/commands:', err?.message || err);
   }
 
-  // Upgrade from rcode, the name this tool had before orva: bring its state over and
-  // retire the parts orva now replaces, so the roster is not loaded twice.
-  try {
-    const upgraded = upgradeFromRcode(opts.target);
-    if (upgraded.state.length) console.log(ok(`Copied from .rcode/: ${upgraded.state.join(', ')} (originals kept)`));
-    if (upgraded.retired) console.log(ok(`Retired ${upgraded.retired} rcode-* files replaced by orva-*, backup in ${upgraded.backupDir}`));
-    if (upgraded.blocks.length) console.log(ok(`Removed old rcode sections from ${upgraded.blocks.join(', ')}`));
-  } catch (err) {
-    process.stderr.write(pc.yellow(`WARNING: upgrade from rcode incomplete: ${err?.message || err}`) + '\n');
-  }
+  reportRcodeUpgrade(opts.target);
 
   // Duplicate-namespace detection: warn when both orva-* and rihal-* entries exist.
   // Having both doubles the roster size with near-identical content.
@@ -1677,6 +1682,8 @@ async function installInner(opts) {
     } catch (err) {
       process.stderr.write(pc.yellow(`WARNING: native slash-command install skipped: ${err?.message || err}`) + '\n');
     }
+
+    reportRcodeUpgrade(opts.target);
 
     // Record what orva owns here so a later `--profile minimal --force` can
     // prune exactly these files and nothing the user added (#1114). Skills are

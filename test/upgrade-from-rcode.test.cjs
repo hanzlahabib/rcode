@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { upgradeFromRcode } = require('../cli/lib/upgrade-from-rcode.cjs');
 const { makeTempDir, cleanup } = require('./helpers.cjs');
 
@@ -82,4 +83,25 @@ test('only rcode hooks leave settings.json, and only once orva hooks are install
   const after = JSON.parse(p.read('.claude/settings.json'));
   assert.deepEqual(after.permissions, { deny: ['x'] });
   assert.deepEqual(after.hooks, { PreToolUse: [hook('mine.sh'), hook('node .orva/bin/orva-hooks.cjs a')] });
+});
+
+test('skills the user switched off stay off under the orva name', (t) => {
+  const p = project(t, { '.claude/settings.json': JSON.stringify({ model: 'x', skillOverrides: { 'rcode-seo-audit': 'off', 'rcode-do': 'on', 'orva-do': 'off', mine: 'off' } }) });
+  assert.equal(upgradeFromRcode(p.dir).overrides, 1);
+  assert.deepEqual(JSON.parse(p.read('.claude/settings.json')), {
+    model: 'x', skillOverrides: { 'rcode-seo-audit': 'off', 'rcode-do': 'on', 'orva-do': 'off', mine: 'off', 'orva-seo-audit': 'off' },
+  });
+  assert.equal(upgradeFromRcode(p.dir).overrides, 0);
+});
+
+test('a global install retires the rcode twins too', (t) => {
+  const p = project(t, { '.claude/agents/rcode-planner.md': 'old', '.rcode/state.json': '{"phase":4}' });
+  const cli = path.join(__dirname, '..', 'cli', 'index.js');
+  const run = spawnSync(process.execPath, [cli, 'install', '--global', '--yes', '--no-prompt', '--profile', 'minimal'], {
+    cwd: p.dir, env: { ...process.env, HOME: p.dir, USERPROFILE: p.dir }, encoding: 'utf8',
+  });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(p.has('.claude/agents/orva-planner.md'));
+  assert.ok(!p.has('.claude/agents/rcode-planner.md'));
+  assert.equal(p.read('.orva/state.json'), '{"phase":4}');
 });

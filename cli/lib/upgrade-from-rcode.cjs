@@ -124,6 +124,27 @@ function removeBlocks(target, backupDir) {
   return changed;
 }
 
+// A skill the user switched off must stay off under its new name.
+function carrySkillOverrides(target, backupDir) {
+  const file = path.join('.claude', 'settings.json');
+  const full = path.join(target, file);
+  if (!fs.existsSync(full)) return 0;
+  const text = fs.readFileSync(full, 'utf8');
+  if (!text.includes('"rcode-')) return 0;
+  const settings = JSON.parse(text);
+  const overrides = settings.skillOverrides ?? {};
+  const added = Object.keys(overrides).filter((name) => name.startsWith('rcode-') && !(toOrva(name) in overrides));
+  if (!added.length) return 0;
+  for (const name of added) overrides[toOrva(name)] = overrides[name];
+  const dest = path.join(backupDir, file);
+  if (!fs.existsSync(dest)) {
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, text);
+  }
+  writeFileAtomic(full, `${JSON.stringify(settings, null, 2)}\n`, { mode: fs.statSync(full).mode & 0o777 });
+  return added.length;
+}
+
 function upgradeFromRcode(target) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const backupDir = path.join(target, '.orva', 'backups', `rcode-${stamp}`);
@@ -131,6 +152,7 @@ function upgradeFromRcode(target) {
     state: copyState(target, backupDir),
     retired: retireTwins(target, backupDir),
     blocks: removeBlocks(target, backupDir),
+    overrides: carrySkillOverrides(target, backupDir),
     backupDir,
   };
 }
