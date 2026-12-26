@@ -1,0 +1,374 @@
+# Project Type Signals & Discovery Framework
+#
+# This file maps project signals (technology mentions, keywords) to project types,
+# defining which sections are required/skipped and what discovery questions drive
+# requirements gathering for each type.
+#
+# Usage in workflows: Load this YAML, detect project type from user input + file scan,
+# then adapt discovery questions and section requirements per type.
+
+api-backend:
+  display_name: "API / Backend Service"
+  signals:
+    - express
+    - fastapi
+    - flask
+    - django
+    - rails
+    - spring boot
+    - nestjs
+    - rest api
+    - graphql
+    - rpc
+    - microservice
+    - serverless
+    - lambda
+    - cloud function
+  required_sections:
+    - endpoints
+    - authentication
+    - authorization
+    - rate-limiting
+    - error-responses
+    - data-models
+    - versioning
+    - api-discoverability
+  skip_sections:
+    - ux-flows
+    - accessibility
+    - branding
+    - ui-components
+  discovery_questions:
+    - "What is the expected RPS (requests per second) at peak load?"
+    - "What authentication model? (API keys, OAuth2, JWT, mTLS)"
+    - "What is the production authentication strategy for interactive/human users — SSO/Entra/OAuth, local username+password, or magic link — and is any dev-only bypass explicitly scoped OUT of the phase that ships auth?"
+    - "Are there SLA requirements (uptime, latency targets)?"
+    - "What is your data retention policy?"
+    - "Do you need idempotency or exactly-once semantics?"
+    - "What deployment environment? (AWS, GCP, self-hosted)"
+    - "Is each endpoint mounted on the app router and reachable via a live request, with the route registry / OpenAPI spec updated as it lands?"
+
+mobile-app:
+  display_name: "Mobile Application"
+  signals:
+    - ios
+    - android
+    - react native
+    - flutter
+    - swift
+    - kotlin
+    - expo
+    - native mobile
+    - app store
+    - google play
+  required_sections:
+    - offline-support
+    - push-notifications
+    - store-compliance
+    - navigation
+    - deep-links
+    - permissions
+    - local-storage
+    - sync-strategy
+  # navigation = tab bar/drawer/stack navigator wiring (TabNavigator, StackNavigator,
+  # Flutter BottomNavigationBar, etc.) — the in-app path a user taps through, not the
+  # URL-scheme entry deep-links covers. First UI-touching phase must include "user can
+  # navigate to every top-level screen via the tab bar/drawer" as a success criterion;
+  # every later phase adding a screen must include "linked from the navigator" as its
+  # own success criterion.
+  skip_sections:
+    - server-scaling
+    - horizontal-scaling
+  discovery_questions:
+    - "Target platforms? (iOS only, Android only, or both)"
+    - "Minimum OS version you support?"
+    - "Is offline-first mode required?"
+    - "Do you need push notifications?"
+    - "What's your backend API? (REST, GraphQL, WebSocket)"
+    - "Are there App Store / Play Store specific requirements?"
+
+saas-b2b:
+  display_name: "SaaS / B2B Platform"
+  signals:
+    - multi-tenant
+    - subscription
+    - stripe
+    - billing
+    - saas
+    - b2b
+    - team management
+    - roles and permissions
+    - data isolation
+    - rbac
+    - sso
+    - saml
+    - sso/saml
+    - okta
+    - azure ad
+    - active directory
+    - internal tool
+    - admin panel
+    - enterprise
+    - back-office
+  required_sections:
+    - multi-tenancy
+    - billing
+    - subscription-management
+    - audit-logging
+    - data-isolation
+    - role-based-access
+    - compliance
+    - onboarding
+  skip_sections: []
+  discovery_questions:
+    - "How many customers do you expect in Y1 and Y5?"
+    - "What's your pricing model? (per-seat, per-usage, fixed)"
+    - "Do you need compliance certifications? (SOC2, GDPR, HIPAA)"
+    - "How do you isolate customer data?"
+    - "What's your maximum acceptable data migration time for offboarding?"
+    - "Are there audit or compliance logging requirements?"
+    # Enterprise signal bundle: if rbac, sso, compliance, or i18n/RTL is
+    # mentioned, ask about all four together — they co-occur in practice.
+    - "What roles exist and how does the UI differ per role? (permission matrix, admin vs member views)"
+    - "Do you need SSO/SAML? Which identity provider? (Okta, Azure AD, Active Directory)"
+    - "Does audit logging need to cover admin actions specifically, and is there a data residency requirement?"
+    - "Do you need i18n/RTL support, and if so which locales?"
+
+cli-tool:
+  display_name: "Command-Line Interface / Tool"
+  signals:
+    - cli
+    - command line
+    - terminal
+    - shell
+    - npm
+    - pip
+    - cargo
+    - go cli
+    - console app
+    - argparse
+    - commander.js
+  required_sections:
+    - commands
+    - command-registry
+    - help-text
+    - exit-codes
+    - error-messages
+    - config-file
+    - env-vars
+  skip_sections:
+    - ux-flows
+    - responsive-design
+    - browser-compatibility
+  discovery_questions:
+    - "Who is the primary user? (developers, DevOps, end-users)"
+    - "Does it need a config file? Where should it live?"
+    - "What are the main commands and subcommands?"
+    - "Do you need shell completion (bash, zsh, fish)?"
+    - "How will users install it? (npm, pip, binary download)"
+    - "For every phase that adds a new subcommand: is it registered in the root parser and does it appear in --help output — not just working when invoked directly?"
+
+web-app:
+  display_name: "Web Application / SPA"
+  signals:
+    - react
+    - vue
+    - angular
+    - next.js
+    - nuxt
+    - svelte
+    - sveltekit
+    - astro
+    - web app
+    - single page app
+    - spa
+    - browser
+    - responsive
+  required_sections:
+    - ui-components
+    - state-management
+    - routing
+    - authentication
+    - performance
+    - accessibility
+    - ux-flows
+  skip_sections:
+    - offline-support
+    - push-notifications
+    - app-store-compliance
+  discovery_questions:
+    - "Who is your primary user? (internal team, paying customers, public)"
+    - "What browsers and versions must you support?"
+    - "What's your target Lighthouse score?"
+    - "Do you need server-side rendering (SSR) or is CSR fine?"
+    - "What is the expected concurrent user count?"
+    - "Are there accessibility requirements? (WCAG 2.1 level AA)"
+
+desktop-app:
+  display_name: "Desktop Application"
+  signals:
+    - electron
+    - tauri
+    - desktop
+    - macos
+    - windows
+    - linux
+    - native app
+    - dmg
+    - exe
+    - .app
+  required_sections:
+    - auto-updates
+    - file-handling
+    - system-integration
+    - permissions
+    - installer
+    - signing-and-notarization
+  skip_sections:
+    - responsive-design
+  discovery_questions:
+    - "Target operating systems? (Windows, macOS, Linux, or all)"
+    - "Do you need auto-updates? (code signing, channels)"
+    - "What file types does your app work with?"
+    - "Do you need system tray integration or file associations?"
+    - "Does the app need to run on startup?"
+
+iot:
+  display_name: "IoT / Embedded Device"
+  signals:
+    - iot
+    - embedded
+    - firmware
+    - microcontroller
+    - arduino
+    - esp32
+    - rust
+    - c
+    - mqtt
+    - zigbee
+    - lorawan
+    - edge computing
+  required_sections:
+    - hardware-specs
+    - power-consumption
+    - communication-protocol
+    - firmware-updates
+    - reliability
+    - monitoring
+  skip_sections:
+    - responsive-design
+    - accessibility
+  discovery_questions:
+    - "What hardware platform? (specific board, custom design)"
+    - "Power consumption targets? (battery life, continuous power)"
+    - "Communication protocol? (WiFi, cellular, MQTT, Bluetooth)"
+    - "How often do devices need firmware updates?"
+    - "What's the deployment scale? (10s, 1000s, millions of devices)"
+    - "Do you need edge processing or cloud-based analytics?"
+
+dev-tool:
+  display_name: "Developer Tool / IDE Extension / Library"
+  signals:
+    - library
+    - sdk
+    - npm package
+    - framework
+    - plugin
+    - extension
+    - vscode extension
+    - ide plugin
+    - compiler
+    - linter
+    - formatter
+  required_sections:
+    - api-documentation
+    - usage-examples
+    - error-messages
+    - performance-benchmarks
+    - compatibility-matrix
+    - migration-guide
+  skip_sections:
+    - ux-flows
+    - branding
+  discovery_questions:
+    - "What developers use this? (experience level, pain point)"
+    - "Is this a library, framework, tool, or extension?"
+    - "What's your versioning strategy? (semver, rolling release)"
+    - "What are the minimum dependency versions?"
+    - "How will developers discover and install this?"
+    - "Do you need a community or plugin ecosystem?"
+
+content-site:
+  display_name: "Content / SEO / Programmatic Site"
+  signals:
+    - rank-and-rent
+    - lead-gen
+    - lead gen
+    - landing pages
+    - programmatic seo
+    - programmatic pages
+    - service pages
+    - location pages
+    - content site
+    - seo site
+    - affiliate site
+    - affiliate
+    - local seo
+    - content farm
+    - niche site
+    - rank and rent
+    - local lead gen
+    - city pages
+    - service area pages
+    - editorial site
+    - blog site
+    - publisher
+    - content marketing
+    - link building
+    - backlink
+    - keyword research
+    - keyword cluster
+    - topic cluster
+    - E-E-A-T
+    - google business profile
+    - gbp
+    - citations
+    - nap audit
+    - schema markup
+    - structured data
+    - rich results
+    - AI overview
+    - AI search
+    - GEO SEO
+    - llms.txt
+    - programmatic seo site
+    - doorway page
+    - thin content
+    - content refresh
+    - crawl budget
+    - indexation
+    - core web vitals
+    - technical seo
+    - on-page seo
+    - digital pr
+    - guest posts
+    - seo content
+    - content strategy
+    - topical authority
+  required_sections:
+    - keyword-strategy
+    - programmatic-page-matrix
+    - internal-link-plan
+    - schema-plan
+    - content-quality-gates
+  skip_sections:
+    - authentication
+    - state-management
+    - authorization
+  discovery_questions:
+    - "What are your 3–5 primary target keywords (and their search intent)?"
+    - "What is the programmatic page matrix? (e.g. 50 services × 20 cities = 1,000 pages, or editorial only)"
+    - "Who are your top 3 organic competitors? (needed for cluster gap analysis)"
+    - "Do you have Google Search Console / analytics access for this domain?"
+    - "What is your content quality gate — minimum word count, E-E-A-T signals, author attribution?"
+    - "What schema types are needed? (LocalBusiness, FAQPage, BreadcrumbList, Product)"

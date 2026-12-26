@@ -4,8 +4,11 @@
 
 | Version | Status |
 |---------|--------|
-| 5.x     | Active: bug fixes and security patches |
-| < 5     | End-of-life. Upgrade with `npx nizamify install`. |
+| 4.x     | Active — bug fixes + security patches |
+| 3.x     | End-of-life as of v4.0.0 release (2026-05-23). No further updates. |
+| < 3.x   | End-of-life. |
+
+The v4 release was a hard break from v3 (full `rihal` → `orva` rename across paths, identifiers, and slash commands). v3 installations cannot be auto-migrated. If you are on v3 and need a security fix, the upgrade path is a fresh `pnpm dlx orva install` in your project.
 
 ## Reporting a Vulnerability
 
@@ -15,7 +18,7 @@ Email reports to **hanzla.dev@gmail.com** with:
 
 - A clear description of the issue and the affected component
 - Steps to reproduce or a proof-of-concept
-- The version (`nzm version`)
+- The orva version (`orva-tools version`)
 - Any suggested remediation if you have one
 
 You will receive an acknowledgement within 72 hours. I aim to ship a fix or mitigation within 14 days for high-severity issues, and within 30 days for medium-severity issues. The 90-day public disclosure window starts from the date of your initial report.
@@ -24,14 +27,18 @@ You will receive an acknowledgement within 72 hours. I aim to ship a fix or miti
 
 The following components are in scope:
 
-- The `nizamify` CLI (`cli/`)
-- The shipped skills and agents (`nzm/`)
+- The `orva` npm CLI (`cli/`, `dist/`)
+- Shipped agent, skill, workflow, and template files (`orva/`)
+- The `orva-tools` and `orva-hooks` binaries
+- The Diwan dashboard server (`server/dashboard.js`)
+- The post-commit Git hook installed by `orva install`
 
 The following are explicitly out of scope:
 
 - Third-party LLM APIs (Anthropic, OpenAI, Google, etc.)
-- IDEs that Nizam plugs into (Claude Code, Codex)
-- Content you write yourself, such as plans in `.planning/`
+- IDE extensions that orva plugs into (Claude Code, Cursor, Gemini, VS Code, Antigravity, Windsurf)
+- User-installed dependencies in projects that use orva
+- Vulnerabilities in user-authored content under `.orva/memory/`, `.planning/`, or `orva/brain/<dest>/` (pulled from external repos via `brain pull`)
 - Issues that require local filesystem write access to a user's project (the threat model assumes the user trusts their own working tree)
 
 ## Acknowledgements
@@ -44,7 +51,7 @@ _None yet._
 
 Once a fix is shipped:
 
-1. A CVE will be requested if appropriate (Nizam is a tool, not a service, so most issues will be CWE-tracked rather than CVE-tracked).
+1. A CVE will be requested if appropriate (orva is a tool, not a service, so most issues will be CWE-tracked rather than CVE-tracked).
 2. The fix commit will reference the report in `CHANGELOG.md` under a `Security` heading for the affected version.
 3. The reporter will be credited in the Acknowledgements above unless they prefer to remain anonymous.
 

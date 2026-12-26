@@ -1,1 +1,65 @@
-* @hanzlahabib
+# orva — Code Owners
+#
+# Routes PR reviews to the right person automatically. Each rule matches
+# a path pattern; only listed owners can approve changes to those paths.
+#
+# When orva GitHub teams are created, replace @hanzlahabib with
+# @orva-org/<team> (e.g. @orva-org/pm-team for orva-hussain-pm).
+#
+# Catch-all fallback (last rule) points to the repo maintainer.
+
+# -------- Role-specific agent skills --------
+
+/orva/skills/agents/hussain-pm/         @hanzlahabib
+/orva/skills/agents/hussain-sm/         @hanzlahabib
+/orva/skills/agents/raees-orchestrator/ @hanzlahabib
+
+/orva/skills/agents/waleed-architect/   @hanzlahabib
+/orva/skills/agents/ahmed-hassani-director/ @hanzlahabib
+/orva/skills/agents/nasser-eng-manager/ @hanzlahabib
+
+/orva/skills/agents/layla-designer/     @hanzlahabib
+/orva/skills/agents/zahra-branding/     @hanzlahabib
+
+/orva/skills/agents/yousef-backend/     @hanzlahabib
+/orva/skills/agents/haitham-frontend/   @hanzlahabib
+/orva/skills/agents/hanzla-engineer/    @hanzlahabib
+/orva/skills/agents/zayd-ml/            @hanzlahabib
+
+/orva/skills/agents/fatima-qa/          @hanzlahabib
+/orva/skills/agents/noor-writer/        @hanzlahabib
+
+/orva/skills/agents/sadiq-analyst/      @hanzlahabib
+/orva/skills/agents/mariam-marketing/   @hanzlahabib
+/orva/skills/agents/majlis-council/     @hanzlahabib
+
+# -------- Action skills by stage (PRDs, architecture, sprint, dev) --------
+
+# 1-analysis — discovery, research, market, PRFAQ, product-brief
+/orva/skills/actions/1-analysis/        @hanzlahabib
+
+# 2-plan — PRD, epics/stories, milestone, UX design, architecture
+/orva/skills/actions/2-plan/            @hanzlahabib
+
+# 3-solutioning — architecture decisions, research phase, solution design
+/orva/skills/actions/3-solutioning/     @hanzlahabib
+
+# 4-implementation — dev-story, sprint-planning, code review, QA
+/orva/skills/actions/4-implementation/  @hanzlahabib
+
+# -------- Shared rules (cross-cutting) --------
+# Changes here affect ALL skills; require extra scrutiny.
+/orva/skills/_shared/                   @hanzlahabib
+
+# -------- Core infrastructure --------
+/orva/bin/                              @hanzlahabib
+/cli/                                    @hanzlahabib
+/.github/                                @hanzlahabib
+/orva/workflows/                        @hanzlahabib
+/orva/commands/                         @hanzlahabib
+
+# -------- Brain content layer (v2.0) --------
+/orva/brain/                            @hanzlahabib
+
+# -------- Catch-all --------
+*                                         @hanzlahabib

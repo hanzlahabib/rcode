@@ -1,0 +1,54 @@
+# Install profiles. Only the three surfaces Claude Code lists on every turn
+# (commands, user-invocable skills, agents) are filtered; workflows, references,
+# bin, data, templates and internal skills always install, so no @-include can
+# dangle. Names are bare: commands without the orva- prefix, skills and agents
+# by directory/file name. Agents include every subagent_type a minimal command's
+# workflow spawns unconditionally: waleed+fatima sit on the plan review panel
+# (plan step 9.5, not skippable in yolo) and the roadmap team review; ux-designer
+# is spawned by ui-phase, which plan offers for frontend phases.
+# `full` installs everything (the pre-profile behavior).
+# `lean` is the default for new installs (Nizam, 2026-11-28): the 2026-11-28 ablation
+# (docs/nizam-revamp/PERFORMANCE-RESULTS.md) measured agents + commands at ~80% of the
+# framework's fixed ~11k-token overhead per session, so the default lists only the core
+# loop on an existing project (10 agents: plan panel, executor, reviewer, verifier, debugger). Project
+# bootstrap, milestones, codebase mapping and review/fix are in `minimal`
+# (`--profile minimal` is the rollback) or via purposes.
+lean:
+  commands: [init, discuss-phase, research-phase, plan, execute, verify-phase, verify-work, status, next, quick, do, help, progress, resume-work, pause-work, ship, debug, update, settings]
+  skills: [orva-do, orva-help, orva-init, orva-debug]
+  agents: [orva-planner, orva-executor, orva-verifier, orva-sprint-checker, orva-phase-researcher, orva-debugger, orva-reviewer, orva-ux-designer, orva-waleed, orva-fatima]
+minimal:
+  commands: [init, new-project, new-milestone, complete-milestone, discuss-phase, research-phase, plan, execute, verify-phase, verify-work, status, next, quick, do, review, code-review, review-fix, ship, help, progress, resume-work, pause-work, phase, add-phase, add-todo, note, health, update, install, settings, enable-hooks, undo, scan, map-codebase, ui-phase, debug, memory-init, memory-update, memory-audit, memory-distill]
+  skills: [orva-do, orva-help, orva-init, orva-debug, orva-code-review, orva-memory-init, orva-memory-update, orva-memory-audit, orva-memory-distill]
+  agents: [orva-planner, orva-executor, orva-verifier, orva-sprint-checker, orva-phase-researcher, orva-project-researcher, orva-research-synthesizer, orva-roadmapper, orva-codebase-mapper, orva-debugger, orva-integration-checker, orva-reviewer, orva-fixer, orva-advisor-researcher, orva-assumptions-analyzer, orva-nyquist-auditor, orva-waleed, orva-fatima, orva-ux-designer]
+full:
+  extends: minimal
+
+# Purpose bundles: additive on top of `minimal` (the core loop is always
+# installed). Chosen with `--purpose a,b` or the interactive picker and
+# persisted as `purposes:` in the manifest. Membership follows what the
+# bundle's own commands/workflows/skills spawn or reference, and is checked by
+# test/install-purposes.test.cjs (every name exists; no workflow spawns an
+# uninstalled agent). Council panels read the installed agent list at runtime,
+# so a smaller roster narrows the panel instead of breaking it.
+purposes:
+  frontend:
+    description: Frontend and UI work (design specs, UI review, React/Next.js practices)
+    commands: [ui-review]
+    skills: [orva-frontend-design, orva-create-ux-design, orva-browser-verify, orva-theme-system, orva-clone-website, orva-haitham-frontend, orva-layla-designer, orva-zahra-branding, orva-react-best-practices, orva-nextjs-best-practices]
+    agents: [orva-ui-auditor, orva-haitham, orva-layla, orva-zahra]
+  seo:
+    description: SEO and content (SEO OS, audits, content factory, programmatic and local SEO)
+    commands: []
+    skills: [orva-seo-os, orva-seo-audit, orva-seo-astro-implementation, orva-seo-aeo-geo, orva-seo-content-factory, orva-seo-content-writer, orva-seo-growth-orchestrator, orva-seo-site-builder, orva-on-page-seo-auditor, orva-technical-seo-checker, orva-rank-and-rent-local-seo, orva-domain-research, orva-market-research]
+    agents: [orva-hanzla, orva-haitham, orva-noor, orva-layla, orva-mariam, orva-zahra]
+  strategy:
+    description: Product and strategy (council, PRD, architecture, epics and stories, sprint planning)
+    commands: [council, discuss, brainstorm, prfaq, create-prd, edit-prd, validate-prd, create-architecture, create-epics-and-stories, create-story, sprint-planning, sprint-status, check-implementation-readiness, correct-course, dev-story, retrospective]
+    skills: [orva-majlis-council, orva-sadiq-analyst, orva-mariam-marketing, orva-hussain-pm, orva-hussain-sm, orva-ahmed-hassani-director, orva-nasser-eng-manager, orva-noor-writer, orva-waleed-architect, orva-product-brief, orva-create-prd, orva-edit-prd, orva-validate-prd, orva-prfaq, orva-create-architecture, orva-create-epics-and-stories, orva-create-story, orva-create-milestone, orva-sprint-planning, orva-sprint-status, orva-check-implementation-readiness, orva-correct-course, orva-dev-story, orva-retrospective, orva-brainstorming, orva-party-mode, orva-advanced-elicitation, orva-market-research, orva-technical-research, orva-domain-research]
+    agents: [orva-sadiq, orva-mariam, orva-hussain-pm, orva-ahmed, orva-nasser, orva-noor, orva-khalid, orva-yousef, orva-zayd, orva-omar, orva-hanzla, orva-deviation-analyzer, orva-remediation-planner]
+  audits:
+    description: Audits and quality (lens audit, security, dependencies, i18n, cross-platform, QA)
+    commands: [audit, lens-audit, secure-phase, karpathy-audit, analyze-dependencies, audit-fix, audit-uat, audit-milestone, feature-drift, validate-phase, add-tests, forensics]
+    skills: [orva-fatima-qa, orva-dep-auditor, orva-i18n-auditor, orva-cross-platform-auditor, orva-observability-auditor, orva-deviation-analyzer, orva-auth-audit, orva-review-adversarial-general, orva-review-edge-case-hunter, orva-harden, orva-perf, orva-prove-it, orva-qa-generate-e2e-tests, orva-incident-record]
+    agents: [orva-security-auditor, orva-security-adversary, orva-edge-case-hunter, orva-dep-auditor, orva-i18n-auditor, orva-cross-platform-auditor, orva-observability-auditor, orva-deviation-analyzer, orva-docs-auditor, orva-hanzla, orva-layla]

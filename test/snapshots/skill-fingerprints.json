@@ -1,0 +1,490 @@
+{
+  "orva/skills/agents/ahmed-hassani-director/SKILL.md": {
+    "triggerCount": 22,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 157
+  },
+  "orva/skills/agents/dalil-scout/SKILL.md": {
+    "triggerCount": 21,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 136
+  },
+  "orva/skills/agents/fatima-qa/SKILL.md": {
+    "triggerCount": 24,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 159
+  },
+  "orva/skills/agents/haitham-frontend/SKILL.md": {
+    "triggerCount": 22,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 152
+  },
+  "orva/skills/agents/hanzla-engineer/SKILL.md": {
+    "triggerCount": 21,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 160
+  },
+  "orva/skills/agents/hussain-pm/SKILL.md": {
+    "triggerCount": 24,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 168
+  },
+  "orva/skills/agents/hussain-sm/SKILL.md": {
+    "triggerCount": 22,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 142
+  },
+  "orva/skills/agents/layla-designer/SKILL.md": {
+    "triggerCount": 22,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 126
+  },
+  "orva/skills/agents/majlis-council/SKILL.md": {
+    "triggerCount": 24,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 117
+  },
+  "orva/skills/agents/mariam-marketing/SKILL.md": {
+    "triggerCount": 23,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 189
+  },
+  "orva/skills/agents/nasser-eng-manager/SKILL.md": {
+    "triggerCount": 24,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 163
+  },
+  "orva/skills/agents/noor-writer/SKILL.md": {
+    "triggerCount": 23,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 135
+  },
+  "orva/skills/agents/raees-orchestrator/SKILL.md": {
+    "triggerCount": 22,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 123
+  },
+  "orva/skills/agents/orva-cross-platform-auditor/SKILL.md": {
+    "triggerCount": 15,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": true,
+    "lineCount": 164
+  },
+  "orva/skills/agents/orva-dep-auditor/SKILL.md": {
+    "triggerCount": 15,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": true,
+    "lineCount": 153
+  },
+  "orva/skills/agents/orva-deviation-analyzer/SKILL.md": {
+    "triggerCount": 12,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 80
+  },
+  "orva/skills/agents/orva-i18n-auditor/SKILL.md": {
+    "triggerCount": 15,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": true,
+    "lineCount": 154
+  },
+  "orva/skills/agents/orva-observability-auditor/SKILL.md": {
+    "triggerCount": 16,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": true,
+    "lineCount": 158
+  },
+  "orva/skills/agents/sadiq-analyst/SKILL.md": {
+    "triggerCount": 20,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 164
+  },
+  "orva/skills/agents/waleed-architect/SKILL.md": {
+    "triggerCount": 21,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 155
+  },
+  "orva/skills/agents/yousef-backend/SKILL.md": {
+    "triggerCount": 21,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 165
+  },
+  "orva/skills/agents/zahra-branding/SKILL.md": {
+    "triggerCount": 24,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 180
+  },
+  "orva/skills/agents/zayd-ml/SKILL.md": {
+    "triggerCount": 24,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 156
+  },
+  "orva/skills/actions/1-analysis/orva-document-project/SKILL.md": {
+    "triggerCount": 5,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 52
+  },
+  "orva/skills/actions/1-analysis/orva-prfaq/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 146
+  },
+  "orva/skills/actions/1-analysis/orva-product-brief/SKILL.md": {
+    "triggerCount": 5,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 124
+  },
+  "orva/skills/actions/1-analysis/research/orva-domain-research/SKILL.md": {
+    "triggerCount": 5,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 47
+  },
+  "orva/skills/actions/1-analysis/research/orva-market-research/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 46
+  },
+  "orva/skills/actions/1-analysis/research/orva-technical-research/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 49
+  },
+  "orva/skills/actions/2-plan/orva-create-epics-and-stories/SKILL.md": {
+    "triggerCount": 14,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 59
+  },
+  "orva/skills/actions/2-plan/orva-create-milestone/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 64
+  },
+  "orva/skills/actions/2-plan/orva-create-prd/SKILL.md": {
+    "triggerCount": 15,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 81
+  },
+  "orva/skills/actions/2-plan/orva-create-story/SKILL.md": {
+    "triggerCount": 14,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 60
+  },
+  "orva/skills/actions/2-plan/orva-create-ux-design/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 48
+  },
+  "orva/skills/actions/2-plan/orva-edit-prd/SKILL.md": {
+    "triggerCount": 5,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 46
+  },
+  "orva/skills/actions/2-plan/orva-frontend-design/SKILL.md": {
+    "triggerCount": 12,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 97
+  },
+  "orva/skills/actions/2-plan/orva-validate-prd/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 46
+  },
+  "orva/skills/actions/3-solutioning/orva-check-implementation-readiness/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 53
+  },
+  "orva/skills/actions/3-solutioning/orva-create-architecture/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 51
+  },
+  "orva/skills/actions/3-solutioning/orva-generate-project-context/SKILL.md": {
+    "triggerCount": 5,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 48
+  },
+  "orva/skills/actions/4-implementation/orva-browser-verify/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 74
+  },
+  "orva/skills/actions/4-implementation/orva-checkpoint-preview/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 76
+  },
+  "orva/skills/actions/4-implementation/orva-ci/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 116
+  },
+  "orva/skills/actions/4-implementation/orva-code-review/SKILL.md": {
+    "triggerCount": 16,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 60
+  },
+  "orva/skills/actions/4-implementation/orva-correct-course/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 47
+  },
+  "orva/skills/actions/4-implementation/orva-debug/SKILL.md": {
+    "triggerCount": 22,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 200
+  },
+  "orva/skills/actions/4-implementation/orva-dev-story/SKILL.md": {
+    "triggerCount": 6,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 81
+  },
+  "orva/skills/actions/4-implementation/orva-git-flow/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 94
+  },
+  "orva/skills/actions/4-implementation/orva-harden/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 99
+  },
+  "orva/skills/actions/4-implementation/orva-herdr-orchestration/SKILL.md": {
+    "triggerCount": 15,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": true,
+    "lineCount": 162
+  },
+  "orva/skills/actions/4-implementation/orva-incremental/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 54
+  },
+  "orva/skills/actions/4-implementation/orva-migrate/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 94
+  },
+  "orva/skills/actions/4-implementation/orva-perf/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 100
+  },
+  "orva/skills/actions/4-implementation/orva-prove-it/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 68
+  },
+  "orva/skills/actions/4-implementation/orva-qa-generate-e2e-tests/SKILL.md": {
+    "triggerCount": 5,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 48
+  },
+  "orva/skills/actions/4-implementation/orva-retrospective/SKILL.md": {
+    "triggerCount": 5,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 46
+  },
+  "orva/skills/actions/4-implementation/orva-scaffold-project/SKILL.md": {
+    "triggerCount": 15,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 119
+  },
+  "orva/skills/actions/4-implementation/orva-source-truth/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 80
+  },
+  "orva/skills/actions/4-implementation/orva-sprint-planning/SKILL.md": {
+    "triggerCount": 14,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 64
+  },
+  "orva/skills/actions/4-implementation/orva-sprint-status/SKILL.md": {
+    "triggerCount": 5,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 49
+  },
+  "orva/skills/actions/4-implementation/orva-trim/SKILL.md": {
+    "triggerCount": 8,
+    "hasOutputFormat": true,
+    "hasExamples": true,
+    "hasOverview": true,
+    "hasNegativeBoundary": false,
+    "lineCount": 77
+  }
+}

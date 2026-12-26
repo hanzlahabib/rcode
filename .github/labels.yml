@@ -1,4 +1,4 @@
-# GitHub Labels Configuration
+# GitHub Labels Configuration for orva
 # Curated taxonomy applied via the github-label-sync tool or repo settings.
 # 5 groups: priority, type, area, status, lifecycle.
 
@@ -52,22 +52,38 @@
   color: "e1e4e8"
   description: "Housekeeping — deps, configs, build scripts"
 
-# === Area (which part of the project) ===
+# === Area (which part of orva) ===
 - name: "area: cli"
   color: "c5def5"
   description: "cli/ — installer, update, uninstall, doctor"
 
+- name: "area: workflows"
+  color: "c5def5"
+  description: "orva/workflows/ — slash-command flows"
+
 - name: "area: skills"
   color: "c5def5"
-  description: "nzm/skills/ — commands and their instructions"
+  description: "orva/skills/ — phrase-activated playbooks"
 
 - name: "area: agents"
   color: "c5def5"
-  description: "nzm/agents/ — planner, executor, reviewer, security"
+  description: "orva/agents/ — personas and workflow specialists"
+
+- name: "area: memory"
+  color: "c5def5"
+  description: "Memory Bank, distillates, .orva/memory/"
+
+- name: "area: brain"
+  color: "c5def5"
+  description: "orva/brain/ — external docs pull"
+
+- name: "area: dashboard"
+  color: "c5def5"
+  description: "Diwan dashboard at port 7717"
 
 - name: "area: tests"
   color: "c5def5"
-  description: "test/ — install, upgrade, content"
+  description: "test/ — compliance, schema, behavioural"
 
 # === Status (lifecycle within the issue tracker) ===
 - name: "status: needs-triage"

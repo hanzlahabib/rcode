@@ -1,0 +1,50 @@
+name: discovery
+version: "1.0"
+description: "Project discovery — new-project, map-codebase, scan, explore, code-review, docs-update"
+requires:
+  - core
+agents:
+  - orva-codebase-mapper.md
+  - orva-project-researcher.md
+  - orva-roadmapper.md
+  - orva-phase-researcher.md
+  - orva-advisor-researcher.md
+  - orva-assumptions-analyzer.md
+  - orva-research-synthesizer.md
+workflows:
+  - new-project.md
+  - map-codebase.md
+  - scan.md
+  - explore.md
+  - code-review.md
+  - code-review-fix.md
+  - secure-phase.md
+  - docs-update.md
+  - discuss-phase-power.md
+  - create-epics-and-stories.md
+  - create-story.md
+  - dev-story.md
+  - document-project.md
+  - ui-phase.md
+  - ui-review.md
+commands:
+  - new-project.md
+  - map-codebase.md
+  - scan.md
+  - explore.md
+  - code-review.md
+  - review-fix.md
+  - secure-phase.md
+  - docs-update.md
+  - discuss-phase-power.md
+  - create-epics-and-stories.md
+  - create-story.md
+  - dev-story.md
+  - document-project.md
+  - ui-phase.md
+  - ui-review.md
+references:
+  - checklist-architect.md
+  - checklist-change.md
+  - verification-patterns.md
+  - tdd.md

@@ -1,0 +1,300 @@
+{
+  "run": "r1",
+  "base": "origin/main 219ae600bc79c384a66a96f073f28688b912dcaf",
+  "branch": "nizam/rearchitecture-20261127",
+  "tasks": [
+    {
+      "id": "P0-00",
+      "title": "Re-baseline on origin/main",
+      "status": "VERIFIED",
+      "evidence": "see REBASELINE.md; worktree from origin/main 219ae600; owner tree fingerprint unchanged"
+    },
+    {
+      "id": "P0-01",
+      "title": "Single critical-section state writer",
+      "status": "VERIFIED",
+      "evidence": "5c69db5f; 12/12 x5 rounds; stale/nonce/bak tests",
+      "note": "residual: non state/phase writers lock write only; corrupt-state rebuild (C04) not done"
+    },
+    {
+      "id": "P0-02",
+      "title": "Completion guard",
+      "status": "VERIFIED",
+      "evidence": "fcdfe645; 16 tests; default-on needs owner approval",
+      "note": "BLOCKED_APPROVAL for default"
+    },
+    {
+      "id": "P0-03",
+      "title": "One HANDOFF location + stale rejection",
+      "status": "VERIFIED",
+      "evidence": "a67697ca + 04b15744 (shadow fix)"
+    },
+    {
+      "id": "P0-04",
+      "title": "bash-guard v2 + approval",
+      "status": "VERIFIED",
+      "evidence": "4a1ee9ee; 99 corpus tests; pre-push subcommand present but NOT registered by installer; default behaviour change needs owner approval",
+      "note": "BLOCKED_APPROVAL for default/installer UPDATE: the installer now registers the git pre-push block (project installs; uninstall strips it); verified with real `git push` to a local bare remote: blocked without approval, allowed once after approve-push, single-use, stale-commit approval refused, --no-verify remains a HUMAN bypass. Isolated fixtures only. Default-on and RCODE_PUSH_OK retirement still need owner approval before release."
+    },
+    {
+      "id": "P0-05",
+      "title": "Protected-branch check in commit",
+      "status": "VERIFIED",
+      "evidence": "4607d68b; 5 tests"
+    },
+    {
+      "id": "P0-06",
+      "title": "Installer overwrite/uninstall residue",
+      "status": "VERIFIED",
+      "evidence": "installer-safety.test.cjs: 9 tests against the real CLI in isolated HOME+project; (a) backup-before-overwrite (mutation-checked), (b) hash-gated sweep, (c) uninstall reverses settings.json hooks and CLAUDE.md block byte-for-byte, (d) global install lock",
+      "note": "Implemented in the branch and exercised ONLY in isolated fixtures; nothing was applied to the owner's real ~/.claude or any live project. Needs owner review before release because it changes install/uninstall behaviour on user machines. Not covered: ~/.codex / ~/.gemini global files, AGENTS.md block removal, the .git pre-commit block, Windows."
+    },
+    {
+      "id": "P0-07",
+      "title": "Dashboard privilege hardening",
+      "status": "VERIFIED",
+      "evidence": "dashboard-hardening.test.cjs: 11 tests incl. live dashboard + orchestrator servers; Host-guard mutation caught by 3 tests",
+      "note": "Implemented in the branch, exercised only against temporary servers/projects. Behaviour changes for users (need owner review before release): dashboard is view-only by default (running agents needs dashboard.view_only: false or VIEW_ONLY=0); Claude is launched with --permission-mode acceptEdits instead of --dangerously-skip-permissions (bypassPermissions only by explicit dashboard.permission_mode); a process exiting 0 is `reported`, not `done`; /api/task-status refuses `done`; rebound Host headers are refused; /api/orch-token needs same-origin proof. NOT done: the dashboard UI has no explicit control to opt in, and `reported` is not yet shown in every board widget."
+    },
+    {
+      "id": "P0-08",
+      "title": "Remove shell-string sinks",
+      "status": "VERIFIED",
+      "evidence": "b1b80ec4 + follow-up; 3 sinks fixed (scanner, verify, code-references, spot-check); lint test"
+    },
+    {
+      "id": "P0-09",
+      "title": "Canonical agent id / resolver",
+      "status": "VERIFIED",
+      "evidence": "ae27cbfe; parity already held upstream (ALREADY_FIXED_VERIFIED for stem/name/team)"
+    },
+    {
+      "id": "P0-10",
+      "title": "Repair dead gates",
+      "status": "VERIFIED",
+      "evidence": "9fda4fc0",
+      "note": "PARTIAL: never-assigned gate-variable audit not extended; schema-drift/ORM not touched"
+    },
+    {
+      "id": "P0-11",
+      "title": "Trust fence + secret scan",
+      "status": "VERIFIED",
+      "evidence": "7c99f2ae",
+      "note": "Read-side fence+redaction done; write-side covered for memlog only (P4-06); digest-mismatch refusal not done"
+    },
+    {
+      "id": "P1-01",
+      "title": "Run ledger library",
+      "status": "VERIFIED",
+      "evidence": "f8092b50; fuzz, 10x100 appenders, 10k fold <100ms"
+    },
+    {
+      "id": "P1-02",
+      "title": "run CLI JSON envelope",
+      "status": "VERIFIED",
+      "evidence": "b2d20439; contract test"
+    },
+    {
+      "id": "P1-03",
+      "title": "Leases, attempts, idempotency",
+      "status": "VERIFIED",
+      "evidence": "f8092b50; 50/50 race; kill -9 recover"
+    },
+    {
+      "id": "P2-01",
+      "title": "gate run with captured exit codes",
+      "status": "VERIFIED",
+      "evidence": "b2d20439; timeout/ENOENT/oversize tests",
+      "note": "BLOCKED_APPROVAL for live use on consumer repos: gates run only after human `gate approve`"
+    },
+    {
+      "id": "P2-02",
+      "title": "Evidence/policy path protection",
+      "status": "VERIFIED",
+      "evidence": "pre-edit now BLOCKS (exit 2) the protected set via protected-paths policy; 14 hook tests incl. symlink, relative, notebook_path, fail-closed fallback, config rollback; template matcher widened to Edit|Write|MultiEdit|NotebookEdit",
+      "note": "Implemented in the branch, exercised against temporary projects only; not registered in any live settings.json. SCOPE LIMIT: guards the host's edit TOOLS only. A Bash write to these paths is not covered (bash-guard does not model writes), and a same-user process can still write them. Needs owner review before release (first blocking Edit/Write policy shipped to users)."
+    },
+    {
+      "id": "P2-03",
+      "title": "Completion grant from evidence",
+      "status": "VERIFIED",
+      "evidence": "b2d20439; scenario D fixture; mutation-checked"
+    },
+    {
+      "id": "P1-04",
+      "title": "Scheduler / waves / admission",
+      "status": "VERIFIED",
+      "evidence": "61d5c56d + ed4de0a2; init execute and phase-plan-index share one algorithm, cycles hard-error, block-list depends_on now read by both",
+      "note": "behaviour change: dependencies naming no plan in the phase are external (ignored), previously init execute left such plans at wave 0"
+    },
+    {
+      "id": "P1-07",
+      "title": "Run budgets in code",
+      "status": "PARTIAL",
+      "evidence": "budget.cjs check/canSpawn with unknown-not-zero; NOT enforced by a hook (OPT-13)"
+    },
+    {
+      "id": "P3-01",
+      "title": "Task envelope + result contract",
+      "status": "VERIFIED",
+      "evidence": "c4196517 / fb8666ac"
+    },
+    {
+      "id": "P3-02",
+      "title": "RuntimeAdapter interface + inline adapter",
+      "status": "PARTIAL",
+      "evidence": "contract + inline default; local-process adapter not built"
+    },
+    {
+      "id": "OPT-00",
+      "title": "Usage telemetry foundation",
+      "status": "PARTIAL",
+      "evidence": "usage-reader + cost-track fix (null not 0); no live data captured; Stop hook registration unverified"
+    },
+    {
+      "id": "OPT-03",
+      "title": "Deterministic router",
+      "status": "VERIFIED",
+      "evidence": "7a2c1d47; advisory only, NOT wired into /rcode-do or any dispatch",
+      "note": "Advisory only. Surfaced as route_advice in `init execute` output (additive); NOT used by /rcode-do or any dispatch decision."
+    },
+    {
+      "id": "OPT-06",
+      "title": "Single usage logger",
+      "status": "PARTIAL",
+      "evidence": "see OPT-00"
+    },
+    {
+      "id": "M3-doctor",
+      "title": "Doctor ranked findings",
+      "status": "VERIFIED",
+      "evidence": "d072685a; read-only; 9 tests"
+    },
+    {
+      "id": "brand-alias",
+      "title": "nizamify bin alias",
+      "status": "VERIFIED",
+      "evidence": "1cb402e9; real build + pack dry-run; not published"
+    },
+    {
+      "id": "P2-04",
+      "status": "VERIFIED",
+      "evidence": "4838508e; artifacts/key-links check what is provable, unchecked is never passed"
+    },
+    {
+      "id": "P1-06",
+      "status": "VERIFIED",
+      "evidence": "4838508e; real-git tests incl. conflict, dirty, protected, unmerged cleanup denied"
+    },
+    {
+      "id": "P1-09",
+      "status": "VERIFIED",
+      "evidence": "4838508e; halt/quarantine/budget halt; resume needs --by (tamper-evident only)"
+    },
+    {
+      "id": "P4-04",
+      "status": "PARTIAL",
+      "evidence": "616bd2f3; third-party notices for 26 inlined packages shipped",
+      "note": "Ported-skills MIT notice compared with the upstream LICENSE on 2026-11-27 (copyright line matches; standard MIT body; upstream trademark notice now carried). The comparison was relayed by a fetch tool, not byte-diffed: re-check before a public release. README/brand claims still not audited."
+    },
+    {
+      "id": "OPT-02",
+      "status": "PARTIAL",
+      "evidence": "18ed25c3; council.md uses state brief; stats/pause-work intentionally keep full state"
+    },
+    {
+      "id": "M4-fixture",
+      "status": "VERIFIED",
+      "evidence": "M4 project-build fixture: ordering, caps, resources, failed-worker retry, crash recovery; stress 8/8"
+    },
+    {
+      "id": "P4-06",
+      "title": "Memory write path secret scan",
+      "status": "PARTIAL",
+      "evidence": "8365d9aa; memlog redacts before persisting",
+      "note": "other memory writers (memory-bank, distill) not routed through secret-scan yet"
+    },
+    {
+      "id": "P3-03",
+      "status": "PARTIAL",
+      "evidence": "fake-exec contract tests (result file, no send-keys, fail-closed); CLI probed read-only",
+      "note": "not run against a live Herdr; does not start agents by design"
+    },
+    {
+      "id": "P3-04",
+      "status": "VERIFIED",
+      "evidence": "GET /api/runs[/id] read-only, no evidence contents"
+    },
+    {
+      "id": "P3-05",
+      "status": "PARTIAL",
+      "evidence": "outbox with fake client: idempotent, never verify/approve/close",
+      "note": "no live Project OS write; real client not written"
+    },
+    {
+      "id": "P4-01",
+      "status": "PARTIAL",
+      "evidence": "read-only stdio MCP, scripted-client tests",
+      "note": "not validated against a live Claude Code session"
+    },
+    {
+      "id": "OPT-04",
+      "title": "classify-plan token matching",
+      "status": "VERIFIED",
+      "evidence": "6cf5d03d; 25 tests; build/guide/rapid/quiet no longer misroute"
+    },
+    {
+      "id": "P1-05",
+      "title": "Shadow mode in execute workflows",
+      "status": "PARTIAL",
+      "evidence": "shadow compare/report + one additive line in execute-waves.md; 7 tests incl. failure paths",
+      "note": "Only execute-waves is wired; execute-sprint/claim/report/merge/gate call sites and the 'N real phases' divergence data do not exist yet. No dogfood phase run."
+    },
+    {
+      "id": "P1-08",
+      "title": "state.json as a projection",
+      "status": "PARTIAL",
+      "evidence": "state-check (read-only) derives phase status from artifacts and reports mismatches; 14 tests incl. a run on this repo's own state.json",
+      "note": "CHECKER ONLY: no migration or writer change. On this repo: 26 phases checked, 0 exactly matching, 25 complete-without-passing-VERIFICATION (legacy_unverified), 1 non-canonical 'in_progress', plus top-level sprints[]/plans divergence. Rewriting state.json from artifacts needs owner approval."
+    },
+    {
+      "id": "OPT-20",
+      "title": "CI size gate for per-spawn prompt cost",
+      "status": "VERIFIED",
+      "evidence": "scripts/token-budget.cjs now gates agent file + one-level @includes per agent (46 ceilings, +15%) and the total; 5 tests prove fat agent / new unlisted agent / stale entry / broad creep all fail",
+      "note": "Measured: heaviest spawn rcode-debugger ~7.9k tokens (chars/4); all 46 agents sum ~182.7k. Nested includes are not counted (unverified upper bound). Gate protects against growth; it does not reduce anything."
+    },
+    {
+      "id": "OPT-19",
+      "title": "autonomous: no nested Task+Skill; review gate key/default",
+      "status": "VERIFIED",
+      "evidence": "3 workflow tests; both LAT-07 defects confirmed present on the base before the fix",
+      "note": "Behaviour change: the interactive-mode background plan/execute overlap is retired (it could not actually spawn its children). Prose-level change to workflows; not exercised by a live autonomous run."
+    },
+    {
+      "id": "P4-05",
+      "title": "Mirror drift",
+      "status": "PARTIAL",
+      "evidence": "scripts/mirror-drift.cjs (read-only report); .rcode/bin and .rcode/bin/lib re-synced and now gated by test/mirror-bin-parity.test.cjs",
+      "note": "Measured: on origin/main the tracked mirror had 94 drifting files (bin and bin/lib at 0). My work added 34 drifting files in bin/bin/lib, now fixed. The remaining drift (workflows 37 differing, agents 34 missing + 12 differing, templates, references) pre-dates this run and is only reported, not regenerated; regenerating generated files is a large noisy diff the owner should decide on."
+    },
+    {
+      "id": "OPT-12",
+      "title": "SPRINT.md schema lint in code",
+      "status": "VERIFIED",
+      "evidence": "`rcode-tools plan lint <phase>`: 11 tests; ran over this repo's 61 real plans without a crash (rule counts: 37 incomplete/no-task, 21 no id, 2 file collisions incl. a plausible real one in phase 29)",
+      "note": "Now wired: plan workflow step 06 runs `plan lint` BEFORE spawning the sprint-checker and sends lint errors straight to the revision loop (no checker spawn until clean). Verified by a workflow-text test and the CLI tests; NOT exercised by a live /rcode-plan run, and the 3-8k token saving is an unmeasured estimate. Behaviour change for users: a plan that fails lint no longer reaches the checker."
+    }
+  ],
+  "not_started": [
+    "P0-06",
+    "P0-07",
+    "P1-05 shadow mode",
+    "P1-08 state projection",
+    "P2-05/06",
+    "P3-06..09",
+    "P4-02,03,05,07,08,09",
+    "OPT-01,04,05,07..24 (except as listed)"
+  ],
+  "disposition_note": "Not all 70 source IDs are reconciled. Every ID not listed above as VERIFIED/PARTIAL/BLOCKED_APPROVAL is NOT_STARTED, not rejected."
+}

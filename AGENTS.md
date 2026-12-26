@@ -1,76 +1,137 @@
-# AGENTS.md: rules for AI agents working on this repo
+# AGENTS.md — Rules for AI Agents Working on This Repo
 
-Claude Code, Codex and compatible tools load this file at the start of every session. `CLAUDE.md` imports it, so the
-rules live here only. They are **not negotiable**.
+This file is loaded by Claude Code, Codex, and compatible AI coding tools at the start of every session. The rules below are **NON-NEGOTIABLE**.
 
-## Never push without explicit human approval
+---
 
-The most important rule.
+## 🚨 CRITICAL: Never Push Without Explicit Human Approval
 
-- **Never run `git push`** unless the user says "push", "push it", "push to origin" or similar for that specific push.
-- **Never `git push --force`**. Only the user types that.
-- **Never push in the background**, in a loop, in an autonomous mode, or as part of a larger task, even if an earlier
-  push in the session was approved. Every push needs fresh approval.
-- **Never set up CI, hooks or scripts that push.** Commits are fine. Pushes need a human hand.
-- **If you are not sure a push is authorized, stop and ask.** "Keep going" and "don't stop until done" cover local
-  commits only.
+**The single most important rule:**
 
-The same goes for `npm publish`, and for creating or pushing release tags.
+- **NEVER run `git push`** without the user explicitly saying "push", "push it", "push to remote", "push to origin", or similar direct authorization on that specific push.
+- **NEVER `git push --force`** under any circumstances without the user typing it themselves.
+- **NEVER push in the background**, in a loop, in an "autonomous mode", or as part of a larger task, even if the user previously authorized a push earlier in the session. Every push requires fresh approval.
+- **NEVER configure CI, hooks, or scripts that auto-push.** Commits are fine. Pushes require a human hand.
+- **If you are unsure whether a push is authorized, STOP and ask.** The cost of asking is 5 seconds. The cost of an unauthorized push can be lost work, broken CI, or exposed secrets.
 
-## Commits
+If a user says "just keep going" or "don't stop until done", that authorization applies to local commits only — never to pushes.
 
-- Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`. The types and scopes are
-  listed in [CONTRIBUTING.md](CONTRIBUTING.md#commit-messages).
-- Subject: lowercase first letter, imperative mood, no trailing period, under 72 characters.
-- **Never add AI attribution** to a commit, PR or file. No "Generated with Claude Code", no "Co-Authored-By: Claude".
-- **Never use `--no-verify`.** If a hook fails, fix the cause.
-- **Stage specific files** with `git add <files>`. Never use `git add -A` or `git add .` without first reading what it
-  would stage.
+**Violations of this rule are the most serious form of trust violation in this repository.**
 
-## Layout
+---
 
-| Path | What it is |
-|---|---|
-| `nzm/skills/<name>/SKILL.md` | The commands |
-| `nzm/agents/<name>.md` | The subagents |
-| `cli/` | The installer: `index.js`, `doctor.js`, `lib/` |
-| `cli/lib/legacy-files.json` | Frozen list of files that old releases shipped. Upgrades depend on it; do not edit it. |
-| `test/` | `node:test` suite, no dependencies |
-| `.planning/` | Plans and history. Do not delete. |
+## Commit Rules
 
-## Changing files
+- Follow [Conventional Commits](https://www.conventionalcommits.org/) format: `type(scope): subject`
+- Types allowed: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, `revert`
+- Scopes allowed: `agents`, `skills`, `workflows`, `templates`, `dashboard`, `docs`, `config`, `github`, `github-sync`, `commands`, `memory`, `brand`, `cli`, `ci`, `release`, `meta`, `tasks`, `migrations`, `refs`, `state`, `hooks`, `init`, `install`, `parity`, `triggers`, `dogfood`, `namespace`, `planning`, `insights`, `help`, `roadmap`, `session`, `audits`, `execute`, `executor`, `plan`, `planner`, `readme`, `orva`, `review`, `sync`, `sprint`, `agent-exp`, `extensibility`, `lens-audit`, `tiers`, `build`, `council`, `doctor`, `postinstall`, `progress`, `security`, `tools`, `uninstall`, `update`, `test`, `changelog`, `scopes`, `phases`, `references`, `kanban`, `orchestrator`, `orchpanel`, `status`, `bin`, `brain`, `dogfeed`, `new-project`, `package`, `orva-tools`, `rcode`, `rcode-tools`, `budget`, `fixlist`, `stories`, `rihal-tools`, `nzm`, `team`, `usp`, `v4`, `observability`, `audit`, `agent-rules`, `cursor`, `i18n`, `phase`, `scaffold`, `campaign`, `ship`, `getting-started`, `do-router`, `milestone-health`, `modules`, `project-types`, `roadmapper`, `token`, `benchmarks`, `eval`, `scan`, `map-codebase`, `verifier`, `discuss-phase`, `ui-phase`, `state-sync`, `autonomous`, `seo`, `scaffold-skill`, `resume-work`, `wf`, plus numeric phase/sprint scopes (e.g. `docs(15)`, `feat(8.3)`)
+- Subject: lowercase first letter, imperative mood, no trailing period, under 72 chars
+- **NEVER add Claude/AI attribution to commit messages.** No "Generated with Claude Code", no "Co-Authored-By: Claude", no "🤖 Generated". The user does not want this.
+- **NEVER use `--no-verify`** to bypass hooks. If hooks fail, fix the underlying issue.
+- **ALWAYS stage specific files** with `git add <files>` — never `git add -A` or `git add .` without reading what would be staged first.
 
-- Read the actual files before proposing or making a change. Never assume that a function, file or command exists: check.
-  If something that should exist is missing, report it.
-- Do exactly what was asked. No extra features, speculative abstractions or nearby refactors.
-- Refactor in steps and keep the existing patterns. Keep files under 1000 lines.
-- No dependencies, runtime or development. Ask before adding one.
-- The installer moves and deletes files on users' machines. It may touch only paths it can prove are its own, and it
-  backs up anything a user could have edited. A change to `cli/` needs a test.
-- A skill or agent change must keep the test suite green. It checks the five required parts, the token limit, and that
-  every name and link resolves. Update the README table when you add, rename or remove a command or agent.
+---
 
-## Testing
+## Pull Request Rules
 
-```bash
-node --test                      # always
-bash scripts/dogfood-check.sh    # when cli/, package.json or the set of shipped files changed
-```
+- PR titles follow Conventional Commits (enforced by `.github/workflows/semantic.yaml`)
+- Use the template in `.github/pull_request_template.md`
+- Every skill change must pass the 5-component compliance check:
+  1. YAML trigger header with 5-12 trigger phrases + negative boundaries
+  2. Overview paragraph
+  3. Workflow/instructions
+  4. Output Format section
+  5. Examples (happy + edge + negative)
+- Every agent change must update: `team.yaml`, dashboard roster, README table
 
-Never test by installing into the real home directory. Use a temporary `HOME`, or `install --project` in a temporary
-directory.
+---
 
-## Communication
+## Naming & Branding (per `BRAND.md`)
 
-- Report progress honestly. Do not call work done if it is not, and say when a check failed or was not run.
-- Flag blockers at once.
-- When unsure about a destructive action, ask.
+- **Skill names** in frontmatter: `orva-<verb>-<noun>` for legacy skills; new branded skills use `orva-<verb>-<noun>` ONLY in slash command surface (`/orva-<name>`); folder names stay `orva-*` because `cli/install.js` hardcodes that prefix.
+- **Persona IDs** in `team.yaml` stay `orva-<name>` (dashboard scanner reads them by id; renaming breaks rendering).
+- **Persona display names** keep Arabic alongside Latin: `Sadiq (صادق)`, `Dalil (دليل)`, etc.
+- **Concept primitives** (Memory Bank, Distillate, Majlis, Diwan) are named tooling — capitalised, used consistently in user-facing copy.
+- **Plain English over jargon in flags.** Prefer `--attack` over `--adversarial`, `--edge-cases` over `--edge-case-hunter`. Audience includes non-native English speakers.
 
-## Stop and reconsider
+---
 
-- About to run `git push` or `npm publish`: is it authorized for **this** push?
-- About to delete files, or add a dependency: ask first.
-- About to change `.github/workflows/`: explain what will change first.
-- About to edit `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md`: these are the rules themselves. Ask first.
+## File Modification Rules
 
-If the user explicitly overrides a rule, that applies to that one action only.
+- **Maximum file size: 1000 lines** — refactor before exceeding
+- **Refactor incrementally** — never rewrite from scratch
+- **Preserve existing patterns** — don't introduce new conventions without documented justification
+- **Never remove dependencies** without explicit user approval
+- **Verify imports exist** before referencing them
+
+---
+
+## Dashboard Server Rules
+
+- `server/dashboard.js` is the entry point; server-side logic lives in `server/lib/` (`api.js`, `scanner.js`, `html/`) and `server/orchestrator.js` — split across files, not single-file
+- No external framework dependency on the server or client — the client is a Preact SPA built on a vendored copy (`server/lib/html/client/vendor/preact.js`), not an npm package; keep it that way
+- View-only — NEVER add write endpoints, POST handlers, or database code
+- Test after every change: `node server/dashboard.js` must start cleanly
+
+---
+
+## Testing Rules
+
+- Run schema validation after modifying any skill or agent — it enforces the
+  5-component skill standard (frontmatter, trigger phrases, negative boundary)
+  in place of the old grep-based check:
+  ```bash
+  node cli/doctor.js                       # full preflight + compliance
+  node --test test/artifact-schema.test.cjs   # schema validators only
+  ```
+- Run grep checks before committing renames or refactors. Scope to `TODO:`
+  and code files only — `orva/`, `docs/`, and skill/workflow markdown
+  legitimately discuss the concept of TODOs (stub-detection guides, the
+  `add-todo`/`check-todos` commands, checklists); an unscoped `-i "TODO"`
+  grep will always be red on this repo:
+  ```bash
+  grep -rn "TODO:" orva docs examples README.md server \
+    --include="*.js" --include="*.cjs" --include="*.mjs" --include="*.ts"
+  # should be empty, or only match deliberate string/regex literals
+  # (e.g. orva/bin/orva-hooks.cjs's hedging-language detector)
+  ```
+- Test the dashboard server boots without errors before committing dashboard changes
+
+---
+
+## Scope Discipline
+
+- Do EXACTLY what was asked — nothing more
+- No "while I'm here" improvements
+- No speculative abstractions
+- No new files unless necessary
+- If the user asks for a bug fix, don't also refactor nearby code
+
+---
+
+## Communication Rules
+
+- Report progress honestly — do not claim work is done if it isn't
+- Flag blockers immediately — do not silently fail
+- When unsure, ask — do not guess at user intent on destructive operations
+- If the user gives a standard to maintain (like the 5-component skills standard), enforce it on every future change
+
+---
+
+## Red Flags — Stop and Reconsider
+
+- About to run `git push` — **STOP. Is this explicitly authorized for THIS push?**
+- About to add a dependency — stop and ask
+- About to delete files — stop and confirm
+- About to modify `.github/workflows/*` — these affect CI; stop and explain what will change
+- About to edit `AGENTS.md`, `CONTRIBUTING.md`, or `CLAUDE.md` — these are meta-rules; stop and confirm
+
+---
+
+## When This File Conflicts With the User
+
+If the user explicitly overrides a rule in this file (e.g., "yes, push it now"), the explicit instruction wins for that one action. Do NOT generalize a one-time authorization to a blanket permission.
+
+---
+
+**This file is part of the project. Treat it as load-bearing.**

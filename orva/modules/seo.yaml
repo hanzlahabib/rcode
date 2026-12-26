@@ -1,0 +1,25 @@
+name: seo
+version: "1.0"
+description: "Full-spectrum SEO skills — content factory, growth orchestrator, audits, writer, site builder, local SEO, on-page and technical auditors"
+requires:
+  - core
+agents: []
+workflows: []
+commands: []
+skills:
+  - orva-seo-content-factory
+  - orva-seo-growth-orchestrator
+  - orva-seo-audit
+  - orva-on-page-seo-auditor
+  - orva-technical-seo-checker
+  - orva-seo-content-writer
+  - orva-seo-site-builder
+  - orva-rank-and-rent-local-seo
+  - orva-seo-aeo-geo
+  - orva-seo-os
+  - orva-seo-astro-implementation
+  # claude-seo plugin agents — NOT bundled. Install separately: npx @hanzlaa/claude-seo install
+  # Routing rules in do.md reference: seo-cluster, seo-programmatic, seo-schema, seo-geo,
+  # seo-local, seo-sxo, seo-technical, seo-content, seo-backlinks, seo-ecommerce,
+  # seo-maps, seo-page, seo-performance, seo-sitemap, seo-drift, seo-dataforseo
+references: []

@@ -1,0 +1,26 @@
+{
+  "artifact": "orva/agents/orva-phase-researcher.md",
+  "negativeBoundaries": [],
+  "routingKeywords": [
+    "Anti-Patterns / Refuse List",
+    "Examples",
+    "Iterative Retrieval Protocol",
+    "On-Demand Rule Files",
+    "Principles",
+    "Workflow",
+    "orva-plan",
+    "orva-planner",
+    "orva-research-phase",
+    "spawned by"
+  ],
+  "tools": [
+    "Bash",
+    "Glob",
+    "Grep",
+    "Read",
+    "WebFetch",
+    "WebSearch",
+    "Write"
+  ],
+  "triggers": []
+}
